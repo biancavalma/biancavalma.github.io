@@ -142,7 +142,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var L=where(0,d);if(onlyMe||!L||(selC&&L!==selC))return false;
     for(var f=1;f<people.length;f++){
       if(selP&&selP!==f)continue;
-      if(where(f,d)===L)return true;
+      if(where(f,d)===L&&(tripAt(0,d)||tripAt(f,d)||selP===f))return true;
     }
     return false;
   }
@@ -266,7 +266,11 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       +'<button type="button" class="meset" id="meset" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'
       +'<p class="mest">'+esc(status(0))+'</p><div class="mechips">';
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
-    mine.forEach(function(o){var s=o.s;h+='<button type="button" class="mechip" data-ed="'+o.i+'">'+(s.e||emoFor(0,s.city))+' '+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \ud83d\udd12':'')+'</button>'});
+    var ovs=overlaps();
+    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
+      h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+(s.e||emoFor(0,s.city))+' '+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \ud83d\udd12':'')+'</button>';
+      w.forEach(function(r){h+='<span class="meov">'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
+      h+='</div>'});
     h+='</div><div class="mebtn"><button type="button" class="ghost" id="meshare">Share my plans</button><button type="button" class="ghost" id="mecal">Add to calendar</button></div></div>';
     el.innerHTML=h;
     $('meset').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
@@ -289,7 +293,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       }
       d=next(d);
     }
-    return runs.sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+    return runs.filter(function(r){return !r.both||selP===r.p}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
   }
   /* first guesses for the welcome screen: the name from the sign-in email, the city from the phone's time zone */
   function guessName(){
