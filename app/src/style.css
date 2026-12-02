@@ -191,7 +191,7 @@ input,textarea{font-size:var(--inp)}
 .chg{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
 
 /* palettes: each person picks one in settings (data-pal on <html>); bianco is the default: clean white, trips in a soft pink to peach blend */
-:root,:root[data-pal="bianco"]{--bg:#FFFFFF;--ink:#141414;--soft:#6E6E6E;--pill:#F3F3F3;--pink:#FF9EC4;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#141414;--brand:#FFC2D9;--brand2:#FFD23F;--brand3:#FFE14D;--face:#141414}
+:root,:root[data-pal="bianco"]{--bg:#FFFFFF;--ink:#141414;--soft:#6E6E6E;--pill:#F7F0E8;--pink:#FF9EC4;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#141414;--brand:#FFC2D9;--brand2:#FFD23F;--brand3:#FFE14D;--face:#141414}
 :root[data-pal="azzurro"]{--bg:#F2F6FB;--ink:#16243A;--soft:#5D6E88;--pill:#DCE9F8;--pink:#8DB6E6;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#16243A;--brand:#8DB6E6;--brand2:#FFD23F;--brand3:#FFE14D;--face:#16243A}
 :root[data-pal="lampone"]{--bg:#FFF6F9;--ink:#2A1420;--soft:#7E6272;--pill:#FDE3EC;--pink:#FF8FB8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#FF8FB8;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
 :root[data-pal="matcha"]{--bg:#F4F7EE;--ink:#1F2A14;--soft:#66705A;--pill:#E3EBD3;--pink:#A8D672;--butter:#FFD9E0;--mint:#FF9FB2;--mintink:#7A1F35;--on:#1F2A14;--brand:#A8D672;--brand2:#7FB548;--brand3:#FF9FB2;--face:#1F2A14}
@@ -905,6 +905,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 :root{--t2:color-mix(in srgb,var(--soft) 50%,#fff)}
 
 /* Bianco: buttons and chips stay neutral; only trips get colour, a soft pink to peach blend across the week */
-html:not([data-pal]),html[data-pal="bianco"],html[data-pal="neutro"]{--t1:#F3F3F3;--t0:#FAFAFA;--t3:#C2416F;--tink:#141414}
+html:not([data-pal]),html[data-pal="bianco"],html[data-pal="neutro"]{--t1:#F7F0E8;--t0:#FFFCF8;--t2:#DCCFC2;--soft:#7A7068;--t3:#C2416F;--tink:#141414}
 html:not([data-pal]) .cell.mine,html[data-pal="bianco"] .cell.mine,html[data-pal="neutro"] .cell.mine{background:linear-gradient(90deg,#FFE0EC,#FFE9DF);background-size:700% 100%;color:#8A2E52}
 .cell.c0{background-position-x:0%}.cell.c1{background-position-x:16.66%}.cell.c2{background-position-x:33.33%}.cell.c3{background-position-x:50%}.cell.c4{background-position-x:66.66%}.cell.c5{background-position-x:83.33%}.cell.c6{background-position-x:100%}
