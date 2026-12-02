@@ -1,5 +1,5 @@
 /* Overlap is a light, colourful app: it stays light even when the phone is in dark mode */
-:root{color-scheme:light dark}
+:root{color-scheme:light}
 :root{
   --bg:#FFF5F0; --card:#ffffff; --ink:#2B1A1F; --soft:#7A6066; --pill:#FFE6DC;
   --pink:#FF8A65; --butter:#C9F2EC; --on:#2B1A1F; --mint:#4FD1C5; --mintink:#0D4D47; --face:#2B1A1F; --brand:#FF8A65; --brand2:#E8603C; --brand3:#4FD1C5; --ring:#ffffff; --onink:#ffffff;
@@ -361,11 +361,8 @@ html{background:var(--bg)}body{min-height:100vh;background:var(--bg)}
 .lprev .empty{grid-column:1/-1}
 
 /* minimal: white page, no shadows, light grey lines, small grey arrows */
-@media (prefers-color-scheme: light){
 :root:not([data-theme="dark"]){--card:#fff;--shadow:none}
 :root:not([data-theme="dark"]):not([data-pal="lino"]){--bg:#fff}
-}
-@media (prefers-color-scheme: dark){:root{--shadow:none}}
 
 .card,.calcard,.list{box-shadow:none}
 .calcard{padding:4px 2px 0}
@@ -914,13 +911,15 @@ html[data-pal="neutro"]{--t1:#EFEFEF;--t0:#F8F8F8;--t2:#D4D4D4;--t3:#404040;--ti
 html[data-pal="neutro"] body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
-/* night: follows the phone's dark mode, whatever the palette; overlaps stay yellow */
-@media (prefers-color-scheme: dark){
-  html:root[data-pal],html:root:not([data-pal]){--bg:#121214;--card:#1C1C1F;--ink:#F2F2F2;--soft:#9A9AA0;--pill:#2A2A2E;--on:#F2F2F2;--face:#F2F2F2;--onink:#121214;--t0:#18181B;--t1:#2A2A2E;--t2:#4A4A50;--t3:color-mix(in srgb,var(--pink) 70%,#fff);--tink:#F2F2F2;--trip:color-mix(in srgb,var(--pink) 30%,#1C1C1F);--tripink:color-mix(in srgb,var(--pink) 55%,#fff);--ring:#1C1C1F;--shadow:0 6px 18px rgba(0,0,0,.35);--ovy:#FFD84D}
-  html[data-pal] body,html:not([data-pal]) body,[data-look~="a"] body{background:var(--bg)!important}
-  .cell.hit,.cell.hit .n,.cell.hit .blab{color:#3D3000!important}
-  input,textarea,select{background:var(--t1);color:var(--ink)}
-}
+/* night: set in Settings (on, off, or like the phone); html[data-theme] is set by the script in index.html; overlaps stay yellow */
+html:root[data-theme="dark"]{color-scheme:dark;--bg:#121214;--card:#1C1C1F;--ink:#F2F2F2;--soft:#9A9AA0;--pill:#2A2A2E;--on:#F2F2F2;--face:#F2F2F2;--onink:#121214;--t0:#18181B;--t1:#2A2A2E;--t2:#4A4A50;--t3:color-mix(in srgb,var(--pink) 70%,#fff);--tink:#F2F2F2;--trip:color-mix(in srgb,var(--pink) 30%,#1C1C1F);--tripink:color-mix(in srgb,var(--pink) 55%,#fff);--ring:#1C1C1F;--shadow:none;--ovy:#FFD84D}
+html[data-theme="dark"] body{background:var(--bg)!important}
+html[data-theme="dark"] .cell.hit,html[data-theme="dark"] .cell.hit .n,html[data-theme="dark"] .cell.hit .blab{color:#3D3000!important}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--t1);color:var(--ink)}
+html:root[data-theme="light"]{color-scheme:light}
+.thm{display:flex;gap:6px;margin:4px 0 6px}
+.thm button{flex:1;height:38px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13.5px}
+.thm button.on{background:var(--ink);color:var(--onink)}
 /* New trip: say or type where you'll be */
 .sayw{margin-bottom:6px}
 .sayw input{border:1.5px solid var(--pink)!important}

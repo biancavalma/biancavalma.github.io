@@ -914,6 +914,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Run the database update (sql.html).')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
+      if($('thm'))$('thm').onclick=function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem('ovtheme',b.getAttribute('data-t'))}catch(x){}if(window.ovTheme)window.ovTheme();tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
@@ -1217,7 +1218,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
   function palPicker(){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
-    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'}
+    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'+thmPicker()}
+  function thmPicker(){var t='auto';try{t=localStorage.getItem('ovtheme')||'auto'}catch(e){}
+    return '<label class="palsl">Night mode</label><div class="thm" id="thm">'+[['light','Off'],['dark','On'],['auto','Like my phone']].map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(x[0]===t?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}
   /* city from the phone's time zone (Europe/Zurich -> Zurich), no location needed */
   function tzCity(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=z.split('/').pop().replace(/_/g,' ');return /^[A-Z]/.test(c)&&z.indexOf('/')>0&&!/^Etc/.test(z)?c:''}catch(e){return ''}}
   function homeList(){var t=tzCity();return (t?[t]:[]).concat(COMMON.filter(function(c){return c!==t}))}
