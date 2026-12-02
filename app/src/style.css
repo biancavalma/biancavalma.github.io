@@ -981,3 +981,11 @@ html:root[data-theme="light"]{color-scheme:light}
 .gp span{flex:1}.gp i{font-style:normal;font-size:16px}
 .gp.on{background:var(--ink);color:var(--onink)}
 .fall{margin-bottom:12px}
+/* Friends: group tabs and a Best friend / Work switch per friend */
+.gtabs{display:flex;background:var(--t1);border-radius:999px;padding:4px;margin:0 0 14px}
+.gtabs button{flex:1;height:38px;border-radius:999px;background:none;color:var(--ink);font-weight:800;font-size:13.5px}
+.gtabs button i{font-style:normal;color:var(--soft);font-weight:700;margin-left:2px}
+.gtabs button.on{background:var(--ink);color:var(--onink)}.gtabs button.on i{color:inherit;opacity:.7}
+.gseg{display:inline-flex;background:var(--t1);border-radius:999px;padding:3px}
+.gseg button{height:28px;padding:0 11px;border-radius:999px;background:none;color:var(--ink);font-weight:800;font-size:12px}
+.gseg button.on{background:var(--ink);color:var(--onink)}
