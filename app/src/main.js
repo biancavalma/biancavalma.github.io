@@ -1190,11 +1190,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var NEAR=30, GEO={};
   /* whole countries, by name in English, Italian, German, French and Spanish: "Costa Rica", "Svizzera", "Schweiz" -> CH */
   var CTRY={}, CTRYN={};
-  (function(){try{var dn=['en','it','de','fr','es'].map(function(l){return new Intl.DisplayNames([l],{type:'region'})}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',bad={EU:1,EZ:1,UN:1,QO:1,XA:1,XB:1,ZZ:1,AC:1,CP:1,DG:1,EA:1,IC:1,TA:1,AQ:1};
-    for(var i=0;i<26;i++)for(var j=0;j<26;j++){var c=A[i]+A[j];if(bad[c])continue;var en=dn[0].of(c);if(!en||en===c||/unknown/i.test(en))continue;CTRYN[c]=en;dn.forEach(function(d){var nm=d.of(c);if(nm&&nm!==c)CTRY[fold(nm)]=c})}
+  (function(){try{var dn=['en','it','de','fr','es'].map(function(l){return new Intl.DisplayNames([l],{type:'region'})}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',bad={EU:1,EZ:1,UN:1,QO:1,XA:1,XB:1,ZZ:1,AC:1,CP:1,DG:1,EA:1,IC:1,TA:1,AQ:1,BU:1,TP:1,ZR:1,YU:1,CS:1,DD:1,SU:1,AN:1,FX:1,NT:1,HK:1,MO:1,SG:1,GI:1,VA:1,MC:1,SM:1,LU:1};
+    for(var i=0;i<26;i++)for(var j=0;j<26;j++){var c=A[i]+A[j];if(bad[c])continue;var en=dn[0].of(c);if(!en||en===c||/unknown/i.test(en))continue;CTRYN[c]=en.replace(/\s*\([^)]*\)/g,'').replace(/ SAR China/,'').replace(/ & /g,' and ').replace(/^St\. /,'Saint ');dn.forEach(function(d){var nm=d.of(c);if(nm&&nm!==c)CTRY[fold(nm)]=c})}
   }catch(e){}
   [['usa','US'],['us','US'],['america','US'],['stati uniti','US'],['united states','US'],['uk','GB'],['england','GB'],['inghilterra','GB'],['scotland','GB'],['scozia','GB'],['holland','NL'],['olanda','NL']].forEach(function(x){CTRY[x[0]]=x[1]});
-  ['monaco','singapore','san marino','vatican city','luxembourg','lussemburgo','djibouti','kuwait','panama','mexico','guatemala','georgia'].forEach(function(k){delete CTRY[k]});
+  ['djibouti','kuwait','panama','mexico','guatemala','georgia','granada','grenade','santa lucia','san martin','santa elena','jersey','guernsey','victoria','sao tome','andorra'].forEach(function(k){delete CTRY[k]});
   })();
   function ctryOf(c){return c?CTRY[fold(c)]||null:null}
   /* the country a city is in, from the world list (kept on this phone once found) */
