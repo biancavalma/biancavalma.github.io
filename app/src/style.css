@@ -956,3 +956,9 @@ html:root[data-theme="light"]{color-scheme:light}
 .seeb{background:none;padding:2px 4px;font-size:12.5px;font-weight:700;color:var(--soft)}
 .seeb u{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .seeb.hid{color:var(--t3)}
+.fsub i{font-style:normal;font-weight:600;color:var(--soft)}
+.seeline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.mvb{background:var(--t1);color:var(--ink);font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px}
+.whos{display:flex;gap:6px;margin:2px 0 10px}
+.whos button{flex:1;height:40px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13px;padding:0 6px}
+.whos button.on{background:var(--ink);color:var(--onink)}

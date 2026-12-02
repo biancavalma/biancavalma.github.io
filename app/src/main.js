@@ -679,17 +679,22 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* under each friend: whether they can see your plans, and a tap to change it */
   function seeLine(id,n){var hid=hidIds.indexOf(id)>=0;
-    return '<div class="seeline"><button type="button" class="seeb'+(hid?' hid':'')+'" data-hide="'+esc(id)+'" data-n="'+esc(n)+'">'+(hid?'\ud83d\ude48 '+esc(n.split(' ')[0])+' can\u2019t see you \u00b7 <u>Show</u>':'\ud83d\udc40 '+esc(n.split(' ')[0])+' sees your plans \u00b7 <u>Hide</u>')+'</button></div>'}
+    var best=closeIds.indexOf(id)>=0, mv=v10&&people.some(function(x){return x.id===id})?'<button type="button" class="mvb" data-best="'+esc(id)+'" data-n="'+esc(n)+'">'+(best?'\u2192 \ud83d\udcbc Work':'\u2192 \u2b50 Best friends')+'</button>':'';
+    return '<div class="seeline">'+mv+'<button type="button" class="seeb'+(hid?' hid':'')+'" data-hide="'+esc(id)+'" data-n="'+esc(n)+'">'+(hid?'\ud83d\ude48 Can\u2019t see you \u00b7 <u>Show</u>':'\ud83d\udc40 Sees you \u00b7 <u>Hide</u>')+'</button></div>'}
   function renderFriends(){
-    var h='', v=q.toLowerCase();
+    var h='', v=q.toLowerCase(), hBest='', hWork='';
     people.forEach(function(p,i){
-      if(i===0)return;
+      if(i===0)return;var h='';
       var st=UP.filter(function(s){return s.p===i});
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
       h+='<div class="fline"><button type="button" class="fcard" data-p="'+i+'">'+face(i,46,false)+'<span class="tx"><span><span class="hd" style="display:block">'+esc(p.n)+'</span><i>'+esc(status(i))+'</i></span><span class="pl">';
       st.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+(w?HEART:'')+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
       h+='</span></span></button><button type="button" class="fsw on" data-mute="'+esc(p.id)+'" aria-label="Hide '+esc(p.n)+' from my calendar" aria-pressed="true"><span class="sw"></span></button></div>'+seeLine(p.id,p.n);
+      if(closeIds.indexOf(p.id)>=0)hBest+=h;else hWork+=h;
     });
+    /* two lists: Best friends see every trip, Work only trips for All */
+    if(v10&&(hBest||hWork))h=(hBest?'<p class="fsub">\u2b50 Best friends<i> \u00b7 see all your trips</i></p>'+hBest:'')+(hWork?'<p class="fsub">\ud83d\udcbc Work<i> \u00b7 see only trips for All</i></p>'+hWork:'');
+    else h=hBest+hWork;
     var off=allF.filter(function(f){return MUTE[f.id]});
     if(off.length){h+='<p class="fsub">Switched off</p>';off.forEach(function(f){
       h+='<div class="fline off"><span class="fcard"><span class="tx"><span><span class="hd" style="display:block">'+esc(f.n)+'</span><i>Not on your calendar</i></span></span></span><button type="button" class="fsw" data-unmute="'+esc(f.id)+'" aria-label="Show '+esc(f.n)+' again" aria-pressed="false"><span class="sw"></span></button></div>'})}
@@ -712,6 +717,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   var selF=null;
   $('friends').addEventListener('click',function(e){
+    var mb=e.target.closest('[data-best]');
+    if(mb){var id=mb.getAttribute('data-best'),n=String(mb.getAttribute('data-n')||'').split(' ')[0],on=closeIds.indexOf(id)<0;tap();
+      if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});renderFriends();
+      api.setClose(people[0].id,id,on).then(function(){toast(on?n+' is in Best friends':n+' is in Work')},function(){if(on)closeIds=closeIds.filter(function(x){return x!==id});else closeIds.push(id);renderFriends();toast('Could not save. Run the database update (sql.html).')});
+      return}
     var hb=e.target.closest('[data-hide]');
     if(hb){var id=hb.getAttribute('data-hide'),n=String(hb.getAttribute('data-n')||'').split(' ')[0],on=hidIds.indexOf(id)<0;tap();
       if(on)hidIds.push(id);else hidIds=hidIds.filter(function(x){return x!==id});renderFriends();
@@ -781,7 +791,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st&&st.priv?'me':st&&st.close?'close':'all';
-          return '</div><div class="tgl"><span>\ud83d\udd12 Only me</span><button type="button" role="switch" class="sw'+(visSel==='me'?' on':'')+'" id="fvis" aria-checked="'+(visSel==='me')+'" aria-label="Only me"></button></div>'+(edit===null?'<div class="tgl"><span>\ud83d\udcc5 Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
+          return '</div><label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','All'],['close','\u2b50 Best friends'],['me','\ud83d\udd12 Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>\ud83d\udcc5 Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add trip')+'</button>'
         +(edit!==null?'<button type="button" class="ghost" id="share1">'+SHARE_I+'Share this trip</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="ghost" id="del">Remove this trip</button>':'')+'</div>'
         ;
@@ -861,7 +871,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var fr=people[selF];
       h+=head(esc(fr?fr.full||fr.n:''))
         +'<div class="row">'+face(selF,46,false)+'<span class="tx"><b>'+esc(fr?fr.n:'')+'</b><i>'+esc(fr?status(selF):'')+'</i></span></div>'
-        +(v10?'<button type="button" class="priv'+(closeIds.indexOf(fr.id)>=0?' on':'')+'" id="fclose"><span class="sw"></span><span class="pl"><b>\u2b50 Close friend</b><i>Sees your trips for close friends</i></span></button>':'')
+        +(v10?'<button type="button" class="priv'+(closeIds.indexOf(fr.id)>=0?' on':'')+'" id="fclose"><span class="sw"></span><span class="pl"><b>\u2b50 Best friend</b><i>Sees your trips for Best friends</i></span></button>':'')
         +'<button type="button" class="add hd" id="fsee">See their plans</button>'
         +'<button type="button" class="ghost danger" id="unf">Stop sharing with '+esc(fr?fr.n:'')+'</button>'
         +'<div class="brow"><button type="button" class="linkb" id="fblock">Block</button><button type="button" class="linkb" id="frep">Report</button></div>'
@@ -950,7 +960,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('frep'))$('frep').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('rephint').hidden=b.getAttribute('data-r')==='0'};
       if($('fcal'))$('fcal').onclick=function(){var p=calPref();p.on=!p.on;calPref(p);this.classList.toggle('on',p.on);this.setAttribute('aria-checked',String(p.on));$('calk').hidden=!p.on};
       if($('calk'))$('calk').onclick=function(e){var x=e.target.closest('[data-k]');if(!x)return;var p=calPref();p.k=x.getAttribute('data-k');calPref(p);[].forEach.call(this.children,function(y){y.classList.toggle('on',y===x)})};
-      $('fvis').onclick=function(){var st=edit!==null?people[0].stays[edit]:null;visSel=visSel==='me'?(st&&st.close?'close':'all'):'me';this.classList.toggle('on',visSel==='me');this.setAttribute('aria-checked',String(visSel==='me'))};
+      $('fvis').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;visSel=b.getAttribute('data-v');tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTrip()}});
@@ -991,7 +1001,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
-      api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to close friends':'Removed from close friends')},function(){b.classList.toggle('on',!on);toast('Could not save. Run the database update (sql.html).')})};
+      api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Best friends':'Moved to Work')},function(){b.classList.toggle('on',!on);toast('Could not save. Run the database update (sql.html).')})};
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
