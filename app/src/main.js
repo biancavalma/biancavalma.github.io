@@ -597,12 +597,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +'<div class="sure"><div style="font-size:44px">\u26a0\ufe0f</div><div class="big hd">Are you sure?</div><p>This deletes your account, your trips and your friends on Overlap. It cannot be undone.</p>'
         +'<button type="button" class="dangerbtn" id="delyes">Yes, delete my account</button><button type="button" class="ghost" id="delno">No, keep it</button></div>';
     }else if(sheet==='share'){
-      h+=head('Your plans as text')
-        +'<p class="hint">Copy it and paste it into any chat, for friends who are not on Overlap.</p>'
-        +'<p class="ptxl">Message preview</p><div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
-        +'<div class="shb"><button type="button" class="add" id="copy">Copy text</button>'
-        +'<button type="button" class="ghost wa2" id="nwa">'+WA+'WhatsApp</button>'
-        +(api.canShare?'<button type="button" class="ghost" id="nshare">Send with\u2026</button>':'')+'</div>'
+      h+=head('Share your plans')
+        +'<div class="shc"><p class="hint">For friends who are not on Overlap.</p>'
+        +'<div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
+        +'<div class="iic"><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
+        +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>'
         +myTripsCal();
     }else if(sheet==='year'){
       h+=yearView();
@@ -795,10 +795,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
     }
     if(sheet==='share'){
-      var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx;
+      var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.replace(/:?\s*https?:\/\/\S+\s*$/,'');
       $('copy').onclick=function(){
-        var b=this,done=function(){b.textContent='Copied ✓';setTimeout(function(){if(b.isConnected)b.textContent='Copy text'},1800)};
-        var old=function(){var t=$('ptx');t.focus();t.select();t.setSelectionRange(0,tx.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.blur();if(ok)done();else b.textContent='Select the text above and copy'};
+        var b=$('copyl'),done=function(){b.textContent='Copied ✓';setTimeout(function(){if(b.isConnected)b.textContent='Copy'},1800)};
+        var old=function(){var t=$('ptx');t.focus();t.select();t.setSelectionRange(0,tx.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.blur();if(ok)done();else b.textContent='Select and copy'};
         try{navigator.clipboard.writeText(tx).then(done,old)}catch(e){old()}
       };
       if($('nshare'))$('nshare').onclick=function(){api.shareText(tx)};
@@ -838,11 +838,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var st=people[0].stays.filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:1});
     if(!st.length)return '';
     var b64=btoa(unescape(encodeURIComponent(icsOf(st)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    var h='<div class="sep"></div>'
-      +'<a class="add shbl" style="display:flex;align-items:center;justify-content:center;text-decoration:none" data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'">\ud83d\udcc5 Apple Calendar, all trips</a>'
-      +'<p class="hint" style="margin:8px 0 4px">Google Calendar, one trip at a time:</p><div class="gcl">';
+    var h='<div class="sep"></div><div class="tlb" style="margin-top:4px">Add to your calendar</div><div class="gcl2">'
+      +'<a data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'"><span>\ud83c\udf4e Apple Calendar <i>all trips</i></span><b>Add</b></a>';
     st.forEach(function(x){var a=x.a.replace(/-/g,''),b=next(x.b).replace(/-/g,'');
-      h+='<a data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((x.e||emoFor(0,x.city))+' '+x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'">'+(x.e||emoFor(0,x.city))+' '+esc(x.city)+' <i>'+range(x.a,x.b)+'</i><b>Google ›</b></a>'});
+      h+='<a data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((x.e||emoFor(0,x.city))+' '+x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'"><span>'+(x.e||emoFor(0,x.city))+' '+esc(x.city)+' <i>'+range(x.a,x.b)+'</i></span><b>Google</b></a>'});
     return h+'</div>';
   }
   function calLinks(st){

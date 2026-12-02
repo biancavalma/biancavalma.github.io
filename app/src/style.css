@@ -808,3 +808,8 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .pkm{display:flex;align-items:center;gap:8px}
 .pktd{height:26px;padding:0 10px;border-radius:999px;background:#FCE8EF;color:#993556;font-size:12.5px;font-weight:800}
 .shtop{color:var(--ink)!important;opacity:1!important}
+.shc{text-align:center}.shc .hint{margin:0 0 12px;color:#A99AA2}
+.shc .ptxv{width:auto;margin:0 4%;border-radius:18px;text-align:center}
+.gcl2 a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 2px;border-bottom:1px solid #F7EEF2;text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px}
+.gcl2 a:last-child{border-bottom:0}.gcl2 i{font-style:normal;font-weight:600;color:#A99AA2;margin-left:4px}
+.gcl2 b{flex:none;font-size:12.5px;font-weight:800;color:#993556;background:#FCE8EF;border-radius:999px;padding:4px 11px}
