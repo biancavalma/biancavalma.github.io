@@ -1105,7 +1105,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     }
     
     edit=null;index();
-    selC=null;selP=null;sheet=null;selD=null;var p=parts(a);vy=p.y;vm=p.m;renderAll();
+    selC=null;selP=null;sheet=null;selD=null;var p=parts(a);vy=p.y;vm=p.m;tab='cal';renderAll();
+    requestAnimationFrame(function(){var c=document.querySelector('#grid .cell[data-d="'+a+'"]');if(c)window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-60),behavior:'smooth'});else window.scrollTo(0,0)});
     });
   }
   /* username is required once the database has the column; returns true when nothing is left to save */
