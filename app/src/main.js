@@ -954,8 +954,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Run the database update (sql.html).')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
-      if($('thm'))$('thm').onclick=function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem('ovtheme',b.getAttribute('data-t'))}catch(x){}if(window.ovTheme)window.ovTheme();tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
-      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
+      if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-pressed',String(!on))};
+      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
       if($('alertsl'))$('alertsl').onclick=function(e){e.preventDefault();var r=$('alrow');if(r){r.style.display='';r.scrollIntoView({behavior:'smooth',block:'center'})}};
@@ -1283,9 +1283,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
   function palPicker(){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
-    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'+thmPicker()}
-  function thmPicker(){var t='auto';try{t=localStorage.getItem('ovtheme')||'auto'}catch(e){}
-    return '<label class="palsl">Night mode</label><div class="thm" id="thm">'+[['light','Off'],['dark','On'],['auto','Like my phone']].map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(x[0]===t?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}
+    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+thmTile()+'</div>'}
+  /* night mode is the last tile of the colour grid: black, on or off over any palette */
+  function thmTile(){var on=document.documentElement.getAttribute('data-theme')==='dark';
+    return '<button type="button" class="nighttile'+(on?' on':'')+'" id="nightb" aria-pressed="'+on+'"><span class="moon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFE14D" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span>Night mode</button>'}
   /* city from the phone's time zone (Europe/Zurich -> Zurich), no location needed */
   function tzCity(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=z.split('/').pop().replace(/_/g,' ');return /^[A-Z]/.test(c)&&z.indexOf('/')>0&&!/^Etc/.test(z)?c:''}catch(e){return ''}}
   function homeList(){var t=tzCity();return (t?[t]:[]).concat(COMMON.filter(function(c){return c!==t}))}
