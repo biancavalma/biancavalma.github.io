@@ -843,3 +843,8 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .mechip{background:var(--pill);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink);text-align:left}
 .mebtn{display:flex;gap:8px;margin-top:16px}.mebtn button{flex:1;margin:0;font-size:14px}
 [data-look~="a"] .tab{min-width:0}
+:root{--ovy:#FFEB85}
+.cell.hit,[data-look~="a"] .cell.hit{background:var(--ovy)!important;color:#2A1420}
+.cell.hit.today .n{background:#2A1420;color:var(--ovy)}
+.cell.hit.soft,[data-look~="a"] .cell.hit.soft{background:#FFF6D1!important}
+.pl span.hit{background:var(--ovy);color:#2A1420}
