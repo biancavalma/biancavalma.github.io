@@ -917,9 +917,6 @@ html[data-theme="dark"] body{background:var(--bg)!important}
 html[data-theme="dark"] .cell.hit,html[data-theme="dark"] .cell.hit .n,html[data-theme="dark"] .cell.hit .blab{color:#3D3000!important}
 html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--t1);color:var(--ink)}
 html:root[data-theme="light"]{color-scheme:light}
-.thm{display:flex;gap:6px;margin:4px 0 6px}
-.thm button{flex:1;height:38px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13.5px}
-.thm button.on{background:var(--ink);color:var(--onink)}
 /* New trip: say or type where you'll be */
 .sayw{margin-bottom:6px}
 .sayw input{border:1.5px solid var(--pink)!important}
@@ -937,10 +934,6 @@ html:root[data-theme="light"]{color-scheme:light}
 .sayi input{padding-right:48px!important}
 .saymic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 .sayw{margin-bottom:14px}
-.sayi{position:relative}
-.sayi input{padding-right:50px!important}
-.saymic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
-.sayw{margin-bottom:14px}
 .cell.mine.chit{background:color-mix(in srgb,var(--ovy,#FFE680) 38%,var(--card))!important;color:var(--ink)}
 .cell.mine.chit .blab{color:#8A6A00}
 .shdb{display:flex;align-items:center;gap:8px}
@@ -951,35 +944,16 @@ html:root[data-theme="light"]{color-scheme:light}
 .pals .nighttile{background:#121214;color:#F2F2F2}
 .pals .nighttile.on{box-shadow:inset 0 0 0 2.5px #F2F2F2}
 .pals .nighttile .moon{height:22px;display:flex;align-items:center}
-/* under each friend: can they see your plans */
-.seeline{margin:-4px 0 10px 8px}
-.seeb{background:none;padding:2px 4px;font-size:12.5px;font-weight:700;color:var(--soft)}
-.seeb u{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.seeb.hid{color:var(--t3)}
-.fsub i{font-style:normal;font-weight:600;color:var(--soft)}
-.seeline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.mvb{background:var(--t1);color:var(--ink);font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px}
 .whos{display:flex;gap:6px;margin:2px 0 10px}
 .whos button{flex:1;height:40px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13px;padding:0 6px}
 .whos button.on{background:var(--ink);color:var(--onink)}
 /* calendar filter: one switch, then small chips */
-.fseg{display:flex;background:var(--t1);border-radius:999px;padding:4px;margin:2px 0 16px}
-.fseg button{flex:1;height:38px;border-radius:999px;background:none;color:var(--ink);font-weight:800;font-size:14px}
-.fseg button.on{background:var(--ink);color:var(--onink)}
 .fsl{font-size:13px;font-weight:800;color:var(--soft);margin:4px 2px 8px}
 .fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .fchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 7px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13.5px}
 .fchip[data-c]{padding-left:11px}
 .fchip.on{background:var(--ink);color:var(--onink)}
 .fchip .av,.fchip img,.fchip>span:first-child{flex:none}
-/* the two groups on top of Friends, and the picker */
-.grps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.grp{background:var(--card);border-radius:18px;padding:12px;text-align:left;color:var(--ink)}
-.grp b{display:block;font-size:15px}.grp i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--soft);margin-top:2px}
-.gpick{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.gp{display:flex;align-items:center;gap:10px;background:var(--t1);border-radius:16px;padding:8px 12px;color:var(--ink);font-weight:800;font-size:15px;text-align:left}
-.gp span{flex:1}.gp i{font-style:normal;font-size:16px}
-.gp.on{background:var(--ink);color:var(--onink)}
 .fall{margin-bottom:12px}
 /* Friends: group tabs and a Best friend / Work switch per friend */
 .gtabs{display:flex;background:var(--t1);border-radius:999px;padding:4px;margin:0 0 14px}
