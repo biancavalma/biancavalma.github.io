@@ -831,7 +831,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .crk{display:flex;gap:10px;width:100%}.crk button{flex:1;margin:0}
 .avtap{position:relative;cursor:pointer;display:inline-block}
 .avplus{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:17px;line-height:22px;text-align:center;box-shadow:0 0 0 2.5px #fff}
-#me,#share{display:none!important}
+#me{display:none!important}
 .tme{display:flex;align-items:center;justify-content:center}.tme>*{border-radius:50%}
 .tab:not(.on) .tme{opacity:.85}.tab.on .tme>*{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
 .mecard{padding:16px}
@@ -868,3 +868,8 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .actl .req{background:transparent;box-shadow:none;border-radius:0;padding:12px 0;margin:0;border-bottom:1px solid #F7EEF2;color:var(--ink)}
 .actl .req:last-child{border-bottom:0}.actl .req .tx i{display:block;font-style:normal;font-weight:600;font-size:13px;color:var(--soft)}
 .actl .req .no{background:#F6F2F3;color:var(--ink)}.actl .req .yes{background:var(--ink);color:#fff}
+.meov[data-ft]{cursor:pointer}
+.mechip.mtg{display:flex;align-items:center;gap:6px;background:#F6F2F3}
+.mechip.mtg.ok{background:#E6F5EC}
+.mechip.mtg>*:first-child{border-radius:50%;flex:none}
+.mechip.mtg i{font-style:normal;font-weight:700;font-size:11.5px;color:var(--soft);margin-left:6px}

@@ -375,6 +375,10 @@ export async function answerMeetup(id, yes) {
   const { error } = await sb.rpc('answer_meetup', { m: id, yes });
   if (error) throw error;
 }
+export async function cancelMeetup(id) {
+  const { error } = await sb.rpc('cancel_meetup', { m: id });
+  if (error) throw error;
+}
 export async function setClose(uid, friend, on) {
   const r = on ? await sb.from('close_friends').insert({ owner: uid, friend }) : await sb.from('close_friends').delete().eq('owner', uid).eq('friend', friend);
   if (r.error && r.error.code !== '23505') throw r.error;

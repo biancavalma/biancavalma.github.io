@@ -120,7 +120,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   var n0=new Date(), T=iso(n0.getFullYear(),n0.getMonth(),n0.getDate());
   var setEdit=false, onlyMe=false, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
-  var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
+  var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, mSorry=null, selM=null, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
 
   function index(){
     UP=[];
@@ -269,14 +269,20 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var ovs=overlaps();
     mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
       h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+(s.e||emoFor(0,s.city))+' '+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \ud83d\udd12':'')+'</button>';
-      w.forEach(function(r){h+='<span class="meov">'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
+      w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
       h+='</div>'});
+    var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T});
+    if(mm.length){h+='</div><p class="mest" style="margin-top:16px">Meetings</p><div class="mechips">';
+      mm.forEach(function(m){var o=m.from_user===me.id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
+        h+='<button type="button" class="mechip mtg'+(m.status==='yes'?' ok':'')+'" data-mtg="'+esc(m.id)+'">'+face(k,22,false)+' '+esc(people[k].n)+' \u00b7 '+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'<i>'+(m.status==='yes'?'Confirmed':m.from_user===me.id?'Waiting':'To answer')+'</i></button>'});}
     h+='</div><div class="mebtn"><button type="button" class="ghost" id="meshare">Share my plans</button><button type="button" class="ghost" id="mecal">Add to calendar</button></div></div>';
     el.innerHTML=h;
     $('meset').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
     $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
+    el.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){selT=UP[+b.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}}});
+    el.querySelectorAll('[data-mtg]').forEach(function(b){b.onclick=function(){selM=b.getAttribute('data-mtg');sheet='mtg';selD=null;renderSheet()}});
   }
 
 
@@ -676,6 +682,17 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +(selT.note?'<p class="note" style="margin:4px 2px 0">'+esc(selT.note)+'</p>':'')
         +'<div class="ftbtn"><button type="button" class="ghost wa2" id="ftwa">'+WA+'Write on WhatsApp</button>'
         +(v10?'<button type="button" class="add hd" id="ftmeet">\ud83e\udd42 Let\u2019s meet?</button>':'')+'</div>';
+    }else if(sheet==='mtg'){
+      var mg=meetups.filter(function(m){return m.id===selM})[0], mo=mg?(mg.from_user===people[0].id?mg.to_user:mg.from_user):null, mk=mo?pidx(mo):-1;
+      if(!mg||mk<1){h+=head('Meeting')+'<p class="empty">This meeting is no longer there.</p>'}
+      else h+=head('Meeting')
+        +'<div class="row">'+face(mk,46,false)+'<span class="tx"><b>'+esc(people[mk].n)+' \u00b7 '+esc(mg.city)+'</b><i>'+day(mg.day)+(mg.note?' \u00b7 '+esc(mg.note):'')+' \u00b7 '+(mg.status==='yes'?'confirmed':'waiting for an answer')+'</i></span></div>'
+        +'<div class="ftbtn"><button type="button" class="ghost" id="mgchg">\ud83d\udcc5 Change the day</button>'
+        +'<button type="button" class="ghost wa2" id="mgwa">'+WA+'Write on WhatsApp</button>'
+        +'<button type="button" class="ghost" id="mgx" style="color:#A32D2D">Cancel the meeting</button></div>';
+    }else if(sheet==='mtgsorry'&&mSorry){
+      h+=head('Meeting cancelled')+'<p class="hint">'+esc(people[mSorry.k].n)+' gets told. Want to send a quick sorry?</p>'
+        +'<div class="ftbtn"><button type="button" class="ghost wa2" id="msya">'+WA+'Say sorry on WhatsApp</button><button type="button" class="ghost" id="msyn">Not now</button></div>';
     }else if(sheet==='activity'){
       h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>')+'</div>';
     }else if(sheet==='year'){
@@ -873,6 +890,18 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
     }
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
+    if(sheet==='mtg'&&$('mgx')){
+      var g=meetups.filter(function(m){return m.id===selM})[0],gk=pidx(g.from_user===people[0].id?g.to_user:g.from_user),gp=people[gk];
+      $('mgwa').onclick=function(){api.openExternal('https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+gp.n+'! About '+day(g.day)+' in '+g.city+'\u2026'))};
+      $('mgchg').onclick=function(){var t=UP.filter(function(u){return u.p===gk&&u.a<=g.day&&u.b>=g.day})[0];meetF=gk;meetC=g.city;meetA=t?(t.a<T?T:t.a):g.day;meetB=t?t.b:addDays(g.day,6);meetD=g.day;meetW=-1;sheet='meet';renderSheet()};
+      $('mgx').onclick=function(){var b=this;b.disabled=true;
+        api.cancelMeetup(g.id).then(function(){meetups=meetups.filter(function(m){return m.id!==g.id});mSorry={k:gk,d:g.day,c:g.city};selM=null;sheet='mtgsorry';renderAll()},
+          function(){b.disabled=false;toast('Could not cancel. Run the database update (update 15).')})};
+    }
+    if(sheet==='mtgsorry'&&mSorry){var ms=mSorry,mp=people[ms.k];
+      $('msya').onclick=function(){api.openExternal('https://wa.me/'+(mp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+mp.n+', I\u2019m so sorry but I can\u2019t make it on '+day(ms.d)+' in '+ms.c+' \ud83d\ude4f Can we find another day?'));mSorry=null;close()};
+      $('msyn').onclick=function(){mSorry=null;close()};
+    }
     if(sheet==='ftrip'&&selT){
       var t0=selT,tp0=people[t0.p],sh0=shared(t0);
       var msg='Hi '+tp0.n+'! I saw on Overlap you\u2019ll be in '+t0.city+' '+range(t0.a,t0.b)+'.'+(sh0?' I\u2019ll be there too, shall we meet?':' How are you?');
@@ -1284,7 +1313,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function reqClick(e){
     if(e.target.closest('[data-myes],[data-tyes],[data-yes]'))tap('success');
     var my=e.target.closest('[data-myes]'),mn=e.target.closest('[data-mno]');
-    if(my||mn){var mid=(my||mn).getAttribute(my?'data-myes':'data-mno');meetups=meetups.map(function(m){if(m.id===mid)m.status=my?'yes':'no';return m}).filter(function(m){return m.status!=='no'});renderReqs();renderGrid();
+    if(my||mn){var mid=(my||mn).getAttribute(my?'data-myes':'data-mno');var mx=meetups.filter(function(m){return m.id===mid})[0];if(mn&&mx){mSorry={k:pidx(mx.from_user),d:mx.day,c:mx.city};if(mSorry.k>0){sheet='mtgsorry';setTimeout(renderSheet,0)}}meetups=meetups.map(function(m){if(m.id===mid)m.status=my?'yes':'no';return m}).filter(function(m){return m.status!=='no'});renderReqs();renderGrid();
       api.answerMeetup(mid,!!my).then(function(){toast(my?'See you there 🥂':'Answered')},function(){toast('Could not answer, try again.')});return}
     var ty=e.target.closest('[data-tyes]'), tn=e.target.closest('[data-tno]');
     if(ty||tn){var tid=(ty||tn).getAttribute(ty?'data-tyes':'data-tno');(ty||tn).disabled=true;tripInv=tripInv.filter(function(r){return r.id!==tid});renderReqs();api.answerTripInvite(tid,!!ty).then(function(){if(ty){toast('Added to your calendar');reload()}},function(){toast('Could not answer, try again.')});return}
