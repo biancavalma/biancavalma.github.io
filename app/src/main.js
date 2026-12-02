@@ -435,7 +435,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h='<p class="ovh">Coming up</p>';
       rs.forEach(function(r){
         var em=emoFor(r.p,r.fc);
-        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+em+' '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
+        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
       });
     }
