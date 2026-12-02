@@ -423,8 +423,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(Date.now()-swiped<400)return;
     var c=e.target.closest('.cell');if(!c)return;
     var d=c.getAttribute('data-d');
-    /* an empty future day goes straight to adding a trip from that day; any other day shows who is where */
-    if(d>=T&&!/\b(mine|hit)\b/.test(c.className)&&!c.querySelector('.mt')){tap();openAdd(d);return}
+    /* tapping a day only shows who is where; trips are added with the + button */
     gs=null;showBar();selD=d;sheet='day';renderGrid();renderSheet();
   });
   /* the calendar opens on this week; past days stay above in grey, scroll up to see them */
@@ -567,7 +566,6 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<div class="mline">\ud83e\udd42 '+(m.status==='yes'?'Meeting '+esc(people[k].n)+' in '+esc(m.city):(m.from_user===people[0].id?'Waiting for '+esc(people[k].n)+' to answer':esc(people[k].n)+' asked to meet in '+esc(m.city)))+(m.note?'<i>'+esc(m.note)+'</i>':'')+'</div>'});
       if(!any)h+='<p class="empty">Nobody has shared plans for this day.</p>';
-      if(selD>=T)h+='<button type="button" class="add hd addday" id="addday">+ Add a trip from this day</button>';
     }else if(sheet==='mineday'){
       var hs=people[0].home;
       h+=head('You on '+day(selD))
