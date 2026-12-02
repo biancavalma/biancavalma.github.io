@@ -890,3 +890,11 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .pcard + .palsl{display:block;margin-top:4px}
 /* soft shades follow the chosen palette; only overlaps stay yellow */
 :root{--t0:color-mix(in srgb,var(--pink) 8%,#fff);--t1:color-mix(in srgb,var(--pink) 22%,#fff);--t3:color-mix(in srgb,var(--pink) 72%,var(--ink));--tink:color-mix(in srgb,var(--pink) 40%,var(--ink))}
+/* message sheet: a row of round app icons, like Instagram */
+.msub{margin:-4px 0 14px}
+.msgr{display:flex;justify-content:space-around;gap:6px;padding:4px 0 10px}
+.msgr button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;font-size:12.5px;font-weight:800;color:var(--ink);padding:0;width:72px}
+.msgr i{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--t1);color:var(--ink)}
+.msgr i svg{width:24px;height:24px}
+.msgr i.mwa{background:#25D366;color:#fff}
+.msgr i.msms{background:#34C759;color:#fff}
