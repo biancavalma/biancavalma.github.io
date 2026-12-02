@@ -899,3 +899,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .msgr i.mwa{background:#25D366;color:#fff}
 .msgr i.msms{background:#34C759;color:#fff}
 .pedit.rsb{background:var(--ink);color:#fff;border:0;opacity:1}
+/* the same black + as the main screen, to add a trip from the day you tapped */
+.dplusw{display:flex;justify-content:flex-end;margin-top:10px}
+.dplus{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 16px rgba(42,20,32,.22)}

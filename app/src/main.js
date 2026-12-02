@@ -655,6 +655,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<div class="mline">\ud83e\udd42 '+(m.status==='yes'?'Meeting '+esc(people[k].n)+' in '+esc(m.city):(m.from_user===people[0].id?'Waiting for '+esc(people[k].n)+' to answer':esc(people[k].n)+' asked to meet in '+esc(m.city)))+(m.note?'<i>'+esc(m.note)+'</i>':'')+'</div>'});
       if(!any)h+='<p class="empty">Nobody has shared plans for this day.</p>';
+      if(selD>=T)h+='<div class="dplusw"><button type="button" class="dplus" id="addday" aria-label="Add a trip from this day"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>';
     }else if(sheet==='mineday'){
       var hs=people[0].home;
       h+=head('You on '+day(selD))
@@ -805,7 +806,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(s){openEdit(people[0].stays.indexOf(s));return}
       openAdd(selD);
     };
-    if(sheet==='day'&&$('addday'))$('addday').onclick=function(){openAdd(selD)};
+    if(sheet==='day'&&$('addday'))$('addday').onclick=function(){tap();openAdd(selD)};
     if(sheet==='mineday'){
       $('trip1').onclick=function(){openAdd(selD)};
       $('home1').onclick=function(){sheet='home';renderSheet()};
