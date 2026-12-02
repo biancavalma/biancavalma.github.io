@@ -962,3 +962,13 @@ html:root[data-theme="light"]{color-scheme:light}
 .whos{display:flex;gap:6px;margin:2px 0 10px}
 .whos button{flex:1;height:40px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13px;padding:0 6px}
 .whos button.on{background:var(--ink);color:var(--onink)}
+/* calendar filter: one switch, then small chips */
+.fseg{display:flex;background:var(--t1);border-radius:999px;padding:4px;margin:2px 0 16px}
+.fseg button{flex:1;height:38px;border-radius:999px;background:none;color:var(--ink);font-weight:800;font-size:14px}
+.fseg button.on{background:var(--ink);color:var(--onink)}
+.fsl{font-size:13px;font-weight:800;color:var(--soft);margin:4px 2px 8px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.fchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 7px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13.5px}
+.fchip[data-c]{padding-left:11px}
+.fchip.on{background:var(--ink);color:var(--onink)}
+.fchip .av,.fchip img,.fchip>span:first-child{flex:none}

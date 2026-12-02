@@ -845,10 +845,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
-      h+=head('Show on the calendar')+[['all','\ud83d\udc65','Everyone'],['me','\ud83d\ude4b','Just me']].map(function(o){return '<button type="button" class="fopt'+(o[0]===cur?' on':'')+'" data-fo="'+o[0]+'"><span class="fe">'+o[1]+'</span><span class="tx"><b>'+o[2]+'</b></span>'+(o[0]===cur?'<span class="fck">\u2713</span>':'')+'</button>'}).join('');
+      /* one switch for Everyone or Just me, then friends and cities as small chips */
+      h+=head('Show on the calendar')+'<div class="fseg">'+[['all','Everyone'],['me','Just me']].map(function(o){return '<button type="button" class="'+(o[0]===cur?'on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+      if(people.length>1){h+='<p class="fsl">Friends</p><div class="fchips">';for(var pf=1;pf<people.length;pf++)h+='<button type="button" class="fchip'+(pf===selP?' on':'')+'" data-p="'+pf+'">'+face(pf,20,false)+esc(people[pf].n)+'</button>';h+='</div>'}
       var cl=cities();
-      if(cl.length)h+='<p class="fsub2">A city</p><div class="picks">'+cl.map(function(c){return '<button type="button" class="pickb'+(c===selC?' on':'')+'" data-c="'+esc(c)+'">'+emoFor(0,c)+' '+esc(c)+'</button>'}).join('')+'</div>';
-      if(people.length>1){h+='<p class="fsub2">A friend</p><div class="picks">';for(var pf=1;pf<people.length;pf++)h+='<button type="button" class="pickb'+(pf===selP?' on':'')+'" data-p="'+pf+'">'+face(pf,26,false)+esc(people[pf].n)+'</button>';h+='</div>'}
+      if(cl.length)h+='<p class="fsl">Cities</p><div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'">'+emoFor(0,c)+' '+esc(c)+'</button>'}).join('')+'</div>';
     }else if(sheet==='about'){
       h+=head('About Overlap')
         +'<div class="about"><div class="wel">'+document.querySelector('.brand svg').outerHTML+'</div>'
@@ -1045,7 +1046,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='install')$('ok').onclick=close;
     if(sheet==='filter'){
-      [].forEach.call(document.querySelectorAll('.picks'),function(pk){pk.onclick=function(e){var b=e.target.closest('.pickb');if(!b)return;
+      [].forEach.call(document.querySelectorAll('.fchips'),function(pk){pk.onclick=function(e){var b=e.target.closest('.fchip');if(!b)return;tap();
         onlyMe=false;if(b.getAttribute('data-c')){selC=b.getAttribute('data-c');selP=null;sheet=null;jump()}else{selP=+b.getAttribute('data-p');selC=null;sheet=null}
         selD=null;renderAll()}});
     }
