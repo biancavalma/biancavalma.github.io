@@ -851,3 +851,5 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .meit{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .mechip.hit{background:var(--ovy)}
 .meov{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);font-weight:600;margin-left:12px}.meov b{color:var(--ink);font-weight:800}.meov>*:first-child{flex:none;border-radius:50%}
+.pl span[data-ft]{cursor:pointer}
+.ftbtn{display:flex;flex-direction:column;gap:8px;margin-top:16px}.ftbtn button{margin:0}

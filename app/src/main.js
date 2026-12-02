@@ -120,7 +120,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   var n0=new Date(), T=iso(n0.getFullYear(),n0.getMonth(),n0.getDate());
   var setEdit=false, onlyMe=false, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
-  var UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
+  var selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
 
   function index(){
     UP=[];
@@ -568,7 +568,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       var st=UP.filter(function(s){return s.p===i});
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
       h+='<div class="fline"><button type="button" class="fcard" data-p="'+i+'">'+face(i,46,false)+'<span class="tx"><span><span class="hd" style="display:block">'+esc(p.n)+'</span><i>'+esc(status(i))+'</i></span><span class="pl">';
-      st.forEach(function(s){var w=shared(s);h+='<span'+(w?' class="hit"':'')+'>'+(w?HEART:'')+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
+      st.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+(w?HEART:'')+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
       h+='</span></span></button><button type="button" class="fsw on" data-mute="'+esc(p.id)+'" aria-label="Hide '+esc(p.n)+' from my calendar" aria-pressed="true"><span class="sw"></span></button></div>';
     });
     var off=allF.filter(function(f){return MUTE[f.id]});
@@ -598,6 +598,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var m=e.target.closest('[data-mute]'),u=e.target.closest('[data-unmute]');
     if(m){setMute(m.getAttribute('data-mute'),true);return}
     if(u){setMute(u.getAttribute('data-unmute'),false);return}
+    var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
     var c=e.target.closest('button.fcard');if(!c)return;
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
   });
@@ -668,6 +669,13 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
         +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>'
         +myTripsCal();
+    }else if(sheet==='ftrip'&&selT){
+      var tp=people[selT.p], sh=shared(selT), em=selT.e||emoFor(selT.p,selT.city);
+      h+=head(esc(tp.n))
+        +'<div class="row">'+face(selT.p,46,false)+'<span class="tx"><b>'+em+' '+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+(sh?' \u00b7 '+HEART+'you are there too':'')+'</i></span></div>'
+        +(selT.note?'<p class="note" style="margin:4px 2px 0">'+esc(selT.note)+'</p>':'')
+        +'<div class="ftbtn"><button type="button" class="ghost wa2" id="ftwa">'+WA+'Write on WhatsApp</button>'
+        +(v10?'<button type="button" class="add hd" id="ftmeet">\ud83e\udd42 Let\u2019s meet?</button>':'')+'</div>';
     }else if(sheet==='year'){
       h+=yearView();
     }else if(sheet==='meet'){
@@ -859,6 +867,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       $('delno').onclick=function(){sheet='home';renderSheet()};
       $('delyes').onclick=function(){var b=this;b.disabled=true;b.textContent='Deleting\u2026';
         api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
+    }
+    if(sheet==='ftrip'&&selT){
+      var t0=selT,tp0=people[t0.p],sh0=shared(t0);
+      var msg='Hi '+tp0.n+'! I saw on Overlap you\u2019ll be in '+t0.city+' '+range(t0.a,t0.b)+'.'+(sh0?' I\u2019ll be there too, shall we meet?':' How are you?');
+      $('ftwa').onclick=function(){api.openExternal('https://wa.me/'+(tp0.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg))};
+      if($('ftmeet'))$('ftmeet').onclick=function(){meetF=t0.p;meetC=t0.city;meetA=t0.a<T?T:t0.a;meetB=t0.b;meetD=meetA;sheet='meet';renderSheet()};
     }
     if(sheet==='share'){
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.replace(/:?\s*https?:\/\/\S+\s*$/,'');
