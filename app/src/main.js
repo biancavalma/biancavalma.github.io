@@ -101,6 +101,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     for(j=1;j<low.length;j++)if(same.every(function(o){return o.charAt(j)!==low.charAt(j)}))return c+low.charAt(j);
     return c+(low.charAt(1)||'');
   }
+  var ICOPY='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  var ISHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
   function face(i,size,ring){
     var av=people[i]&&people[i].av;
     if(av)return '<img class="avimg'+(ring?' ring':'')+'" src="'+esc(av)+'" alt="'+esc(i===0?'You':people[i].n)+'" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px">';
@@ -630,14 +632,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +'<p class="hint">Made with love by Bianca.</p><p class="hint"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a></p></div>';
     }else if(sheet==='invite'){
       h+=head('Invite a friend')
-        +'<p class="hint">Send your personal link. When they join, you see each other\u2019s plans. People you invite never see each other unless they are friends too.</p>'
-        +(me.user?'<p class="hint">Or tell them your username <b>@'+esc(me.user)+'</b>: they can search it in Friends.</p>':'')
-        +'<div class="f"><input id="ilink" type="text" readonly aria-label="Your invite link"></div>'
-        +'<button type="button" class="add hd" id="icopy">Copy link</button>'
-        +'<button type="button" class="ghost wa2" id="iwa">'+WA+'Send on WhatsApp</button>'
-        +(api.canShare?'<button type="button" class="ghost" id="ishare">Send with\u2026</button>':'')
-        +'<div class="sep"></div><div class="f"><label for="iem">Or add them by email</label><input id="iem" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="friend@email.com" enterkeyhint="send"></div>'
-        +'<p class="err" id="err"></p><button type="button" class="ghost" id="isend">Send request</button>';
+        +'<div class="icard">'+face(0,64,false)+'<b class="hd">'+esc(me.n||'')+'</b>'+(me.user?'<i>@'+esc(me.user)+'</i>':'')
+        +'<p class="hint">See when you are in the same city. Invited friends never see each other, and you can mute anyone anytime.</p>'
+        +'<div class="iic"><button type="button" id="icopy"><span class="ib ibp">'+ICOPY+'</span><span id="icopyl">Copy link</span></button>'
+        +'<button type="button" id="iwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +(api.canShare?'<button type="button" id="ishare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div>'
+        +'<button type="button" class="iemt" id="iemt">Add by email instead</button></div>'
+        +'<div id="iembox" hidden><div class="sep"></div><div class="f"><label for="iem">Add by email</label><input id="iem" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="friend@email.com" enterkeyhint="send"></div>'
+        +'<p class="err" id="err"></p><button type="button" class="ghost" id="isend">Send request</button></div>';
     }else if(sheet==='friend'){
       var fr=people[selF];
       h+=head(esc(fr?fr.full||fr.n:''))
@@ -739,8 +741,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     }
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode);
-      $('ilink').value=link;
-      $('icopy').onclick=function(){copyText(link,this,'Copy link')};
+      $('icopy').onclick=function(){copyText(link,$('icopyl'),'Copy link')};
+      $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
       if($('ishare'))$('ishare').onclick=function(){api.shareText('Join me on Overlap, so we know when we are in the same city: '+link)};
       if($('iwa'))$('iwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent('Join me on Overlap, so we know when we are in the same city: '+link))};
       $('isend').onclick=function(){

@@ -767,3 +767,12 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 [data-look~="a"] .calcard .stick,.calcard .stick{top:calc(var(--hdr,0px) - 1px)!important}
 
 .hint a{color:#A99AA2;text-decoration:underline;text-underline-offset:2px}
+.icard{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 6px 2px}
+.icard>b{font-size:20px;margin-top:8px}.icard>i{font-style:normal;color:var(--soft);font-size:14px;margin-top:1px}
+.icard .hint{margin:10px 6px 4px;font-size:13px;color:#A99AA2}
+.iic{display:flex;justify-content:center;gap:22px;margin-top:14px}
+.iic button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--soft);min-width:64px}
+.ib{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ib svg{width:24px;height:24px}
+.ibp{background:#FCE8EF;color:#993556}.ibw{background:#DDF5E6;color:#1E6B3D}.ibg{background:#F6F2F3;color:#7A6066}
+.iemt{margin-top:14px;font-size:12.5px;font-weight:600;color:#A99AA2;text-decoration:underline;text-underline-offset:2px}
