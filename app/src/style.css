@@ -898,3 +898,4 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .msgr i svg{width:24px;height:24px}
 .msgr i.mwa{background:#25D366;color:#fff}
 .msgr i.msms{background:#34C759;color:#fff}
+.pedit.rsb{background:var(--ink);color:#fff;border:0;opacity:1}
