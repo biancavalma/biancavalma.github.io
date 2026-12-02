@@ -687,9 +687,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(i===0)return;var h='';
       var st=UP.filter(function(s){return s.p===i});
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
-      h+='<div class="fline"><button type="button" class="fcard" data-p="'+i+'">'+face(i,46,false)+'<span class="tx"><span><span class="hd" style="display:block">'+esc(p.n)+'</span><i>'+esc(status(i))+'</i></span><span class="pl">';
-      st.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+(w?HEART:'')+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
-      h+='</span></span></button><button type="button" class="fsw on" data-mute="'+esc(p.id)+'" aria-label="Hide '+esc(p.n)+' from my calendar" aria-pressed="true"><span class="sw"></span></button></div>'+seeLine(p.id,p.n);
+      /* one slim row per friend: photo, name, where they are, their trips stacked; Best | Work on the right */
+      var best=closeIds.indexOf(p.id)>=0;
+      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,38,false)+'<span class="tx"><b class="fn">'+esc(p.n)+(hidIds.indexOf(p.id)>=0?' <em>hidden from</em>':'')+'</b><i>'+esc(status(i))+'</i>'+(st.length?'<span class="pl">':'');
+      st.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
+      h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<span class="gseg gsm"><button type="button" data-setg="best" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?' class="on"':'')+'>Best</button><button type="button" data-setg="work" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?'':' class="on"')+'>Work</button></span>':'')+'</div>';
       if(closeIds.indexOf(p.id)>=0)hBest+=h;else hWork+=h;
     });
     /* two lists: Best friends see every trip, Work only trips for All */
@@ -885,6 +887,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head(esc(fr?fr.full||fr.n:''))
         +'<div class="row">'+face(selF,46,false)+'<span class="tx"><b>'+esc(fr?fr.n:'')+'</b><i>'+esc(fr?status(selF):'')+'</i></span></div>'
         +(v10?'<button type="button" class="priv'+(closeIds.indexOf(fr.id)>=0?' on':'')+'" id="fclose"><span class="sw"></span><span class="pl"><b>Best friend</b><i>Sees your trips for Best friends</i></span></button>':'')
+        +'<button type="button" class="priv'+(MUTE[fr.id]?'':' on')+'" id="fmute"><span class="sw"></span><span class="pl"><b>On my calendar</b><i>Their plans show on your calendar</i></span></button>'
+        +'<button type="button" class="priv'+(hidIds.indexOf(fr.id)>=0?'':' on')+'" id="fhide"><span class="sw"></span><span class="pl"><b>Sees your plans</b><i>Turn off and they can\u2019t see you</i></span></button>'
         +'<button type="button" class="add hd" id="fsee">See their plans</button>'
         +'<button type="button" class="ghost danger" id="unf">Stop sharing with '+esc(fr?fr.n:'')+'</button>'
         +'<div class="brow"><button type="button" class="linkb" id="fblock">Block</button><button type="button" class="linkb" id="frep">Report</button></div>'
@@ -1012,6 +1016,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.requestByEmail(em).then(function(){$('iem').value='';b.disabled=false;toast('Request sent. They see it when they sign in.')},function(){b.disabled=false;$('err').textContent='Could not send that request.'});
       };
     }
+    if(sheet==='friend'&&$('fmute'))$('fmute').onclick=function(){var id=people[selF].id;tap();close();setMute(id,true);toast('Off your calendar. Turn it back on in Friends, under Switched off')};
+    if(sheet==='friend'&&$('fhide'))$('fhide').onclick=function(){var b=this,id=people[selF].id,n=people[selF].n.split(' ')[0],on=hidIds.indexOf(id)<0;tap();b.classList.toggle('on',!on);
+      if(on)hidIds.push(id);else hidIds=hidIds.filter(function(x){return x!==id});renderFriends();
+      api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){b.classList.toggle('on',on);if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save')})};
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Best friends':'Moved to Work')},function(){b.classList.toggle('on',!on);toast('Could not save. Run the database update (sql.html).')})};
