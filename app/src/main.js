@@ -686,6 +686,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     people.forEach(function(p,i){
       if(i===0)return;var h='';
       var st=UP.filter(function(s){return s.p===i});
+      /* the same city twice (Vienna 28 to 30 Jan and 28 to 31 Jan): show only the longer one */
+      st=st.filter(function(s){return !st.some(function(o){return o!==s&&fold(o.city)===fold(s.city)&&o.a<=s.a&&o.b>=s.b&&(o.a<s.a||o.b>s.b||st.indexOf(o)<st.indexOf(s))})});
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
       /* one slim row per friend: photo, name, where they are, their trips stacked; Best | Work on the right */
       var best=closeIds.indexOf(p.id)>=0;
