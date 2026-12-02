@@ -135,21 +135,23 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function shows(p,d){
     if(selP!==null&&selP!==p)return false;
     if(selC)return where(p,d)===selC;
-    return !!tripAt(p,d)||(selP!==null&&p>0&&!!where(p,d)&&where(p,d)===where(0,d));
+    return !!tripAt(p,d)||(selP!==null&&p>0&&!!area(where(0,d),where(p,d)));
   }
   /* a day counts as an overlap when you and a friend are in the same city, also when you both live there */
-  function hit(d){
-    var L=where(0,d);if(onlyMe||!L||(selC&&L!==selC))return false;
+  function hitKind(d){
+    var L=where(0,d);if(onlyMe||!L||(selC&&L!==selC))return false;var c=false;
     for(var f=1;f<people.length;f++){
       if(selP&&selP!==f)continue;
-      if(where(f,d)===L&&(tripAt(0,d)||tripAt(f,d)||selP===f))return true;
+      var tr=tripAt(0,d)||tripAt(f,d), r=meets(L,where(f,d),tr||selP===f);
+      if(r&&(tr||selP===f)){if(r.k!=='country')return 'h';c='c'}
     }
-    return false;
+    return c;
   }
+  function hit(d){return hitKind(d)==='h'}
   function shared(s){
     if(s.p===0)return false;
     var d=s.a<T?T:s.a,k=0;
-    while(d<=s.b&&k++<200){if(where(0,d)===s.city)return true;d=next(d)}
+    while(d<=s.b&&k++<200){if(area(where(0,d),s.city))return true;d=next(d)}
     return false;
   }
   function match(s){return (!selC||s.city===selC)&&(selP===null||s.p===selP)}
@@ -294,13 +296,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   /* the overlap feed: every run of days in the next 6 months where a friend and you are in the same city and one of you travels */
   var WA='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>';
   function overlaps(all){
-    var runs=[], open={}, d=T, end=iso(n0.getFullYear(),n0.getMonth()+6,n0.getDate());
+    var runs=[], open={}, d=T, e6=new Date(n0.getFullYear(),n0.getMonth()+6,n0.getDate(),12), end=iso(e6.getFullYear(),e6.getMonth(),e6.getDate());
     while(d<=end){
       var L=where(0,d);
       for(var f=1;f<people.length;f++){
-        var W=where(f,d), trav=tripAt(0,d)||tripAt(f,d), k=f+'|'+L+'|'+W, dk=0;
-        var ok=L&&W&&(W===L||(trav&&(dk=km(L,W))<=NEAR));
-        if(ok){ if(open[k]&&open[k].b===prev(d))open[k].b=d; else {open[k]={p:f,city:L,fc:W,km:W===L?0:dk,a:d,b:d,home:!tripAt(0,d),both:!trav};runs.push(open[k])} }
+        var W=where(f,d), trav=tripAt(0,d)||tripAt(f,d), k=f+'|'+L+'|'+W, ar=L&&W?meets(L,W,trav):null;
+        if(ar){ if(open[k]&&open[k].b===prev(d))open[k].b=d; else {open[k]={p:f,city:L,fc:W,km:ar.km||0,ctry:ar.k==='country'?ar.cc:null,a:d,b:d,home:!tripAt(0,d),both:!trav};runs.push(open[k])} }
       }
       d=next(d);
     }
@@ -386,10 +387,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   var SAY_ALIAS={firenze:'Florence',florenz:'Florence',venezia:'Venice',venedig:'Venice',roma:'Rome',rom:'Rome',milano:'Milan',mailand:'Milan',napoli:'Naples',neapel:'Naples',torino:'Turin',genova:'Genoa',zurigo:'Zurich','zürich':'Zurich',ginevra:'Geneva',genf:'Geneva',wien:'Vienna',londra:'London',parigi:'Paris',berlino:'Berlin',lisbona:'Lisbon',lissabon:'Lisbon',barcellona:'Barcelona',atene:'Athens',praga:'Prague',prag:'Prague','münchen':'Munich',monaco:'Munich','monaco di baviera':'Munich',mosca:'Moscow',bruxelles:'Brussels','nuova york':'New York','new york city':'New York',nyc:'New York',ny:'New York','köln':'Cologne',colonia:'Cologne',copenaghen:'Copenhagen',stoccolma:'Stockholm',varsavia:'Warsaw',edimburgo:'Edinburgh',siviglia:'Seville',basilea:'Basel'};
   /* a city you already used keeps your spelling; common Italian and German names become the English ones friends use */
-  function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];return c}
+  function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var cc=ctryOf(c);if(cc&&CTRYN[cc])return CTRYN[cc];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];return c}
   function waHref(r){return 'https://wa.me/'+(people[r.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r))}
   function waText(r){
     var who=people[r.p].n;
+    if(r.ctry)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+(r.city===r.fc?(CTRYN[r.ctry]||r.city):r.city)+' too. Shall we meet?';
     if(r.km)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+r.city+', only about '+r.km+' km away. Shall we meet?';
     if(r.both)return 'Hi '+who+'! We\u2019re both in '+r.city+' '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
     return r.home?'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.city+' '+range(r.a,r.b)+'. I\u2019m home then, let\u2019s meet?'
@@ -403,7 +405,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h='<p class="ovh">Coming up</p>';
       rs.forEach(function(r){
         var em=emoFor(r.p,r.fc);
-        h+='<div class="ovc'+(r.km?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+em+' '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
+        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+em+' '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
       });
     }
@@ -445,12 +447,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* with no filter on, a friend only appears on days you are in the same city and one of you travelled */
       var L0=where(0,d);
       if(d>=T&&!onlyMe)for(p=1;p<people.length;p++){
-        if(selP===null&&!selC){if(L0&&where(p,d)===L0&&(tripAt(0,d)||tripAt(p,d)))who.push(p)}
+        if(selP===null&&!selC){if(L0&&(tripAt(0,d)||tripAt(p,d))&&meets(L0,where(p,d),true))who.push(p)}
         else if(shows(p,d))who.push(p);
       }
-      var st=d>=T&&shows(0,d)?stayAt(0,d):null, isH=d>=T&&hit(d);
-      var key=isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
-      D.push({d:d,who:who,st:st,isH:isH,key:key,soft:isH&&who.length>0&&who.every(function(x){return oftenSet[x]})});
+      var hk=d>=T&&hitKind(d), st=d>=T&&shows(0,d)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
+      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
+      D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,soft:isH&&who.length>0&&who.every(function(x){return oftenSet[x]})});
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
@@ -468,7 +470,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     for(i=1;i<=n;i++){
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
       var bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
-      var band=k?(x.isH?' hit'+(x.soft?' soft':''):' mine')+(bp?' hp':'')+(bn?' hn':''):'';
+      var band=k?(x.isH?' hit'+(x.soft?' soft':''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls='cell c'+col+(col>4?' we'+(col===5?' sat':''):'')+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs?' sel':'');
       if(k&&!bp&&lab[i-1])cls+=' haslab';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
@@ -711,7 +713,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           return;
         }
         var ov=i>0?overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0]:null;if(ov)dayOv[i]=ov;
-        var tag=ov?(ov.km?' \u00b7 \ud83d\udccd '+ov.km+' km from you':' \u00b7 '+HEART+'with you'):'';
+        var tag=ov?(ov.ctry?' \u00b7 also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?' \u00b7 \ud83d\udccd '+ov.km+' km from you':' \u00b7 '+HEART+'with you'):'';
         h+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+(away?ec(i,c,stayAt(i,selD)):esc(c)+', home')+tag+'</i></span>'
           +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?">\ud83e\udd42</button>':'')
           +(ov?'<button type="button" class="wa dwa" data-dm="'+i+'" aria-label="Message '+esc(x.n)+'">'+CHAT+'</button>':'')+'</div>';
@@ -1129,7 +1131,30 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
      Cities come from a free world list (Photon, OpenStreetMap), always in English, so
      "Zurigo", "Zürich" and "zurich" all become "Zurich". Each city's position is kept on
      this phone so nearby cities (under NEAR km) also count as an overlap. */
-  var NEAR=60, GEO={};
+  var NEAR=30, GEO={};
+  /* whole countries, by name in English, Italian, German, French and Spanish: "Costa Rica", "Svizzera", "Schweiz" -> CH */
+  var CTRY={}, CTRYN={};
+  (function(){try{var dn=['en','it','de','fr','es'].map(function(l){return new Intl.DisplayNames([l],{type:'region'})}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',bad={EU:1,EZ:1,UN:1,QO:1,XA:1,XB:1,ZZ:1,AC:1,CP:1,DG:1,EA:1,IC:1,TA:1,AQ:1};
+    for(var i=0;i<26;i++)for(var j=0;j<26;j++){var c=A[i]+A[j];if(bad[c])continue;var en=dn[0].of(c);if(!en||en===c||/unknown/i.test(en))continue;CTRYN[c]=en;dn.forEach(function(d){var nm=d.of(c);if(nm&&nm!==c)CTRY[fold(nm)]=c})}
+  }catch(e){}
+  [['usa','US'],['us','US'],['america','US'],['stati uniti','US'],['united states','US'],['uk','GB'],['england','GB'],['inghilterra','GB'],['scotland','GB'],['scozia','GB'],['holland','NL'],['olanda','NL']].forEach(function(x){CTRY[x[0]]=x[1]});
+  ['monaco','singapore','san marino','vatican city','luxembourg','lussemburgo','djibouti','kuwait','panama','mexico','guatemala','georgia'].forEach(function(k){delete CTRY[k]});
+  })();
+  function ctryOf(c){return c?CTRY[fold(c)]||null:null}
+  /* the country a city is in, from the world list (kept on this phone once found) */
+  function ccOf(c){var x=ctryOf(c);if(x)return x;var g=GEO[c];if(g&&g[2])return g[2];
+    if(!ccOf.busy[c]){ccOf.busy[c]=1;photon(c,1).then(function(r){if(!r[0])return;var g2=GEO[r[0].c];if(!g2||!g2[2])return;if(!GEO[c])GEO[c]=g2.slice();else GEO[c][2]=g2[2];saveGeo();renderAll()})}
+    return null}
+  ccOf.busy={};
+  /* two places: the same city however it is written, a city nearby (NEAR km), or one of them a whole country the other is in */
+  function area(L,W){
+    if(!L||!W)return null;if(L===W||fold(L)===fold(W))return {k:'same',km:0};
+    var cl=ctryOf(L),cw=ctryOf(W);
+    if(cl||cw){var a=cl||ccOf(L),b=cw||ccOf(W);return a&&b&&a===b?{k:'country',cc:a,km:0}:null}
+    var d=km(L,W);return d<=NEAR?{k:d?'near':'same',km:d}:null;
+  }
+  /* nearby or country overlaps count when one of you travels; the same city always counts */
+  function meets(L,W,trav){var r=area(L,W);return r&&(r.k==='same'||trav)?r:null}
   try{GEO=JSON.parse(localStorage.getItem('ovgeo')||'{}')||{}}catch(e){GEO={}}
   function saveGeo(){try{localStorage.setItem('ovgeo',JSON.stringify(GEO))}catch(e){}}
   function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -1142,7 +1167,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           var p=f.properties||{}, nm=p.name;
           if(!nm||SKIP[p.osm_value]||seen[fold(nm)])return;seen[fold(nm)]=1;
           var c=f.geometry&&f.geometry.coordinates;
-          if(c&&!GEO[nm]){GEO[nm]=[c[1],c[0]];saveGeo()}
+          if(c){var e0=GEO[nm];if(!e0){GEO[nm]=[c[1],c[0],p.countrycode||''];saveGeo()}else if(!e0[2]&&p.countrycode){e0[2]=p.countrycode;saveGeo()}}
           out.push({c:nm,w:p.state&&p.state!==nm?p.state:(p.country||'')});
         });
         return out;
@@ -1153,7 +1178,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* text typed -> one canonical city name, or '' when nothing real matches */
   function nice(t){return String(t).trim().replace(/\s+/g,' ').split(' ').map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
   function resolveCity(t){
-    var f=fold(t);if(!f)return Promise.resolve('');
+    var f=fold(t);if(!f)return Promise.resolve('');if(CTRY[f]&&CTRYN[CTRY[f]])return Promise.resolve(CTRYN[CTRY[f]]);
     var mine=cities().concat(COMMON,KNOWN,Object.keys(GEO)), hit=mine.filter(function(k){return fold(k)===f})[0];
     if(hit)return Promise.resolve(hit);
     var close=mine.filter(function(k){return f.length>3&&lev(fold(k),f)<=Math.min(2,Math.floor(f.length/4))})[0];
@@ -1181,7 +1206,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   geo.busy={};
   function km(a,b){
-    if(a===b)return 0;var p=geo(a),q=geo(b);if(!p||!q)return 1e9;
+    if(a===b)return 0;if(ctryOf(a)||ctryOf(b))return 1e9;var p=geo(a),q=geo(b);if(!p||!q)return 1e9;
     var r=Math.PI/180,x=Math.sin((q[0]-p[0])*r/2),y=Math.sin((q[1]-p[1])*r/2);
     return Math.round(12742*Math.asin(Math.sqrt(x*x+Math.cos(p[0]*r)*Math.cos(q[0]*r)*y*y)));
   }

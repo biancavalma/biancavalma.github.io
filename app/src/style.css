@@ -941,3 +941,5 @@ html:root[data-theme="light"]{color-scheme:light}
 .sayi input{padding-right:50px!important}
 .saymic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 .sayw{margin-bottom:14px}
+.cell.mine.chit{background:color-mix(in srgb,var(--ovy,#FFE680) 38%,var(--card))!important;color:var(--ink)}
+.cell.mine.chit .blab{color:#8A6A00}
