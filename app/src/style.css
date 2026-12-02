@@ -885,3 +885,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .ftn{margin-top:6px;font-style:italic;color:var(--soft);font-size:13.5px}
 .ibx{background:#FCEBEB;color:#A32D2D;font-size:26px;font-weight:700}
 .ib .ibw svg,.ibw svg{fill:currentColor}
+/* the photo itself is the button: no pink pill behind it */
+.avpick.avbig{height:auto;padding:0;background:none;border-radius:50%}
+.pcard + .palsl{display:block;margin-top:4px}
