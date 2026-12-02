@@ -128,8 +128,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     UP.sort(byStart);
     if(selP!==null&&!people[selP])selP=null;
   }
-  function tripAt(p,d){var st=people[p].stays;for(var i=0;i<st.length;i++)if(st[i].a<=d&&st[i].b>=d)return st[i].city;return null}
-  function stayAt(p,d){var st=people[p].stays;for(var i=0;i<st.length;i++)if(st[i].a<=d&&st[i].b>=d)return st[i];return null}
+  /* when trips overlap (a weekend in Florence inside a month in New York), the shorter one wins that day */
+  function stayAt(p,d){var st=people[p].stays,best=null;for(var i=0;i<st.length;i++){var x=st[i];if(x.a<=d&&x.b>=d&&(!best||(x.b>x.a?Date.parse(x.b)-Date.parse(x.a):0)<(Date.parse(best.b)-Date.parse(best.a))))best=x}return best}
+  function tripAt(p,d){var s=stayAt(p,d);return s?s.city:null}
   function where(p,d){return tripAt(p,d)||people[p].home||null}
   function shows(p,d){
     if(selP!==null&&selP!==p)return false;
