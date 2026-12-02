@@ -137,12 +137,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(selC)return where(p,d)===selC;
     return !!tripAt(p,d)||(selP!==null&&p>0&&!!where(p,d)&&where(p,d)===where(0,d));
   }
-  /* a day counts as an overlap when you and a friend are in the same city and at least one of you travelled */
+  /* a day counts as an overlap when you and a friend are in the same city, also when you both live there */
   function hit(d){
     var L=where(0,d);if(onlyMe||!L||(selC&&L!==selC))return false;
     for(var f=1;f<people.length;f++){
       if(selP&&selP!==f)continue;
-      if(where(f,d)===L&&(tripAt(0,d)||tripAt(f,d)))return true;
+      if(where(f,d)===L)return true;
     }
     return false;
   }
@@ -265,8 +265,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       var L=where(0,d);
       for(var f=1;f<people.length;f++){
         var W=where(f,d), trav=tripAt(0,d)||tripAt(f,d), k=f+'|'+L+'|'+W, dk=0;
-        var ok=L&&W&&trav&&(W===L||(dk=km(L,W))<=NEAR);
-        if(ok){ if(open[k]&&open[k].b===prev(d))open[k].b=d; else {open[k]={p:f,city:L,fc:W,km:W===L?0:dk,a:d,b:d,home:!tripAt(0,d)};runs.push(open[k])} }
+        var ok=L&&W&&(W===L||(trav&&(dk=km(L,W))<=NEAR));
+        if(ok){ if(open[k]&&open[k].b===prev(d))open[k].b=d; else {open[k]={p:f,city:L,fc:W,km:W===L?0:dk,a:d,b:d,home:!tripAt(0,d),both:!trav};runs.push(open[k])} }
       }
       d=next(d);
     }
@@ -283,6 +283,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function waText(r){
     var who=people[r.p].n;
     if(r.km)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+r.city+', only about '+r.km+' km away. Shall we meet?';
+    if(r.both)return 'Hi '+who+'! We\u2019re both in '+r.city+' '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
     return r.home?'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.city+' '+range(r.a,r.b)+'. I\u2019m home then, let\u2019s meet?'
       :'Hi '+who+'! I\u2019ll be in '+r.city+' too, '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
   }
@@ -1221,7 +1222,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +st.map(function(x){return '<button type="button" class="onbs'+(x[0]?' ok':'')+'" id="'+x[2]+'"'+(x[0]?' disabled':'')+'><span class="ck">'+(x[0]?'\u2713':'')+'</span>'+x[1]+(x[0]?'':'<span class="go">\u203a</span>')+'</button>'}).join('');
     }
     var tip=$('ctip');
-    if(tip){tip.hidden=!!lsGet('ov-tip')||people.length<2;}
+    if(tip){tip.hidden=true;}
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest('#onbx,#onbhome,#onbtrip,#onbinv,#onbpic,#ctipok');if(!b)return;
