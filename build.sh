@@ -5,6 +5,6 @@ cd "$(dirname "$0")/app"
 npm ci
 npx vite build
 cd ..
-rm -rf assets
+mkdir -p assets  # old files stay, so a page cached a moment earlier still finds its styles
 cp -r app/dist/. .
 rm -rf app/dist
