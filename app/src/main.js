@@ -802,6 +802,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         try{navigator.clipboard.writeText(tx).then(done,old)}catch(e){old()}
       };
       if($('nshare'))$('nshare').onclick=function(){api.shareText(tx)};
+      if($('calt'))$('calt').onclick=function(){var l=$('calls'),o=l.hidden;l.hidden=!o;this.setAttribute('aria-expanded',String(o));this.classList.toggle('open',o);if(o)l.scrollIntoView({behavior:'smooth',block:'nearest'})};
       $('nwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent(tx))};
     }
     if(sheet==='hello'){
@@ -837,11 +838,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function myTripsCal(){
     var st=people[0].stays.filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:1});
     if(!st.length)return '';
-    var b64=btoa(unescape(encodeURIComponent(icsOf(st)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    var h='<div class="sep"></div><div class="tlb" style="margin-top:4px">Add to your calendar</div><div class="gcl2">'
-      +'<a data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'"><span>\ud83c\udf4e Apple Calendar <i>all trips</i></span><b>Add</b></a>';
-    st.forEach(function(x){var a=x.a.replace(/-/g,''),b=next(x.b).replace(/-/g,'');
-      h+='<a data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((x.e||emoFor(0,x.city))+' '+x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'"><span>'+(x.e||emoFor(0,x.city))+' '+esc(x.city)+' <i>'+range(x.a,x.b)+'</i></span><b>Google</b></a>'});
+    var h='<div class="sep"></div><button type="button" class="calt" id="calt" aria-expanded="false"><span>📅 Add to calendar</span><i>›</i></button><div class="gcl2" id="calls" hidden>';
+    st.forEach(function(x){var a=x.a.replace(/-/g,''),b=next(x.b).replace(/-/g,''),em=x.e||emoFor(0,x.city);
+      var b64=btoa(unescape(encodeURIComponent(icsOf([x])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      h+='<div class="crow"><span>'+em+' '+esc(x.city)+' <i>'+range(x.a,x.b)+'</i></span><span class="cbt">'
+        +'<a class="ca" data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'">Apple</a>'
+        +'<a class="cg" data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(em+' '+x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'">Google</a></span></div>'});
     return h+'</div>';
   }
   function calLinks(st){
