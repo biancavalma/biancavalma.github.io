@@ -190,12 +190,11 @@ input,textarea{font-size:var(--inp)}
 .whenrow .when{margin:0}
 .chg{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
 
-/* palettes: each person picks one in settings (data-pal on <html>); carta is the default: white, a faint pink glow, lilac trips */
-:root,:root[data-pal="carta"],:root[data-pal="bianco"]{--bg:#FFFFFF;--ink:#141414;--soft:#6E6A6C;--pill:#FFF1F5;--pink:#FF9EC4;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#141414;--brand:#FFC2D9;--brand2:#FFD23F;--brand3:#FFE14D;--face:#141414}
+/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default */
 :root[data-pal="lino"]{--bg:#EFEAE2;--ink:#111B21;--soft:#667781;--pill:#F0F2F5;--pink:#8696A0;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#111B21;--brand:#D1D7DB;--brand2:#FFD23F;--brand3:#FFE14D;--face:#111B21}
 :root[data-pal="neutro"]{--bg:#FAFAFA;--ink:#0B0B0B;--soft:#737373;--pill:#F0F0F0;--pink:#A3A3A3;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#0B0B0B;--brand:#D4D4D4;--brand2:#FFD23F;--brand3:#FFE14D;--face:#0B0B0B}
 :root[data-pal="azzurro"]{--bg:#F2F6FB;--ink:#16243A;--soft:#5D6E88;--pill:#DCE9F8;--pink:#8DB6E6;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#16243A;--brand:#8DB6E6;--brand2:#FFD23F;--brand3:#FFE14D;--face:#16243A}
-:root[data-pal="lampone"]{--bg:#FFF6F9;--ink:#2A1420;--soft:#7E6272;--pill:#FDE3EC;--pink:#FF8FB8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#FF8FB8;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
+:root,:root[data-pal="lampone"]{--bg:#FFF6F9;--ink:#2A1420;--soft:#7E6272;--pill:#FDE3EC;--pink:#FF8FB8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#FF8FB8;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
 :root[data-pal="matcha"]{--bg:#F4F7EE;--ink:#1F2A14;--soft:#66705A;--pill:#E3EBD3;--pink:#A8D672;--butter:#FFD9E0;--mint:#FF9FB2;--mintink:#7A1F35;--on:#1F2A14;--brand:#A8D672;--brand2:#7FB548;--brand3:#FF9FB2;--face:#1F2A14}
 :root[data-pal="sabbia"]{--bg:#F6F1E8;--ink:#22241E;--soft:#6F6A5E;--pill:#EAE1D1;--pink:#F2C14E;--butter:#CFE8D5;--mint:#3E8E63;--mintink:#0F3B24;--on:#22241E;--brand:#F2C14E;--brand2:#3E8E63;--brand3:#3E8E63;--face:#22241E}
 :root[data-pal="corallo"]{--bg:#FFF5F0;--ink:#2B1A1F;--soft:#7A6066;--pill:#FFE6DC;--pink:#FF8A65;--butter:#C9F2EC;--mint:#4FD1C5;--mintink:#0D4D47;--on:#2B1A1F;--brand:#FF8A65;--brand2:#E8603C;--brand3:#4FD1C5;--face:#2B1A1F}
@@ -910,9 +909,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 
 .cell.c0{background-position-x:0%}.cell.c1{background-position-x:16.66%}.cell.c2{background-position-x:33.33%}.cell.c3{background-position-x:50%}.cell.c4{background-position-x:66.66%}.cell.c5{background-position-x:83.33%}.cell.c6{background-position-x:100%}
 
-/* Carta, Lino and Neutro set their own soft shades and trip colour */
-html:not([data-pal]),html[data-pal="carta"],html[data-pal="bianco"]{--t1:#F7F4F5;--t0:#FFFAFC;--t2:#DDD5D9;--t3:#4A3F8C;--tink:#141414;--trip:#EEEAFB;--tripink:#4A3F8C}
-html:not([data-pal]) body,html[data-pal="carta"] body,html[data-pal="bianco"] body{background:linear-gradient(180deg,#FFF3F7 0,#FFFFFF 380px) fixed}
+/* Lino and Neutro set their own soft shades and trip colour */
 html[data-pal="lino"]{--t1:#F0F2F5;--t0:#F7F5F1;--t2:#C9D1D6;--t3:#54656F;--tink:#111B21;--trip:#E7EEF2;--tripink:#54656F}
 html[data-pal="lino"] body{background:var(--bg)}
 html[data-pal="neutro"]{--t1:#EFEFEF;--t0:#F8F8F8;--t2:#D4D4D4;--t3:#404040;--tink:#0B0B0B;--trip:#EDEDED;--tripink:#404040}
@@ -922,7 +919,6 @@ html[data-pal="neutro"] body{background:var(--bg)}
 /* night: follows the phone's dark mode, whatever the palette; overlaps stay yellow */
 @media (prefers-color-scheme: dark){
   html:root[data-pal],html:root:not([data-pal]){--bg:#121214;--card:#1C1C1F;--ink:#F2F2F2;--soft:#9A9AA0;--pill:#2A2A2E;--on:#F2F2F2;--face:#F2F2F2;--onink:#121214;--t0:#18181B;--t1:#2A2A2E;--t2:#4A4A50;--t3:color-mix(in srgb,var(--pink) 70%,#fff);--tink:#F2F2F2;--trip:color-mix(in srgb,var(--pink) 30%,#1C1C1F);--tripink:color-mix(in srgb,var(--pink) 55%,#fff);--ring:#1C1C1F;--shadow:0 6px 18px rgba(0,0,0,.35);--ovy:#FFD84D}
-  html:root:not([data-pal]),html:root[data-pal="carta"],html:root[data-pal="bianco"]{--trip:#33305A;--tripink:#C9C3FF;--t3:#C9C3FF}
   html[data-pal] body,html:not([data-pal]) body,[data-look~="a"] body{background:var(--bg)!important}
   .cell.hit,.cell.hit .n,.cell.hit .blab{color:#3D3000!important}
   input,textarea,select{background:var(--t1);color:var(--ink)}
