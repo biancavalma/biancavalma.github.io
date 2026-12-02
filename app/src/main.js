@@ -28,10 +28,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function day(s){var x=parts(s);return x.d+' '+M3[x.m]}
   function range(a,b){
     var x=parts(a),y=parts(b);
-    if(a===b)return day(a);
+    /* a year shows only when it is not the coming one, so a trip put in the wrong year stands out */
+    var yr=b>addDays(T,300)?' '+y.y:'';
+    if(a===b)return day(a)+yr;
     var TO=' to ';
-    if(x.m===y.m&&x.y===y.y)return x.d+TO+y.d+' '+M3[x.m];
-    return day(a)+' to '+day(b);
+    if(x.m===y.m&&x.y===y.y)return x.d+TO+y.d+' '+M3[x.m]+yr;
+    return day(a)+(x.y!==y.y&&yr?' '+x.y:'')+' to '+day(b)+yr;
   }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function byStart(x,y){return x.a<y.a?-1:x.a>y.a?1:x.p-y.p}
@@ -671,10 +673,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(e.target.closest('[data-open]')){sheet='list';selD=null;renderSheet()}
   });
 
-  function status(p){
+  function status(p,short){
     var now=tripAt(p,T), st=UP.filter(function(s){return s.p===p&&s.a>T});
     if(now){var cur=UP.filter(function(s){return s.p===p&&s.a<=T})[0];return 'In '+now+(cur?' until '+day(cur.b):'')}
-    if(people[p].home)return 'At home in '+people[p].home+(st.length?', next '+st[0].city+' from '+day(st[0].a):'');
+    if(people[p].home)return 'At home in '+people[p].home+(st.length&&!short?', next '+st[0].city+' from '+day(st[0].a):'');
     return st.length?'Next in '+st[0].city+', from '+day(st[0].a):'No plans shared';
   }
   /* under each friend: whether they can see your plans, and a tap to change it */
@@ -691,9 +693,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
       /* one slim row per friend: photo, name, where they are, their trips stacked; Best | Work on the right */
       var best=closeIds.indexOf(p.id)>=0;
-      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,38,false)+'<span class="tx"><b class="fn">'+esc(p.n)+(hidIds.indexOf(p.id)>=0?' <em>hidden from</em>':'')+'</b><i>'+esc(status(i))+'</i>'+(st.length?'<span class="pl">':'');
+      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,38,false)+'<span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
       st.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
-      h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<span class="gseg gsm"><button type="button" data-setg="best" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?' class="on"':'')+'>Best</button><button type="button" data-setg="work" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?'':' class="on"')+'>Work</button></span>':'')+'</div>';
+      h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<span class="gseg gsm"><button type="button" data-setg="best" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?' class="on"':'')+'>Best</button><button type="button" data-setg="work" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?'':' class="on"')+'>Work</button></span>':'')+'<button type="button" class="hidel'+(hidIds.indexOf(p.id)>=0?' on':'')+'" data-hide="'+esc(p.id)+'" data-n="'+esc(p.n)+'">'+(hidIds.indexOf(p.id)>=0?'Hidden \u00b7 Show':'Hide')+'</button></div>';
       if(closeIds.indexOf(p.id)>=0)hBest+=h;else hWork+=h;
     });
     /* two lists: Best friends see every trip, Work only trips for All */

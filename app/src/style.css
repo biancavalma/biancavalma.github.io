@@ -1008,3 +1008,8 @@ html:root[data-theme="light"]{color-scheme:light}
 .frl .fcard .tx{gap:2px}
 .frl .pl{margin-top:6px}
 #sheet #fclose,#sheet #fmute,#sheet #fhide{width:100%;padding:9px 4px;gap:12px}
+/* right side of a friend row: Best | Work, and a small Hide under it */
+.frl{position:relative}
+.frl .gsm{margin-bottom:22px}
+.hidel{position:absolute;right:4px;top:44px;background:none;padding:2px 4px;font-size:11.5px;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:2px}
+.hidel.on{color:var(--t3)}
