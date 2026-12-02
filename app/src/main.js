@@ -802,7 +802,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         try{navigator.clipboard.writeText(tx).then(done,old)}catch(e){old()}
       };
       if($('nshare'))$('nshare').onclick=function(){api.shareText(tx)};
-      if($('calt'))$('calt').onclick=function(){var l=$('calls'),o=l.hidden;l.hidden=!o;this.setAttribute('aria-expanded',String(o));this.classList.toggle('open',o);if(o)l.scrollIntoView({behavior:'smooth',block:'nearest'})};
+      if($('calt'))$('calt').onclick=function(){var l=$('calls'),o=l.hidden;l.hidden=!o;this.setAttribute('aria-expanded',String(o));this.classList.toggle('open',o);var c=document.querySelector('.shc'),sp=this.previousElementSibling;if(c)c.hidden=o;if(sp&&sp.classList.contains('sep'))sp.hidden=o;var sh=$('sheet');if(sh&&sh.scrollTo)sh.scrollTo(0,0)};
       $('nwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent(tx))};
     }
     if(sheet==='hello'){
