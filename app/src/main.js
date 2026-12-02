@@ -331,7 +331,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function sayMon(w){w=w.replace('.','');if(w==='märz'||w==='maerz')return 2;return SAY_M[w.slice(0,3)]}
   function sayNum(w){if(w==null)return null;if(/^\d+$/.test(w))return +w;return SAY_N[w]!=null?SAY_N[w]:null}
   function sayParse(text,today){
-    var t=' '+String(text||'').toLowerCase().replace(/[,;!?]/g,' ').replace(/(\d+)(st|nd|rd|th|°|º|\.)(?=\s|$)/g,'$1').replace(/(\d+)\.(?=\s)/g,'$1').replace(/\s+/g,' ')+' ';
+    var t=' '+String(text||'').toLowerCase().replace(/[;!?]/g,' ').replace(/,/g,' , ').replace(/(\d+)(st|nd|rd|th|°|º|\.)(?=\s|$)/g,'$1').replace(/(\d+)\.(?=\s)/g,'$1').replace(/\s+/g,' ')+' ';
     var N='(\\d{1,2}|'+SAY_W+')', M=SAY_MRX, m, d1, m1, d2, m2, used=[], dur=null;
     var T0=new Date(today+'T12:00:00');
     function mark(x){used.push(x)}
@@ -368,14 +368,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     // city: what is left, without the filler words
     var c=t;used.forEach(function(u){c=c.replace(u,' ')});
     var FILL={'sarò':1,'saro':1,'sono':1,'vado':1,'andrò':1,'andro':1,io:1,"i'll":1,i:1,will:1,"i'm":1,am:1,be:1,ich:1,bin:1,werde:1,sein:1,in:1,a:1,ad:1,at:1,to:1,nach:1,e:1,and:1,poi:1,then:1,da:1,from:1,dal:1,al:1,il:1,the:1,ok:1,okay:1,allora:1,so:1,um:1,ehm:1,tra:1,fra:1,per:1,for:1,ci:1,of:1,di:1,on:1,am:1,vom:1,bis:1,between:1,'-':1,'–':1};
-    var w=c.replace(/[.]/g,' ').split(/\s+/).filter(Boolean);
+    /* the reason for the trip goes in the note: "per un matrimonio", "for work", or anything after a comma */
+    var note='', w=c.replace(/[.]/g,' ').split(/\s+/).filter(Boolean), cut=-1, PUR=/^(matrimonio|wedding|hochzeit|lavoro|work|arbeit|business|vacanza|vacanze|holiday|holidays|urlaub|conferenza|conference|konferenz|compleanno|birthday|geburtstag|festa|party|visita|visit|concerto|concert|meeting|riunione|fiera|fair|laurea|graduation|battesimo|christening|ski|sci|yoga|retreat|corso|course)$/, ART=/^(per|for|für|zum|zur|un|una|uno|a|an|ein|eine|il|la|lo|the|ferma|di|del|della)$/;
+    for(var i2=0;i2<w.length;i2++){if(PUR.test(w[i2])){cut=i2;while(cut>0&&ART.test(w[cut-1]))cut--;break}}
+    if(cut<0){var ci=w.indexOf(',');if(ci>0)cut=ci;else{for(i2=1;i2<w.length;i2++)if(/^(per|for|für)$/.test(w[i2])){cut=i2;break}}}
+    if(cut>0){var nw=w.slice(cut).filter(function(x){return x!==','});while(nw.length&&ART.test(nw[0]))nw.shift();note=nw.join(' ');w=w.slice(0,cut)}
+    w=w.filter(function(x){return x!==','});
     while(w.length&&FILL[w[0]])w.shift();
     while(w.length&&FILL[w[w.length-1]])w.pop();
     c=w.join(' ');
+    if(note){var oi=String(text).toLowerCase().lastIndexOf(note);if(oi>=0)note=String(text).slice(oi,oi+note.length)}
+    note=note?note.charAt(0).toUpperCase()+note.slice(1):'';
     if(!c)return null;
     var city=c.split(' ').map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ');
     function f(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
-    return {city:city,a:f(A),b:f(B),ask:ask};
+    return {city:city,a:f(A),b:f(B),ask:ask,note:note};
   }
   var SAY_ALIAS={firenze:'Florence',florenz:'Florence',venezia:'Venice',venedig:'Venice',roma:'Rome',rom:'Rome',milano:'Milan',mailand:'Milan',napoli:'Naples',neapel:'Naples',torino:'Turin',genova:'Genoa',zurigo:'Zurich','zürich':'Zurich',ginevra:'Geneva',genf:'Geneva',wien:'Vienna',londra:'London',parigi:'Paris',berlino:'Berlin',lisbona:'Lisbon',lissabon:'Lisbon',barcellona:'Barcelona',atene:'Athens',praga:'Prague',prag:'Prague','münchen':'Munich',monaco:'Munich','monaco di baviera':'Munich',mosca:'Moscow',bruxelles:'Brussels','nuova york':'New York','new york city':'New York',nyc:'New York',ny:'New York','köln':'Cologne',colonia:'Cologne',copenaghen:'Copenhagen',stoccolma:'Stockholm',varsavia:'Warsaw',edimburgo:'Edinburgh',siviglia:'Seville',basilea:'Basel'};
   /* a city you already used keeps your spelling; common Italian and German names become the English ones friends use */
@@ -731,7 +738,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head(LT)+LB;
     }else if(sheet==='add'){
       h+=head(edit!==null?'Edit your trip':'New trip')
-        +'<div class="f">'+(edit===null?'<div class="sayw"><label for="say" class="tlb">Say or type where you\'ll be</label><input id="say" type="text" maxlength="120" placeholder="New York from 7 to 15 August" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><p class="sayh">Tip: tap the mic on your keyboard to speak</p><div id="sayres"></div><p class="orpick">or pick the dates yourself</p></div>':'')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
+        +'<div class="f">'+(edit===null?'<div class="sayw"><label for="say" class="tlb">Say or type where you\'ll be</label><div class="sayi"><input id="say" type="text" maxlength="140" placeholder="New York from 7 to 15 August" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button type="button" class="saymic" id="saymic" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="sayres"></div></div>':'')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
@@ -876,14 +883,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('save').onclick=saveTrip;renderPick();
       if($('say')){var sayR=null,sayT=null;
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayParse(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
-          if(!sayR){box.innerHTML=v.length>8?'<p class="sayh">Add a city and dates, like \u201cRome 4 to 9 April\u201d</p>':'';return}
+          if(!sayR){box.innerHTML='';return}
           var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
           box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', from '+day(sayR.a)+' to '+day(sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
-            :'<div class="saycard"><div class="sayt"><span class="saye">'+emoFor(0,sayR.city)+'</span><span><b>'+esc(sayR.city)+'</b><i>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+'</i></span></div><div class="sayb"><button type="button" class="sayok" id="sayok">Add this trip</button><button type="button" id="saychg">Change dates</button></div></div>';
+            :'<div class="saycard"><div class="sayt"><span class="saye">'+emoFor(0,sayR.city)+'</span><span><b>'+esc(sayR.city)+'</b><i>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</i></span></div><div class="sayb"><button type="button" class="sayok" id="sayok">Add this trip</button><button type="button" id="saychg">Change dates</button></div></div>';
           if($('sayyes'))$('sayyes').onclick=function(){sayR.ask=false;tap();sayShow(true)};
-          if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;ra=sayR.a;rb=sayR.b;saveTrip()};
-          $('saychg').onclick=function(){tap();$('fc').value=sayR.city;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
+          if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;saveTrip()};
+          $('saychg').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
         };
+        /* the real mic comes with the next App Store update; for now it opens the keyboard, whose mic does the listening */
+        $('saymic').onclick=function(){$('say').focus();toast('Tap the mic on your keyboard')};
         $('say').addEventListener('input',function(){clearTimeout(sayT);sayT=setTimeout(sayShow,250)});
         $('say').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(sayT);sayShow();this.blur()}});
       }
