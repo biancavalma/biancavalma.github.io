@@ -1306,7 +1306,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     var bt=$('save');
     bt.disabled=false;
-    checkCity($('fc'),c,function(r){
+    /* a double tap while the city is being checked must not save the trip twice: only the last tap counts */
+    var tok=saveTrip.tok=(saveTrip.tok||0)+1;
+    checkCity($('fc'),c,function(r){if(tok!==saveTrip.tok||sheet!=='add')return;
     c=r;
     var e=emoFor(0,c), ns={city:c,a:a,b:b,e:e,note:String($('fnote').value||'').trim().slice(0,200),priv:visSel==='me',close:visSel==='close'}, old=edit!==null?people[0].stays[edit]:null;
     var inv=ns.priv?[]:wfSel.slice();wfSel=[];
@@ -1624,7 +1626,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;
-    if(!booted){booted=true;api.watch(reload);document.addEventListener('visibilitychange',function(){if(!document.hidden)reload()})}
+    if(!booted){booted=true;api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+      /* the app can stay open for days: when it comes back, today moves on too */
+      var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
+      reload()})}
     var acc=invite?api.acceptCode(invite).catch(function(){}):Promise.resolve();
     var shown=false;
     function show(d){
