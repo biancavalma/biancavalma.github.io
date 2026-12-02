@@ -1237,7 +1237,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function tripInviteText(){
     var c=String(($('fc')&&$('fc').value)||'').trim(), link=location.origin+'/?i='+encodeURIComponent(myCode), n=people[0].n||'I';
     var when=ra?(rb?range(ra,rb):day(ra)):'';
-    return 'Join me on Overlap! '+(c||when?n+' will be '+(c?'in '+(emoFor(0,c)+' ')+c+' ':'')+(when?when:'')+'. ':'')+'Add your trips and we will see when we are in the same city: '+link;
+    /* written as the person inviting: "I'm going to Florence, 21 to 24 Jan. Come with me?" */
+    var trip0=c||when?'I\u2019m going to '+(c?emoFor(0,c)+' '+c:'')+(c&&when?', ':'')+(when||'')+'. Come with me? ':'';
+    return trip0+'Join me on Overlap so you can add the trip too, and we\u2019ll always see when we\u2019re in the same city: '+link;
   }
   function oneTripText(st){
     var link=location.origin+'/?i='+encodeURIComponent(myCode);
