@@ -293,7 +293,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   /* the overlap feed: every run of days in the next 6 months where a friend and you are in the same city and one of you travels */
   var WA='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>';
-  function overlaps(){
+  function overlaps(all){
     var runs=[], open={}, d=T, end=iso(n0.getFullYear(),n0.getMonth()+6,n0.getDate());
     while(d<=end){
       var L=where(0,d);
@@ -304,7 +304,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       }
       d=next(d);
     }
-    return runs.filter(function(r){return !r.both||selP===r.p}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+    return runs.filter(function(r){return all||!r.both||selP==r.p}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
   }
   /* first guesses for the welcome screen: the name from the sign-in email, the city from the phone's time zone */
   function guessName(){
@@ -636,7 +636,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
           h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'<span class="edt">Edit \u203a</span></button><button type="button" class="dtrip" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></div>':'</div>');
           return;
         }
-        var ov=i>0?overlaps().filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0]:null;
+        var ov=i>0?overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0]:null;
         var tag=ov?(ov.km?' \u00b7 \ud83d\udccd '+ov.km+' km from you':' \u00b7 '+HEART+'with you'):'';
         h+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+(away?ec(i,c,stayAt(i,selD)):esc(c)+', home')+tag+'</i></span>'
           +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?">\ud83e\udd42</button>':'')
@@ -853,7 +853,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to close friends':'Removed from close friends')},function(){b.classList.toggle('on',!on);toast('Could not save. Run the database update (sql.html).')})};
-    if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps().filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
+    if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
