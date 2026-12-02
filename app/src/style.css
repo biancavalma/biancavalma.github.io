@@ -788,3 +788,5 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .tab .ti svg{width:28px;height:28px;margin:-1px}
 .tab:not(.on) .ti svg{filter:saturate(.75);opacity:.85}
 .tab.on .ti svg{stroke-width:0}
+.pkg button.in{line-height:40px}
+.pkg button.a,.pkg button.b{line-height:40px}
