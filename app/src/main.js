@@ -333,14 +333,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function sayNum(w){if(w==null)return null;if(/^\d+$/.test(w))return +w;return SAY_N[w]!=null?SAY_N[w]:null}
   function sayParse(text,today){
     var t=' '+String(text||'').toLowerCase().replace(/[;!?]/g,' ').replace(/,/g,' , ').replace(/(\d+)(st|nd|rd|th|°|º|\.)(?=\s|$)/g,'$1').replace(/(\d+)\.(?=\s)/g,'$1').replace(/\s+/g,' ')+' ';
+    var TO='(?:fino\\s+al(?:l\')?|fino\\s+a|sino\\s+al|until\\s+the|till\\s+the|up\\s+to|al(?:l\')?|to|till|until|through|thru|bis\\s+zum|bis|and|e|a|-|–)';
     var N='(\\d{1,2}|'+SAY_W+')', M=SAY_MRX, m, d1, m1, d2, m2, used=[], dur=null;
     var T0=new Date(today+'T12:00:00');
     function mark(x){used.push(x)}
     // day [month] to day month   (dal 7 al 15 agosto, from 7 to 15 august, 7-15 aug, 7 luglio al 5 agosto)
-    m=t.match(new RegExp('(?:dal(?:l\')?|from|vom|between|tra|fra)?\\s*'+N+'\\s*(?:'+M+')?\\s*(?:al(?:l\')?|to|till|until|through|bis|and|e|-|–)\\s*(?:il\\s*)?'+N+'\\s+(?:of\\s+|di\\s+|de\\s+)?'+M));
+    m=t.match(new RegExp('(?:dal(?:l\')?|from|vom|between|tra|fra|il)?\\s*'+N+'\\s*(?:'+M+')?\\s*'+TO+'\\s*(?:il\\s*|the\\s*)?'+N+'\\s+(?:of\\s+|di\\s+|de\\s+)?'+M));
     if(m){d1=sayNum(m[1]);m1=m[2]!=null?sayMon(m[2]):null;d2=sayNum(m[3]);m2=sayMon(m[4]);mark(m[0])}
+    // day month to day: il 6 gennaio fino al 10
+    if(!m){var m3=t.match(new RegExp('(?:dal(?:l\')?|from|vom|il|the)?\\s*'+N+'\\s+'+M+'\\s*'+TO+'\\s*(?:il\\s*|the\\s*)?'+N+'(?=\\s|$)'));
+      if(m3){d1=sayNum(m3[1]);m1=sayMon(m3[2]);d2=sayNum(m3[3]);m2=m1;mark(m3[0]);m=[m3[0],m3[1],'x']}}
+    // numbers only: 6/1 - 10/1 (day/month), 6.1 bis 10.1
+    if(!m){var nm=t.match(new RegExp('(\\d{1,2})[./](\\d{1,2})(?:[./]\\d{2,4})?\\s*'+TO+'\\s*(\\d{1,2})[./](\\d{1,2})(?:[./]\\d{2,4})?'));
+      if(nm&&+nm[2]>=1&&+nm[2]<=12&&+nm[4]>=1&&+nm[4]<=12){m=nm;d1=+nm[1];m1=+nm[2]-1;d2=+nm[3];m2=+nm[4]-1;mark(nm[0]);m=[nm[0],nm[1],'x']}}
     // month day to [month] day   (august 7 to 15, aug 7 - sep 2)
-    if(!m){m=t.match(new RegExp('(?:from\\s*)?'+M+'\\s+'+N+'\\s*(?:to|till|until|through|-|–|al|bis)\\s*(?:'+M+'\\s+)?'+N));
+    if(!m){m=t.match(new RegExp('(?:from\\s*)?'+M+'\\s+'+N+'\\s*'+TO+'\\s*(?:'+M+'\\s+)?'+N));
       if(m){m1=sayMon(m[1]);d1=sayNum(m[2]);m2=m[3]!=null?sayMon(m[3]):m1;d2=sayNum(m[4]);mark(m[0])}}
     // single day: 7 agosto / august 7 / il 7 agosto
     if(!m){m=t.match(new RegExp('(?:il|on|the|am|from|dal(?:l\')?)?\\s*'+N+'\\s+'+M))||null;
@@ -739,8 +746,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
-      h+=head(edit!==null?'Edit your trip':'New trip')
-        +'<div class="f">'+(edit===null?'<div class="sayw"><label for="say" class="tlb">Say or type where you\'ll be</label><div class="sayi"><input id="say" type="text" maxlength="140" placeholder="New York from 7 to 15 August" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button type="button" class="saymic" id="saymic" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="sayres"></div></div>':'')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
+      h+=(edit!==null?head('Edit your trip'):'<div class="shd"><div class="hd">New trip</div><span class="shdb"><button type="button" class="saytop" id="saytop" aria-label="Say where you\u2019ll be"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>')
+        +'<div class="f">'+(edit===null?'<div class="sayw" id="sayw" hidden><div class="sayi"><input id="say" type="text" maxlength="140" placeholder="New York from 7 to 15 August" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button type="button" class="saymic" id="saymic" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="sayres"></div></div>':'')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
@@ -895,6 +902,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         };
         /* the real mic comes with the next App Store update; for now it opens the keyboard, whose mic does the listening */
         $('saymic').onclick=function(){$('say').focus();toast('Tap the mic on your keyboard')};
+        $('saytop').onclick=function(){tap();var w=$('sayw');w.hidden=!w.hidden;if(!w.hidden){$('say').focus();toast('Tap the mic on your keyboard and say it')}};
         $('say').addEventListener('input',function(){clearTimeout(sayT);sayT=setTimeout(sayShow,250)});
         $('say').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(sayT);sayShow();this.blur()}});
       }
