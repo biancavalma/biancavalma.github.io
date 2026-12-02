@@ -807,3 +807,4 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .wfl{gap:14px}
 .pkm{display:flex;align-items:center;gap:8px}
 .pktd{height:26px;padding:0 10px;border-radius:999px;background:#FCE8EF;color:#993556;font-size:12.5px;font-weight:800}
+.shtop{color:var(--ink)!important;opacity:1!important}
