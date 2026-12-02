@@ -63,3 +63,4 @@ export const unblockUser = async () => {};
 export const proposeMeetup = async () => {};
 export const answerMeetup = async () => { db.meetups = []; };
 export const setClose = async () => {};
+export const setHidden = async () => {};

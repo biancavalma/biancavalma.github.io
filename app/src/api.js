@@ -120,7 +120,7 @@ export async function unfriend(id) {
 
 // Me, my friends, all trips we can see (from two months ago on), and requests waiting for me
 export async function loadAll(uid) {
-  const [p, t, r, ti, tg, mu, cf] = await Promise.all([
+  const [p, t, r, ti, tg, mu, cf, hf] = await Promise.all([
     /* every database update has been run, so ask for all columns; one retry if the network hiccups */
     sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url').then((r) => (r.error ? sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url') : r)),
     tripsQuery(),
@@ -129,6 +129,7 @@ export async function loadAll(uid) {
     sb.rpc('my_trip_guests'),
     sb.rpc('my_meetups'),
     sb.from('close_friends').select('friend'),
+    sb.from('hidden_from').select('friend'),
   ]);
   if (p.error) throw p.error;
   if (t.error) throw t.error;
@@ -148,6 +149,8 @@ export async function loadAll(uid) {
     invitesReady: !tg.error,
     meetups: mu.error ? [] : mu.data || [],
     close: cf.error ? [] : (cf.data || []).map((x) => x.friend),
+    hidden: hf.error ? [] : (hf.data || []).map((x) => x.friend),
+    hideReady: !hf.error,
     v10: !mu.error && !cf.error,
   };
 }
@@ -379,6 +382,11 @@ export async function answerMeetup(id, yes) {
 export async function cancelMeetup(id) {
   const { error } = await sb.rpc('cancel_meetup', { m: id });
   if (error) throw error;
+}
+// hide my plans from one friend (on) or show them again (off)
+export async function setHidden(uid, friend, on) {
+  const r = on ? await sb.from('hidden_from').insert({ owner: uid, friend }) : await sb.from('hidden_from').delete().eq('owner', uid).eq('friend', friend);
+  if (r.error && r.error.code !== '23505') throw r.error;
 }
 export async function setClose(uid, friend, on) {
   const r = on ? await sb.from('close_friends').insert({ owner: uid, friend }) : await sb.from('close_friends').delete().eq('owner', uid).eq('friend', friend);
