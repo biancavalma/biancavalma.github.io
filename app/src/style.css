@@ -921,3 +921,16 @@ html[data-pal="neutro"] body{background:var(--bg)}
   .cell.hit,.cell.hit .n,.cell.hit .blab{color:#3D3000!important}
   input,textarea,select{background:var(--t1);color:var(--ink)}
 }
+/* New trip: say or type where you'll be */
+.sayw{margin-bottom:6px}
+.sayw input{border:1.5px solid var(--pink)!important}
+.sayh{font-size:12px;color:var(--soft);margin:6px 2px 0;font-weight:600}
+.saycard{background:var(--pill);border-radius:18px;padding:12px;margin-top:10px}
+.sayt{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.saye{font-size:28px;line-height:1}
+.sayt b{display:block;font-size:16px}.sayt i{display:block;font-style:normal;font-size:13px;color:var(--soft);font-weight:600}
+.sayq{margin:0 0 10px;font-weight:800;font-size:15px}
+.sayb{display:flex;gap:8px}
+.sayb button{height:40px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px}
+.sayb .sayok{flex:1;background:var(--ink);color:var(--onink)}
+.orpick{text-align:center;font-size:12px;color:var(--t2);font-weight:700;margin:16px 0 4px}

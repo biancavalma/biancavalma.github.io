@@ -323,6 +323,63 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function binSave(l){try{localStorage.setItem('ovbin',JSON.stringify(l.slice(0,40)))}catch(e){}}
   function binUndo(s){var l=binList();for(var k=0;k<l.length;k++)if(l[k].city===s.city&&l[k].a===s.a&&l[k].b===s.b){l.splice(k,1);break}binSave(l)}
   function binAdd(s){var l=binList();l.unshift({city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close,del:Date.now()});binSave(l)}
+  /* "New York from 7 to 15 August" / "sarò a Firenze dal 3 al 6 marzo" -> a trip to confirm */
+  var SAY_M={gen:0,jan:0,feb:1,mar:2,apr:3,mag:4,may:4,mai:4,giu:5,jun:5,lug:6,jul:6,ago:7,aug:7,set:8,sep:8,ott:9,oct:9,okt:9,nov:10,dic:11,dec:11,dez:11};
+  var SAY_MRX='(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|märz|maerz|juni|juli|oktober|dezember|gen|jan|feb|mar|apr|mag|mai|giu|jun|lug|jul|ago|aug|sett?|sept?|ott|oct|okt|nov|dic|dec|dez)\\.?';
+  var SAY_W='primo|first|uno|una|one|due|two|tre|three|quattro|four|cinque|five|sei|six|sette|seven|otto|eight|nove|nine|dieci|ten|undici|eleven|dodici|twelve|tredici|quattordici|quindici|fifteen|venti|twenty|trenta|thirty';
+  var SAY_N={un:1,una:1,uno:1,a:1,an:1,one:1,einen:1,eine:1,undici:11,eleven:11,dodici:12,twelve:12,tredici:13,quattordici:14,quindici:15,fifteen:15,venti:20,twenty:20,trenta:30,thirty:30,due:2,two:2,zwei:2,tre:3,three:3,drei:3,quattro:4,four:4,vier:4,cinque:5,five:5,'fünf':5,sei:6,six:6,sette:7,seven:7,otto:8,eight:8,nove:9,nine:9,dieci:10,ten:10,primo:1,first:1};
+  function sayMon(w){w=w.replace('.','');if(w==='märz'||w==='maerz')return 2;return SAY_M[w.slice(0,3)]}
+  function sayNum(w){if(w==null)return null;if(/^\d+$/.test(w))return +w;return SAY_N[w]!=null?SAY_N[w]:null}
+  function sayParse(text,today){
+    var t=' '+String(text||'').toLowerCase().replace(/[,;!?]/g,' ').replace(/(\d+)(st|nd|rd|th|°|º|\.)(?=\s|$)/g,'$1').replace(/(\d+)\.(?=\s)/g,'$1').replace(/\s+/g,' ')+' ';
+    var N='(\\d{1,2}|'+SAY_W+')', M=SAY_MRX, m, d1, m1, d2, m2, used=[], dur=null;
+    var T0=new Date(today+'T12:00:00');
+    function mark(x){used.push(x)}
+    // day [month] to day month   (dal 7 al 15 agosto, from 7 to 15 august, 7-15 aug, 7 luglio al 5 agosto)
+    m=t.match(new RegExp('(?:dal(?:l\')?|from|vom|between|tra|fra)?\\s*'+N+'\\s*(?:'+M+')?\\s*(?:al(?:l\')?|to|till|until|through|bis|and|e|-|–)\\s*(?:il\\s*)?'+N+'\\s+(?:of\\s+|di\\s+|de\\s+)?'+M));
+    if(m){d1=sayNum(m[1]);m1=m[2]!=null?sayMon(m[2]):null;d2=sayNum(m[3]);m2=sayMon(m[4]);mark(m[0])}
+    // month day to [month] day   (august 7 to 15, aug 7 - sep 2)
+    if(!m){m=t.match(new RegExp('(?:from\\s*)?'+M+'\\s+'+N+'\\s*(?:to|till|until|through|-|–|al|bis)\\s*(?:'+M+'\\s+)?'+N));
+      if(m){m1=sayMon(m[1]);d1=sayNum(m[2]);m2=m[3]!=null?sayMon(m[3]):m1;d2=sayNum(m[4]);mark(m[0])}}
+    // single day: 7 agosto / august 7 / il 7 agosto
+    if(!m){m=t.match(new RegExp('(?:il|on|the|am|from|dal(?:l\')?)?\\s*'+N+'\\s+'+M))||null;
+      if(m){d1=sayNum(m[1]);m1=sayMon(m[2]);mark(m[0])}
+      else{m=t.match(new RegExp('(?:on|from)?\\s*'+M+'\\s+'+N+'\\b'));if(m){m1=sayMon(m[1]);d1=sayNum(m[2]);mark(m[0])}}}
+    // today / tomorrow / weekend
+    if(!m){
+      if((m=t.match(/\b(oggi|today|heute)\b/))){d1=T0.getDate();m1=T0.getMonth();mark(m[0])}
+      else if((m=t.match(/\b(domani|tomorrow|morgen)\b/))){var x=new Date(T0);x.setDate(x.getDate()+1);d1=x.getDate();m1=x.getMonth();mark(m[0])}
+      else if((m=t.match(/\b(?:questo|this|next|prossimo|il|the|dieses|nächstes)?\s*(?:fine settimana|weekend|wochenende)\b/))){var s=new Date(T0),k=(6-s.getDay()+7)%7;if(/next|prossimo|nächstes/.test(m[0])&&k<2)k+=7;s.setDate(s.getDate()+k);d1=s.getDate();m1=s.getMonth();dur=2;mark(m[0])}
+    }
+    if(d1==null||m1==null&&m2==null)return null;
+    if(m1==null)m1=m2;
+    // how long: per una settimana, for 3 days, für 2 wochen
+    var dm=t.match(/\b(?:per|for|für)\s+(\S+)\s+(giorni|giorno|days?|tage?|settimane|settimana|weeks?|wochen?|notti|notte|nights?|nächte)\b/);
+    if(dm&&d2==null){var q=sayNum(dm[1])||1;dur=/sett|week|woch/.test(dm[2])?q*7:/nott|night|nächt/.test(dm[2])?q+1:q;mark(dm[0])}
+    function mk(y,mo,d){var x=new Date(y,mo,d,12);return x.getMonth()!==((mo%12)+12)%12?null:x}
+    var y=T0.getFullYear(), A=mk(y,m1,d1);
+    if(!A)return null;
+    if(A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)&&!(d2!=null&&mk(y,m2,d2)>=T0))A=mk(++y,m1,d1);
+    var B=null, ask=false;
+    if(d2!=null){var yb=A.getFullYear();B=mk(yb,m2,d2);if(!B)return null;
+      if(B<A){ if(m[2]==null&&m2!=null&&m1===m2){A=mk(A.getFullYear(),m1-1,d1);ask=true;if(!A)return null;if(B<A)return null}else B=mk(yb+1,m2,d2)}}
+    else if(dur)B=new Date(A.getFullYear(),A.getMonth(),A.getDate()+dur-1,12);
+    else B=A;
+    // city: what is left, without the filler words
+    var c=t;used.forEach(function(u){c=c.replace(u,' ')});
+    var FILL={'sarò':1,'saro':1,'sono':1,'vado':1,'andrò':1,'andro':1,io:1,"i'll":1,i:1,will:1,"i'm":1,am:1,be:1,ich:1,bin:1,werde:1,sein:1,in:1,a:1,ad:1,at:1,to:1,nach:1,e:1,and:1,poi:1,then:1,da:1,from:1,dal:1,al:1,il:1,the:1,ok:1,okay:1,allora:1,so:1,um:1,ehm:1,tra:1,fra:1,per:1,for:1,ci:1,of:1,di:1,on:1,am:1,vom:1,bis:1,between:1,'-':1,'–':1};
+    var w=c.replace(/[.]/g,' ').split(/\s+/).filter(Boolean);
+    while(w.length&&FILL[w[0]])w.shift();
+    while(w.length&&FILL[w[w.length-1]])w.pop();
+    c=w.join(' ');
+    if(!c)return null;
+    var city=c.split(' ').map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ');
+    function f(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+    return {city:city,a:f(A),b:f(B),ask:ask};
+  }
+  var SAY_ALIAS={firenze:'Florence',florenz:'Florence',venezia:'Venice',venedig:'Venice',roma:'Rome',rom:'Rome',milano:'Milan',mailand:'Milan',napoli:'Naples',neapel:'Naples',torino:'Turin',genova:'Genoa',zurigo:'Zurich','zürich':'Zurich',ginevra:'Geneva',genf:'Geneva',wien:'Vienna',londra:'London',parigi:'Paris',berlino:'Berlin',lisbona:'Lisbon',lissabon:'Lisbon',barcellona:'Barcelona',atene:'Athens',praga:'Prague',prag:'Prague','münchen':'Munich',monaco:'Munich','monaco di baviera':'Munich',mosca:'Moscow',bruxelles:'Brussels','nuova york':'New York','new york city':'New York',nyc:'New York',ny:'New York','köln':'Cologne',colonia:'Cologne',copenaghen:'Copenhagen',stoccolma:'Stockholm',varsavia:'Warsaw',edimburgo:'Edinburgh',siviglia:'Seville',basilea:'Basel'};
+  /* a city you already used keeps your spelling; common Italian and German names become the English ones friends use */
+  function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];return c}
   function waHref(r){return 'https://wa.me/'+(people[r.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r))}
   function waText(r){
     var who=people[r.p].n;
@@ -674,7 +731,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head(LT)+LB;
     }else if(sheet==='add'){
       h+=head(edit!==null?'Edit your trip':'New trip')
-        +'<div class="f"><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
+        +'<div class="f">'+(edit===null?'<div class="sayw"><label for="say" class="tlb">Say or type where you\'ll be</label><input id="say" type="text" maxlength="120" placeholder="New York from 7 to 15 August" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><p class="sayh">Tip: tap the mic on your keyboard to speak</p><div id="sayres"></div><p class="orpick">or pick the dates yourself</p></div>':'')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
@@ -817,6 +874,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(edit===null&&!trip){var cnt={},top='';me.stays.forEach(function(x){if(x.city&&x.city!==me.home)cnt[x.city]=(cnt[x.city]||0)+1});for(var c in cnt)if(!top||cnt[c]>cnt[top])top=c;
         if(top){$('fc').value=top;$('fc').addEventListener('focus',function(){var f=this;setTimeout(function(){try{f.select()}catch(e){}},0)},{once:true})}}
       $('save').onclick=saveTrip;renderPick();
+      if($('say')){var sayR=null,sayT=null;
+        var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayParse(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
+          if(!sayR){box.innerHTML=v.length>8?'<p class="sayh">Add a city and dates, like \u201cRome 4 to 9 April\u201d</p>':'';return}
+          var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
+          box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', from '+day(sayR.a)+' to '+day(sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
+            :'<div class="saycard"><div class="sayt"><span class="saye">'+emoFor(0,sayR.city)+'</span><span><b>'+esc(sayR.city)+'</b><i>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+'</i></span></div><div class="sayb"><button type="button" class="sayok" id="sayok">Add this trip</button><button type="button" id="saychg">Change dates</button></div></div>';
+          if($('sayyes'))$('sayyes').onclick=function(){sayR.ask=false;tap();sayShow(true)};
+          if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;ra=sayR.a;rb=sayR.b;saveTrip()};
+          $('saychg').onclick=function(){tap();$('fc').value=sayR.city;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
+        };
+        $('say').addEventListener('input',function(){clearTimeout(sayT);sayT=setTimeout(sayShow,250)});
+        $('say').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(sayT);sayShow();this.blur()}});
+      }
       if($('wfnew'))$('wfnew').onclick=function(){var t=tripInviteText();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
       document.querySelectorAll('[data-wf]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-wf'),k=wfSel.indexOf(id);if(k>=0)wfSel.splice(k,1);else wfSel.push(id);b.classList.toggle('on',k<0)}});
       if($('share1'))$('share1').onclick=function(){var t=oneTripText(me.stays[edit]);if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
