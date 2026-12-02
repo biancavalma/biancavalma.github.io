@@ -829,3 +829,5 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .crf img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 .crb input[type=range]{width:80%;accent-color:var(--ink)}
 .crk{display:flex;gap:10px;width:100%}.crk button{flex:1;margin:0}
+.avtap{position:relative;cursor:pointer;display:inline-block}
+.avplus{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:17px;line-height:22px;text-align:center;box-shadow:0 0 0 2.5px #fff}

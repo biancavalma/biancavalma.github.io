@@ -215,7 +215,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(api.native&&!(window.OverlapNative&&window.OverlapNative.photo)){e.preventDefault();e.stopPropagation();toast('To add a photo, first update Overlap: open TestFlight and tap Update.')}
   },true);
   document.addEventListener('change',function(e){
-    if(e.target.id!=='avin'||!e.target.files||!e.target.files[0])return;
+    if((e.target.id!=='avin'&&!(e.target.classList&&e.target.classList.contains('avin')))||!e.target.files||!e.target.files[0])return;
     if(people[0].avCol===false){toast('Run the database update first (sql.html).');return}
     var f0=e.target.files[0];e.target.value='';
     cropPhoto(f0).then(function(b){if(!b)return;toast('Uploading photo…');
@@ -696,10 +696,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       h+=head('Your settings')
         +(!setEdit
           /* at a glance: photo, name with @username, city and number; one small Edit */
-          ?'<div class="pcard"><span class="avbig">'+face(0,64,false)+'</span><div class="pinfo"><b>'+esc(me.full||'Your name')+'</b>'+(me.user?'<span class="pun">@'+esc(me.user)+'</span>':'')
+          ?'<div class="pcard"><label class="avbig avpick avtap" aria-label="'+(people[0].av?'Change photo':'Add a photo')+'">'+face(0,64,false)+(people[0].av?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><div class="pinfo"><b>'+esc(me.full||'Your name')+'</b>'+(me.user?'<span class="pun">@'+esc(me.user)+'</span>':'')
             +'<i>\ud83d\udccd '+esc(me.home||'Where you live')+'</i>'+(me.phone?'<i>WhatsApp '+esc(me.phone)+'</i>':'')+'</div><button type="button" class="pedit" id="edith">Edit</button></div>'
             +(!people[0].av?'<label class="ghost avpick avsm">Add a photo<input id="avin" type="file" accept="image/*" hidden></label>':'')
-          :'<div class="avrow"><span class="avbig">'+face(0,72,false)+'</span><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
+          :'<div class="avrow"><label class="avbig avpick avtap" aria-label="Change photo">'+face(0,72,false)+'<input class="avin" type="file" accept="image/*" hidden></label><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
           +'<div class="f" id="setf"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(me.full||'')+'">'
         +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div>'
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'+palPicker()
