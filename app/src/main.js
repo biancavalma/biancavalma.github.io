@@ -120,7 +120,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   var n0=new Date(), T=iso(n0.getFullYear(),n0.getMonth(),n0.getDate());
   var setEdit=false, onlyMe=false, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
-  var selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
+  var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
 
   function index(){
     UP=[];
@@ -683,8 +683,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
       h+=head('Let\u2019s meet?')
         +'<div class="row">'+face(meetF,40,false)+'<span class="tx"><b>'+esc(fm.n)+'</b><i>'+esc(meetC)+'</i></span></div>'
-        +'<div class="f"><label>Which day?</label><div class="sug" id="mdays">'+days.map(function(x){return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'>'+day(x)+'</button>'}).join('')+'</div>'
-        +'<label for="mnote">Where or when? (optional)</label><input id="mnote" maxlength="200" placeholder="Aperitivo at 7?">'
+        +'<div class="f"><label class="tlb">Which day?</label><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
+        +'<label class="tlb">What for?</label><div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'><span>'+w[0]+'</span>'+w[1]+'</button>'}).join('')+'</div>'
+        +'<label for="mnote" class="tlb">Note</label><input id="mnote" maxlength="200" placeholder="Our usual place? Around 7?">'
         +'<button type="button" class="add hd" id="msend">Send to '+esc(fm.n)+'</button></div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
@@ -829,13 +830,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to close friends':'Removed from close friends')},function(){b.classList.toggle('on',!on);toast('Could not save. Run the database update (sql.html).')})};
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps().filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
-      meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;sheet='meet';renderSheet()}});
+      meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
       else if(f==='me'){onlyMe=true;selC=null;selP=null;close();renderAll()}}});
     if(sheet==='meet'){
       $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;meetD=b.getAttribute('data-md');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
-      $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();
+      $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)})};
+      $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();if(meetW>=0)note=(MWHAT[meetW][0]+' '+MWHAT[meetW][1]+(note?' \u00b7 '+note:'')).slice(0,200);
         api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(){meetups.push({id:'tmp'+Date.now(),from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});close();toast('Sent to '+people[meetF].n);renderGrid()},
           function(){b.disabled=false;toast('Could not send. Run the database update (sql.html).')})};
     }
@@ -872,7 +874,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       var t0=selT,tp0=people[t0.p],sh0=shared(t0);
       var msg='Hi '+tp0.n+'! I saw on Overlap you\u2019ll be in '+t0.city+' '+range(t0.a,t0.b)+'.'+(sh0?' I\u2019ll be there too, shall we meet?':' How are you?');
       $('ftwa').onclick=function(){api.openExternal('https://wa.me/'+(tp0.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg))};
-      if($('ftmeet'))$('ftmeet').onclick=function(){meetF=t0.p;meetC=t0.city;meetA=t0.a<T?T:t0.a;meetB=t0.b;meetD=meetA;sheet='meet';renderSheet()};
+      if($('ftmeet'))$('ftmeet').onclick=function(){meetF=t0.p;meetC=t0.city;meetA=t0.a<T?T:t0.a;meetB=t0.b;meetD=meetA;meetW=-1;sheet='meet';renderSheet()};
     }
     if(sheet==='share'){
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.replace(/:?\s*https?:\/\/\S+\s*$/,'');

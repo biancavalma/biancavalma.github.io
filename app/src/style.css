@@ -853,3 +853,11 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .meov{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);font-weight:600;margin-left:12px}.meov b{color:var(--ink);font-weight:800}.meov>*:first-child{flex:none;border-radius:50%}
 .pl span[data-ft]{cursor:pointer}
 .ftbtn{display:flex;flex-direction:column;gap:8px;margin-top:16px}.ftbtn button{margin:0}
+.mchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;width:52px;height:60px;border-radius:16px;background:#F7F2F4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ink)}
+.mchips small{font-size:11px;font-weight:700;color:var(--soft);text-transform:none}
+.mchips button.on{background:var(--ink);color:#fff}.mchips button.on small{color:#E8DDE2}
+.mwhat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mwhat button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:#F7F2F4;font-size:13px;font-weight:800;color:var(--ink)}
+.mwhat button span{font-size:22px;line-height:1.1}
+.mwhat button.on{background:#FCE8EF;box-shadow:inset 0 0 0 2px #D4537E}
