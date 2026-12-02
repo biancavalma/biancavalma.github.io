@@ -676,6 +676,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +(selT.note?'<p class="note" style="margin:4px 2px 0">'+esc(selT.note)+'</p>':'')
         +'<div class="ftbtn"><button type="button" class="ghost wa2" id="ftwa">'+WA+'Write on WhatsApp</button>'
         +(v10?'<button type="button" class="add hd" id="ftmeet">\ud83e\udd42 Let\u2019s meet?</button>':'')+'</div>';
+    }else if(sheet==='activity'){
+      h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>')+'</div>';
     }else if(sheet==='year'){
       h+=yearView();
     }else if(sheet==='meet'){
@@ -870,6 +872,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       $('delyes').onclick=function(){var b=this;b.disabled=true;b.textContent='Deleting\u2026';
         api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
     }
+    if(sheet==='activity')$('actl').addEventListener('click',reqClick);
     if(sheet==='ftrip'&&selT){
       var t0=selT,tp0=people[t0.p],sh0=shared(t0);
       var msg='Hi '+tp0.n+'! I saw on Overlap you\u2019ll be in '+t0.city+' '+range(t0.a,t0.b)+'.'+(sh0?' I\u2019ll be there too, shall we meet?':' How are you?');
@@ -1238,16 +1241,22 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     return '<ol class="steps"><li><span>Tap '+DOTS_IC+' in your browser</span></li><li><span>Tap Install app or Add to Home screen</span></li><li><span>Open Overlap from its icon</span></li></ol>';
   }
 
+  var reqHtml='';
   function renderReqs(){
-    $('reqs').innerHTML=requests.map(function(r){
+    reqHtml=requests.map(function(r){
       return '<div class="req"><span class="tx">'+esc(r.from_name)+' wants to share plans with you</span><button type="button" class="no" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>';
     }).join('')+tripInv.map(function(r){var fi=-1;for(var k=1;k<people.length;k++)if(people[k].id===r.from_user)fi=k;
       return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+(r.emoji||emoFor(0,r.city))+' '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
     }).join('');
+    $('reqs').innerHTML=reqHtml;
+    var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
+    $('bbad').hidden=!cnt;$('bbad').textContent=cnt>9?'9+':String(cnt);
+    if($('actl'))$('actl').innerHTML=reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>';
     renderOnb();
   }
+  $('bell').onclick=function(){sheet='activity';selD=null;renderSheet()};
   /* first steps for new people: where you live, a first trip, a friend */
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -1272,7 +1281,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     else if(b.id==='onbpic'){setEdit=false;sheet='home';selD=null;renderSheet()}
     else if(b.id==='ctipok'){lsSet('ov-tip','1');renderOnb()}
   });
-  $('reqs').addEventListener('click',function(e){
+  function reqClick(e){
     if(e.target.closest('[data-myes],[data-tyes],[data-yes]'))tap('success');
     var my=e.target.closest('[data-myes]'),mn=e.target.closest('[data-mno]');
     if(my||mn){var mid=(my||mn).getAttribute(my?'data-myes':'data-mno');meetups=meetups.map(function(m){if(m.id===mid)m.status=my?'yes':'no';return m}).filter(function(m){return m.status!=='no'});renderReqs();renderGrid();
@@ -1282,7 +1291,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var y=e.target.closest('[data-yes]'), n=e.target.closest('[data-no]');
     if(y){y.disabled=true;api.acceptRequest(y.getAttribute('data-yes')).then(function(){toast('Friend added');reload()},function(){y.disabled=false;toast('Could not accept, try again.')})}
     if(n){var id=n.getAttribute('data-no');requests=requests.filter(function(r){return r.id!==id});renderReqs();api.ignoreRequest(id)}
-  });
+  }
+  $('reqs').addEventListener('click',reqClick);
 
   /* nudge to turn alerts on, because they are what brings people back */
   var alertsHidden=false;

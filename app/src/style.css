@@ -861,3 +861,10 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .mwhat button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;background:#F7F2F4;font-size:13px;font-weight:800;color:var(--ink)}
 .mwhat button span{font-size:22px;line-height:1.1}
 .mwhat button.on{background:#FCE8EF;box-shadow:inset 0 0 0 2px #D4537E}
+#reqs{display:none!important}
+.bell .tbi{position:relative;background:#fff;box-shadow:0 1px 4px rgba(42,20,32,.08)}
+.bbad{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#E24B4A;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)}
+.bbad[hidden]{display:none}
+.actl .req{background:transparent;box-shadow:none;border-radius:0;padding:12px 0;margin:0;border-bottom:1px solid #F7EEF2;color:var(--ink)}
+.actl .req:last-child{border-bottom:0}.actl .req .tx i{display:block;font-style:normal;font-weight:600;font-size:13px;color:var(--soft)}
+.actl .req .no{background:#F6F2F3;color:var(--ink)}.actl .req .yes{background:var(--ink);color:#fff}
