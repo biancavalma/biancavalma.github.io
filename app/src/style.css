@@ -877,3 +877,4 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .shl{font-size:14px;font-weight:800;color:var(--ink)}
 .meshr{flex:none;margin-right:6px}
 .meic{margin-top:18px}.ibd{background:var(--ink);color:#fff}
+.meshr{display:none!important}
