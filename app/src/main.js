@@ -578,7 +578,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
       h+=head(edit!==null?'Edit your trip':'New trip')
-        +'<div class="f"><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="hd" id="pkl"></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
+        +'<div class="f"><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
@@ -703,6 +703,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       if($('wfnew'))$('wfnew').onclick=function(){var t=tripInviteText();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
       document.querySelectorAll('[data-wf]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-wf'),k=wfSel.indexOf(id);if(k>=0)wfSel.splice(k,1);else wfSel.push(id);b.classList.toggle('on',k<0)}});
       if($('share1'))$('share1').onclick=function(){var t=oneTripText(me.stays[edit]);if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
+      $('pktd').onclick=function(){ry=n0.getFullYear();rm=n0.getMonth();renderPick()};
       $('pkp').onclick=function(){rm--;if(rm<0){rm=11;ry--}renderPick()};
       $('pkn').onclick=function(){rm++;if(rm>11){rm=0;ry++}renderPick()};
       $('pkg').onclick=function(e){
@@ -878,6 +879,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       h+='<button type="button" data-d="'+d+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(d<T?' disabled':'')+(bz&&d>=T?' title="'+esc(bz.city)+'"':'')+'>'+i+(bz&&d>=T?'<i class="bz">'+(bz.e||emoFor(0,bz.city))+'</i>':'')+'</button>';
     }
     $('pkg').innerHTML=h;$('pkl').textContent=MN[rm]+' '+ry;
+    $('pktd').hidden=ry===n0.getFullYear()&&rm===n0.getMonth();
     $('pkp').disabled=ry===n0.getFullYear()&&rm===n0.getMonth();
     $('when').textContent=!ra?'Tap the day you arrive, then your last day':!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
   }
