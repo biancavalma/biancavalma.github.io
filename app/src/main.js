@@ -583,7 +583,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st&&st.priv?'me':st&&st.close?'close':'all';
-          return '</div><div class="tgl"><span>\ud83d\udd12 Only me</span><button type="button" role="switch" class="sw'+(visSel==='me'?' on':'')+'" id="fvis" aria-checked="'+(visSel==='me')+'" aria-label="Only me"></button></div>'})()
+          return '</div><div class="tgl"><span>\ud83d\udd12 Only me</span><button type="button" role="switch" class="sw'+(visSel==='me'?' on':'')+'" id="fvis" aria-checked="'+(visSel==='me')+'" aria-label="Only me"></button></div>'+(edit===null?'<div class="tgl"><span>\ud83d\udcc5 Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add trip')+'</button>'
         +(edit!==null?'<button type="button" class="ghost" id="share1">'+SHARE_I+'Share this trip</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="ghost" id="del">Remove this trip</button>':'')+'</div>'
         ;
@@ -713,6 +713,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         $('err').textContent='';renderPick();
       };
       if($('frep'))$('frep').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('rephint').hidden=b.getAttribute('data-r')==='0'};
+      if($('fcal'))$('fcal').onclick=function(){var p=calPref();p.on=!p.on;calPref(p);this.classList.toggle('on',p.on);this.setAttribute('aria-checked',String(p.on));$('calk').hidden=!p.on};
+      if($('calk'))$('calk').onclick=function(e){var x=e.target.closest('[data-k]');if(!x)return;var p=calPref();p.k=x.getAttribute('data-k');calPref(p);[].forEach.call(this.children,function(y){y.classList.toggle('on',y===x)})};
       $('fvis').onclick=function(){var st=edit!==null?people[0].stays[edit]:null;visSel=visSel==='me'?(st&&st.close?'close':'all'):'me';this.classList.toggle('on',visSel==='me');this.setAttribute('aria-checked',String(visSel==='me'))};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
@@ -845,6 +847,16 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         +'<a class="ca" data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'">Apple</a>'
         +'<a class="cg" data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(em+' '+x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'">Google</a></span></div>'});
     return h+'</div>';
+  }
+  function calPref(v){
+    if(v){try{localStorage.setItem('ovcal',JSON.stringify(v))}catch(e){}return v}
+    var d={on:false,k:'apple'};try{var j=JSON.parse(localStorage.getItem('ovcal')||'null');if(j)d={on:!!j.on,k:j.k==='google'?'google':'apple'}}catch(e){}return d;
+  }
+  function calOpen(st,k){
+    var a=st.a.replace(/-/g,''),b=next(st.b).replace(/-/g,''),t=(st.e||emoFor(0,st.city))+' '+st.city,u;
+    if(k==='google')u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(st.note||'Added from Overlap');
+    else u=location.origin+'/ics.html#'+btoa(unescape(encodeURIComponent(icsOf([st])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    if(api.native)api.openExternal(u);else window.open(u,'_blank','noopener');
   }
   function calLinks(st){
     if(!st)return '';
@@ -1048,6 +1060,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     else{
       var ron=$('frep')&&$('frep').querySelector('.on'), every=ron?+ron.getAttribute('data-r'):0;
       var made=addMine(ns);made.then(function(id){sendInvites(id,inv,c)});
+      var cp0=calPref();if(cp0.on)calOpen(ns,cp0.k);
       undoToast('Trip added',function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()});
       if(every){var lim=addDays(a,92);for(var k=every;addDays(a,k)<=lim;k+=every){var cp={city:c,a:addDays(a,k),b:addDays(b,k),e:e,note:ns.note,priv:ns.priv,close:ns.close};addMine(cp)}}
     }
