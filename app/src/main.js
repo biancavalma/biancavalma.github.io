@@ -577,15 +577,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
-      h+=head(edit!==null?'Edit your trip':'When are you away?')
+      h+=head(edit!==null?'Edit your trip':'New trip')
         +'<div class="f"><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="hd" id="pkl"></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
-        +'<label for="fc" style="margin-top:14px">Where?</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
+        +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +withFriends()
-        +'<div class="xtra"><input id="fnote" type="text" maxlength="200" placeholder="Note (optional)" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
+        +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st&&st.priv?'me':st&&st.close?'close':'all';
-          var opts=[['all','\ud83d\udc65 All friends'],['close','\u2b50 Close friends'],['me','\ud83d\udd12 Only me']].filter(function(o){return o[0]!=='close'||v10});
-          return '</div><div class="vis"><div class="vish">Who sees it</div><div class="visb" id="fvis">'+opts.map(function(o){return '<button type="button" data-vis="'+o[0]+'"'+(o[0]===visSel?' class="on"':'')+'>'+o[1]+'</button>'}).join('')+'</div></div>'})()
-        +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add to my calendar')+'</button>'
+          return '</div><div class="tgl"><span>\ud83d\udd12 Only me</span><button type="button" role="switch" class="sw'+(visSel==='me'?' on':'')+'" id="fvis" aria-checked="'+(visSel==='me')+'" aria-label="Only me"></button></div>'})()
+        +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add trip')+'</button>'
         +(edit!==null?'<button type="button" class="ghost" id="share1">'+SHARE_I+'Share this trip</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="ghost" id="del">Remove this trip</button>':'')+'</div>'
         ;
     }else if(sheet==='hello'){
@@ -713,7 +712,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         $('err').textContent='';renderPick();
       };
       if($('frep'))$('frep').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('rephint').hidden=b.getAttribute('data-r')==='0'};
-      $('fvis').onclick=function(e){var b=e.target.closest('[data-vis]');if(!b)return;visSel=b.getAttribute('data-vis');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
+      $('fvis').onclick=function(){var st=edit!==null?people[0].stays[edit]:null;visSel=visSel==='me'?(st&&st.close?'close':'all'):'me';this.classList.toggle('on',visSel==='me');this.setAttribute('aria-checked',String(visSel==='me'))};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTrip()}});
@@ -954,12 +953,11 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var st=edit!==null?people[0].stays[edit]:null, g={};
     if(st&&st.id)guests.forEach(function(x){if(x.trip_id===st.id)g[x.to_user]=x.status});
     /* the invite box first, then every friend you are connected with (also the ones hidden from your calendar) */
-    var h='<div class="wf"><div class="wfh">Travelling with someone?</div><div class="wfl">'
-      +'<button type="button" class="wfb wfnew" id="wfnew"><span class="wfplus">+</span><b>Invite</b><i>new friend</i></button>';
+    var h='<div class="wf"><div class="tlb">With</div><div class="wfl">';
     var list=allF.length?allF:people.slice(1);
     list.forEach(function(f){var id=f.id,stt=g[id],k=pidx(id);
       h+='<button type="button" class="wfb'+(stt?' done':wfSel.indexOf(id)>=0?' on':'')+'" data-wf="'+id+'"'+(stt?' disabled':'')+'>'+(k>0?face(k,34,false):initials(f,34))+'<b>'+esc(f.n)+'</b>'+(stt?'<i>'+(stt==='accepted'?'joined':stt==='declined'?'not now':'invited')+'</i>':'')+'</button>'});
-    return h+'</div>'+(list.length?'<p class="wfhint">Tap a friend: they get an invite to add the trip to their calendar.</p>':'')+'</div>';
+    return h+'<button type="button" class="wfb wfnew" id="wfnew" aria-label="Invite a new friend"><span class="wfplus">+</span><b>Invite</b></button></div></div>';
   }
   function sendInvites(tripId,ids,city){
     if(!ids.length||!tripId)return;
@@ -1007,7 +1005,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   }
   function citySug(inp,box,local,pick,loc){
     var tm=null, n=0;
-    function chips(list){box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1">\ud83d\udccd Use my location</button>':'')+list.slice(0,6).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
+    function chips(list){box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1">\ud83d\udccd Use my location</button>':'')+list.slice(0,6).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+(o.c?emoFor(0,o.c)+' ':'')+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
     function run(){
       var v=fold(inp.value), all=local(), exact=all.some(function(c){return fold(c)===v}), base=all.filter(function(c){return !v||exact||fold(c).indexOf(v)===0}).map(function(c){return {c:c}});
       chips(base);clearTimeout(tm);

@@ -790,3 +790,18 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .tab.on .ti svg{stroke-width:0}
 .pkg button.in{line-height:40px}
 .pkg button.a,.pkg button.b{line-height:40px}
+.tlb{display:block;font-size:13px;font-weight:800;color:var(--soft);margin:16px 2px 6px}
+#sheet #sug button.on{background:var(--ink);color:#fff}
+.pkg button .bz{font-size:0;width:5px;height:5px;border-radius:50%;background:#ED93B1;left:50%;right:auto;margin-left:-2.5px;bottom:6px}
+.pkg button.busy{line-height:40px}
+.tgl{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 4px;font-size:15px;font-weight:700}
+.sw{position:relative;width:46px;height:28px;border-radius:999px;background:#E8DDE2;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .2s}
+.sw.on{background:var(--ink)}.sw.on::after{transform:translateX(18px)}
+.wf{margin:0}
+.wfb{width:auto;min-width:48px;padding:0;border:0;border-radius:0;gap:4px;font-size:11.5px}
+.wfb b{font-weight:700;color:var(--soft)}
+.wfb>*:first-child{box-shadow:0 0 0 2px transparent;border-radius:50%}
+.wfb.on{background:transparent}.wfb.on>*:first-child{box-shadow:0 0 0 2.5px var(--ink)}.wfb.on b{color:var(--ink)}
+.wfnew{border:0}.wfplus{background:transparent;border:1.5px dashed #ED93B1;color:#D4537E;box-sizing:border-box}
+.wfl{gap:14px}
