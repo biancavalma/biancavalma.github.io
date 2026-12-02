@@ -266,14 +266,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;
     var mine=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
-    var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+'\ud83d\udccd '+esc(me.home||'Where you live')+'</i></div>'
+    var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'
       +'<button type="button" class="shtop meshr" id="meshr" aria-label="Share my plans"><span class="shl">Share</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>'
       +'<button type="button" class="meset" id="meset" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'
-      +'<p class="mest">'+esc(status(0))+'</p><div class="mechips">';
+      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mechips">';
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
     var ovs=overlaps();
     mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
-      h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+(s.e||emoFor(0,s.city))+' '+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \ud83d\udd12':'')+'</button>';
+      h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \u00b7 Only me':s.close?' \u00b7 Best friends':'')+'</button>';
       w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
       h+='</div>'});
     var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T});

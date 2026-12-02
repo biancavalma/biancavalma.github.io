@@ -1013,3 +1013,13 @@ html:root[data-theme="light"]{color-scheme:light}
 .frl .gsm{margin-bottom:22px}
 .hidel{position:absolute;right:4px;top:44px;background:none;padding:2px 4px;font-size:11.5px;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:2px}
 .hidel.on{color:var(--t3)}
+/* You page, slimmer like the Friends list: no white card, small stacked trip chips */
+.mecard{background:none!important;box-shadow:none!important;padding:6px 2px 0!important}
+.merow{gap:12px;padding-bottom:12px;border-bottom:1px solid var(--t1)}
+.meinfo .hd{font-size:18px}
+.mest{font-size:12.5px;font-weight:700;margin:10px 2px 4px}
+.mechips{gap:5px;margin-top:12px}
+.mechip{padding:4px 11px;font-size:13px;font-weight:700;background:var(--t1)}
+.mechip.hit{background:var(--ovy);color:#3D3000}
+.meov{font-size:12px;margin-left:10px}
+.mecard,[data-look~="a"] .mecard{border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
