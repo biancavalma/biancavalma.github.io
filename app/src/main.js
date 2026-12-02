@@ -429,7 +429,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     gs=null;showBar();selD=d;sheet='day';renderGrid();renderSheet();
   });
   /* the calendar opens on this week; past days stay above in grey, scroll up to see them */
-  function toToday(smooth){var c=document.querySelector('#grid .cell.today');if(!c)return;window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
+  function toToday(smooth){var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
   $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
   var swiped=0;
 
