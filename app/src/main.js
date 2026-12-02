@@ -375,13 +375,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         else if(shows(p,d))who.push(p);
       }
       var st=d>=T&&shows(0,d)?stayAt(0,d):null, isH=d>=T&&hit(d);
-      var key=isH?'h':st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
+      var key=isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
       D.push({d:d,who:who,st:st,isH:isH,key:key,soft:isH&&who.length>0&&who.every(function(x){return oftenSet[x]})});
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
       var k=D[s].key;if(k.charAt(0)==='m'){var st0=D[s].st;return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
-      if(k.charAt(0)==='f'&&selP!==null)return where(selP,D[s].d)||'';
+      /* with one friend selected, every band says the city, never their name */
+      if(selP!==null&&(k.charAt(0)==='f'||k.charAt(0)==='h'))return where(selP,D[s].d)||'';
       var cnt={};for(var j=s;j<=e;j++)D[j].who.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
       var ids=Object.keys(cnt).map(Number);if(!ids.length)return '';
       /* close friends first, then the one there the most days, then the one you see most often */
