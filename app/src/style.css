@@ -785,3 +785,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .pkbar b{display:block;font-size:15px;font-weight:800}.pkbar i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:#A99AA2}
 .pkgo{flex:none;height:40px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:14.5px}
 .calcard .stick{margin-bottom:10px;padding-bottom:6px}
+.tab .ti svg{width:28px;height:28px;margin:-1px}
+.tab:not(.on) .ti svg{filter:saturate(.75);opacity:.85}
+.tab.on .ti svg{stroke-width:0}
