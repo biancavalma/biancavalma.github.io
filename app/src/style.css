@@ -831,3 +831,15 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .crk{display:flex;gap:10px;width:100%}.crk button{flex:1;margin:0}
 .avtap{position:relative;cursor:pointer;display:inline-block}
 .avplus{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:17px;line-height:22px;text-align:center;box-shadow:0 0 0 2.5px #fff}
+#me,#share{display:none!important}
+.tme{display:flex;align-items:center;justify-content:center}.tme>*{border-radius:50%}
+.tab:not(.on) .tme{opacity:.85}.tab.on .tme>*{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+.mecard{padding:16px}
+.merow{display:flex;align-items:center;gap:14px}
+.meinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.meinfo .hd{font-size:20px}.meinfo i{font-style:normal;color:var(--soft);font-size:13.5px}
+.meset{flex:none;width:40px;height:40px;border-radius:50%;background:#F6F2F3;color:var(--soft);display:flex;align-items:center;justify-content:center}
+.mest{color:var(--soft);font-size:14px;margin:14px 2px 6px}
+.mechips{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.mechip{background:var(--pill);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink);text-align:left}
+.mebtn{display:flex;gap:8px;margin-top:16px}.mebtn button{flex:1;margin:0;font-size:14px}
+[data-look~="a"] .tab{min-width:0}

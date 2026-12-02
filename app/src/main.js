@@ -249,13 +249,32 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   })();
   var TI={"ov": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"12\" r=\"6.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><circle cx=\"15\" cy=\"12\" r=\"6.5\" style=\"fill:color-mix(in srgb,var(--brand3) 70%,#fff)\"/><path d=\"M12 6.23a6.5 6.5 0 0 1 0 11.54a6.5 6.5 0 0 1 0-11.54z\" style=\"fill:var(--brand)\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"4.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"5.5\" rx=\"2.7\" style=\"fill:var(--brand)\"/><circle cx=\"8\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"16\" cy=\"15.2\" r=\"1.4\" style=\"fill:var(--brand3)\"/></svg>", "fr": "<svg viewBox=\"0 0 24 24\"><circle cx=\"8.5\" cy=\"9\" r=\"4\" style=\"fill:color-mix(in srgb,var(--brand3) 70%,#fff)\"/><circle cx=\"16\" cy=\"10\" r=\"3.4\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><path d=\"M2.5 20c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3z\" style=\"fill:color-mix(in srgb,var(--brand3) 70%,#fff)\"/><path d=\"M13 20c.4-2.8 2.2-4.4 4.4-4.4s3.6 1.6 4 4.4z\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/></svg>"};
   function renderTabs(){
-    ['ov','cal','fr'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');
+    ['ov','cal','fr','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');
     var nov=overlaps().length;
     $('t-ov').innerHTML='<span class="ti">'+TI.ov+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Overlaps</span>';
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+'</span><span class="tl">Friends</span>';
+    $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+'</span><span class="tl">You</span>';
   }
   $('t-ov').onclick=function(){tab='ov';renderAll();window.scrollTo(0,0)};
+  $('t-me').onclick=function(){tab='me';renderAll();window.scrollTo(0,0)};
+  /* your own page: who you are and your plans in words, like a friend's card */
+  function renderMe(){
+    var me=people[0], el=$('v-me');if(!el||!me)return;
+    var mine=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
+    var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+'\ud83d\udccd '+esc(me.home||'Where you live')+'</i></div>'
+      +'<button type="button" class="meset" id="meset" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'
+      +'<p class="mest">'+esc(status(0))+'</p><div class="mechips">';
+    if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
+    mine.forEach(function(o){var s=o.s;h+='<button type="button" class="mechip" data-ed="'+o.i+'">'+(s.e||emoFor(0,s.city))+' '+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \ud83d\udd12':'')+'</button>'});
+    h+='</div><div class="mebtn"><button type="button" class="ghost" id="meshare">Share my plans</button><button type="button" class="ghost" id="mecal">Add to calendar</button></div></div>';
+    el.innerHTML=h;
+    $('meset').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
+    $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
+    $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
+    el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
+  }
+
 
   /* the overlap feed: every run of days in the next 6 months where a friend and you are in the same city and one of you travels */
   var WA='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>';
@@ -1447,7 +1466,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   }
   fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
 
-  function renderAll(){renderTop();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderSheet()}
+  function renderAll(){renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderSheet()}
   $('keyh').innerHTML=HEART;
   /* check for a newer version first (the splash covers this), then start */
   if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();
