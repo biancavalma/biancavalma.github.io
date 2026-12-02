@@ -980,3 +980,4 @@ html:root[data-theme="light"]{color-scheme:light}
 .gp{display:flex;align-items:center;gap:10px;background:var(--t1);border-radius:16px;padding:8px 12px;color:var(--ink);font-weight:800;font-size:15px;text-align:left}
 .gp span{flex:1}.gp i{font-style:normal;font-size:16px}
 .gp.on{background:var(--ink);color:var(--onink)}
+.fall{margin-bottom:12px}

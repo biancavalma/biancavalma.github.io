@@ -853,7 +853,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* everything one tap away: everyone and just me on top, then each city and each friend */
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
       /* one switch for Everyone or Just me, then friends and cities as small chips */
-      h+=head('Show on the calendar')+'<div class="fseg">'+[['all','Everyone'],['me','Just me']].map(function(o){return '<button type="button" class="'+(o[0]===cur?'on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+      h+=head('Filters')+'<div class="fchips fall">'+[['all','\ud83d\udc65 Everyone'],['me','\ud83d\ude4b Just me']].map(function(o){return '<button type="button" class="fchip'+(o[0]===cur&&!selC&&selP===null?' on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
       if(people.length>1){h+='<p class="fsl">Friends</p><div class="fchips">';for(var pf=1;pf<people.length;pf++)h+='<button type="button" class="fchip'+(pf===selP?' on':'')+'" data-p="'+pf+'">'+face(pf,20,false)+esc(people[pf].n)+'</button>';h+='</div>'}
       var cl=cities();
       if(cl.length)h+='<p class="fsl">Cities</p><div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'">'+emoFor(0,c)+' '+esc(c)+'</button>'}).join('')+'</div>';
@@ -1057,7 +1057,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='install')$('ok').onclick=close;
     if(sheet==='filter'){
-      [].forEach.call(document.querySelectorAll('.fchips'),function(pk){pk.onclick=function(e){var b=e.target.closest('.fchip');if(!b)return;tap();
+      [].forEach.call(document.querySelectorAll('.fchips'),function(pk){pk.onclick=function(e){var b=e.target.closest('.fchip');if(!b||b.hasAttribute('data-fo'))return;tap();
         onlyMe=false;if(b.getAttribute('data-c')){selC=b.getAttribute('data-c');selP=null;sheet=null;jump()}else{selP=+b.getAttribute('data-p');selC=null;sheet=null}
         selD=null;renderAll()}});
     }
