@@ -680,7 +680,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* under each friend: whether they can see your plans, and a tap to change it */
   function seeLine(id,n){var hid=hidIds.indexOf(id)>=0;
     var best=closeIds.indexOf(id)>=0, mv=v10&&people.some(function(x){return x.id===id})?'<button type="button" class="mvb" data-best="'+esc(id)+'" data-n="'+esc(n)+'">'+(best?'\u2192 \ud83d\udcbc Work':'\u2192 \u2b50 Best friends')+'</button>':'';
-    return '<div class="seeline">'+mv+'<button type="button" class="seeb'+(hid?' hid':'')+'" data-hide="'+esc(id)+'" data-n="'+esc(n)+'">'+(hid?'\ud83d\ude48 Can\u2019t see you \u00b7 <u>Show</u>':'\ud83d\udc40 Sees you \u00b7 <u>Hide</u>')+'</button></div>'}
+    return '<div class="seeline"><button type="button" class="seeb'+(hid?' hid':'')+'" data-hide="'+esc(id)+'" data-n="'+esc(n)+'">'+(hid?'\ud83d\ude48 Can\u2019t see you \u00b7 <u>Show</u>':'\ud83d\udc40 Sees you \u00b7 <u>Hide</u>')+'</button></div>'}
   function renderFriends(){
     var h='', v=q.toLowerCase(), hBest='', hWork='';
     people.forEach(function(p,i){
@@ -693,8 +693,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(closeIds.indexOf(p.id)>=0)hBest+=h;else hWork+=h;
     });
     /* two lists: Best friends see every trip, Work only trips for All */
+    var grp=v10&&!v&&people.length>1?'<div class="grps"><button type="button" class="grp" data-grp="best"><b>\u2b50 Best friends</b><i>'+closeIds.filter(function(id){return people.some(function(x,k){return k>0&&x.id===id})}).length+' \u00b7 see all your trips</i></button><button type="button" class="grp" data-grp="work"><b>\ud83d\udcbc Work</b><i>'+people.filter(function(x,k){return k>0&&closeIds.indexOf(x.id)<0}).length+' \u00b7 see trips for All</i></button></div>':'';
     if(v10&&(hBest||hWork))h=(hBest?'<p class="fsub">\u2b50 Best friends<i> \u00b7 see all your trips</i></p>'+hBest:'')+(hWork?'<p class="fsub">\ud83d\udcbc Work<i> \u00b7 see only trips for All</i></p>'+hWork:'');
     else h=hBest+hWork;
+    h=grp+h;
     var off=allF.filter(function(f){return MUTE[f.id]});
     if(off.length){h+='<p class="fsub">Switched off</p>';off.forEach(function(f){
       h+='<div class="fline off"><span class="fcard"><span class="tx"><span><span class="hd" style="display:block">'+esc(f.n)+'</span><i>Not on your calendar</i></span></span></span><button type="button" class="fsw" data-unmute="'+esc(f.id)+'" aria-label="Show '+esc(f.n)+' again" aria-pressed="false"><span class="sw"></span></button></div>'})}
@@ -717,6 +719,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   var selF=null;
   $('friends').addEventListener('click',function(e){
+    var gb=e.target.closest('[data-grp]');if(gb){tap();grpSel=gb.getAttribute('data-grp');sheet='group';renderSheet();return}
     var mb=e.target.closest('[data-best]');
     if(mb){var id=mb.getAttribute('data-best'),n=String(mb.getAttribute('data-n')||'').split(' ')[0],on=closeIds.indexOf(id)<0;tap();
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});renderFriends();
@@ -782,6 +785,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var bl=binList();
       h+=head('Deleted trips')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+emoFor(0,b.city)+' '+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
         +'<button type="button" class="ghost" id="binback">Back to settings</button>';
+    }else if(sheet==='group'){
+      var isB=grpSel==='best';
+      h+=head(isB?'\u2b50 Best friends':'\ud83d\udcbc Work')+'<p class="hint">'+(isB?'They see all your trips, also the ones for Best friends only. Tap to choose.':'They see only your trips for All. Tap to choose.')+'</p><div class="gpick">'
+        +people.map(function(x,k){if(k===0)return '';var inG=isB===(closeIds.indexOf(x.id)>=0);return '<button type="button" class="gp'+(inG?' on':'')+'" data-gid="'+esc(x.id)+'">'+face(k,32,false)+'<span>'+esc(x.n)+'</span><i>'+(inG?'\u2713':'')+'</i></button>'}).join('')+'</div>';
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
@@ -1016,6 +1023,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='bin'){$('binback').onclick=function(){sheet='home';renderSheet()};
       document.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-rs'),bl=binList(),t=bl[k];if(!t)return;
         addMine({city:t.city,a:t.a,b:t.b,e:t.e,note:t.note,priv:t.priv,close:t.close});bl.splice(k,1);binSave(bl);index();renderAll();tap();toast('Trip restored');sheet='bin';renderSheet()}})}
+    if(sheet==='group')document.querySelectorAll('[data-gid]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-gid'),toBest=closeIds.indexOf(id)<0;
+        /* everyone is in one of the two groups: a tap moves the person to the other one */
+        if(toBest)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});tap();renderSheet();renderFriends();
+        api.setClose(people[0].id,id,toBest).catch(function(){if(toBest)closeIds=closeIds.filter(function(x){return x!==id});else closeIds.push(id);renderSheet();renderFriends();toast('Could not save')})}});
     if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
       else if(f==='me'){onlyMe=true;selC=null;selP=null;close();renderAll()}}});
@@ -1540,7 +1551,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
 
   /* friends switched off stay friends, but leave your calendar and overlaps (kept on this phone) */
-  var allF=[], lastD=null, MUTE={}, hidIds=[];
+  var allF=[], lastD=null, MUTE={}, hidIds=[], grpSel='best';
   try{MUTE=JSON.parse(localStorage.getItem('ovmute')||'{}')||{}}catch(e){MUTE={}}
   function setMute(id,off){if(off)MUTE[id]=1;else delete MUTE[id];try{localStorage.setItem('ovmute',JSON.stringify(MUTE))}catch(e){}if(lastD)apply(lastD);renderAll()}
   /* @username: made from the first name once, changeable in settings */

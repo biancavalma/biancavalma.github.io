@@ -972,3 +972,11 @@ html:root[data-theme="light"]{color-scheme:light}
 .fchip[data-c]{padding-left:11px}
 .fchip.on{background:var(--ink);color:var(--onink)}
 .fchip .av,.fchip img,.fchip>span:first-child{flex:none}
+/* the two groups on top of Friends, and the picker */
+.grps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.grp{background:var(--card);border-radius:18px;padding:12px;text-align:left;color:var(--ink)}
+.grp b{display:block;font-size:15px}.grp i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--soft);margin-top:2px}
+.gpick{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.gp{display:flex;align-items:center;gap:10px;background:var(--t1);border-radius:16px;padding:8px 12px;color:var(--ink);font-weight:800;font-size:15px;text-align:left}
+.gp span{flex:1}.gp i{font-style:normal;font-size:16px}
+.gp.on{background:var(--ink);color:var(--onink)}
