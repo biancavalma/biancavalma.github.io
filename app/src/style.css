@@ -334,7 +334,8 @@ input,textarea{font-size:var(--inp)}
 .lprev{display:flex;flex-direction:column;border-top:1px solid var(--pill);margin-top:4px}
 .lprev .row{padding-top:7px;padding-bottom:7px}
 /* plans text: full preview that scrolls with the window; the hidden box is only for copying */
-.ptxv{white-space:pre-wrap;background:var(--pill);border-radius:16px;padding:12px 14px;font-weight:700;line-height:1.45;font-size:15px;color:var(--ink)}
+.ptxl{font-size:12px;font-weight:700;color:var(--soft);margin:4px 0 4px 4px}
+.ptxv{white-space:pre-wrap;width:88%;background:color-mix(in srgb,var(--ink) 7%,var(--card));border-radius:18px 18px 18px 5px;padding:12px 14px;font-weight:600;line-height:1.45;font-size:14.5px;color:color-mix(in srgb,var(--ink) 62%,var(--card));overflow-wrap:anywhere}
 .ptx{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .gcl{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
 .gcl a{display:flex;align-items:center;gap:6px;background:var(--pill);border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--ink);font-weight:800;font-size:14.5px}

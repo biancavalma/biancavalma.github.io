@@ -600,7 +600,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     }else if(sheet==='share'){
       h+=head('Your plans as text')
         +'<p class="hint">Copy it and paste it into any chat, for friends who are not on Overlap.</p>'
-        +'<div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
+        +'<p class="ptxl">Message preview</p><div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
         +'<div class="shb"><button type="button" class="add" id="copy">Copy text</button>'
         +'<button type="button" class="ghost wa2" id="nwa">'+WA+'WhatsApp</button>'
         +(api.canShare?'<button type="button" class="ghost" id="nshare">Send with\u2026</button>':'')+'</div>'
@@ -838,7 +838,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var st=people[0].stays.filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:1});
     if(!st.length)return '';
     var b64=btoa(unescape(encodeURIComponent(icsOf(st)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    var h='<div class="sep"></div><div class="hd" style="font-size:17px;margin:2px 0 6px">Add to my calendar</div>'
+    var h='<div class="sep"></div>'
       +'<a class="add shbl" style="display:flex;align-items:center;justify-content:center;text-decoration:none" data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'">\ud83d\udcc5 Apple Calendar, all trips</a>'
       +'<p class="hint" style="margin:8px 0 4px">Google Calendar, one trip at a time:</p><div class="gcl">';
     st.forEach(function(x){var a=x.a.replace(/-/g,''),b=next(x.b).replace(/-/g,'');
