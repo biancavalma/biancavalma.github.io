@@ -276,10 +276,13 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(mm.length){h+='</div><p class="mest" style="margin-top:16px">Meetings</p><div class="mechips">';
       mm.forEach(function(m){var o=m.from_user===me.id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<button type="button" class="mechip mtg'+(m.status==='yes'?' ok':'')+'" data-mtg="'+esc(m.id)+'">'+face(k,22,false)+' '+esc(people[k].n)+' \u00b7 '+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'<i>'+(m.status==='yes'?'Confirmed':m.from_user===me.id?'Waiting':'To answer')+'</i></button>'});}
-    h+='</div><div class="mebtn"><button type="button" class="ghost" id="meshare">Share my plans</button><button type="button" class="ghost" id="mecal">Add to calendar</button></div></div>';
+    h+='</div><div class="iic meic"><button type="button" id="meadd"><span class="ib ibd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Add trip</button>'
+      +'<button type="button" id="meshare"><span class="ib ibg">'+ISHARE+'</span>Share</button>'
+      +'<button type="button" id="mecal"><span class="ib ibp"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13.5v4M10 15.5h4"/></svg></span>Calendar</button></div></div>';
     el.innerHTML=h;
     $('meset').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
     $('meshr').onclick=function(){sheet='share';selD=null;renderSheet()};
+    $('meadd').onclick=function(){$('add').click()};
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
     $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
