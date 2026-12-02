@@ -270,7 +270,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var ovs=overlaps();
     mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
       h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+(s.e||emoFor(0,s.city))+' '+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \ud83d\udd12':'')+'</button>';
-      w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
+      w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
       h+='</div>'});
     var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T});
     if(mm.length){h+='</div><p class="mest" style="margin-top:16px">Meetings</p><div class="mechips">';
@@ -683,21 +683,20 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     }else if(sheet==='ftrip'&&selT){
       var tp=people[selT.p], sh=shared(selT), em=selT.e||emoFor(selT.p,selT.city);
       h+=head(esc(tp.n))
-        +'<div class="row">'+face(selT.p,46,false)+'<span class="tx"><b>'+em+' '+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+(sh?' \u00b7 '+HEART+'you are there too':'')+'</i></span></div>'
-        +(selT.note?'<p class="note" style="margin:4px 2px 0">'+esc(selT.note)+'</p>':'')
-        +'<div class="ftbtn"><button type="button" class="ghost wa2" id="ftwa">'+WA+'Write on WhatsApp</button>'
-        +(v10?'<button type="button" class="add hd" id="ftmeet">\ud83e\udd42 Let\u2019s meet?</button>':'')+'</div>';
+        +'<div class="shc"><div class="ftc">'+face(selT.p,64,false)+'<b class="hd">'+em+' '+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+'</i>'+(sh?'<span class="fty">'+HEART+'You are there too</span>':'')+(selT.note?'<span class="ftn">'+esc(selT.note)+'</span>':'')+'</div>'
+        +'<div class="iic"><button type="button" id="ftwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +(v10?'<button type="button" id="ftmeet"><span class="ib ibp" style="font-size:24px">\ud83e\udd42</span>Let\u2019s meet</button>':'')+'</div></div>';
     }else if(sheet==='mtg'){
       var mg=meetups.filter(function(m){return m.id===selM})[0], mo=mg?(mg.from_user===people[0].id?mg.to_user:mg.from_user):null, mk=mo?pidx(mo):-1;
       if(!mg||mk<1){h+=head('Meeting')+'<p class="empty">This meeting is no longer there.</p>'}
       else h+=head('Meeting')
-        +'<div class="row">'+face(mk,46,false)+'<span class="tx"><b>'+esc(people[mk].n)+' \u00b7 '+esc(mg.city)+'</b><i>'+day(mg.day)+(mg.note?' \u00b7 '+esc(mg.note):'')+' \u00b7 '+(mg.status==='yes'?'confirmed':'waiting for an answer')+'</i></span></div>'
-        +'<div class="ftbtn"><button type="button" class="ghost" id="mgchg">\ud83d\udcc5 Change the day</button>'
-        +'<button type="button" class="ghost wa2" id="mgwa">'+WA+'Write on WhatsApp</button>'
-        +'<button type="button" class="ghost" id="mgx" style="color:#A32D2D">Cancel the meeting</button></div>';
+        +'<div class="shc"><div class="ftc">'+face(mk,64,false)+'<b class="hd">'+esc(people[mk].n)+' \u00b7 '+esc(mg.city)+'</b><i>'+day(mg.day)+(mg.note?' \u00b7 '+esc(mg.note):'')+'</i><span class="fty'+(mg.status==='yes'?' ok':' wait')+'">'+(mg.status==='yes'?'Confirmed':'Waiting for an answer')+'</span></div>'
+        +'<div class="iic"><button type="button" id="mgchg"><span class="ib ibp" style="font-size:22px">\ud83d\udcc5</span>Change day</button>'
+        +'<button type="button" id="mgwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +'<button type="button" id="mgx"><span class="ib ibx">\u00d7</span>Cancel</button></div></div>';
     }else if(sheet==='mtgsorry'&&mSorry){
       h+=head('Meeting cancelled')+'<p class="hint">'+esc(people[mSorry.k].n)+' gets told. Want to send a quick sorry?</p>'
-        +'<div class="ftbtn"><button type="button" class="ghost wa2" id="msya">'+WA+'Say sorry on WhatsApp</button><button type="button" class="ghost" id="msyn">Not now</button></div>';
+        +'<div class="shc"><div class="iic"><button type="button" id="msya"><span class="ib ibw">'+WA+'</span>Say sorry</button><button type="button" id="msyn"><span class="ib ibg">\u00d7</span>Not now</button></div></div>';
     }else if(sheet==='activity'){
       h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>')+'</div>';
     }else if(sheet==='year'){
@@ -1290,6 +1289,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if($('actl'))$('actl').innerHTML=reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>';
     renderOnb();
   }
+  $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   $('bell').onclick=function(){sheet='activity';selD=null;renderSheet()};
   /* first steps for new people: where you live, a first trip, a friend */
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

@@ -878,3 +878,10 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .meshr{flex:none;margin-right:6px}
 .meic{margin-top:18px}.ibd{background:var(--ink);color:#fff}
 .meshr{display:none!important}
+.ftc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:2px 6px 4px}
+.ftc>*:first-child{border-radius:50%;margin-bottom:6px}.ftc b{font-size:20px}.ftc i{font-style:normal;color:var(--soft);font-size:14.5px}
+.fty{display:inline-flex;align-items:center;gap:4px;margin-top:8px;background:var(--ovy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.fty.ok{background:#E6F5EC;color:#1E6B3D}.fty.wait{background:#F6F2F3;color:var(--soft)}
+.ftn{margin-top:6px;font-style:italic;color:var(--soft);font-size:13.5px}
+.ibx{background:#FCEBEB;color:#A32D2D;font-size:26px;font-weight:700}
+.ib .ibw svg,.ibw svg{fill:currentColor}
