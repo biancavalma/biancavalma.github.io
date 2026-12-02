@@ -822,3 +822,10 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .calk{display:flex;gap:6px;margin:2px 2px 4px 30px}
 .calk button{height:30px;padding:0 12px;border-radius:999px;background:#F7F2F4;font-size:13px;font-weight:800;color:var(--ink)}
 .calk button.on{background:var(--ink);color:#fff}
+.crop{position:fixed;inset:0;z-index:1000;background:rgba(30,16,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.crb{width:100%;max-width:520px;background:var(--card);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
+.crt{font-size:19px}
+.crf{position:relative;width:260px;height:260px;border-radius:50%;overflow:hidden;background:#F3ECEF;touch-action:none;cursor:grab}
+.crf img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.crb input[type=range]{width:80%;accent-color:var(--ink)}
+.crk{display:flex;gap:10px;width:100%}.crk button{flex:1;margin:0}

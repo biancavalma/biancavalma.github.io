@@ -171,6 +171,44 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   /* photo: shrink to a 320px square on the phone, then upload */
   function shrink(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var S=320,c=document.createElement('canvas'),k=Math.min(im.width,im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,S,S);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no(new Error('photo'))},'image/jpeg',.85)};im.onerror=function(){no(new Error('photo'))};im.src=u})}
+
+  /* pick the part of the photo you want: drag to move, pinch or slide to zoom, inside a round frame */
+  function cropPhoto(file){return new Promise(function(done){
+    var u=URL.createObjectURL(file),im=new Image();
+    im.onerror=function(){URL.revokeObjectURL(u);toast('Could not open that photo.');done(null)};
+    im.onload=function(){
+      var ov=document.createElement('div');ov.className='crop';
+      ov.innerHTML='<div class="crb"><div class="crt hd">Move and zoom</div><div class="crf" id="crf"><img alt="" draggable="false"></div>'
+        +'<input type="range" id="crz" min="1" max="4" step="0.01" value="1" aria-label="Zoom">'
+        +'<div class="crk"><button type="button" class="ghost" id="crno">Cancel</button><button type="button" class="add hd" id="cryes">Use photo</button></div></div>';
+      document.body.appendChild(ov);
+      var fr=ov.querySelector('#crf'),pic=fr.querySelector('img'),zr=ov.querySelector('#crz');pic.src=u;
+      var F=fr.clientWidth||260,base=F/Math.min(im.width,im.height),z=1,x=0,y=0;
+      function clamp(){var w=im.width*base*z,h=im.height*base*z,mx=(w-F)/2,my=(h-F)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))}
+      function draw(){clamp();var w=im.width*base*z,h=im.height*base*z;pic.style.width=w+'px';pic.style.height=h+'px';pic.style.transform='translate('+(x-(w-F)/2)+'px,'+(y-(h-F)/2)+'px)';zr.value=z}
+      draw();
+      var pts={},sx=0,sy=0,sd=0,sz=1,ox=0,oy=0;
+      function snap(){var k=Object.keys(pts);ox=x;oy=y;sz=z;if(k.length===1){sx=pts[k[0]].x;sy=pts[k[0]].y}else if(k.length>=2){var a=pts[k[0]],b=pts[k[1]];sd=Math.hypot(a.x-b.x,a.y-b.y);sx=(a.x+b.x)/2;sy=(a.y+b.y)/2}}
+      fr.addEventListener('pointerdown',function(ev){fr.setPointerCapture(ev.pointerId);pts[ev.pointerId]={x:ev.clientX,y:ev.clientY};snap()});
+      fr.addEventListener('pointermove',function(ev){if(!pts[ev.pointerId])return;pts[ev.pointerId]={x:ev.clientX,y:ev.clientY};var k=Object.keys(pts);
+        if(k.length===1){x=ox+ev.clientX-sx;y=oy+ev.clientY-sy}
+        else{var a=pts[k[0]],b=pts[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y);z=Math.max(1,Math.min(4,sz*d/(sd||d)));x=ox*z/sz+((a.x+b.x)/2-sx);y=oy*z/sz+((a.y+b.y)/2-sy)}
+        draw()});
+      function up(ev){delete pts[ev.pointerId];snap()}
+      fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+      fr.addEventListener('wheel',function(ev){ev.preventDefault();var nz=Math.max(1,Math.min(4,z*(ev.deltaY<0?1.08:0.92)));x=x*nz/z;y=y*nz/z;z=nz;draw()},{passive:false});
+      zr.oninput=function(){var nz=+zr.value;x=x*nz/z;y=y*nz/z;z=nz;draw()};
+      function close(b){ov.remove();URL.revokeObjectURL(u);done(b)}
+      ov.querySelector('#crno').onclick=function(){close(null)};
+      ov.querySelector('#cryes').onclick=function(){
+        var S=320,c=document.createElement('canvas');c.width=c.height=S;
+        var sc=base*z,w=im.width*sc,h=im.height*sc,left=(w-F)/2-x,top=(h-F)/2-y;
+        c.getContext('2d').drawImage(im,left/sc,top/sc,F/sc,F/sc,0,0,S,S);
+        c.toBlob(function(b){close(b||null)},'image/jpeg',.88);
+      };
+    };
+    im.src=u;
+  })}
   /* older iPhone app versions close if you pick the camera: ask to update first */
   document.addEventListener('click',function(e){
     if(!e.target.closest('.avpick'))return;
@@ -179,8 +217,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   document.addEventListener('change',function(e){
     if(e.target.id!=='avin'||!e.target.files||!e.target.files[0])return;
     if(people[0].avCol===false){toast('Run the database update first (sql.html).');return}
-    toast('Uploading photo…');
-    shrink(e.target.files[0]).then(function(b){return api.uploadAvatar(people[0].id,b)}).then(function(url){people[0].av=url;renderAll();toast('Photo saved')},function(err){var m=String(err&&(err.message||err.error||err.statusCode)||'').slice(0,90);toast('Could not save the photo'+(m?': '+m:'. Try again.'));try{console.error(err)}catch(e){}});
+    var f0=e.target.files[0];e.target.value='';
+    cropPhoto(f0).then(function(b){if(!b)return;toast('Uploading photo…');
+    return Promise.resolve(b).then(function(b){return api.uploadAvatar(people[0].id,b)}).then(function(url){people[0].av=url;renderAll();toast('Photo saved')},function(err){var m=String(err&&(err.message||err.error||err.statusCode)||'').slice(0,90);toast('Could not save the photo'+(m?': '+m:'. Try again.'));try{console.error(err)}catch(e){}})});
   });
   document.addEventListener('click',function(e){
     if(!e.target.closest('#avrm'))return;
