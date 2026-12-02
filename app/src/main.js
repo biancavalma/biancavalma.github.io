@@ -814,7 +814,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       if(s)undoToast('Trip removed',function(){var cp={city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close};addMine(cp);index();renderAll()})};
   }
   /* suggestions: your own past cities first, then where friends are going, then a few common ones */
-  var COMMON=['Florence','Milan','London','Paris','Rome','Barcelona','Lisbon','Munich'];
+  var COMMON=['Florence','Milan','Rome','Venice','Naples','London','Paris','Barcelona','Madrid','Lisbon','Amsterdam','Berlin','Munich','Vienna','Prague','Copenhagen','Stockholm','Athens','Brussels','Dublin','Budapest','Zurich','Geneva','Nice','Ibiza','Mallorca','New York','Los Angeles','Miami','Dubai','Marrakech','Istanbul','Tokyo','Bali'];
   var KNOWN=['Zurich','Geneva','Basel','Bern','Venice','Turin','Naples','Bologna','Madrid','Berlin','Vienna','Amsterdam','New York','Los Angeles','Bali','Athens','Copenhagen','Stockholm','Brussels','Prague','Dublin','Edinburgh','Nice','Monaco','Genoa','Verona','Pisa','Siena','Lucca','Como','Palermo','Bari','Cagliari'];
   function tripCities(){
     var count={}, list=[], seen={};
@@ -1005,7 +1005,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   }
   function citySug(inp,box,local,pick,loc){
     var tm=null, n=0;
-    function chips(list){box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1">\ud83d\udccd Use my location</button>':'')+list.slice(0,6).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+(o.c?emoFor(0,o.c)+' ':'')+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
+    function chips(list){box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1">\ud83d\udccd Use my location</button>':'')+list.slice(0,inp.value?8:40).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+(o.c?emoFor(0,o.c)+' ':'')+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
     function run(){
       var v=fold(inp.value), all=local(), exact=all.some(function(c){return fold(c)===v}), base=all.filter(function(c){return !v||exact||fold(c).indexOf(v)===0}).map(function(c){return {c:c}});
       chips(base);clearTimeout(tm);
