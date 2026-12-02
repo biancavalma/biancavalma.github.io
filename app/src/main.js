@@ -215,7 +215,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+'</span><span class="tl">Friends</span>';
   }
-  $('t-ov').onclick=function(){tab='ov';renderAll()};
+  $('t-ov').onclick=function(){tab='ov';renderAll();window.scrollTo(0,0)};
 
   /* the overlap feed: every run of days in the next 6 months where a friend and you are in the same city and one of you travels */
   var WA='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>';
@@ -266,8 +266,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
   $('ovlist').addEventListener('click',function(e){var a=e.target.closest('a.wa');if(a&&api.native){e.preventDefault();api.openExternal(a.href)}});
-  $('t-cal').onclick=function(){tab='cal';renderAll()};
-  $('t-fr').onclick=function(){tab='fr';renderAll()};
+  $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
+  $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
 
   /* filters: everyone, only me, one city, one friend */
   /* one filter button: it says what you are looking at, tap it to choose */
