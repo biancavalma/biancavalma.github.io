@@ -881,7 +881,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     $('pkg').innerHTML=h;$('pkl').textContent=MN[rm]+' '+ry;
     $('pktd').hidden=ry===n0.getFullYear()&&rm===n0.getMonth();
     $('pkp').disabled=ry===n0.getFullYear()&&rm===n0.getMonth();
-    $('when').textContent=!ra?'Tap the day you arrive, then your last day':!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
+    $('when').textContent=!ra?'Pick your first and last day':!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
   }
 
   /* ---------- one name per city ----------
