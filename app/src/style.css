@@ -776,3 +776,11 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .ib svg{width:24px;height:24px}
 .ibp{background:#FCE8EF;color:#993556}.ibw{background:#DDF5E6;color:#1E6B3D}.ibg{background:#F6F2F3;color:#7A6066}
 .iemt{margin-top:14px;font-size:12.5px;font-weight:600;color:#A99AA2;text-decoration:underline;text-underline-offset:2px}
+.pkg button.in{background:#FCE8EF;color:#72243E}
+.pkg button.a,.pkg button.b{color:#fff;background:radial-gradient(circle at 50% 50%,#D4537E 16px,transparent 17px)}
+.pkg button.a.has{background:radial-gradient(circle at 50% 50%,#D4537E 16px,transparent 17px),linear-gradient(90deg,transparent 50%,#FCE8EF 50%)}
+.pkg button.b.has{background:radial-gradient(circle at 50% 50%,#D4537E 16px,transparent 17px),linear-gradient(90deg,#FCE8EF 50%,transparent 50%)}
+.pkg button.a,.pkg button.b,.pkg button.a.b{border-radius:0}
+.pkbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 4px 2px;border-top:1px solid #F3E4EA}
+.pkbar b{display:block;font-size:15px;font-weight:800}.pkbar i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:#A99AA2}
+.pkgo{flex:none;height:40px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:14.5px}

@@ -578,7 +578,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
       h+=head(edit!==null?'Edit your trip':'When are you away?')
-        +'<div class="f"><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="hd" id="pkl"></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
+        +'<div class="f"><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="hd" id="pkl"></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div><div class="pkbar" id="pkbar" hidden><span><b id="pkbt"></b><i id="pkbd"></i></span><button type="button" class="pkgo" id="pkgo">Continue</button></div></div>'
         +'<label for="fc" style="margin-top:14px">Where?</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +withFriends()
         +'<div class="xtra"><input id="fnote" type="text" maxlength="200" placeholder="Note (optional)" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
@@ -711,10 +711,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         var d=b.getAttribute('data-d');
         if(!ra||rb||d<ra){ra=d;rb=null}else{rb=d}
         $('err').textContent='';renderPick();
-        if(rb&&edit===null){pkHide=true;document.querySelector('.pk').hidden=true;$('chg').hidden=false}
       };
       if($('frep'))$('frep').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('rephint').hidden=b.getAttribute('data-r')==='0'};
       $('fvis').onclick=function(e){var b=e.target.closest('[data-vis]');if(!b)return;visSel=b.getAttribute('data-vis');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
+      $('pkgo').onclick=function(){pkHide=true;document.querySelector('.pk').hidden=true;$('chg').hidden=false;if(!$('fc').value)$('fc').focus()};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTrip()}});
@@ -874,12 +874,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       if(ra&&d===ra)cls.push('a');
       if(ra&&d===end)cls.push('b');
       if(ra&&rb&&d>ra&&d<rb)cls.push('in');
+      if(ra&&rb&&ra!==rb&&(d===ra||d===rb))cls.push('has');
       var bz=people[0].stays.filter(function(x,j){return j!==edit&&x.a<=d&&d<=x.b})[0];
       if(bz&&d>=T)cls.push('busy');
       h+='<button type="button" data-d="'+d+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(d<T?' disabled':'')+(bz&&d>=T?' title="'+esc(bz.city)+'"':'')+'>'+i+(bz&&d>=T?'<i class="bz">'+(bz.e||emoFor(0,bz.city))+'</i>':'')+'</button>';
     }
     $('pkg').innerHTML=h;$('pkl').textContent=MN[rm]+' '+ry;
     $('pkp').disabled=ry===n0.getFullYear()&&rm===n0.getMonth();
+    if($('pkbar')){var nd=ra&&rb?Math.round((new Date(rb)-new Date(ra))/864e5)+1:0;$('pkbar').hidden=!nd;if(nd){$('pkbt').textContent=nd===1?'1 day':nd+' days';$('pkbd').textContent='Tap a day to change'}}
     $('when').textContent=!ra?'Tap the day you arrive, then your last day':!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb);
   }
 
