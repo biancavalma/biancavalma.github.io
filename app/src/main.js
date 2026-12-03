@@ -458,6 +458,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
+  if($('frfaces'))$('frfaces').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;tap();selF=+b.getAttribute('data-p');sheet='friend';selD=null;renderSheet()});
   $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}});
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
@@ -730,6 +731,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* pick a group on top and see who is in it; each friend has a Best friend / Work switch */
     var nB=people.filter(function(x,k){return k>0&&closeIds.indexOf(x.id)>=0}).length, nW=people.length-1-nB;
     var off=allF.filter(function(f){return MUTE[f.id]});
+    /* circles at the top, like stories: friends you will meet soon first, with a yellow ring */
+    if($('frfaces'))$('frfaces').innerHTML=v?'':allF.filter(function(f){return !MUTE[f.id]}).map(function(f){var i=pidx(f.id),hit=UP.some(function(s){return s.p===i&&s.b>=T&&shared(s)});return {i:i,hit:hit}})
+      .sort(function(x,y){return (y.hit?1:0)-(x.hit?1:0)}).map(function(o){return '<button type="button" class="frc" data-p="'+o.i+'"><span class="frcc'+(o.hit?' ring':'')+'">'+face(o.i,58,false)+'</span><b>'+esc(people[o.i].n.split(' ')[0])+'</b></button>'}).join('');
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
     var OFFC=off.length&&!v?'<button type="button" class="offchip" id="offb">Off <i>'+off.length+'</i></button>':'';
     var grp=v10&&!v&&people.length>1?'<div class="gtabs">'+[['all','All',people.length-1],['best','Best friends',nB],['work','Work',nW]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;

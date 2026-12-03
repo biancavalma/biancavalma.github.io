@@ -1139,3 +1139,20 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .frtop{display:flex;gap:8px;margin-top:-2px}
 .frtop .frp{flex:none;height:34px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--t1)}
 .frtop .frp.dk{background:var(--ink);color:var(--onink);box-shadow:none}
+/* Friends: a row of circles on top */
+.frtop{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px}
+.frtop::-webkit-scrollbar{display:none}
+#frfaces{display:contents}
+.frc{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;background:none;color:var(--ink)}
+.frc b{font-size:12px;font-weight:800;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frcc{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--t1)}
+.frcc.add{background:var(--ink);color:var(--onink);box-shadow:none}
+.frcc.ring{background:conic-gradient(#FFD23F,#FF8FB8,#FFD23F);box-shadow:none;padding:3px}
+.frcc.ring>*{border:3px solid var(--bg)}
+.frcc>.face,.frcc>span{width:58px!important;height:58px!important}
+#v-fr .frtop{flex:none;min-height:94px;align-items:flex-start}
+#v-fr .frc{flex:0 0 66px!important;width:66px!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex!important}
+#v-fr .frcc{flex:none;width:64px!important;height:64px!important;border-radius:50%!important;overflow:hidden}
+#v-fr .frcc>*{width:58px!important;height:58px!important;border-radius:50%!important;flex:none;display:flex;align-items:center;justify-content:center;object-fit:cover}
+#v-fr .frcc.add>*,#v-fr #findc .frcc>*{width:22px!important;height:22px!important;border-radius:0!important}
+#v-fr .frcc.ring>*{width:54px!important;height:54px!important;border:3px solid var(--bg)}
