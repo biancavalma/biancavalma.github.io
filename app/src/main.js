@@ -261,13 +261,18 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   $('t-ov').onclick=function(){tab='ov';renderAll();window.scrollTo(0,0)};
   $('t-me').onclick=function(){tab='me';renderAll();window.scrollTo(0,0)};
   /* your own page: who you are and your plans in words, like a friend's card */
+  /* one small line: this year's trips, countries and overlaps */
+  function meStats(){var y=String(n0.getFullYear()), st=people[0].stays.filter(function(s){return s.a.slice(0,4)===y||s.b.slice(0,4)===y});
+    if(!st.length)return '';var cc={};st.forEach(function(s){var c=ctryOf(s.city)||(GEO[fold(s.city)]&&GEO[fold(s.city)][2])||fold(s.city);cc[c]=1});
+    var ov=overlaps(true).filter(function(r){return r.a.slice(0,4)===y||r.b.slice(0,4)===y}).length;
+    return '<p class="mestat"><b>'+y+'</b> \u00b7 '+st.length+(st.length===1?' trip':' trips')+' \u00b7 '+Object.keys(cc).length+(Object.keys(cc).length===1?' country':' countries')+(ov?' \u00b7 '+ov+(ov===1?' overlap':' overlaps'):'')+'</p>'}
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;
     var mine=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'
       +'<button type="button" class="shtop meshr" id="meshr" aria-label="Share my plans"><span class="shl">Share</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>'
       +'<button type="button" class="meset" id="meset" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'
-      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mechips">';
+      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+meStats()+'<div class="mechips">';
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
     var ovs=overlaps();
     mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
@@ -794,7 +799,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var ov=i>0?overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0]:null;if(ov)dayOv[i]=ov;
         var tag=ov?(ov.ctry?' \u00b7 also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?' \u00b7 \ud83d\udccd '+ov.km+' km from you':' \u00b7 '+HEART+'with you'):'';
         h+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+(away?ec(i,c,stayAt(i,selD)):esc(c)+', home')+tag+'</i></span>'
-          +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?">\ud83e\udd42</button>':'')
+          +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg></button>':'')
           +(ov?'<button type="button" class="wa dwa" data-dm="'+i+'" aria-label="Message '+esc(x.n)+'">'+CHAT+'</button>':'')+'</div>';
       });
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
@@ -809,7 +814,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="ghost" id="home1">Change home city</button>';
     }else if(sheet==='msg'&&msgR){
       var mp0=people[msgR.p];
-      h+=head('Message '+esc(mp0.n))+'<p class="hint msub">'+esc(msgR.fc)+', '+range(msgR.a,msgR.b)+'</p>'
+      /* the message is shown as a bubble you can change before sending */
+      h+=head('Message '+esc(mp0.n.split(' ')[0]))+'<div class="mwho">'+face(msgR.p,40,false)+'<span><b>'+esc(msgR.fc)+', '+range(msgR.a,msgR.b)+'</b><i>You are both there</i></span></div>'
+        +'<textarea class="mbub" id="mbub" rows="3" maxlength="600" aria-label="Message">'+esc(waText(msgR))+'</textarea><p class="mhint">Tap to change the text</p>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='bin'){
       var bl=binList();
@@ -906,10 +913,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='meet'){
       var fm=people[meetF], days=[], dd=meetA<T?T:meetA;
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
-      h+=head('Let\u2019s meet?')
+      h+=head('Let\u2019s meet')
         +'<div class="row">'+face(meetF,40,false)+'<span class="tx"><b>'+esc(fm.n)+'</b><i>'+esc(meetC)+'</i></span></div>'
         +'<div class="f"><label class="tlb">Which day?</label><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
-        +'<label class="tlb">What for?</label><div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'><span>'+w[0]+'</span>'+w[1]+'</button>'}).join('')+'</div>'
+        +'<label class="tlb">What for?</label><div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div>'
         +'<label for="mnote" class="tlb">Note</label><input id="mnote" maxlength="200" placeholder="Our usual place? Around 7?">'
         +'<button type="button" class="add hd" id="msend">Send to '+esc(fm.n)+'</button></div>';
     }else if(sheet==='filter'){
@@ -1089,11 +1096,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
-    if(sheet==='msg'&&msgR){var mt=waText(msgR),ph=(people[msgR.p].phone||'').replace(/[^\d+]/g,'');
-      $('mwa').onclick=function(){log('ov_msg');api.openExternal(waHref(msgR));close()};
-      $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+ph+'&body='+encodeURIComponent(mt));close()};
-      $('mcopy').onclick=function(){log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
-      if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(mt)};
+    if(sheet==='msg'&&msgR){var ph=(people[msgR.p].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||waText(msgR)};
+      $('mwa').onclick=function(){log('ov_msg');api.openExternal('https://wa.me/'+ph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
+      $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+ph+'&body='+encodeURIComponent(MT()));close()};
+      $('mcopy').onclick=function(){var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
+      if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(MT())};
     }
     if(sheet==='home'&&$('binb'))$('binb').onclick=function(){tap();sheet='bin';renderSheet()};
     if(sheet==='bin'){$('binback').onclick=function(){sheet='home';renderSheet()};
@@ -1140,7 +1147,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='meet'){
       $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;meetD=b.getAttribute('data-md');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
       $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)})};
-      $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();if(meetW>=0)note=(MWHAT[meetW][0]+' '+MWHAT[meetW][1]+(note?' \u00b7 '+note:'')).slice(0,200);
+      $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();if(meetW>=0)note=(MWHAT[meetW][1]+(note?' \u00b7 '+note:'')).slice(0,200);
         api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(){log('meet');meetups.push({id:'tmp'+Date.now(),from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});close();toast('Sent to '+people[meetF].n);renderGrid()},
           function(){b.disabled=false;toast('Could not send. Run the database update (sql.html).')})};
     }

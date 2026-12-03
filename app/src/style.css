@@ -1111,3 +1111,16 @@ html:root[data-theme="light"]{color-scheme:light}
 .calcap .ly{background:var(--ovy,#FFEB85)}.calcap .lp{background:var(--t1);margin-left:6px}
 .calcap b:empty{display:none}.calcap:has(b:empty){display:none}
 .fsel{max-width:62vw;min-width:0}.fsel .flab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* Let's meet: activities as plain pills, no emoji */
+.mwhat{display:flex!important;flex-wrap:wrap;gap:7px}
+.mwhat button{width:auto!important;height:auto!important;flex:none;display:inline-flex!important;padding:9px 14px!important;border-radius:999px!important;background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--t1);font-weight:800;font-size:13.5px;color:var(--ink)}
+.mwhat button.on{background:var(--ink)!important;color:var(--onink)!important;box-shadow:none}
+.mwhat button span{display:none}
+/* message window: the text as a chat bubble */
+.mwho{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.mwho b{display:block;font-weight:800;font-size:14.5px}.mwho i{display:block;font-style:normal;font-size:12.5px;color:var(--soft);font-weight:700}
+.mbub{width:100%;resize:none;border:0;border-radius:18px 18px 18px 6px;background:#E7F8EC;color:#1f3a28;padding:12px 14px;font:600 15px/1.35 Nunito,sans-serif;-webkit-appearance:none}
+html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
+.mhint{font-size:11.5px;font-weight:800;color:var(--soft);text-align:right;margin:4px 2px 10px}
+.msgr i.mwa{background:#25D366!important;color:#fff!important}.msgr i.msms{background:#34C759!important;color:#fff!important}
+.mestat{margin:8px 2px 2px;font-size:13px;font-weight:800;color:var(--soft)}.mestat b{color:var(--ink)}
