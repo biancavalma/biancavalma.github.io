@@ -324,14 +324,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* overlaps in your own city are hidden behind one row: you already know you live in the same place */
       var away=rs.filter(function(r){return !r.both}), home=rs.filter(function(r){return r.both}), showH=lsGet('ov-showhome')==='1';
       var row=function(r){
-        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n.split(' ')[0])+'</b><i>'+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.both?', you both live here':r.home?', in your city':'')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
+        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'"><span class="fpic" data-cal="'+r.p+'" role="button">'+face(r.p,40,false)+'</span>'+'<span class="tx"><b>'+esc(people[r.p].n.split(' ')[0])+'</b><i>'+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.both?', you both live here':r.home?', in your city':'')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
           +(v10?'<button type="button" class="ovmeet" data-om="'+ovRs.length+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
       };
       /* one card per friend: a single overlap as before, several as small date chips (tap one to message about it) */
       var groups=function(list){var by={},order=[];list.forEach(function(r){if(!by[r.p]){by[r.p]=[];order.push(r.p)}by[r.p].push(r)});return order.map(function(k){return by[k]})};
       var card=function(g){if(g.length===1){row(g[0]);return}var r0=g[0],i0=ovRs.length;
-        h+='<div class="ovc ovg">'+face(r0.p,40,false)+'<span class="tx"><b>'+esc(people[r0.p].n.split(' ')[0])+'</b></span>'
+        h+='<div class="ovc ovg"><span class="fpic" data-cal="'+r0.p+'" role="button">'+face(r0.p,40,false)+'</span>'+'<span class="tx"><b>'+esc(people[r0.p].n.split(' ')[0])+'</b></span>'
           +(v10?'<button type="button" class="ovmeet" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
           +'<button type="button" class="wa" data-oi="'+i0+'">'+CHAT+'Message</button><span class="ovch">'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" data-oi="'+k+'">'+esc(r.fc)+' '+range(r.a,r.b)+'</button>'}).join('')+'</span></div>'};
@@ -348,7 +348,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}});
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
-  $('ovlist').addEventListener('click',function(e){var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
+  function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0)}
+  $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
     var m=e.target.closest('button[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
   $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
@@ -663,7 +664,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var mo=e.target.closest('[data-more]');if(mo){e.stopPropagation();var id=mo.getAttribute('data-more');expF[id]=!expF[id];tap();renderFriends();return}
     var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
     /* the photo opens that friend's calendar */
-    var fp=e.target.closest('[data-cal]');if(fp){tap();var k=+fp.getAttribute('data-cal');onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0);return}
+    var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
   });
