@@ -923,7 +923,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="priv'+(MUTE[fr.id]?'':' on')+'" id="fmute"><span class="sw"></span><span class="pl"><b>On my calendar</b><i>Their plans show on your calendar</i></span></button>'
         +'<button type="button" class="priv'+(hidIds.indexOf(fr.id)>=0?'':' on')+'" id="fhide"><span class="sw"></span><span class="pl"><b>Sees your plans</b><i>Turn off and they can\u2019t see you</i></span></button>'
         +'<button type="button" class="add hd" id="fsee">See their plans</button>'
-        +'<button type="button" class="ghost danger" id="unf">Stop sharing with '+esc(fr?fr.n:'')+'</button>'
+        +'<button type="button" class="link delsm" id="unf">Remove friend</button>'
         +'<div class="brow"><button type="button" class="linkb" id="fblock">Block</button><button type="button" class="linkb" id="frep">Report</button></div>'
         +'<div class="repbox" id="repbox" hidden><label for="repwhy">What happened? (optional)</label><textarea id="repwhy" maxlength="500" rows="3"></textarea><p class="hint">We look at every report. Reporting also blocks them.</p><button type="button" class="ghost danger" id="repsend">Send report and block</button></div>';
     }else if(sheet==='install'){
@@ -1116,7 +1116,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='friend'){
       $('unf').onclick=function(){
         var f=people[selF];if(!f)return;
-        if(!this.dataset.sure){this.dataset.sure='1';this.textContent='Tap again to stop sharing with '+f.n;return}
+        if(!this.dataset.sure){this.dataset.sure='1';this.textContent='Remove '+f.n+'? You would both have to add each other again. Tap to confirm';this.classList.add('sure');return}
         api.unfriend(f.id).then(function(){close();reload()},function(){toast('Could not remove, try again.')});
       };
       $('fblock').onclick=function(){
