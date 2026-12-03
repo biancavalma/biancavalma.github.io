@@ -67,6 +67,8 @@ must('copyright and release', await api('PATCH', `/v1/appStoreVersions/${ver.id}
 const locs = await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`);
 let loc = locs.json && locs.json.data.find((x) => x.attributes.locale === 'en-US') || (locs.json && locs.json.data[0]);
 const la = { description: TEXT.description, keywords: TEXT.keywords, promotionalText: TEXT.promo, supportUrl: TEXT.support, marketingUrl: TEXT.marketing };
+// "What's new" is required on every version after the first
+if (VERSION !== '1.0.0') la.whatsNew = TEXT.whatsNew;
 if (loc) must('texts (' + loc.attributes.locale + ')', await api('PATCH', `/v1/appStoreVersionLocalizations/${loc.id}`, { data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: la } }));
 else { const c = must('texts (new en-US)', await api('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: 'en-US', ...la }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } })); loc = c.json && c.json.data; }
 
