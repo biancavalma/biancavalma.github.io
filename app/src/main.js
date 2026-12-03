@@ -1770,7 +1770,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function apply(d){
     var me=d.me;
+    /* a refresh can arrive while a trip is open: remember which trip it was, not just its place in the list, so Save or Delete never hits a different trip */
+    var keyOf=function(x){return x?(x.id||'')+'|'+x.city+'|'+x.a+'|'+x.b:null}, kE=edit!==null?keyOf(people[0].stays[edit]):null, kT=typeof trip==='number'?keyOf(people[0].stays[trip]):null;
+    var refind=function(k){if(!k)return -1;var id=k.split('|')[0],rest=k.slice(id.length+1);for(var i=0;i<me.stays.length;i++){var x=me.stays[i];if(id?x.id===id:keyOf(x).slice((x.id||'').length+1)===rest)return i}return -1};
     people[0].id=me.id;people[0].home=me.home||'';people[0].full=me.name||'';people[0].phone=me.phone||'';people[0].phoneCol=me.phone!==undefined;people[0].av=me.avatar_url||'';people[0].avCol=me.avatar_url!==undefined;people[0].stays=me.stays;
+    if(kE){var nE=refind(kE);if(nE>=0)edit=nE;else if(sheet==='add'){edit=null;sheet=null;setTimeout(renderSheet,0);toast('That trip changed on another device. Open it again.')}}
+    if(kT){var nT=refind(kT);trip=nT>=0?nT:null;if(nT<0&&sheet==='trip'){sheet=null;setTimeout(renderSheet,0)}}
     people[0].user=me.username||'';people[0].userCol=me.username!==undefined;autoUser(me);
     myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];hidIds=d.hidden||[];v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
     allF=d.friends.map(function(f){
