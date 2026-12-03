@@ -458,7 +458,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
-  if($('frfaces'))$('frfaces').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;tap();selF=+b.getAttribute('data-p');sheet='friend';selD=null;renderSheet()});
   $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}});
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
@@ -731,9 +730,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* pick a group on top and see who is in it; each friend has a Best friend / Work switch */
     var nB=people.filter(function(x,k){return k>0&&closeIds.indexOf(x.id)>=0}).length, nW=people.length-1-nB;
     var off=allF.filter(function(f){return MUTE[f.id]});
-    /* circles at the top, like stories: friends you will meet soon first, with a yellow ring */
-    if($('frfaces'))$('frfaces').innerHTML=v?'':allF.filter(function(f){return !MUTE[f.id]}).map(function(f){var i=pidx(f.id),hit=UP.some(function(s){return s.p===i&&s.b>=T&&shared(s)});return {i:i,hit:hit}})
-      .sort(function(x,y){return (y.hit?1:0)-(x.hit?1:0)}).map(function(o){return '<button type="button" class="frc" data-p="'+o.i+'"><span class="frcc'+(o.hit?' ring':'')+'">'+face(o.i,58,false)+'</span><b>'+esc(people[o.i].n.split(' ')[0])+'</b></button>'}).join('');
+
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
     var OFFC=off.length&&!v?'<button type="button" class="offchip" id="offb">Off <i>'+off.length+'</i></button>':'';
     var grp=v10&&!v&&people.length>1?'<div class="gtabs">'+[['all','All',people.length-1],['best','Best friends',nB],['work','Work',nW]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
@@ -781,8 +778,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
   });
-  $('invite').onclick=function(){sheet='invite';selD=null;renderSheet()};
-  if(api.contactsSupported){$('findc').hidden=false;$('findc').onclick=function(){tap();findContacts()}}
+  /* the white + next to search: invite, or find friends in the contacts */
+  $('invite').onclick=function(){tap();sheet=api.contactsSupported?'addfr':'invite';selD=null;renderSheet()};
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
@@ -846,6 +843,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(pj.mine?'<p class="hint">This is your plan.</p>'
           :pj.joined?'<p class="hint">You\u2019re in. The trip is in your plans.</p><button type="button" class="ghost" id="plleave">I\u2019m not going</button>'
           :'<button type="button" class="add hd" id="plin">I\u2019m in</button><button type="button" class="ghost" id="x2">Not now</button>');
+    }else if(sheet==='addfr'){
+      h+=head('Add friends')+'<div class="iic" style="justify-content:flex-start;gap:22px"><button type="button" id="afinv"><span class="ib ibp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Invite a friend</button><button type="button" id="afcon"><span class="ib ibg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></svg></span>From contacts</button></div>';
     }else if(sheet==='contacts'){
       var cf=contFound.filter(function(x){return x.status!=='friend'});
       h+=head('From your contacts')+(cf.length
@@ -1137,6 +1136,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('invdone').onclick=function(){close();setTimeout(firstTrip,300)};
     }
     if(sheet==='muted')document.querySelectorAll('[data-unm]').forEach(function(b){b.onclick=function(){tap();setMute(b.getAttribute('data-unm'),false);toast('Back on your calendar')}});
+    if(sheet==='addfr'){$('afinv').onclick=function(){sheet='invite';renderSheet()};$('afcon').onclick=function(){close();findContacts()}}
     if(sheet==='contacts'){
       $('cinv').onclick=function(){sheet='invite';renderSheet()};
       document.querySelectorAll('[data-creq]').forEach(function(b){b.onclick=function(){b.disabled=true;var id=b.getAttribute('data-creq');
@@ -1427,7 +1427,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var justSent=false, expF={}, FRB=/[?&]frb/.test(location.search);
   var planTrip=null, planCode='', planData=null, contFound=[];
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
-  function findContacts(){var b=$('findc');if(b){b.disabled=true;b.textContent='Looking\u2026'}
+  function findContacts(){var b=null;if(b){b.disabled=true;b.textContent='Looking\u2026'}
     var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
     api.contactNumbers().then(function(r){
       if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}

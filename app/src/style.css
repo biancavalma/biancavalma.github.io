@@ -1156,3 +1156,5 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 #v-fr .frcc>*{width:58px!important;height:58px!important;border-radius:50%!important;flex:none;display:flex;align-items:center;justify-content:center;object-fit:cover}
 #v-fr .frcc.add>*,#v-fr #findc .frcc>*{width:22px!important;height:22px!important;border-radius:0!important}
 #v-fr .frcc.ring>*{width:54px!important;height:54px!important;border:3px solid var(--bg)}
+.srow{display:flex;gap:10px;align-items:center}.srow .search{flex:1;min-width:0}
+.addf2{flex:none;width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
