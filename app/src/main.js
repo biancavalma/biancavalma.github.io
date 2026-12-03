@@ -455,7 +455,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
       };
       h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':'<p class="hint">No trips together yet.</p>');away.forEach(row);if(away.length)h+='</div>';
-      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>'+(showH?'Hide':'Show')+' same city</span><i>'+home.length+'</i></button>';
+      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>'+(showH?'Hide':'Show')+' friends in your city</span><i>'+home.length+'</i></button>';
         if(showH){h+='<div class="ovbox">';home.forEach(row);h+='</div>'}}
     }
     $('ovlist').innerHTML=h;
