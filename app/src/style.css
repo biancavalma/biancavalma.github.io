@@ -1158,3 +1158,20 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 #v-fr .frcc.ring>*{width:54px!important;height:54px!important;border:3px solid var(--bg)}
 .srow{display:flex;gap:10px;align-items:center}.srow .search{flex:1;min-width:0}
 .addf2{flex:none;width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+/* friend card */
+.fhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;margin-top:-26px}
+.fhero>:first-child{width:84px!important;height:84px!important;border-radius:50%;margin-bottom:4px}
+.fhero b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:25px}.fhero i{font-style:normal;font-size:13.5px;color:var(--soft);font-weight:700}
+.facts{display:flex;justify-content:center;gap:24px;margin:14px 0 10px}
+.facts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink);background:none}
+.facts .ib{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.fa1{background:#25D366;color:#fff}.fa2{background:#FFF3B0;color:#2B1A1F}.fa3{background:var(--t1);color:var(--ink)}
+.flbl{font-size:12px;font-weight:800;color:var(--soft);margin:6px 4px 4px}
+.ftr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--t1)}
+.ftr b{font-weight:800;font-size:14.5px}.ftr i{font-style:normal;font-size:12.5px;color:var(--soft);font-weight:700;white-space:nowrap}
+.ftr.y{background:#FFF7CC;border-radius:12px;border:0;margin:2px 0;padding:10px}.ftr.y b,.ftr.y i{color:#2B1A1F}
+.fset{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--t0);font-weight:800;font-size:14px;color:var(--ink);text-align:left}
+.fset>i{font-style:normal;color:var(--soft);font-size:18px}
+.fseg{display:flex;background:var(--card);border-radius:999px;padding:3px}.fseg i{font-style:normal;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--soft)}
+.fseg.on i:first-child,.fseg:not(.on) i:last-child{background:var(--ink);color:var(--onink)}
+#sheet .fseg{flex:none;width:auto!important;height:auto;margin:0}

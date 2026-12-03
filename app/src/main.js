@@ -783,7 +783,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
-  function close(){justSent=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  function close(){justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   $('veil').onclick=close;
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   function renderSheet(){
@@ -953,17 +953,27 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="iemt" id="iemt">Add by email instead</button></div>'
         +'<div id="iembox" hidden><div class="sep"></div><div class="f"><label for="iem">Add by email</label><input id="iem" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="friend@email.com" enterkeyhint="send"></div>'
         +'<p class="err" id="err"></p><button type="button" class="ghost" id="isend">Send request</button></div>';
-    }else if(sheet==='friend'){
+    }else if(sheet==='friend'&&fMore){
+      /* settings of one friend, kept out of the main card */
       var fr=people[selF];
-      h+=head(esc(fr?fr.full||fr.n:''))
-        +'<div class="row">'+face(selF,46,false)+'<span class="tx"><b>'+esc(fr?fr.n:'')+'</b><i>'+esc(fr?status(selF):'')+'</i></span></div>'
-        +(v10?'<button type="button" class="priv'+(closeIds.indexOf(fr.id)>=0?' on':'')+'" id="fclose"><span class="sw"></span><span class="pl"><b>Best friend</b><i>Sees your trips for Best friends</i></span></button>':'')
+      h+=head(esc(fr.n.split(' ')[0]))
         +'<button type="button" class="priv'+(MUTE[fr.id]?'':' on')+'" id="fmute"><span class="sw"></span><span class="pl"><b>On my calendar</b><i>Their plans show on your calendar</i></span></button>'
-        +'<button type="button" class="priv'+(hidIds.indexOf(fr.id)>=0?'':' on')+'" id="fhide"><span class="sw"></span><span class="pl"><b>Sees your plans</b><i>Turn off and they can\u2019t see you</i></span></button>'
-        +'<button type="button" class="add hd" id="fsee">See their plans</button>'
+        +'<button type="button" class="priv'+(hidIds.indexOf(fr.id)>=0?'':' on')+'" id="fhide"><span class="sw"></span><span class="pl"><b>Sees your plans</b><i>Turn off and they can’t see you</i></span></button>'
         +'<button type="button" class="link delsm" id="unf">Remove friend</button>'
         +'<div class="brow"><button type="button" class="linkb" id="fblock">Block</button><button type="button" class="linkb" id="frep">Report</button></div>'
-        +'<div class="repbox" id="repbox" hidden><label for="repwhy">What happened? (optional)</label><textarea id="repwhy" maxlength="500" rows="3"></textarea><p class="hint">We look at every report. Reporting also blocks them.</p><button type="button" class="ghost danger" id="repsend">Send report and block</button></div>';
+        +'<div class="repbox" id="repbox" hidden><label for="repwhy">What happened? (optional)</label><textarea id="repwhy" maxlength="500" rows="3"></textarea><p class="hint">We look at every report. Reporting also blocks them.</p><button type="button" class="ghost danger" id="repsend">Send report and block</button></div>'
+        +'<button type="button" class="ghost" id="fback">Back</button>';
+    }else if(sheet==='friend'){
+      /* one friend: where they will be, and a quick way to meet */
+      var fr=people[selF], ft=UP.filter(function(u){return u.p===selF&&u.b>=T}).slice(0,4);
+      h+='<div class="shd"><div class="hd"></div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
+        +'<div class="fhero">'+face(selF,84,false)+'<b>'+esc(fr.n.split(' ')[0])+'</b><i>'+esc(status(selF,true))+'</i></div>'
+        +'<div class="facts"><button type="button" id="fmsg"><span class="ib fa1">'+CHAT+'</span>Message</button>'
+        +(v10?'<button type="button" id="fmeet"><span class="ib fa2">'+CLINK+'</span>Let’s meet</button>':'')
+        +'<button type="button" id="fsee"><span class="ib fa3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Calendar</button></div>'
+        +(ft.length?'<p class="flbl">Next trips</p>'+ft.map(function(u){var w=shared(u);return '<div class="ftr'+(w?' y':'')+'"><b>'+esc(u.city)+'</b><i>'+range(u.a,u.b)+(w?' · with you':'')+'</i></div>'}).join(''):'<p class="flbl">No trips yet</p>')
+        +(v10?'<div class="fset"><span>Group</span><button type="button" class="fseg'+(closeIds.indexOf(fr.id)>=0?' on':'')+'" id="fclose"><i>Best</i><i>Work</i></button></div>':'')
+        +'<button type="button" class="fset" id="fmore"><span>Privacy and more</span><i>›</i></button>';
     }else if(sheet==='install'){
       h+=head('Add Overlap to your Home Screen')+installSteps()
         +'<p class="hint" style="margin-top:8px">Then open Overlap from its icon. Alerts only work from there.</p>'
@@ -1162,7 +1172,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           selM=mid;justSent=true;sheet='mtg';renderSheet();renderGrid()},
           function(){b.disabled=false;toast('Could not send. Run the database update (sql.html).')})};
     }
-    if(sheet==='friend'){
+    if(sheet==='friend'&&!fMore){
+      var fp=people[selF];
+      $('fmore').onclick=function(){tap();fMore=true;renderSheet()};
+      $('fmsg').onclick=function(){tap();var ph=(fp.phone||'').replace(/\D/g,'');api.openExternal('https://wa.me/'+ph+'?text='+encodeURIComponent('Hi '+fp.n.split(' ')[0]+'!'));log('fr_msg')};
+      if($('fmeet'))$('fmeet').onclick=function(){tap();var t=UP.filter(function(u){return u.p===selF&&u.b>=T&&shared(u)})[0]||UP.filter(function(u){return u.p===selF&&u.b>=T})[0];
+        meetF=selF;meetC=t?t.city:(fp.home||people[0].home||'');meetA=t?(t.a<T?T:t.a):T;meetB=t?t.b:addDays(T,6);meetD=meetA;meetW=-1;sheet='meet';renderSheet()};
+      $('fsee').onclick=function(){var i=selF;sheet=null;selP=i;selC=null;selD=null;tab='cal';jump();renderAll();window.scrollTo(0,0)};
+    }
+    if(sheet==='friend'&&fMore){
+      $('fback').onclick=function(){fMore=false;renderSheet()};
       $('unf').onclick=function(){
         var f=people[selF];if(!f)return;
         if(!this.dataset.sure){this.dataset.sure='1';this.textContent='Remove '+f.n+'? You would both have to add each other again. Tap to confirm';this.classList.add('sure');return}
@@ -1178,7 +1197,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var f=people[selF];if(!f)return;this.disabled=true;
         api.reportUser(f.id,$('repwhy').value).then(function(){close();toast('Thanks, we got your report');reload()},function(){toast('Could not send. Run the database update (sql.html).')});
       };
-      $('fsee').onclick=function(){var i=selF;sheet=null;selP=i;selC=null;selD=null;tab='cal';jump();renderAll();window.scrollTo(0,0)};
     }
     if(sheet==='install')$('ok').onclick=close;
     if(sheet==='filter'){
@@ -1424,7 +1442,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
-  var justSent=false, expF={}, FRB=/[?&]frb/.test(location.search);
+  var fMore=false, justSent=false, expF={}, FRB=/[?&]frb/.test(location.search);
   var planTrip=null, planCode='', planData=null, contFound=[];
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
   function findContacts(){var b=null;if(b){b.disabled=true;b.textContent='Looking\u2026'}
