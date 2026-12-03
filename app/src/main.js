@@ -89,7 +89,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     for(i=st.length-1;i>=0;i--)if(st[i].e&&norm(st[i].city)===k)return st[i].e;
     return guess(city);
   }
-  function ec(p,city,s){return (s&&s.e?s.e:emoFor(p,city))+' '+esc(city)}
+  function ec(p,city,s){return esc(city)}
 
   /* people[0] is always the person looking at the page */
   var people=[{id:null,n:'You',home:'',stays:[]}];
@@ -463,7 +463,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* one filter button: it says what you are looking at; tap it to choose, × goes back to everyone */
   function renderPills(){
     var cs=cities();if(selC&&cs.indexOf(selC)<0)selC=null;
-    var lab=onlyMe?'Just me':selC?emoFor(0,selC)+' '+esc(selC):selP!==null?face(selP,22,false)+esc(people[selP].n):'Everyone';
+    var lab=onlyMe?'Just me':selC?esc(selC):selP!==null?face(selP,22,false)+esc(people[selP].n):'Everyone';
     var on=onlyMe||selC||selP!==null;
     $('pills').innerHTML='<button type="button" class="pillb on fsel" data-f="menu">'+lab+' <span class="car">\u25be</span></button>'
       +(on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'');
@@ -597,7 +597,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var mc=where(0,gs), ms=stayAt(0,gs), fr=[], names=[];
     for(var i=1;i<people.length;i++){var c=where(i,gs);if(c){fr.push(i);if(tripAt(i,gs)||c===mc)names.push(people[i].n+' '+(c===mc?'\u2764\ufe0f':'in '+c))}}
     var ovr=overlaps().filter(function(r){return r.a<=gs&&gs<=r.b})[0]||null;
-    var line1=day(gs)+' \u00b7 '+(mc?(ms?(ms.e||emoFor(0,mc))+' ':'')+mc:'')+(ms&&ms.note?' \u00b7 '+ms.note:'');
+    var line1=day(gs)+' \u00b7 '+(mc||'')+(ms&&ms.note?' \u00b7 '+ms.note:'');
     gbar.innerHTML='<button type="button" class="gi" id="gwho"><b>'+esc(line1)+'</b><i>'+(names.length?esc(names.slice(0,2).join(', '))+(names.length>2?' +'+(names.length-2):'')+' \u203a':'Tap your last day to add a trip')+'</i></button>'
       +(ovr?'<a class="g1 gwa" id="gwa" href="'+waHref(ovr)+'" target="_blank" rel="noopener">'+WA+esc(people[ovr.p].n)+'</a>':'<button type="button" class="g1" id="g1">Just this day</button>')+'<button type="button" class="x" id="gx" aria-label="Clear">\u00d7</button>';
     $('gwho').onclick=function(){if(!fr.length)return;selD=gs;gs=null;showBar();sheet='day';renderGrid();renderSheet()};
@@ -780,7 +780,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +(ov?'<button type="button" class="wa dwa" data-dm="'+i+'" aria-label="Message '+esc(x.n)+'">'+CHAT+'</button>':'')+'</div>';
       });
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
-        h+='<div class="mline">\ud83e\udd42 '+(m.status==='yes'?'Meeting '+esc(people[k].n)+' in '+esc(m.city):(m.from_user===people[0].id?'Waiting for '+esc(people[k].n)+' to answer':esc(people[k].n)+' asked to meet in '+esc(m.city)))+(m.note?'<i>'+esc(m.note)+'</i>':'')+'</div>'});
+        h+='<div class="mline">'+(m.status==='yes'?'Meeting '+esc(people[k].n)+' in '+esc(m.city):(m.from_user===people[0].id?'Waiting for '+esc(people[k].n)+' to answer':esc(people[k].n)+' asked to meet in '+esc(m.city)))+(m.note?'<i>'+esc(m.note)+'</i>':'')+'</div>'});
       if(!any)h+='<p class="empty">Nobody has shared plans for this day.</p>';
       if(selD>=T)h+='<div class="dplusw"><button type="button" class="dplus" id="addday" aria-label="Add a trip from this day"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>';
     }else if(sheet==='mineday'){
@@ -791,11 +791,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="ghost" id="home1">Change home city</button>';
     }else if(sheet==='msg'&&msgR){
       var mp0=people[msgR.p];
-      h+=head('Message '+esc(mp0.n))+'<p class="hint msub">'+emoFor(msgR.p,msgR.fc)+' '+esc(msgR.fc)+', '+range(msgR.a,msgR.b)+'</p>'
+      h+=head('Message '+esc(mp0.n))+'<p class="hint msub">'+esc(msgR.fc)+', '+range(msgR.a,msgR.b)+'</p>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='bin'){
       var bl=binList();
-      h+=head('Deleted trips')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+emoFor(0,b.city)+' '+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
+      h+=head('Deleted trips')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
         +'<button type="button" class="ghost" id="binback">Back to settings</button>';
     }else if(sheet==='plan'&&planTrip){
       /* make a link for a trip: anyone who opens it sees the plan and can say "I'm in" */
@@ -837,15 +837,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
-      h+=(edit!==null?head('Edit your trip'):'<div class="shd"><div class="hd">New trip</div><span class="shdb"><button type="button" class="saytop" id="saytop" aria-label="Say where you\u2019ll be"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+(api.calendarSupported?'<button type="button" class="saytop" id="calfrom" aria-label="From calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+'<button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>')
+      h+=(edit!==null?'<div class="shd"><div class="hd">Edit your trip</div><span class="shdb"><button type="button" class="saytop tmore" id="tmore" aria-label="More" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>'
+        +'<div class="tmenu" id="tmenu" hidden><button type="button" id="share1">Share this trip</button><button type="button" id="grp1">Make it a group plan</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="dl" id="del">Delete trip</button></div>':'<div class="shd"><div class="hd">New trip</div><span class="shdb"><button type="button" class="saytop" id="saytop" aria-label="Say where you\u2019ll be"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+(api.calendarSupported?'<button type="button" class="saytop" id="calfrom" aria-label="From calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+'<button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>')
         +'<div class="f">'+(edit===null?'<div class="sayw" id="sayw" hidden><div class="sayi"><input id="say" type="text" maxlength="140" placeholder="New York from 7 to 15 August" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button type="button" class="saymic" id="saymic" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="sayres"></div></div>':'')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
-        +withFriends()
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st&&st.priv?'me':st&&st.close?'close':'all';
-          return '</div><label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','All'],['close','Best friends'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
+          return '</div>'+withFriends()+'<label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','All'],['close','Best friends'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add trip')+'</button>'
-        +(edit!==null?'<button type="button" class="ghost" id="share1">'+SHARE_I+'Share this trip</button><button type="button" class="ghost" id="grp1">Make it a group plan</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="ghost" id="del">Remove this trip</button>':'')+'</div>'
+        +'</div>'
         ;
     }else if(sheet==='hello'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
@@ -854,7 +854,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="helpal">'+palPicker(true)+'</div><p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></div>'
-        +'<div class="sure"><div style="font-size:44px">\u26a0\ufe0f</div><div class="big hd">Are you sure?</div><p>This deletes your account, your trips and your friends on Overlap. It cannot be undone.</p>'
+        +'<div class="sure"><div class="big hd">Are you sure?</div><p>This deletes your account, your trips and your friends on Overlap. It cannot be undone.</p>'
         +'<button type="button" class="dangerbtn" id="delyes">Yes, delete my account</button><button type="button" class="ghost" id="delno">No, keep it</button></div>';
     }else if(sheet==='share'){
       h+=head('Share your plans')
@@ -867,15 +867,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='ftrip'&&selT){
       var tp=people[selT.p], sh=shared(selT), em=selT.e||emoFor(selT.p,selT.city);
       h+=head(esc(tp.n))
-        +'<div class="shc"><div class="ftc">'+face(selT.p,64,false)+'<b class="hd">'+em+' '+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+'</i>'+(sh?'<span class="fty">'+HEART+'You are there too</span>':'')+(selT.note?'<span class="ftn">'+esc(selT.note)+'</span>':'')+'</div>'
+        +'<div class="shc"><div class="ftc">'+face(selT.p,64,false)+'<b class="hd">'+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+'</i>'+(sh?'<span class="fty">'+HEART+'You are there too</span>':'')+(selT.note?'<span class="ftn">'+esc(selT.note)+'</span>':'')+'</div>'
         +'<div class="iic"><button type="button" id="ftwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
-        +(v10?'<button type="button" id="ftmeet"><span class="ib ibp" style="font-size:24px">\ud83e\udd42</span>Let\u2019s meet</button>':'')+'</div></div>';
+        +(v10?'<button type="button" id="ftmeet"><span class="ib ibp">'+CHAT+'</span>Let\u2019s meet</button>':'')+'</div></div>';
     }else if(sheet==='mtg'){
       var mg=meetups.filter(function(m){return m.id===selM})[0], mo=mg?(mg.from_user===people[0].id?mg.to_user:mg.from_user):null, mk=mo?pidx(mo):-1;
       if(!mg||mk<1){h+=head('Meeting')+'<p class="empty">This meeting is no longer there.</p>'}
       else h+=head('Meeting')
         +'<div class="shc"><div class="ftc">'+face(mk,64,false)+'<b class="hd">'+esc(people[mk].n)+' \u00b7 '+esc(mg.city)+'</b><i>'+day(mg.day)+(mg.note?' \u00b7 '+esc(mg.note):'')+'</i><span class="fty'+(mg.status==='yes'?' ok':' wait')+'">'+(mg.status==='yes'?'Confirmed':'Waiting for an answer')+'</span></div>'
-        +'<div class="iic"><button type="button" id="mgchg"><span class="ib ibp" style="font-size:22px">\ud83d\udcc5</span>Change day</button>'
+        +'<div class="iic"><button type="button" id="mgchg"><span class="ib ibp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Change day</button>'
         +'<button type="button" id="mgwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
         +'<button type="button" id="mgx"><span class="ib ibx">\u00d7</span>Cancel</button></div></div>';
     }else if(sheet==='mtgsorry'&&mSorry){
@@ -901,7 +901,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Filters')+'<div class="fchips fall">'+[['all','Everyone'],['me','Just me']].map(function(o){return '<button type="button" class="fchip'+(o[0]===cur&&!selC&&selP===null?' on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
       if(people.length>1){h+='<p class="fsl">Friends</p><div class="fchips">';for(var pf=1;pf<people.length;pf++)h+='<button type="button" class="fchip'+(pf===selP?' on':'')+'" data-p="'+pf+'">'+face(pf,20,false)+esc(people[pf].n)+'</button>';h+='</div>'}
       var cl=cities();
-      if(cl.length)h+='<p class="fsl">Cities</p><div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'">'+emoFor(0,c)+' '+esc(c)+'</button>'}).join('')+'</div>';
+      if(cl.length)h+='<p class="fsl">Cities</p><div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
     }else if(sheet==='about'){
       h+=head('About Overlap')
         +'<div class="about"><div class="wel">'+document.querySelector('.brand svg').outerHTML+'</div>'
@@ -963,8 +963,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
     }
-    el.innerHTML=h+'</div>';
+    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');
     $('x').onclick=close;
+    if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
+    if(!el._tm){el._tm=1;el.addEventListener('click',function(e){var m=$('tmenu');if(m&&!m.hidden&&!e.target.closest('#tmenu,#tmore'))m.hidden=true})}
     /* remove the trip straight from the day, with Undo */
     if(sheet==='day'&&$('dtrip'))$('dtrip').onclick=function(){var s=stayAt(0,selD);if(!s)return;var i=people[0].stays.indexOf(s);people[0].stays.splice(i,1);binAdd(s);if(s.id)keep(api.deleteTrip(s.id));index();close();renderAll();
       undoToast('Trip removed',function(){binUndo(s);var cp={city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close};addMine(cp);index();renderAll()})};
@@ -990,7 +992,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           if(!sayR){box.innerHTML='';return}
           var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
           box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', from '+day(sayR.a)+' to '+day(sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
-            :'<div class="saycard"><div class="sayt"><span class="saye">'+emoFor(0,sayR.city)+'</span><span><b>'+esc(sayR.city)+'</b><i>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</i></span></div><div class="sayb"><button type="button" class="sayok" id="sayok">Add this trip</button><button type="button" id="saychg">Change dates</button></div></div>';
+            :'<div class="saycard"><div class="sayt"><span><b>'+esc(sayR.city)+'</b><i>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</i></span></div><div class="sayb"><button type="button" class="sayok" id="sayok">Add this trip</button><button type="button" id="saychg">Change dates</button></div></div>';
           if($('sayyes'))$('sayyes').onclick=function(){sayR.ask=false;tap();sayShow(true)};
           if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;saveTrip()};
           $('saychg').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
@@ -1211,7 +1213,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* my upcoming trips into Google Calendar (one by one) or Apple Calendar (all at once) */
   function icsOf(list){
     var ev=list.map(function(st,i){var a=st.a.replace(/-/g,''),b=next(st.b).replace(/-/g,'');
-      return 'BEGIN:VEVENT\r\nUID:'+a+i+st.city.replace(/\W/g,'')+'@overlap\r\nDTSTAMP:'+a+'T000000Z\r\nDTSTART;VALUE=DATE:'+a+'\r\nDTEND;VALUE=DATE:'+b+'\r\nSUMMARY:'+(st.e||emoFor(0,st.city))+' '+st.city+(st.note?' ('+st.note.replace(/[\r\n,;]/g,' ')+')':'')+'\r\nEND:VEVENT\r\n'}).join('');
+      return 'BEGIN:VEVENT\r\nUID:'+a+i+st.city.replace(/\W/g,'')+'@overlap\r\nDTSTAMP:'+a+'T000000Z\r\nDTSTART;VALUE=DATE:'+a+'\r\nDTEND;VALUE=DATE:'+b+'\r\nSUMMARY:'+st.city+(st.note?' ('+st.note.replace(/[\r\n,;]/g,' ')+')':'')+'\r\nEND:VEVENT\r\n'}).join('');
     return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Overlap//EN\r\n'+ev+'END:VCALENDAR\r\n';
   }
   function myTripsCal(){
@@ -1220,9 +1222,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var h='<div class="sep"></div><button type="button" class="calt" id="calt" aria-expanded="false"><span>📅 Add to calendar</span><i>›</i></button><div class="gcl2" id="calls" hidden>';
     st.forEach(function(x){var a=x.a.replace(/-/g,''),b=next(x.b).replace(/-/g,''),em=x.e||emoFor(0,x.city);
       var b64=btoa(unescape(encodeURIComponent(icsOf([x])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-      h+='<div class="crow"><span>'+em+' '+esc(x.city)+' <i>'+range(x.a,x.b)+'</i></span><span class="cbt">'
+      h+='<div class="crow"><span>'+esc(x.city)+' <i>'+range(x.a,x.b)+'</i></span><span class="cbt">'
         +'<a class="ca" data-ext="1" target="_blank" rel="noopener" href="'+location.origin+'/ics.html#'+b64+'">Apple</a>'
-        +'<a class="cg" data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(em+' '+x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'">Google</a></span></div>'});
+        +'<a class="cg" data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'">Google</a></span></div>'});
     return h+'</div>';
   }
   function calPref(v){
@@ -1230,17 +1232,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var d={on:false,k:'apple'};try{var j=JSON.parse(localStorage.getItem('ovcal')||'null');if(j)d={on:!!j.on,k:j.k==='google'?'google':'apple'}}catch(e){}return d;
   }
   function calOpen(st,k){
-    var a=st.a.replace(/-/g,''),b=next(st.b).replace(/-/g,''),t=(st.e||emoFor(0,st.city))+' '+st.city,u;
+    var a=st.a.replace(/-/g,''),b=next(st.b).replace(/-/g,''),t=st.city,u;
     if(k==='google')u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(st.note||'Added from Overlap');
     else u=location.origin+'/ics.html#'+btoa(unescape(encodeURIComponent(icsOf([st])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     if(api.native)api.openExternal(u);else window.open(u,'_blank','noopener');
   }
   function calLinks(st){
     if(!st)return '';
-    var a=st.a.replace(/-/g,''), b=next(st.b).replace(/-/g,''), t=(st.e||emoFor(0,st.city))+' '+st.city;
+    var a=st.a.replace(/-/g,''), b=next(st.b).replace(/-/g,''), t=st.city;
     var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+a+'/'+b+'&details='+encodeURIComponent('Added from Overlap');
     var ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Overlap//EN\r\nBEGIN:VEVENT\r\nUID:'+a+st.city.replace(/\W/g,'')+'@overlap\r\nDTSTAMP:'+a+'T000000Z\r\nDTSTART;VALUE=DATE:'+a+'\r\nDTEND;VALUE=DATE:'+b+'\r\nSUMMARY:'+t+'\r\nEND:VEVENT\r\nEND:VCALENDAR';
-    return '<div class="cal2"><a href="'+g+'" target="_blank" rel="noopener" data-ext="1">Google Calendar</a><a href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'" download="overlap-trip.ics">Apple / Outlook</a></div>';
+    return '<div class="cal2"><a href="'+g+'" target="_blank" rel="noopener" data-ext="1">Add to Google Calendar</a><a href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'" download="overlap-trip.ics">Add to Apple Calendar</a></div>';
   }
   $('sheet').addEventListener('click',function(e){var a=e.target.closest('a[data-ext]');if(a&&api.native){e.preventDefault();api.openExternal(a.href)}});
   function openEdit(i){
@@ -1404,12 +1406,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var c=String(($('fc')&&$('fc').value)||'').trim(), link=tripLink(c,ra,rb);
     var when=ra?(rb?range(ra,rb):day(ra)):'';
     /* written as the person inviting: "I'm going to Florence, 21 to 24 Jan. Come with me?" */
-    var trip0=c||when?'I\u2019m going to '+(c?emoFor(0,c)+' '+c:'')+(c&&when?', ':'')+(when||'')+'. Come with me? ':'';
+    var trip0=c||when?'I\u2019m going to '+(c?c:'')+(c&&when?', ':'')+(when||'')+'. Come with me? ':'';
     return trip0+'Tap to say you\u2019re coming, and we\u2019ll always see when we\u2019re in the same city: '+link;
   }
   function oneTripText(st){
     var link=tripLink(st.city,st.a,st.b);
-    return 'I’ll be in '+(st.e||emoFor(0,st.city))+' '+st.city+', '+range(st.a,st.b)+'.'+(st.note?' '+st.note:'')+' Coming too? '+link;
+    return 'I’ll be in '+st.city+', '+range(st.a,st.b)+'.'+(st.note?' '+st.note:'')+' Coming too? '+link;
   }
   function initials(f,size){if(f.av)return '<img class="avimg" src="'+esc(f.av)+'" alt="'+esc(f.n)+'" style="width:'+size+'px;height:'+size+'px">';return '<span class="ini" style="width:'+size+'px;height:'+size+'px">'+esc(String(f.n||'?').slice(0,2))+'</span>'}
   function pidx(id){for(var k=0;k<people.length;k++)if(people[k].id===id)return k;return -1}
@@ -1470,7 +1472,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!ISO.test(b)||b<a){$('err').textContent='The last day is before the first one.';return}
     var clash=people[0].stays.filter(function(x,j){return j!==edit&&x.a<=b&&x.b>=a})[0];
     if(clash&&!saveTrip.ok){
-      $('err').innerHTML='<span class="clash">You already have '+(clash.e||emoFor(0,clash.city))+' '+esc(clash.city)+' on '+range(clash.a,clash.b)+'.<span class="clb"><button type="button" id="clyes">Save anyway</button><button type="button" id="clno">Change dates</button></span></span>';
+      $('err').innerHTML='<span class="clash">You already have '+esc(clash.city)+' on '+range(clash.a,clash.b)+'.<span class="clb"><button type="button" id="clyes">Save anyway</button><button type="button" id="clno">Change dates</button></span></span>';
       $('clyes').onclick=function(){saveTrip.ok=true;saveTrip();saveTrip.ok=false};
       $('clno').onclick=function(){$('err').textContent='';if($('chg'))$('chg').click()};
       return;
@@ -1552,7 +1554,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(s.a===s.b)r=dayY(s.a);
       else if(x.m===y.m&&x.y===y.y)r=w.f+x.d+w.to+dayY(s.b);
       else r=w.f+(x.y===y.y?x.d+' '+mon(x):dayY(s.a))+w.to+dayY(s.b);
-      l.push((s.e||emoFor(0,s.city))+' '+s.city+': '+r);
+      l.push(s.city+': '+r);
     });
     if(st.length&&me.home)l.push('',w.oth.replace('{c}',me.home));
     if(myCode)l.push('',w.j+': '+location.origin+'/?i='+encodeURIComponent(myCode));
@@ -1600,7 +1602,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     reqHtml=requests.map(function(r){
       return '<div class="req"><span class="tx">'+esc(r.from_name)+' wants to share plans with you</span><button type="button" class="no" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>';
     }).join('')+tripInv.map(function(r){var fi=-1;for(var k=1;k<people.length;k++)if(people[k].id===r.from_user)fi=k;
-      return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+(r.emoji||emoFor(0,r.city))+' '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
+      return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
     }).join('')+(calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>':'');
@@ -1641,7 +1643,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(e.target.closest('[data-myes],[data-tyes],[data-yes]'))tap('success');
     var my=e.target.closest('[data-myes]'),mn=e.target.closest('[data-mno]');
     if(my||mn){var mid=(my||mn).getAttribute(my?'data-myes':'data-mno');var mx=meetups.filter(function(m){return m.id===mid})[0];if(mn&&mx){mSorry={k:pidx(mx.from_user),d:mx.day,c:mx.city};if(mSorry.k>0){sheet='mtgsorry';setTimeout(renderSheet,0)}}meetups=meetups.map(function(m){if(m.id===mid)m.status=my?'yes':'no';return m}).filter(function(m){return m.status!=='no'});renderReqs();renderGrid();
-      api.answerMeetup(mid,!!my).then(function(){toast(my?'See you there 🥂':'Answered')},function(){toast('Could not answer, try again.')});return}
+      api.answerMeetup(mid,!!my).then(function(){toast(my?'See you there':'Answered')},function(){toast('Could not answer, try again.')});return}
     var ty=e.target.closest('[data-tyes]'), tn=e.target.closest('[data-tno]');
     if(ty||tn){var tid=(ty||tn).getAttribute(ty?'data-tyes':'data-tno');(ty||tn).disabled=true;tripInv=tripInv.filter(function(r){return r.id!==tid});renderReqs();api.answerTripInvite(tid,!!ty).then(function(){if(ty){toast('Added to your calendar');reload()}},function(){toast('Could not answer, try again.')});return}
     var y=e.target.closest('[data-yes]'), n=e.target.closest('[data-no]');

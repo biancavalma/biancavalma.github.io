@@ -1025,3 +1025,54 @@ html:root[data-theme="light"]{color-scheme:light}
 .offrow span{flex:1}.offrow i{font-style:normal;font-size:12.5px;background:var(--t1);color:var(--ink);border-radius:999px;padding:2px 8px}.offrow b{font-size:20px;line-height:1}
 #unf.sure{color:#C2185B;font-weight:800}
 #invl .yes{background:var(--ink);color:var(--onink)}#invl .frow{gap:6px}
+/* the main button of every window: dark, like the + button */
+.add{background:var(--ink);color:var(--onink)}
+.add:disabled{opacity:.45}
+/* trip window: everything on one screen */
+.sheet.trip{padding-top:12px}
+.sheet.trip .shd{margin-bottom:0}
+.sheet.trip .tlb{margin:10px 2px 5px;font-size:12px}
+.sheet.trip .when{font-size:13.5px;margin-top:4px}
+.sheet.trip .pk{margin-top:4px;padding:4px 6px 4px;border-radius:18px}
+.sheet.trip .pkh button{width:30px;height:30px}
+.sheet.trip .pkh .hd{font-size:15px}
+.sheet.trip .pkg button,.sheet.trip .pkg span{height:34px;line-height:34px}
+.sheet.trip .pkg button.in,.sheet.trip .pkg button.a,.sheet.trip .pkg button.b,.sheet.trip .pkg button.busy{line-height:34px}
+.sheet.trip .pkg button.a,.sheet.trip .pkg button.b{background:radial-gradient(circle at 50% 50%,var(--t3) 14px,transparent 15px)}
+.sheet.trip .pkg button.a.has{background:radial-gradient(circle at 50% 50%,var(--t3) 14px,transparent 15px),linear-gradient(90deg,transparent 50%,var(--t1) 50%)}
+.sheet.trip .pkg button.b.has{background:radial-gradient(circle at 50% 50%,var(--t3) 14px,transparent 15px),linear-gradient(90deg,var(--t1) 50%,transparent 50%)}
+.sheet.trip .pkg button .bz{bottom:3px}
+.sheet.trip .f input{height:42px;border-radius:14px}
+.sheet.trip .sug{margin-top:6px}.sheet.trip .sug button{height:30px;font-size:12.5px}
+.sheet.trip .wfb>*:first-child{width:34px!important;height:34px!important}
+.sheet.trip .whos{margin:0 0 4px;background:var(--t0);border-radius:14px;padding:3px;gap:0}
+.sheet.trip .whos button{height:34px;border-radius:11px;background:transparent}
+.sheet.trip .whos button.on{background:var(--ink);color:var(--onink)}
+.sheet.trip .tgl{margin:8px 2px 2px;font-size:14px}
+.sheet.trip .add{height:50px;margin-top:10px}
+.sheet.trip .err:empty{display:none}
+/* options of a trip, behind the three dots */
+.shdb{position:relative}
+.tmenu{position:absolute;right:16px;top:58px;z-index:3;width:240px;background:var(--card);border-radius:16px;box-shadow:0 12px 34px rgba(60,20,40,.24);padding:4px 0;display:flex;flex-direction:column}
+.tmenu>button,.tmenu a{display:block;width:100%;text-align:left;padding:12px 16px;font-weight:800;font-size:15px;color:var(--ink);background:none;border-bottom:1px solid var(--t1);text-decoration:none}
+.tmenu .cal2{display:flex;flex-direction:column;margin:0;gap:0}
+.tmenu .dl{color:#C2185B;border-bottom:0}
+.sheet.trip{position:fixed}
+.tmenu .cal2 a{height:auto;justify-content:flex-start;border-radius:0;background:none;padding:12px 16px;font-size:15px;border-bottom:1px solid var(--t1)}
+.tmore{background:var(--t1)!important;color:var(--ink)!important}
+@media (max-height:740px){
+.sheet.trip .pkg button,.sheet.trip .pkg span{height:28px;line-height:28px}
+.sheet.trip .pkg button.in,.sheet.trip .pkg button.a,.sheet.trip .pkg button.b,.sheet.trip .pkg button.busy{line-height:28px}
+.sheet.trip .pkg em{font-size:10.5px}
+.sheet.trip .f input{height:38px}
+.sheet.trip .tlb{margin:7px 2px 4px}
+.sheet.trip .wfb b{display:none}
+.sheet.trip .add{height:46px;margin-top:8px}
+.sheet.trip .sug button{height:28px}
+}
+@media (max-height:700px){
+.sheet.trip label[for="fc"],.sheet.trip label[for="fnote"]{display:none}
+.sheet.trip .pkh button{width:26px;height:26px}
+.sheet.trip .add{height:44px}
+.sheet.trip{padding-top:8px}
+}
