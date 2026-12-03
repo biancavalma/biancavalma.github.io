@@ -1192,3 +1192,5 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .ovg{flex-wrap:wrap}.ovg b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ovch{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 2px 50px}
 .ovch button{white-space:nowrap;font-size:12px;font-weight:700;line-height:1.2;padding:4px 9px;border-radius:999px;background:#FFE36E;color:#3d2a00}
+
+.fpic{flex:none;display:block;border-radius:50%}

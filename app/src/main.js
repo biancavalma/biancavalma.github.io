@@ -605,7 +605,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +(rest.length?'<span class="fbr">Then '+esc(rest.slice(0,2).map(function(o){return o.city}).join(', '))+(rest.length>2?' +'+(rest.length-2):'')+'</span>':'')+'</button>';
         if(best)hBest+=h;else hWork+=h;return;
       }
-      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,52,false)+'<span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
+      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'"><span class="fpic" data-cal="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
       /* one line per friend: the next trip, the rest behind "+N" */
       var many=allF.length>6, open=!many||!!expF[p.id], show=open?st:st.slice(0,1);
       show.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
@@ -662,6 +662,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(u){setMute(u.getAttribute('data-unmute'),false);return}
     var mo=e.target.closest('[data-more]');if(mo){e.stopPropagation();var id=mo.getAttribute('data-more');expF[id]=!expF[id];tap();renderFriends();return}
     var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
+    /* the photo opens that friend's calendar */
+    var fp=e.target.closest('[data-cal]');if(fp){tap();var k=+fp.getAttribute('data-cal');onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0);return}
     var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
   });
@@ -1908,6 +1910,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function boot(){
     if(!api.configured){gate('<div class="hd">Almost there</div><p class="hint">Overlap is not connected to its database yet. Follow SETUP.md.</p>');return}
     if(!api.native&&import.meta.env.BASE_URL==='/'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+    /* on an iPhone the website pushes hard for the app: one screen, a big App Store button; a small link keeps the website for whoever cannot install it */
+    if(api.isIOS&&!api.native&&api.TESTFLIGHT&&lsGet('ov-web-ok')!=='1'){
+      (invite?api.inviteName(invite).catch(function(){return null}):Promise.resolve(null)).then(function(name){
+        var iu=String(qs.get('u')||'').toLowerCase(), hasU=/^[a-z0-9._]{3,20}$/.test(iu), who=hasU?'@'+esc(iu):esc(name||'');
+        gate('<div class="hd">'+(name?esc(name)+' invited you to Overlap':'Overlap is an app')+'</div>'
+          +'<p class="hint">See when you and your friends are in the same city. It\u2019s free on the App Store.</p>'
+          +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="'+esc(api.TESTFLIGHT)+'" target="_blank" rel="noopener">Get the app</a>'
+          +'<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;color:var(--ink)" href="overlap://">I have it: open Overlap</a>'
+          +(name?'<p class="hint" style="margin-top:12px">Then go to Friends and add '+who+'.</p>':'')
+          +'<button type="button" class="link" id="gwebok" style="margin-top:18px;opacity:.55;font-size:13px">Use the website instead</button>');
+        $('gwebok').onclick=function(){lsSet('ov-web-ok','1');boot()};
+      });
+      return;
+    }
     api.session().then(function(s){
       if(s)return start(s);
       var pg=planOpen?api.planInfo(planOpen).then(function(d){planGate=d}).catch(function(){}):Promise.resolve();
