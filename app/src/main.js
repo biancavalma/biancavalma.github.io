@@ -308,8 +308,24 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(missing&&tries<3)setTimeout(function(){syncPlaces(tries+1)},5000);
     },function(){})}
   function waHref(r){return 'https://wa.me/'+(people[r.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r))}
-  function waText(r){
-    var who=people[r.p].n;
+  /* every message you send can go out in English, Italian, German, French or Spanish (one choice, kept on this phone) */
+  function rangeL(a,b,lg){if(lg==='en'||!PL[lg])return range(a,b);var x=parts(a),y=parts(b),mf=new Intl.DateTimeFormat(lg,{month:'short'}),mo=function(p){return mf.format(new Date(p.y,p.m,1)).replace('.','')},dd=lg==='de'?'.':'';
+    var F={it:['il ','dal ',' al '],de:['am ','vom ',' bis '],fr:['le ','du ',' au '],es:['el ','del ',' al ']}[lg];
+    if(a===b)return F[0]+x.d+dd+' '+mo(x);if(x.m===y.m&&x.y===y.y)return F[1]+x.d+dd+F[2]+y.d+dd+' '+mo(y);return F[1]+x.d+dd+' '+mo(x)+F[2]+y.d+dd+' '+mo(y)}
+  var WT={
+    it:{c:'Ciao {w}! Ho visto su Overlap che sarai a {fc} {r}. Anch\u2019io sarò in {c}. Ci vediamo?',k:'Ciao {w}! Ho visto su Overlap che sarai a {fc} {r}. Io sarò a {c}, a circa {km} km. Ci vediamo?',b:'Ciao {w}! Siamo entrambi a {c} {r}. Ci vediamo? (da Overlap)',h:'Ciao {w}! Ho visto su Overlap che sarai a {c} {r}. Io sono a casa, ci vediamo?',t:'Ciao {w}! Anch\u2019io sarò a {c} {r}. Ci vediamo? (da Overlap)'},
+    de:{c:'Hallo {w}! Ich habe auf Overlap gesehen, dass du {r} in {fc} bist. Ich bin dann auch in {c}. Wollen wir uns treffen?',k:'Hallo {w}! Ich habe auf Overlap gesehen, dass du {r} in {fc} bist. Ich bin in {c}, nur etwa {km} km entfernt. Wollen wir uns treffen?',b:'Hallo {w}! Wir sind beide {r} in {c}. Wollen wir uns treffen? (über Overlap)',h:'Hallo {w}! Ich habe auf Overlap gesehen, dass du {r} in {c} bist. Ich bin dann zu Hause, treffen wir uns?',t:'Hallo {w}! Ich bin {r} auch in {c}. Wollen wir uns treffen? (über Overlap)'},
+    fr:{c:'Coucou {w} ! J\u2019ai vu sur Overlap que tu seras à {fc} {r}. Je serai aussi en {c}. On se voit ?',k:'Coucou {w} ! J\u2019ai vu sur Overlap que tu seras à {fc} {r}. Je serai à {c}, à environ {km} km. On se voit ?',b:'Coucou {w} ! On est tous les deux à {c} {r}. On se voit ? (via Overlap)',h:'Coucou {w} ! J\u2019ai vu sur Overlap que tu seras à {c} {r}. Je serai chez moi, on se voit ?',t:'Coucou {w} ! Je serai aussi à {c} {r}. On se voit ? (via Overlap)'},
+    es:{c:'¡Hola {w}! He visto en Overlap que estarás en {fc} {r}. Yo también estaré en {c}. ¿Nos vemos?',k:'¡Hola {w}! He visto en Overlap que estarás en {fc} {r}. Yo estaré en {c}, a unos {km} km. ¿Nos vemos?',b:'¡Hola {w}! Estamos los dos en {c} {r}. ¿Nos vemos? (desde Overlap)',h:'¡Hola {w}! He visto en Overlap que estarás en {c} {r}. Yo estoy en casa, ¿nos vemos?',t:'¡Hola {w}! Yo también estaré en {c} {r}. ¿Nos vemos? (desde Overlap)'}};
+  var CN={it:{Florence:'Firenze',Venice:'Venezia',Rome:'Roma',Milan:'Milano',Naples:'Napoli',Turin:'Torino',Genoa:'Genova',Zurich:'Zurigo',Geneva:'Ginevra',Basel:'Basilea',London:'Londra',Paris:'Parigi',Lisbon:'Lisbona',Munich:'Monaco di Baviera',Vienna:'Vienna',Berlin:'Berlino',Barcelona:'Barcellona',Athens:'Atene',Prague:'Praga',Brussels:'Bruxelles',Seville:'Siviglia',Copenhagen:'Copenaghen',Stockholm:'Stoccolma',Warsaw:'Varsavia',Edinburgh:'Edimburgo',Cologne:'Colonia',Moscow:'Mosca'},
+    de:{Florence:'Florenz',Venice:'Venedig',Rome:'Rom',Milan:'Mailand',Naples:'Neapel',Turin:'Turin',Zurich:'Zürich',Geneva:'Genf',Munich:'München',Vienna:'Wien',Lisbon:'Lissabon',Prague:'Prag',Brussels:'Brüssel',Cologne:'Köln',Athens:'Athen',Copenhagen:'Kopenhagen',Warsaw:'Warschau',Moscow:'Moskau'},
+    fr:{Venice:'Venise',Geneva:'Genève',London:'Londres',Vienna:'Vienne',Lisbon:'Lisbonne',Barcelona:'Barcelone',Athens:'Athènes',Brussels:'Bruxelles',Seville:'Séville',Copenhagen:'Copenhague',Warsaw:'Varsovie',Edinburgh:'Édimbourg',Cologne:'Cologne',Moscow:'Moscou',Berlin:'Berlin'},
+    es:{Florence:'Florencia',Venice:'Venecia',Rome:'Roma',Milan:'Milán',Naples:'Nápoles',Turin:'Turín',Genoa:'Génova',Zurich:'Zúrich',Geneva:'Ginebra',London:'Londres',Paris:'París',Munich:'Múnich',Vienna:'Viena',Lisbon:'Lisboa',Berlin:'Berlín',Athens:'Atenas',Prague:'Praga',Brussels:'Bruselas',Seville:'Sevilla',Copenhagen:'Copenhague',Warsaw:'Varsovia',Edinburgh:'Edimburgo',Cologne:'Colonia',Moscow:'Moscú'}};
+  function cityL(c,lg){var m=CN[lg];return m&&m[c]||c}
+  function fillT(t,o){return t.replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
+  function waText(r,lg){
+    var who=people[r.p].n;lg=lg||plang;
+    if(WT[lg]){var T=WT[lg],o={w:who,fc:cityL(r.fc,lg),c:cityL(r.ctry&&r.city===r.fc?(CTRYN[r.ctry]||r.city):r.city,lg),r:rangeL(r.a,r.b,lg),km:r.km};return fillT(r.ctry?T.c:r.km?T.k:r.both?T.b:r.home?T.h:T.t,o)}
     if(r.ctry)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+(r.city===r.fc?(CTRYN[r.ctry]||r.city):r.city)+' too. Shall we meet?';
     if(r.km)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+r.city+', only about '+r.km+' km away. Shall we meet?';
     if(r.both)return 'Hi '+who+'! We\u2019re both in '+r.city+' '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
@@ -718,7 +734,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mp0=people[msgR.p];
       /* the message is shown as a bubble you can change before sending */
       h+=head('Message '+esc(mp0.n.split(' ')[0]))+'<div class="mwho">'+face(msgR.p,40,false)+'<span><b>'+esc(msgR.fc)+', '+range(msgR.a,msgR.b)+'</b><i>You are both there</i></span></div>'
-        +'<textarea class="mbub" id="mbub" rows="3" maxlength="600" aria-label="Message">'+esc(waText(msgR))+'</textarea><p class="mhint">Tap to change the text</p>'
+        +'<textarea class="mbub" id="mbub" rows="3" maxlength="600" aria-label="Message">'+esc(waText(msgR))+'</textarea><div class="shopt" style="margin-top:6px"><button type="button" id="mlg">'+PL[plang].n+'</button></div><p class="mhint">Tap to change the text</p>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='bin'){
       var bl=binList();
@@ -852,6 +868,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Invite a friend')
         +'<div class="icard">'+face(0,64,false)+'<b class="hd">'+esc(me.n||'')+'</b>'+(me.user?'<i>@'+esc(me.user)+'</i>':'')
         +'<p class="hint">See when you are in the same city. Invited friends never see each other, and you can mute anyone anytime.</p>'
+        +'<div class="shopt" style="justify-content:center;margin:2px 0 8px"><button type="button" id="ilg">'+PL[plang].n+'</button></div>'
         +'<div class="iic"><button type="button" id="icopy"><span class="ib ibp">'+ICOPY+'</span><span id="icopyl">Copy link</span></button>'
         +'<button type="button" id="iwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
         +(api.canShare?'<button type="button" id="ishare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div>'
@@ -999,7 +1016,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
       /* the link opens a web page, so the message also carries the App Store link and the @name to search in the app */
-      var invMsg='Join me on Overlap, so we know when we are in the same city!\n\nGet the app: https://apps.apple.com/app/id6836661604\n'+(people[0].user?'Then add me in Friends: @'+people[0].user+'\n':'')+'\nOr tap here: '+link;
+      var IM={en:['Join me on Overlap, so we know when we are in the same city!','Get the app: ','Then add me in Friends: @','Or tap here: '],
+        it:['Unisciti a me su Overlap, così sappiamo quando siamo nella stessa città!','Scarica l\u2019app: ','Poi aggiungimi in Friends: @','Oppure tocca qui: '],
+        de:['Komm zu Overlap, dann sehen wir, wann wir in derselben Stadt sind!','Hol dir die App: ','Dann füg mich unter Friends hinzu: @','Oder tippe hier: '],
+        fr:['Rejoins-moi sur Overlap, pour savoir quand on est dans la même ville !','Télécharge l\u2019app : ','Puis ajoute-moi dans Friends : @','Ou touche ici : '],
+        es:['¡Únete a Overlap, así sabemos cuándo estamos en la misma ciudad!','Descarga la app: ','Luego añádeme en Friends: @','O toca aquí: ']};
+      var invMsgOf=function(){var w=IM[plang]||IM.en;return w[0]+'\n\n'+w[1]+api.APPSTORE+'\n'+(people[0].user?w[2]+people[0].user+'\n':'')+'\n'+w[3]+link}, invMsg=invMsgOf();
+      if($('ilg'))$('ilg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;invMsg=invMsgOf()};
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
       if($('ishare'))$('ishare').onclick=function(){api.shareText(invMsg)};
@@ -1021,6 +1044,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
+    if(sheet==='msg'&&msgR&&$('mlg'))$('mlg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;$('mbub').value=waText(msgR,plang)};
     if(sheet==='msg'&&msgR){var ph=(people[msgR.p].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||waText(msgR)};
       $('mwa').onclick=function(){log('ov_msg');api.openExternal('https://wa.me/'+ph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
       $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+ph+'&body='+encodeURIComponent(MT()));close()};
@@ -1120,14 +1144,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(m){selM=m.getAttribute('data-smtg');justSent=false;sheet='mtg';renderSheet()}else if(t){openEdit(+t.getAttribute('data-stinv'))}});
     if(sheet==='mtg'&&$('mgx')){
       var g=meetups.filter(function(m){return m.id===selM})[0],gk=pidx(g.from_user===people[0].id?g.to_user:g.from_user),gp=people[gk];
-      $('mgwa').onclick=function(){api.openExternal('https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+gp.n.split(' ')[0]+'! '+(g.note?g.note.split(' \u00b7 ')[0]+' on ':'Shall we meet on ')+day(g.day)+' in '+g.city+'? I sent you the invite on Overlap too.'))};
+      $('mgwa').onclick=function(){api.openExternal('https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(plang==='en'||!WT[plang]?'Hi '+gp.n.split(' ')[0]+'! '+(g.note?g.note.split(' \u00b7 ')[0]+' on ':'Shall we meet on ')+day(g.day)+' in '+g.city+'? I sent you the invite on Overlap too.':fillT({it:'Ciao {w}! Ci vediamo {d} a {c}? Ti ho mandato l\u2019invito anche su Overlap.',de:'Hallo {w}! Treffen wir uns {d} in {c}? Ich habe dir auch auf Overlap eine Einladung geschickt.',fr:'Coucou {w} ! On se voit {d} à {c} ? Je t\u2019ai aussi envoyé l\u2019invitation sur Overlap.',es:'¡Hola {w}! ¿Nos vemos {d} en {c}? También te mandé la invitación en Overlap.'}[plang],{w:gp.n.split(' ')[0],d:rangeL(g.day,g.day,plang),c:cityL(g.city,plang)})))};
       $('mgchg').onclick=function(){var t=UP.filter(function(u){return u.p===gk&&u.a<=g.day&&u.b>=g.day})[0];meetF=gk;meetC=g.city;meetA=t?(t.a<T?T:t.a):g.day;meetB=t?t.b:addDays(g.day,6);meetD=g.day;meetW=-1;sheet='meet';renderSheet()};
       $('mgx').onclick=function(){var b=this;b.disabled=true;
         api.cancelMeetup(g.id).then(function(){meetups=meetups.filter(function(m){return m.id!==g.id});mSorry={k:gk,d:g.day,c:g.city};selM=null;sheet='mtgsorry';renderAll()},
           function(){b.disabled=false;toast('Could not cancel. Run the database update (update 15).')})};
     }
     if(sheet==='mtgsorry'&&mSorry){var ms=mSorry,mp=people[ms.k];
-      $('msya').onclick=function(){api.openExternal('https://wa.me/'+(mp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+mp.n+', I\u2019m so sorry but I can\u2019t make it on '+day(ms.d)+' in '+ms.c+' \ud83d\ude4f Can we find another day?'));mSorry=null;close()};
+      $('msya').onclick=function(){api.openExternal('https://wa.me/'+(mp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(plang==='en'||!WT[plang]?'Hi '+mp.n+', I\u2019m so sorry but I can\u2019t make it on '+day(ms.d)+' in '+ms.c+' \ud83d\ude4f Can we find another day?':fillT({it:'Ciao {w}, scusami tanto ma non riesco {d} a {c} \ud83d\ude4f Troviamo un altro giorno?',de:'Hallo {w}, es tut mir so leid, aber ich schaffe es {d} in {c} nicht \ud83d\ude4f Finden wir einen anderen Tag?',fr:'Coucou {w}, je suis vraiment désolée mais je ne peux pas {d} à {c} \ud83d\ude4f On trouve un autre jour ?',es:'Hola {w}, lo siento mucho pero no puedo {d} en {c} \ud83d\ude4f ¿Buscamos otro día?'}[plang],{w:mp.n,d:rangeL(ms.d,ms.d,plang),c:cityL(ms.c,plang)})));mSorry=null;close()};
       $('msyn').onclick=function(){mSorry=null;close()};
     }
     if(sheet==='ftrip'&&selT){
@@ -1379,6 +1403,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function oneTripText(st){
     var link=tripLink(st.city,st.a,st.b);
+    if(WT[plang])return fillT({it:'Sarò a {c} {r}.{n} Vieni anche tu? {l}',de:'Ich bin {r} in {c}.{n} Kommst du auch? {l}',fr:'Je serai à {c} {r}.{n} Tu viens aussi ? {l}',es:'Estaré en {c} {r}.{n} ¿Vienes tú también? {l}'}[plang],{c:cityL(st.city,plang),r:rangeL(st.a,st.b,plang),n:st.note?' '+st.note:'',l:link});
     return 'I’ll be in '+st.city+', '+range(st.a,st.b)+'.'+(st.note?' '+st.note:'')+' Coming too? '+link;
   }
   function initials(f,size){if(f.av)return '<img class="avimg" src="'+esc(f.av)+'" alt="'+esc(f.n)+'" style="width:'+size+'px;height:'+size+'px">';return '<span class="ini" style="width:'+size+'px;height:'+size+'px">'+esc(String(f.n||'?').slice(0,2))+'</span>'}
