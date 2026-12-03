@@ -64,3 +64,4 @@ export const proposeMeetup = async () => {};
 export const answerMeetup = async () => { db.meetups = []; };
 export const setClose = async () => {};
 export const setHidden = async () => {};
+export const myPlaces = async () => null, setTripPlace = async () => {}, setHomePlace = async () => {};

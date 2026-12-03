@@ -416,6 +416,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var SAY_ALIAS={firenze:'Florence',florenz:'Florence',venezia:'Venice',venedig:'Venice',roma:'Rome',rom:'Rome',milano:'Milan',mailand:'Milan',napoli:'Naples',neapel:'Naples',torino:'Turin',genova:'Genoa',zurigo:'Zurich','zürich':'Zurich',ginevra:'Geneva',genf:'Geneva',wien:'Vienna',londra:'London',parigi:'Paris',berlino:'Berlin',lisbona:'Lisbon',lissabon:'Lisbon',barcellona:'Barcelona',atene:'Athens',praga:'Prague',prag:'Prague','münchen':'Munich',monaco:'Munich','monaco di baviera':'Munich',mosca:'Moscow',bruxelles:'Brussels','nuova york':'New York','new york city':'New York',nyc:'New York',ny:'New York','köln':'Cologne',colonia:'Cologne',copenaghen:'Copenhagen',stoccolma:'Stockholm',varsavia:'Warsaw',edimburgo:'Edinburgh',siviglia:'Seville',basilea:'Basel'};
   /* a city you already used keeps your spelling; common Italian and German names become the English ones friends use */
   function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var cc=ctryOf(c);if(cc&&CTRYN[cc])return CTRYN[cc];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];return c}
+  /* give the server each of my places' position and country, so phone alerts find the same overlaps the app shows */
+  function placeInfo(c){var cc=ctryOf(c);if(cc)return {lat:null,lon:null,cc:cc,whole:true};var g=GEO[c];if(g&&g[2])return {lat:g[0],lon:g[1],cc:g[2],whole:false};
+    if(g)ccOf(c);else geo(c);return null}
+  function syncPlaces(tries){tries=tries||0;if(!people[0]||!people[0].id||!api.myPlaces)return;
+    api.myPlaces(people[0].id).then(function(d){if(!d)return;var missing=0;
+      d.trips.forEach(function(t){if(t.lat!=null||t.whole)return;var i=placeInfo(t.city);if(i)api.setTripPlace(t.id,i).catch(function(){});else missing++});
+      if(d.me&&d.me.home&&d.me.home_lat==null&&!d.me.home_cc){var h=placeInfo(d.me.home);if(h&&!h.whole)api.setHomePlace(people[0].id,h).catch(function(){});else missing++}
+      if(missing&&tries<3)setTimeout(function(){syncPlaces(tries+1)},5000);
+    },function(){})}
   function waHref(r){return 'https://wa.me/'+(people[r.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r))}
   function waText(r){
     var who=people[r.p].n;
@@ -1207,8 +1216,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!L||!W)return null;if(L===W||fold(L)===fold(W))return {k:'same',km:0};
     var cl=ctryOf(L),cw=ctryOf(W);
     if(cl||cw){var a=cl||ccOf(L),b=cw||ccOf(W);return a&&b&&a===b?{k:'country',cc:a,km:0}:null}
-    var d=km(L,W);return d<=NEAR?{k:d?'near':'same',km:d}:null;
+    var d=km(L,W);return d<=nearFor(L)?{k:d?'near':'same',km:d}:null;
   }
+  /* the further a place is from your home, the wider "close by" gets: 30 km near home, 80 km within 2000 km, 200 km further */
+  function nearFor(L){var h=people[0]&&people[0].home;if(!h||!L)return NEAR;var d=km(h,L);return d>=1e9?NEAR:d<300?30:d<2000?80:200}
   /* nearby or country overlaps count when one of you travels; the same city always counts */
   function meets(L,W,trav){var r=area(L,W);return r&&(r.k==='same'||trav)?r:null}
   try{GEO=JSON.parse(localStorage.getItem('ovgeo')||'{}')||{}}catch(e){GEO={}}
@@ -1303,7 +1314,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function initials(f,size){if(f.av)return '<img class="avimg" src="'+esc(f.av)+'" alt="'+esc(f.n)+'" style="width:'+size+'px;height:'+size+'px">';return '<span class="ini" style="width:'+size+'px;height:'+size+'px">'+esc(String(f.n||'?').slice(0,2))+'</span>'}
   function pidx(id){for(var k=0;k<people.length;k++)if(people[k].id===id)return k;return -1}
-  function addMine(ns){people[0].stays.push(ns);var pr=api.addTrip(ns).then(function(id){ns.id=id;return id});keep(pr);return pr}
+  function addMine(ns){people[0].stays.push(ns);var pr=api.addTrip(ns).then(function(id){ns.id=id;placeSoon();return id});keep(pr);return pr}
+  function homePlace(){var h=placeInfo(people[0].home);if(h&&!h.whole&&api.setHomePlace)api.setHomePlace(people[0].id,h).catch(function(){});else placeSoon()}
+  function placeSoon(){clearTimeout(placeSoon.t);placeSoon.t=setTimeout(syncPlaces,2000)}
   /* colour palettes: each person picks their own, kept on this phone */
   var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "lino": ["Lino", "#EFEAE2", "#E7EEF2", "#8696A0"], "neutro": ["Neutro", "#FAFAFA", "#D4D4D4", "#0B0B0B"], "azzurro": ["Azzurro", "#F2F6FB", "#8DB6E6", "#FFE14D"], "matcha": ["Matcha", "#F4F7EE", "#A8D672", "#FF9FB2"], "sabbia": ["Sabbia", "#F6F1E8", "#F2C14E", "#3E8E63"], "corallo": ["Corallo", "#FFF5F0", "#FF8A65", "#4FD1C5"],};
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
@@ -1371,7 +1384,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     c=r;
     var e=emoFor(0,c), ns={city:c,a:a,b:b,e:e,note:String($('fnote').value||'').trim().slice(0,200),priv:visSel==='me',close:visSel==='close'}, old=edit!==null?people[0].stays[edit]:null;
     var inv=ns.priv?[]:wfSel.slice();wfSel=[];
-    if(old){ns.id=old.id;var ei=edit;people[0].stays[ei]=ns;keep(api.updateTrip(old.id,ns));sendInvites(old.id,inv,c);
+    if(old){ns.id=old.id;var ei=edit;people[0].stays[ei]=ns;keep(api.updateTrip(old.id,ns).then(placeSoon));sendInvites(old.id,inv,c);
       undoToast('Trip saved',function(){var k=people[0].stays.indexOf(ns);if(k<0)return;people[0].stays[k]=old;keep(api.updateTrip(old.id,old));index();renderAll()})}
     else{
       var ron=$('frep')&&$('frep').querySelector('.on'), every=ron?+ron.getAttribute('data-r'):0;
@@ -1403,7 +1416,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
     if(!userOk(saveWelcome))return;
     checkCity($('fw'),c,function(r){
-    people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}));index();sheet=null;renderAll();
+    people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
     });
   }
   /* the first time someone opens the page without a home city, ask for it before anything else */
@@ -1446,7 +1459,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
     if(!userOk(saveHome))return;
     checkCity($('fh'),c,function(r){
-    people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}));index();sheet=null;renderAll();
+    people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
     });
   }
   $('add').onclick=function(){sheet='add';edit=null;wfSel=[];selD=null;ra=rb=null;ry=vy;rm=vm;if(iso(ry,rm,28)<T){ry=n0.getFullYear();rm=n0.getMonth()}renderSheet()};
@@ -1685,7 +1698,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;
-    if(!booted){booted=true;api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+    if(!booted){booted=true;setTimeout(syncPlaces,3000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}

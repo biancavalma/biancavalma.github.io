@@ -191,11 +191,28 @@ export async function addTrip(s) {
   return r.data.id;
 }
 
+// positions of my own places, so the server finds overlaps nearby and by country (database update 17)
+export async function myPlaces(uid) {
+  const t = await sb.from('trips').select('id, city, lat, cc, whole').eq('user_id', uid).gte('end_date', today());
+  if (t.error) return null;
+  const p = await sb.from('profiles').select('home, home_lat, home_cc').eq('id', uid).single();
+  return { trips: t.data || [], me: p.error ? null : p.data };
+}
+export async function setTripPlace(id, f) {
+  const { error } = await sb.from('trips').update(f).eq('id', id);
+  if (error) throw error;
+}
+export async function setHomePlace(uid, f) {
+  const { error } = await sb.from('profiles').update({ home_lat: f.lat, home_lon: f.lon, home_cc: f.cc }).eq('id', uid);
+  if (error) throw error;
+}
 export async function updateTrip(id, s) {
   let r = await sb.from('trips').update(tripRow(s)).eq('id', id);
   if (r.error && missingCol(r.error) && closeCol) { closeCol = false; r = await sb.from('trips').update(tripRow(s)).eq('id', id); }
   if (r.error && missingCol(r.error) && tripExtras) { tripExtras = false; r = await sb.from('trips').update(tripRow(s)).eq('id', id); }
   if (r.error) throw r.error;
+  // the city may have changed: forget its old position, the app sends the new one
+  await sb.from('trips').update({ lat: null, lon: null, cc: null, whole: false }).eq('id', id).then(() => {}, () => {});
 }
 
 
