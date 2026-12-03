@@ -1012,3 +1012,4 @@ html:root[data-theme="light"]{color-scheme:light}
 
 /* first welcome: pick pink or neutral, two tiles side by side */
 .helpal{margin-top:12px}.helpal .pals{grid-template-columns:1fr 1fr}
+#calfrom{background:var(--t1);color:var(--ink)}.shdb{display:flex;gap:8px;align-items:center}
