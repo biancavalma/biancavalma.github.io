@@ -420,8 +420,9 @@ export async function answerTripInvite(id, yes) {
 
 /* "Let's meet?" proposals, and the close friends list (update-10) */
 export async function proposeMeetup(other, day, city, note) {
-  const { error } = await sb.rpc('propose_meetup', { other, d: day, place: city, msg: note || '' });
+  const { data, error } = await sb.rpc('propose_meetup', { other, d: day, place: city, msg: note || '' });
   if (error) throw error;
+  return data;
 }
 export async function answerMeetup(id, yes) {
   const { error } = await sb.rpc('answer_meetup', { m: id, yes });

@@ -781,7 +781,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
-  function close(){setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  function close(){justSent=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   $('veil').onclick=close;
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   function renderSheet(){
@@ -901,7 +901,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='mtg'){
       var mg=meetups.filter(function(m){return m.id===selM})[0], mo=mg?(mg.from_user===people[0].id?mg.to_user:mg.from_user):null, mk=mo?pidx(mo):-1;
       if(!mg||mk<1){h+=head('Meeting')+'<p class="empty">This meeting is no longer there.</p>'}
-      else h+=head('Meeting')
+      else h+=head(justSent?'Invitation sent':'Meeting')
         +'<div class="shc"><div class="ftc">'+face(mk,64,false)+'<b class="hd">'+esc(people[mk].n)+' \u00b7 '+esc(mg.city)+'</b><i>'+day(mg.day)+(mg.note?' \u00b7 '+esc(mg.note):'')+'</i><span class="fty'+(mg.status==='yes'?' ok':' wait')+'">'+(mg.status==='yes'?'Confirmed':'Waiting for an answer')+'</span></div>'
         +'<div class="iic"><button type="button" id="mgchg"><span class="ib ibp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Change day</button>'
         +'<button type="button" id="mgwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
@@ -1152,7 +1152,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;meetD=b.getAttribute('data-md');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
       $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)})};
       $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();if(meetW>=0)note=(MWHAT[meetW][1]+(note?' \u00b7 '+note:'')).slice(0,200);
-        api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(){log('meet');meetups.push({id:'tmp'+Date.now(),from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});close();toast('Sent to '+people[meetF].n);renderGrid()},
+        api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(id){log('meet');var mid=id||('tmp'+Date.now());meetups.push({id:mid,from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});tap('success');
+          /* straight to the invitation: see it, send it on WhatsApp too, or cancel it */
+          selM=mid;justSent=true;sheet='mtg';renderSheet();renderGrid()},
           function(){b.disabled=false;toast('Could not send. Run the database update (sql.html).')})};
     }
     if(sheet==='friend'){
@@ -1187,7 +1189,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
     if(sheet==='mtg'&&$('mgx')){
       var g=meetups.filter(function(m){return m.id===selM})[0],gk=pidx(g.from_user===people[0].id?g.to_user:g.from_user),gp=people[gk];
-      $('mgwa').onclick=function(){api.openExternal('https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+gp.n+'! About '+day(g.day)+' in '+g.city+'\u2026'))};
+      $('mgwa').onclick=function(){api.openExternal('https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hi '+gp.n.split(' ')[0]+'! '+(g.note?g.note.split(' \u00b7 ')[0]+' on ':'Shall we meet on ')+day(g.day)+' in '+g.city+'? I sent you the invite on Overlap too.'))};
       $('mgchg').onclick=function(){var t=UP.filter(function(u){return u.p===gk&&u.a<=g.day&&u.b>=g.day})[0];meetF=gk;meetC=g.city;meetA=t?(t.a<T?T:t.a):g.day;meetB=t?t.b:addDays(g.day,6);meetD=g.day;meetW=-1;sheet='meet';renderSheet()};
       $('mgx').onclick=function(){var b=this;b.disabled=true;
         api.cancelMeetup(g.id).then(function(){meetups=meetups.filter(function(m){return m.id!==g.id});mSorry={k:gk,d:g.day,c:g.city};selM=null;sheet='mtgsorry';renderAll()},
@@ -1417,7 +1419,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
-  var expF={}, FRB=/[?&]frb/.test(location.search);
+  var justSent=false, expF={}, FRB=/[?&]frb/.test(location.search);
   var planTrip=null, planCode='', planData=null, contFound=[];
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
   function findContacts(){var b=$('findc');if(b){b.disabled=true;b.textContent='Looking\u2026'}
