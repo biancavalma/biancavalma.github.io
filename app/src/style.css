@@ -1103,3 +1103,9 @@ html:root[data-theme="light"]{color-scheme:light}
 .fbc{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:21px;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbw{font-size:12px;font-weight:800;opacity:.65}
 .fbr{font-size:12px;font-weight:700;opacity:.6;margin-top:4px}
+/* above the days: whose calendar, and what the colours mean */
+.calcap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 4px 4px;min-height:16px}
+.calcap b{font-size:13px;font-weight:800;color:var(--ink)}
+.calcap .lg{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--soft);margin-left:auto}
+.calcap .lg i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.calcap .ly{background:var(--ovy,#FFEB85)}.calcap .lp{background:var(--t1);margin-left:6px}

@@ -566,6 +566,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!scrolling){vy=y;vm=m;lastKey=vy+'-'+vm}
     if(cur!==curSec){if(curSec)curSec.classList.remove('cur');cur.classList.add('cur');curSec=cur}
     $('mlabel').textContent=MN[m]+' '+y;
+    /* whose calendar this is, when a friend or a city is picked */
+    var cw=selP!==null?(selP===0?'Your calendar':people[selP].n.split(' ')[0]+'\u2019s calendar'):selC?selC+' calendar':onlyMe?'Your calendar':'';
+    if($('calwho'))$('calwho').textContent=cw;
     var far=y!==n0.getFullYear()||m!==n0.getMonth();
     $('tod').hidden=!far;$('mlabel').parentNode.classList.toggle('far',far);
   }
