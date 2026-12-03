@@ -1076,3 +1076,6 @@ html:root[data-theme="light"]{color-scheme:light}
 .sheet.trip .add{height:44px}
 .sheet.trip{padding-top:8px}
 }
+/* close buttons: dark so they stand out */
+.x{background:var(--ink)!important;color:var(--onink)!important;font-size:19px}
+.tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
