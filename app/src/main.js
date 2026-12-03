@@ -994,11 +994,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       document.querySelectorAll('[data-ym]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-ym').split('-');var y=+a[0],m=+a[1];goMonth(y,m);if(y===n0.getFullYear()&&m===n0.getMonth())window.scrollTo(0,0)}});
     }
     if(sheet==='invite'){
-      var link=location.origin+'/?i='+encodeURIComponent(myCode);
-      $('icopy').onclick=function(){copyText(link,$('icopyl'),'Copy link')};
+      var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
+      /* the link opens a web page, so the message also carries the App Store link and the @name to search in the app */
+      var invMsg='Join me on Overlap, so we know when we are in the same city!\n\nGet the app: https://apps.apple.com/app/id6836661604\n'+(people[0].user?'Then add me in Friends: @'+people[0].user+'\n':'')+'\nOr tap here: '+link;
+      $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
-      if($('ishare'))$('ishare').onclick=function(){api.shareText('Join me on Overlap, so we know when we are in the same city: '+link)};
-      if($('iwa'))$('iwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent('Join me on Overlap, so we know when we are in the same city: '+link))};
+      if($('ishare'))$('ishare').onclick=function(){api.shareText(invMsg)};
+      if($('iwa'))$('iwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent(invMsg))};
       $('isend').onclick=function(){
         var em=String($('iem').value||'').trim();
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Check the email address.';return}
@@ -1364,7 +1366,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!people[0].stays.some(function(s){return area(s.city,d.city)&&s.a<=d.b&&s.b>=d.a}))addMine({city:d.city,a:d.a,b:d.b,e:'',note:String(d.title||'').slice(0,200)});
     index();renderAll();tap('success');toast('You\u2019re in: '+d.title);reload()})}
   /* an invite link that carries the trip, so the friend can say "I'll be there too" before signing up */
-  function tripLink(c,a,b){var l=location.origin+'/?i='+encodeURIComponent(myCode);if(c&&a)l+='&c='+encodeURIComponent(c)+'&a='+a+'&b='+(b||a);return l}
+  function tripLink(c,a,b){var l=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');if(c&&a)l+='&c='+encodeURIComponent(c)+'&a='+a+'&b='+(b||a);return l}
   function tripInviteText(){
     var c=String(($('fc')&&$('fc').value)||'').trim(), link=tripLink(c,ra,rb);
     var when=ra?(rb?range(ra,rb):day(ra)):'';
@@ -1785,7 +1787,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return '<div class="hd">'+esc(d.title)+'</div><div class="plcard"><b>'+esc(d.city)+'</b><i>'+range(d.a,d.b)+'</i>'+(d.people&&d.people.length?'<span class="plwho">'+esc(d.people.join(', '))+(d.people.length===1?' is in':' are in')+'</span>':'')+'</div>'
       +'<button type="button" class="metoo big'+(on?' on':'')+'" id="gin">'+(on?'I\u2019m in \u2713':'I\u2019m in')+'</button><p class="hint" id="invh">'+(on?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">'+esc(d.owner_name||'A friend')+' uses Overlap to see when friends are in the same city.</p>'}
   function inviteLine(name){if(planGate)return planLine();var pr=name?planRows(name):'';setTimeout(bindPlans,0);
-    return name?'<div class="hd">'+esc(name)+' invited you</div>'+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
+    /* in Safari on an iPhone: people who already have the app go straight to it and add the friend there */
+    var iu=String(qs.get('u')||'').toLowerCase(), hasU=/^[a-z0-9._]{3,20}$/.test(iu);
+    var appBox=name&&api.isIOS&&!api.native?'<div class="plcard" style="margin:4px 0 14px"><b>Already have Overlap?</b><i>Open it, go to Friends and add '+(hasU?'<b style="display:inline">@'+esc(iu)+'</b>':esc(name))+'.</i><a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="overlap://">Open Overlap</a></div><p class="hint" style="margin:0 0 6px">New to Overlap? Start here:</p>':'';
+    return name?'<div class="hd">'+esc(name)+' invited you</div>'+appBox+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
 
   function showEmail(name){
     gate(inviteLine(name)
