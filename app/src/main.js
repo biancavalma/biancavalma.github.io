@@ -319,6 +319,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   }
   function cleanPhone(v){v=String(v||'').trim();var plus=v.charAt(0)==='+';v=v.replace(/\D/g,'');if(!v)return '';if(!plus&&v.indexOf('00')===0)v=v.slice(2);return '+'+v.slice(0,15)}
   function prev(s){var p=parts(s),x=new Date(p.y,p.m,p.d-1,12);return iso(x.getFullYear(),x.getMonth(),x.getDate())}
+var CLINK='\ud83e\udd42';
 var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>';
   var COPYI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
   var MOREI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
@@ -448,7 +449,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else{
       h='<p class="ovh">Coming up</p><div class="ovbox">';
       rs.forEach(function(r){
-        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,34,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
+        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n.split(' ')[0])+'</b><i>'+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':'')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
+          +(v10?'<button type="button" class="ovmeet" data-om="'+ovRs.length+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
       });h+='</div>';
     }
@@ -459,7 +461,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}});
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
-  $('ovlist').addEventListener('click',function(e){var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')])}});
+  $('ovlist').addEventListener('click',function(e){var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
+    var m=e.target.closest('button[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
   $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
 
@@ -799,7 +802,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var ov=i>0?overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0]:null;if(ov)dayOv[i]=ov;
         var tag=ov?(ov.ctry?' \u00b7 also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?' \u00b7 \ud83d\udccd '+ov.km+' km from you':' \u00b7 '+HEART+'with you'):'';
         h+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+(away?ec(i,c,stayAt(i,selD)):esc(c)+', home')+tag+'</i></span>'
-          +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg></button>':'')
+          +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?">'+CLINK+'</button>':'')
           +(ov?'<button type="button" class="wa dwa" data-dm="'+i+'" aria-label="Message '+esc(x.n)+'">'+CHAT+'</button>':'')+'</div>';
       });
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
@@ -913,11 +916,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='meet'){
       var fm=people[meetF], days=[], dd=meetA<T?T:meetA;
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
-      h+=head('Let\u2019s meet')
-        +'<div class="row">'+face(meetF,40,false)+'<span class="tx"><b>'+esc(fm.n)+'</b><i>'+esc(meetC)+'</i></span></div>'
-        +'<div class="f"><label class="tlb">Which day?</label><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
-        +'<label class="tlb">What for?</label><div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div>'
-        +'<label for="mnote" class="tlb">Note</label><input id="mnote" maxlength="200" placeholder="Our usual place? Around 7?">'
+      /* kept short: a day, maybe what for, send */
+      h+=head('Meet '+esc(fm.n.split(' ')[0]))
+        +'<div class="mwho">'+face(meetF,40,false)+'<span><b>'+esc(meetC)+'</b><i>Pick a day, then send</i></span></div>'
+        +'<div class="f mt"><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
+        +'<div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div>'
+        +'<input id="mnote" maxlength="200" placeholder="Add a note, if you like" aria-label="Note">'
         +'<button type="button" class="add hd" id="msend">Send to '+esc(fm.n)+'</button></div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */

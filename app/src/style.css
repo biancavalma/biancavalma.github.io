@@ -1124,3 +1124,13 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .mhint{font-size:11.5px;font-weight:800;color:var(--soft);text-align:right;margin:4px 2px 10px}
 .msgr i.mwa{background:#25D366!important;color:#fff!important}.msgr i.msms{background:#34C759!important;color:#fff!important}
 .mestat{margin:8px 2px 2px;font-size:13px;font-weight:800;color:var(--soft)}.mestat b{color:var(--ink)}
+.ovmeet{flex:none;width:36px;height:36px;border-radius:50%;background:#FFF3B0;color:#2B1A1F;display:flex;align-items:center;justify-content:center;margin-right:6px}
+.ovbox .ovmeet{width:32px;height:32px}
+/* Let's meet, short version */
+.f.mt{gap:12px;display:flex;flex-direction:column}
+.f.mt .mchips button{width:46px;height:54px;font-size:17px;border-radius:14px}
+.f.mt .mwhat{flex-wrap:nowrap}
+.f.mt .mwhat button{flex:1!important;justify-content:center;padding:9px 0!important}
+.f.mt #mnote{height:42px}
+.f.mt .add{margin-top:2px}
+.ovmeet{font-size:18px}.ovbox .wa{padding:0 12px}.ovbox .ovc i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
