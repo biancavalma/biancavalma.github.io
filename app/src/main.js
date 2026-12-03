@@ -825,6 +825,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var offL=allF.filter(function(f){return MUTE[f.id]});
       h+=head('Switched off')+'<p class="hint">They are not on your calendar. Turn one on to see their plans again.</p>'+(offL.length?offL.map(function(f){
         return '<div class="frow"><span class="tx">'+esc(f.n)+'</span><button type="button" role="switch" class="sw" data-unm="'+esc(f.id)+'" aria-checked="false" aria-label="Show '+esc(f.n)+' again"></button></div>'}).join(''):'<p class="empty">Nobody is switched off.</p>');
+    }else if(sheet==='invreq'){
+      h+=head(requests.length===1?esc(String(requests[0].from_name||'A friend').split(' ')[0])+' invited you':'Friends who invited you')
+        +'<p class="hint">Accept to see each other\u2019s plans and find out when you\u2019re in the same city.</p><div id="invl">'
+        +requests.map(function(r){return '<div class="frow"><span class="tx">'+esc(r.from_name||'A friend')+'</span><button type="button" class="no" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>'}).join('')
+        +'</div><button type="button" class="add hd" id="invdone">'+(requests.length?'Later':'Done')+'</button>';
     }else if(sheet==='calimp'){
       h+=head('From your calendar')+'<p class="hint">Tick the trips to add. You can change them later.</p><div class="calil">'
         +calFound.map(function(o,k){return '<button type="button" class="cali on" data-ci="'+k+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></button>'}).join('')
@@ -1088,6 +1093,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('x2'))$('x2').onclick=function(){close()};
       if($('plin'))$('plin').onclick=function(){var b=this;b.disabled=true;joinPlanNow(planCode,planData).then(function(){close()},function(){b.disabled=false;toast('Could not join. Try again.')})};
       if($('plleave'))$('plleave').onclick=function(){api.leavePlan(planCode).then(function(){planData.joined=false;toast('You left the plan. Remove the trip too if you\u2019re not going.');renderSheet()},function(){toast('Could not save')})};
+    }
+    if(sheet==='invreq'){
+      $('invl').onclick=function(e){var y=e.target.closest('[data-yes]'),n=e.target.closest('[data-no]');if(!y&&!n)return;reqClick(e);
+        var id=(y||n).getAttribute(y?'data-yes':'data-no');requests=requests.filter(function(r){return r.id!==id});renderReqs();
+        if(!requests.length){close();setTimeout(firstTrip,400)}};
+      $('invdone').onclick=function(){close();setTimeout(firstTrip,300)};
     }
     if(sheet==='muted')document.querySelectorAll('[data-unm]').forEach(function(b){b.onclick=function(){tap();setMute(b.getAttribute('data-unm'),false);toast('Back on your calendar')}});
     if(sheet==='contacts'){
@@ -1506,11 +1517,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     checkCity($('fw'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
-      if(!people[0].stays.some(function(x){return x.b>=T}))setTimeout(firstTrip,350);
+      setTimeout(function(){if(!showReqs())firstTrip()},350);
     
     });
   }
-  function firstTrip(){if(sheet)return;$('add').click();
+  /* friend requests in a window of their own, so nobody misses the friend who invited them */
+  var reqShown=false;
+  function showReqs(){if(reqShown||!requests.length||sheet)return false;var k=requests.map(function(r){return r.id}).sort().join(',')+'|'+T;if(lsGet('ov-reqw')===k)return false;lsSet('ov-reqw',k);reqShown=true;sheet='invreq';selD=null;renderSheet();return true}
+  function firstTrip(){if(sheet||people[0].stays.some(function(x){return x.b>=T}))return;$('add').click();
     var h=document.querySelector('#sheet .shd .hd');if(h)h.textContent='Where are you going next?';
     var w=$('sayw');if(w){w.hidden=false;var x=$('say');if(x){x.placeholder='Florence from 12 to 15 March';try{x.focus()}catch(e){}}}}
   /* the first time someone opens the page without a home city, ask for it before anything else */
@@ -1896,7 +1910,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var c=invite?null:readCache();if(c){try{show(c)}catch(e){shown=false}}
     return acc.then(function(){try{localStorage.removeItem('ov-invite')}catch(e){}invite='';return api.loadAll(uid)}).then(function(d){
       saveCache(d);offline(false);var first=!shown;show(d);
-      welcome();joinTrips();openPlan();
+      welcome();joinTrips();openPlan();showReqs();
       if(lsGet('ov-oc')!==T){lsSet('ov-oc',T);var oc=overlaps(false).length;if(oc)log('ov_count',oc)}
       if(first&&qs.get('add')==='1'&&!sheet&&people[0].home)$('add').click();
       api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet()},function(){});
