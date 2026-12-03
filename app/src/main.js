@@ -441,11 +441,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
     else if(!rs.length){h='<div class="card list"><div class="hd">No overlaps yet</div><p class="hint">'+(people.length<2?'Invite a friend, then you see here when you are in the same city.':'Add your next trip and you see here who will be there too.')+'</p>'+(people.length<2?'<button type="button" class="ghost" id="ovinv" style="margin:0 0 6px">Invite a friend</button>':'')+'</div>'}
     else{
-      h='<p class="ovh">Coming up</p>';
+      h='<p class="ovh">Coming up</p><div class="ovbox">';
       rs.forEach(function(r){
-        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
+        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,34,false)+'<span class="tx"><b>'+esc(people[r.p].n)+' \u00b7 '+esc(r.fc)+'</b><i>'+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':', with you')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
-      });
+      });h+='</div>';
     }
     $('ovlist').innerHTML=h;
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
@@ -698,7 +698,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* one slim row per friend: photo, name, where they are, their trips stacked; Best | Work on the right */
       var best=closeIds.indexOf(p.id)>=0;
       h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,38,false)+'<span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
-      st.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
+      /* one line per friend: the next trip, the rest behind "+N" */
+      var open=!!expF[p.id], show=open?st:st.slice(0,1);
+      show.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
+      if(st.length>1)h+='<span class="more" data-more="'+esc(p.id)+'">'+(open?'Less':'+'+(st.length-1))+'</span>';
       h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<span class="gseg gsm"><button type="button" data-setg="best" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?' class="on"':'')+'>Best</button><button type="button" data-setg="work" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?'':' class="on"')+'>Work</button></span>':'')+'</div>';
       if(closeIds.indexOf(p.id)>=0)hBest+=h;else hWork+=h;
     });
@@ -746,6 +749,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var m=e.target.closest('[data-mute]'),u=e.target.closest('[data-unmute]');
     if(m){setMute(m.getAttribute('data-mute'),true);return}
     if(u){setMute(u.getAttribute('data-unmute'),false);return}
+    var mo=e.target.closest('[data-more]');if(mo){e.stopPropagation();var id=mo.getAttribute('data-more');expF[id]=!expF[id];tap();renderFriends();return}
     var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
     var c=e.target.closest('button.fcard');if(!c)return;
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
@@ -1385,6 +1389,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
+  var expF={};
   var planTrip=null, planCode='', planData=null, contFound=[];
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
   function findContacts(){var b=$('findc');if(b){b.disabled=true;b.textContent='Looking\u2026'}
