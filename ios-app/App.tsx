@@ -6,7 +6,9 @@ import { StatusBar } from 'expo-status-bar';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import * as Notifications from 'expo-notifications';
-import * as Calendar from 'expo-calendar';
+// SDK 58 moved these functions to expo-calendar/legacy; the old import threw, so the calendar never opened
+import * as Calendar from 'expo-calendar/legacy';
+import { Contact, ContactField, requestPermissionsAsync as contactsPermission } from 'expo-contacts';
 import * as Device from 'expo-device';
 import * as Haptics from 'expo-haptics';
 import Constants from 'expo-constants';
@@ -33,11 +35,11 @@ Notifications.setNotificationHandler({
 
 // tells the page it runs inside the iPhone app, before any of its code runs
 const BRIDGE = `
-  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, share: true, safe: true, photo: true, haptic: true };
+  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, contacts: true, share: true, safe: true, photo: true, haptic: true };
   true;
 `;
 
-type Msg = { type: 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'share' | 'haptic'; url?: string; text?: string; id?: number; k?: string };
+type Msg = { type: 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic'; url?: string; text?: string; id?: number; k?: string };
 
 // Next 6 months of events from the phone's calendars, read only when the person taps "From my calendar".
 async function calendarEvents() {
@@ -68,6 +70,17 @@ async function calendarEvents() {
     allDay: !!e.allDay,
   }));
   return { state: 'granted', events };
+}
+
+// Phone numbers from the contacts, only when the person taps "Find friends in contacts".
+// Names stay on the phone: only the numbers go to Overlap, to find who is already on it.
+async function contactNumbers() {
+  const p = await contactsPermission();
+  if (p.status !== 'granted') return { state: 'denied' };
+  const all = await Contact.getAllDetails([ContactField.PHONES], { limit: 3000 });
+  const numbers: string[] = [];
+  for (const c of all) for (const ph of c.phones || []) if (ph && ph.number) numbers.push(String(ph.number).slice(0, 30));
+  return { state: 'granted', numbers: Array.from(new Set(numbers)).slice(0, 1500) };
 }
 
 async function permission(): Promise<'granted' | 'denied' | 'default'> {
@@ -139,6 +152,14 @@ export default function App() {
       }
       if (m.type === 'share' && m.text) {
         Share.share({ message: String(m.text).slice(0, 4000) }).catch(() => {});
+        return;
+      }
+      if (m.type === 'contacts') {
+        try {
+          reply(m.id, await contactNumbers());
+        } catch (e: any) {
+          reply(m.id, { state: 'error', msg: String((e && e.message) || e).slice(0, 160) });
+        }
         return;
       }
       if (m.type === 'calendar-events') {

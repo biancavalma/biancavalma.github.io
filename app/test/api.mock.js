@@ -71,3 +71,11 @@ export const myPlaces = async () => null, setTripPlace = async () => {}, setHome
 export const invitePlans = async () => [{ city: 'Zurich', a: d(9), b: d(12) }, { city: 'Lisbon', a: d(30), b: d(35) }];
 export const logEvent = (k, n) => console.log('event', k, n || 1);
 export const setDigest = async () => {};
+export const contactsSupported = P.has('ios');
+export const contactNumbers = async () => ({ state: 'granted', numbers: ['+41 79 123 45 67', '+39 333 111 2222'] });
+export const findByPhones = async () => [{ id: 'x1', name: 'Marta Rossi', username: 'marta.r', status: 'none' }, { id: 'f2', name: 'Paola', username: 'paola', status: 'friend' }];
+let plan = { title: 'Biennale weekend', city: 'Venice', a: d(20), b: d(22), owner_name: 'Bianca', people: ['Bianca', 'Paola'], joined: false, mine: false };
+export const makePlan = async (t, c, a, b) => { plan = { ...plan, title: t, city: c, a, b, mine: true, joined: true, people: ['Bianca'] }; return 'pl123'; };
+export const planInfo = async () => plan;
+export const joinPlan = async () => { plan.joined = true; plan.people = plan.people.concat('You'); };
+export const leavePlan = async () => { plan.joined = false; };

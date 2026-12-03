@@ -288,6 +288,9 @@ function ask(type, wait = 20000) {
 // calv 2: the iPhone app build where reading the calendar was fixed; older builds hide the button
 export const calendarSupported = native && !!(window.OverlapNative && window.OverlapNative.calendar && window.OverlapNative.calv >= 2);
 export function calendarEvents() { return calendarSupported ? ask('calendar-events', 60000) : Promise.resolve({ state: 'unsupported' }); }
+// the phone's contacts (iPhone app, contacts 1): only the numbers, sent once to find who is on Overlap
+export const contactsSupported = native && !!(window.OverlapNative && window.OverlapNative.contacts);
+export function contactNumbers() { return contactsSupported ? ask('contacts', 60000) : Promise.resolve({ state: 'unsupported' }); }
 let nativeState = 'default', nativeToken = '';
 async function saveToken(token) {
   const { error } = await sb.from('push_subscriptions').upsert({ endpoint: token, p256dh: '-', auth: '-' }, { onConflict: 'endpoint' });
@@ -431,4 +434,31 @@ export async function setHidden(uid, friend, on) {
 export async function setClose(uid, friend, on) {
   const r = on ? await sb.from('close_friends').insert({ owner: uid, friend }) : await sb.from('close_friends').delete().eq('owner', uid).eq('friend', friend);
   if (r.error && r.error.code !== '23505') throw r.error;
+}
+
+/* friends from the phone's contacts: who on Overlap saved one of these numbers (needs update 19) */
+export async function findByPhones(nums) {
+  const { data, error } = await sb.rpc('find_by_phones', { nums });
+  if (error) throw error;
+  return data || [];
+}
+
+/* group plans: a link anyone can open and say "I'm in" (needs update 19) */
+export async function makePlan(title, city, a, b, tripId) {
+  const { data, error } = await sb.rpc('make_plan', { t: title, c: city, a, b, trip: tripId || null });
+  if (error) throw error;
+  return data;
+}
+export async function planInfo(code) {
+  const { data, error } = await sb.rpc('plan_info', { c: code });
+  if (error) return null;
+  return (data && data[0]) || null;
+}
+export async function joinPlan(code) {
+  const { error } = await sb.rpc('join_plan', { c: code });
+  if (error) throw error;
+}
+export async function leavePlan(code) {
+  const { error } = await sb.rpc('leave_plan', { c: code });
+  if (error) throw error;
 }

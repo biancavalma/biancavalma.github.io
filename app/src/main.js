@@ -750,6 +750,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
   });
   $('invite').onclick=function(){sheet='invite';selD=null;renderSheet()};
+  if(api.contactsSupported){$('findc').hidden=false;$('findc').onclick=function(){tap();findContacts()}}
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
@@ -795,6 +796,30 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var bl=binList();
       h+=head('Deleted trips')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+emoFor(0,b.city)+' '+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
         +'<button type="button" class="ghost" id="binback">Back to settings</button>';
+    }else if(sheet==='plan'&&planTrip){
+      /* make a link for a trip: anyone who opens it sees the plan and can say "I'm in" */
+      var pd=planData;
+      h+=head('Group plan')+(planCode
+        ?'<div class="plcard"><b>'+esc(pd?pd.title:planTrip.city)+'</b><i>'+esc(planTrip.city)+' \u00b7 '+range(planTrip.a,planTrip.b)+'</i>'+(pd&&pd.people&&pd.people.length>1?'<span class="plwho">'+esc(pd.people.join(', '))+' are in</span>':'<span class="plwho">Only you so far</span>')+'</div>'
+          +'<p class="hint">Send the link to the group. Whoever taps \u201cI\u2019m in\u201d gets the trip in their plans and shows up here.</p>'
+          +'<div class="iic"><button type="button" id="plcopy"><span class="ib ibp">'+ICOPY+'</span><span id="plcopyl">Copy link</span></button><button type="button" id="plshare"><span class="ib ibg">'+ISHARE+'</span>Share</button></div>'
+        :'<p class="hint">One link for the whole group. Whoever opens it sees the plan and can say \u201cI\u2019m in\u201d, even without Overlap yet.</p>'
+          +'<div class="f"><label for="pltitle">Name of the plan</label><input id="pltitle" type="text" maxlength="60" placeholder="Biennale weekend" autocapitalize="sentences" value="'+esc(planTrip.note&&planTrip.note.length<=40?planTrip.note:planTrip.city+' trip')+'"></div>'
+          +'<p class="hint">'+esc(planTrip.city)+' \u00b7 '+range(planTrip.a,planTrip.b)+'</p><p class="err" id="err"></p><button type="button" class="add hd" id="plmake">Make the link</button>');
+    }else if(sheet==='planjoin'&&planData){
+      var pj=planData;
+      h+=head(esc(pj.title))+'<div class="plcard"><b>'+esc(pj.city)+'</b><i>'+range(pj.a,pj.b)+'</i>'+(pj.people&&pj.people.length?'<span class="plwho">'+esc(pj.people.join(', '))+(pj.people.length===1?' is in':' are in')+'</span>':'')+'</div>'
+        +(pj.mine?'<p class="hint">This is your plan.</p>'
+          :pj.joined?'<p class="hint">You\u2019re in. The trip is in your plans.</p><button type="button" class="ghost" id="plleave">I\u2019m not going</button>'
+          :'<button type="button" class="add hd" id="plin">I\u2019m in</button><button type="button" class="ghost" id="x2">Not now</button>');
+    }else if(sheet==='contacts'){
+      var cf=contFound.filter(function(x){return x.status!=='friend'});
+      h+=head('From your contacts')+(cf.length
+        ?'<p class="hint">Already on Overlap. Add them to see each other\u2019s plans.</p>'+cf.map(function(x){
+          var b=x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-creq="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
+          return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?'))+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>'+(x.username?'@'+esc(x.username):'')+'</i></span>'+b+'</div>'}).join('')
+        :'<p class="hint">'+(contFound.length?'Everyone in your contacts on Overlap is already your friend.':'None of your contacts is on Overlap yet.')+' Invite the ones you travel with.</p>')
+        +'<button type="button" class="add hd" id="cinv">Invite a friend</button>';
     }else if(sheet==='calimp'){
       h+=head('From your calendar')+'<p class="hint">Tick the trips to add. You can change them later.</p><div class="calil">'
         +calFound.map(function(o,k){return '<button type="button" class="cali on" data-ci="'+k+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></button>'}).join('')
@@ -810,7 +835,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st&&st.priv?'me':st&&st.close?'close':'all';
           return '</div><label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','All'],['close','Best friends'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add trip')+'</button>'
-        +(edit!==null?'<button type="button" class="ghost" id="share1">'+SHARE_I+'Share this trip</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="ghost" id="del">Remove this trip</button>':'')+'</div>'
+        +(edit!==null?'<button type="button" class="ghost" id="share1">'+SHARE_I+'Share this trip</button><button type="button" class="ghost" id="grp1">Make it a group plan</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="ghost" id="del">Remove this trip</button>':'')+'</div>'
         ;
     }else if(sheet==='hello'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
@@ -968,6 +993,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       }
       if($('wfnew'))$('wfnew').onclick=function(){var t=tripInviteText();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
       document.querySelectorAll('[data-wf]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-wf'),k=wfSel.indexOf(id);if(k>=0)wfSel.splice(k,1);else wfSel.push(id);b.classList.toggle('on',k<0)}});
+      if($('grp1'))$('grp1').onclick=function(){tap();planTrip=me.stays[edit];planCode=plansMap()[planTrip.id]||'';planData=null;sheet='plan';renderSheet()};
       if($('share1'))$('share1').onclick=function(){var t=oneTripText(me.stays[edit]);if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
       $('pktd').onclick=function(){ry=n0.getFullYear();rm=n0.getMonth();renderPick()};
       $('pkp').onclick=function(){rm--;if(rm<0){rm=11;ry--}renderPick()};
@@ -1043,6 +1069,26 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='bin'){$('binback').onclick=function(){sheet='home';renderSheet()};
       document.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-rs'),bl=binList(),t=bl[k];if(!t)return;
         addMine({city:t.city,a:t.a,b:t.b,e:t.e,note:t.note,priv:t.priv,close:t.close});bl.splice(k,1);binSave(bl);index();renderAll();tap();toast('Trip restored');sheet='bin';renderSheet()}})}
+    if(sheet==='plan'&&planTrip){
+      var plLink=function(){return location.origin+'/?e='+encodeURIComponent(planCode)};
+      if(planCode&&!planData)api.planInfo(planCode).then(function(d){if(d&&sheet==='plan'){planData=d;renderSheet()}});
+      if($('plmake'))$('plmake').onclick=function(){var t=String($('pltitle').value||'').trim();if(!t){$('err').textContent='Give the plan a name.';return}
+        var b=this;b.disabled=true;b.textContent='Making it\u2026';
+        api.makePlan(t,planTrip.city,planTrip.a,planTrip.b,planTrip.id).then(function(code){planCode=code;var m=plansMap();if(planTrip.id){m[planTrip.id]=code;plansSave(m)}planData={title:t,people:[]};log('plan_make');tap('success');renderSheet()},
+          function(){b.disabled=false;b.textContent='Make the link';$('err').textContent='Could not make the link. Run the database update (sql.html).'})};
+      if($('plcopy'))$('plcopy').onclick=function(){copyText(plLink(),$('plcopyl'),'Copy link')};
+      if($('plshare'))$('plshare').onclick=function(){var t=(planData?planData.title:planTrip.city)+', '+planTrip.city+', '+range(planTrip.a,planTrip.b)+'. Are you in? '+plLink();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
+    }
+    if(sheet==='planjoin'&&planData){
+      if($('x2'))$('x2').onclick=function(){close()};
+      if($('plin'))$('plin').onclick=function(){var b=this;b.disabled=true;joinPlanNow(planCode,planData).then(function(){close()},function(){b.disabled=false;toast('Could not join. Try again.')})};
+      if($('plleave'))$('plleave').onclick=function(){api.leavePlan(planCode).then(function(){planData.joined=false;toast('You left the plan. Remove the trip too if you\u2019re not going.');renderSheet()},function(){toast('Could not save')})};
+    }
+    if(sheet==='contacts'){
+      $('cinv').onclick=function(){sheet='invite';renderSheet()};
+      document.querySelectorAll('[data-creq]').forEach(function(b){b.onclick=function(){b.disabled=true;var id=b.getAttribute('data-creq');
+        api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})}});
+    }
     if($('calfrom'))$('calfrom').onclick=function(){tap();calScan(true)};
     if(sheet==='calimp'){var upd=function(){var n=document.querySelectorAll('.cali.on').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
       document.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(){tap();b.classList.toggle('on');upd()}});
@@ -1320,6 +1366,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
+  var planTrip=null, planCode='', planData=null, contFound=[];
+  /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
+  function findContacts(){var b=$('findc');if(b){b.disabled=true;b.textContent='Looking\u2026'}
+    var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
+    api.contactNumbers().then(function(r){
+      if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}
+      return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(){done();toast('Could not check. Run the database update (sql.html).')});
+    },function(){done();toast('Could not read your contacts')});
+  }
+  function plansMap(){try{return JSON.parse(localStorage.getItem('ov-plans')||'{}')}catch(e){return {}}}
+  function plansSave(m){try{localStorage.setItem('ov-plans',JSON.stringify(m))}catch(e){}}
+  /* say "I'm in" to a group plan: it becomes one of my trips (unless I already have one there) */
+  function joinPlanNow(code,d){return api.joinPlan(code).then(function(){log('plan_join');
+    if(!people[0].stays.some(function(s){return area(s.city,d.city)&&s.a<=d.b&&s.b>=d.a}))addMine({city:d.city,a:d.a,b:d.b,e:'',note:String(d.title||'').slice(0,200)});
+    index();renderAll();tap('success');toast('You\u2019re in: '+d.title);reload()})}
   /* an invite link that carries the trip, so the friend can say "I'll be there too" before signing up */
   function tripLink(c,a,b){var l=location.origin+'/?i='+encodeURIComponent(myCode);if(c&&a)l+='&c='+encodeURIComponent(c)+'&a='+a+'&b='+(b||a);return l}
   function tripInviteText(){
@@ -1438,8 +1499,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!userOk(saveWelcome))return;
     checkCity($('fw'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
+      /* straight to the first trip: with one trip in, the first overlap can show up at once */
+      if(!people[0].stays.some(function(x){return x.b>=T}))setTimeout(firstTrip,350);
+    
     });
   }
+  function firstTrip(){if(sheet)return;$('add').click();
+    var h=document.querySelector('#sheet .shd .hd');if(h)h.textContent='Where are you going next?';
+    var w=$('sayw');if(w){w.hidden=false;var x=$('say');if(x){x.placeholder='Florence from 12 to 15 March';try{x.focus()}catch(e){}}}}
   /* the first time someone opens the page without a home city, ask for it before anything else */
   var asked=false, ready=false;
   function welcome(){
@@ -1694,6 +1761,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var qs=new URLSearchParams(location.search), invite=qs.get('i')||'';
   try{if(invite)localStorage.setItem('ov-invite',invite);else invite=localStorage.getItem('ov-invite')||''}catch(e){}
   var gEmail='';try{gEmail=localStorage.getItem('ov-email')||''}catch(e){}
+  /* a group plan link (?e=code): kept until signed in, so "I'm in" survives the email code step */
+  var planOpen=qs.get('e')||'', planGate=null;
+  try{if(planOpen)localStorage.setItem('ov-plan-open',planOpen);else planOpen=localStorage.getItem('ov-plan-open')||''}catch(e){}
   var spT0=Date.now();
   function splashOff(){var sp=$('splash');if(!sp||sp.classList.contains('go'))return;setTimeout(function(){sp.classList.add('go');setTimeout(function(){sp.remove()},700)},Math.max(0,900-(Date.now()-spT0)))}
   setTimeout(splashOff,6000);
@@ -1715,7 +1785,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var l=joinList(),k=joinKey(o),i=-1;l.forEach(function(x,j){if(joinKey(x)===k)i=j});if(i>=0)l.splice(i,1);else l.push({city:o.city,a:o.a,b:o.b});joinSave(l);
     var on=i<0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'Going \u2713':'Me too';
     var h=$('invh');if(h)h.textContent=joinList().length?'Sign up below and '+(joinList().length===1?'it':'they')+'\u2019ll be in your plans.':''}})}
-  function inviteLine(name){var pr=name?planRows(name):'';setTimeout(bindPlans,0);
+  function planLine(){var d=planGate,on=lsGet('ov-plan-join')===planOpen;setTimeout(function(){var b=$('gin');if(b)b.onclick=function(){var v=lsGet('ov-plan-join')===planOpen;lsSet('ov-plan-join',v?'':planOpen);b.classList.toggle('on',!v);b.textContent=!v?'I\u2019m in \u2713':'I\u2019m in';var h=$('invh');if(h)h.textContent=!v?'Sign up below and it\u2019ll be in your plans.':''}},0);
+    return '<div class="hd">'+esc(d.title)+'</div><div class="plcard"><b>'+esc(d.city)+'</b><i>'+range(d.a,d.b)+'</i>'+(d.people&&d.people.length?'<span class="plwho">'+esc(d.people.join(', '))+(d.people.length===1?' is in':' are in')+'</span>':'')+'</div>'
+      +'<button type="button" class="metoo big'+(on?' on':'')+'" id="gin">'+(on?'I\u2019m in \u2713':'I\u2019m in')+'</button><p class="hint" id="invh">'+(on?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">'+esc(d.owner_name||'A friend')+' uses Overlap to see when friends are in the same city.</p>'}
+  function inviteLine(name){if(planGate)return planLine();var pr=name?planRows(name):'';setTimeout(bindPlans,0);
     return name?'<div class="hd">'+esc(name)+' invited you</div>'+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
 
   function showEmail(name){
@@ -1817,7 +1890,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var c=invite?null:readCache();if(c){try{show(c)}catch(e){shown=false}}
     return acc.then(function(){try{localStorage.removeItem('ov-invite')}catch(e){}invite='';return api.loadAll(uid)}).then(function(d){
       saveCache(d);offline(false);var first=!shown;show(d);
-      welcome();joinTrips();
+      welcome();joinTrips();openPlan();
       if(lsGet('ov-oc')!==T){lsSet('ov-oc',T);var oc=overlaps(false).length;if(oc)log('ov_count',oc)}
       if(first&&qs.get('add')==='1'&&!sheet&&people[0].home)$('add').click();
       api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet()},function(){});
@@ -1827,13 +1900,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function joinTrips(){var l=joinList();if(!l.length)return;joinSave([]);var added=[];
     l.forEach(function(o){if(o.b<T)return;if(people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a}))return;addMine({city:o.city,a:o.a,b:o.b,e:''});added.push(o.city);log('join_trip')});
     if(added.length){index();renderAll();tap('success');toast((added.length===1?'Trip added: ':'Trips added: ')+added.join(', '))}}
+  /* opened a group plan link: join straight away if "I'm in" was tapped before signing up, otherwise show it */
+  function openPlan(){if(!planOpen)return;var code=planOpen,yes=lsGet('ov-plan-join')===code;planOpen='';try{localStorage.removeItem('ov-plan-open');localStorage.removeItem('ov-plan-join')}catch(e){}
+    api.planInfo(code).then(function(d){if(!d)return;planCode=code;planData=d;
+      if(yes&&!d.joined&&!d.mine)joinPlanNow(code,d).catch(function(){sheet='planjoin';renderSheet()});else if(!sheet){sheet='planjoin';selD=null;renderSheet()}})}
   function boot(){
     if(!api.configured){gate('<div class="hd">Almost there</div><p class="hint">Overlap is not connected to its database yet. Follow SETUP.md.</p>');return}
     if(!api.native&&import.meta.env.BASE_URL==='/'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
     api.session().then(function(s){
       if(s)return start(s);
-      var nm=invite?Promise.all([api.inviteName(invite),api.invitePlans?api.invitePlans(invite).catch(function(){return []}):[]]).then(function(r){
-        invPlans=(r[1]||[]).map(function(o){return {city:o.city,a:o.a,b:o.b}});return r[0]}):Promise.resolve(null);
+      var pg=planOpen?api.planInfo(planOpen).then(function(d){planGate=d}).catch(function(){}):Promise.resolve();
+      var nm=pg.then(function(){return invite?Promise.all([api.inviteName(invite),api.invitePlans?api.invitePlans(invite).catch(function(){return []}):[]]).then(function(r){
+        invPlans=(r[1]||[]).map(function(o){return {city:o.city,a:o.a,b:o.b}});return r[0]}):null});
       nm.then(function(name){
         if(api.isIOS&&!api.standalone)showInstall(name);else showEmail(name);
       });

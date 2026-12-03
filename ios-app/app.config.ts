@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: 'Overlap',
   slug: 'overlap',
   owner: process.env.EXPO_OWNER || settings.owner || undefined,
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -26,6 +26,7 @@ const config: ExpoConfig = {
       ITSAppUsesNonExemptEncryption: false,
       NSCalendarsUsageDescription: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.',
       NSCalendarsFullAccessUsageDescription: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.',
+      NSContactsUsageDescription: 'Overlap looks at the phone numbers in your contacts only when you tap "Find friends in contacts", to show who is already on Overlap.',
       NSCameraUsageDescription: 'Overlap uses the camera only when you choose to take a new profile photo.',
       NSPhotoLibraryUsageDescription: 'Overlap opens your photos only when you choose a profile photo.',
       NSLocationWhenInUseUsageDescription: 'Overlap uses your location once, only when you tap "Use my location", to fill in the city you live in.',
@@ -38,6 +39,7 @@ const config: ExpoConfig = {
   plugins: [
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, resizeMode: 'contain', backgroundColor: '#FFF6F9' }],
     ['expo-notifications', { color: '#FF8FB8' }],
+    ['expo-contacts', { contactsPermission: 'Overlap looks at the phone numbers in your contacts only when you tap "Find friends in contacts", to show who is already on Overlap.' }],
     ['expo-calendar', { calendarPermission: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.' }],
   ],
   extra: {
