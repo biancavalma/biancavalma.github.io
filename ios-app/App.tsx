@@ -144,8 +144,8 @@ export default function App() {
       if (m.type === 'calendar-events') {
         try {
           reply(m.id, await calendarEvents());
-        } catch {
-          reply(m.id, { state: 'error' });
+        } catch (e: any) {
+          reply(m.id, { state: 'error', msg: String((e && e.message) || e).slice(0, 160) });
         }
         return;
       }

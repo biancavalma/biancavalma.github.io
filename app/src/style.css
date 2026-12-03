@@ -1009,3 +1009,6 @@ html:root[data-theme="light"]{color-scheme:light}
 .invr.hl .tx b{color:var(--ink)}
 .metoo{height:30px;padding:0 12px;border-radius:999px;font-weight:800;font-size:12.5px;background:var(--t1);color:var(--ink);flex:none}
 .metoo.on{background:var(--ink);color:var(--onink)}
+
+/* first welcome: pick pink or neutral, two tiles side by side */
+.helpal{margin-top:12px}.helpal .pals{grid-template-columns:1fr 1fr}
