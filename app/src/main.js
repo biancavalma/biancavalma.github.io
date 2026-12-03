@@ -205,10 +205,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   /* on an iPhone browser, suggest the app (until it is dismissed for a week) */
   (function(){
-    if(api.native||!api.isIOS||!api.TESTFLIGHT)return;
+    if(api.native||!api.isIOS||!api.APPSTORE)return;
     var t=0;try{t=+localStorage.getItem('ov-getapp-x')||0}catch(e){}
     if(Date.now()-t<7*864e5)return;
-    $('getappgo').href=api.TESTFLIGHT;
+    $('getappgo').href=api.APPSTORE;
     /* people who already use the iPhone app don't see it */
     var tries=0;(function check(){if(!uid){if(++tries<20)setTimeout(check,500);return}api.hasPhoneApp().then(function(has){$('getapp').hidden=has})})();
     $('getappx').onclick=function(){$('getapp').hidden=true;try{localStorage.setItem('ov-getapp-x',String(Date.now()))}catch(e){}};
@@ -1852,10 +1852,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Check your email address.';return}
       gEmail=em;try{localStorage.setItem('ov-email',em)}catch(e){}
       var after=function(){
-        if(api.TESTFLIGHT){
+        if(api.APPSTORE){
           gate('<div class="hd">Get the Overlap app</div><p class="hint">It\u2019s free on the App Store.</p>'
             +'<ol class="steps"><li><span>Tap the button below and download Overlap</span></li><li><span>Open it and sign in with '+esc(em)+'</span></li></ol>'
-            +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(api.TESTFLIGHT)+'" target="_blank" rel="noopener">Get Overlap</a>'
+            +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(api.APPSTORE)+'" target="_blank" rel="noopener">Get Overlap</a>'
             +'<button type="button" class="link" id="gweb">Use it in the browser instead</button>');
           $('gweb').onclick=function(){showEmail(name)};
           return;
@@ -1911,12 +1911,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!api.configured){gate('<div class="hd">Almost there</div><p class="hint">Overlap is not connected to its database yet. Follow SETUP.md.</p>');return}
     if(!api.native&&import.meta.env.BASE_URL==='/'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
     /* on an iPhone the website pushes hard for the app: one screen, a big App Store button; a small link keeps the website for whoever cannot install it */
-    if(api.isIOS&&!api.native&&api.TESTFLIGHT&&lsGet('ov-web-ok')!=='1'){
+    if(api.isIOS&&!api.native&&api.APPSTORE&&lsGet('ov-web-ok')!=='1'){
       (invite?api.inviteName(invite).catch(function(){return null}):Promise.resolve(null)).then(function(name){
         var iu=String(qs.get('u')||'').toLowerCase(), hasU=/^[a-z0-9._]{3,20}$/.test(iu), who=hasU?'@'+esc(iu):esc(name||'');
         gate('<div class="hd">'+(name?esc(name)+' invited you to Overlap':'Overlap is an app')+'</div>'
           +'<p class="hint">See when you and your friends are in the same city. It\u2019s free on the App Store.</p>'
-          +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="'+esc(api.TESTFLIGHT)+'" target="_blank" rel="noopener">Get the app</a>'
+          +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="'+esc(api.APPSTORE)+'" target="_blank" rel="noopener">Get the app</a>'
           +'<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;color:var(--ink)" href="overlap://">I have it: open Overlap</a>'
           +(name?'<p class="hint" style="margin-top:12px">Then go to Friends and add '+who+'.</p>':'')
           +'<button type="button" class="link" id="gwebok" style="margin-top:18px;opacity:.55;font-size:13px">Use the website instead</button>');

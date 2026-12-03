@@ -3,7 +3,7 @@ const d = (n) => { const x = new Date(Date.now() + n * 864e5); return x.toISOStr
 const P = new URLSearchParams(location.search);
 export const configured = true, VAPID = 'x';
 export const isIOS = P.has('ios'), standalone = !P.has('browser');
-export const pushSupported = true, native = false, TESTFLIGHT = P.has('tf') ? 'https://testflight.apple.com/join/EXAMPLE' : '';
+export const pushSupported = true, native = false, APPSTORE = P.has('tf') ? 'https://apps.apple.com/app/id6836661604' : '';
 export const openExternal = () => {}, deleteAccount = async () => { signedIn = false; };
 let signedIn = !P.has('out');
 const db = {

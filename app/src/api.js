@@ -278,7 +278,8 @@ if (native) document.documentElement.classList.add('native');
 export const isIOS = native || /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const standalone = native || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 export const pushSupported = native || ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!VAPID);
-export const TESTFLIGHT = import.meta.env.VITE_TESTFLIGHT_URL || '';
+/* where people download Overlap: the App Store, never TestFlight */
+export const APPSTORE = 'https://apps.apple.com/app/id6836661604';
 
 let seq = 0;
 const waiting = {};
