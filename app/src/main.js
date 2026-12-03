@@ -903,6 +903,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='share'){
       h+=head('Share your plans')
         +'<div class="shc"><p class="hint">For friends who are not on Overlap.</p>'
+        +'<div class="shopt"><button type="button" id="plg">'+PL[plang].n+'</button><button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
         +'<div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
         +'<div class="iic"><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
@@ -1240,6 +1241,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('ftmeet'))$('ftmeet').onclick=function(){meetF=t0.p;meetC=t0.city;meetA=t0.a<T?T:t0.a;meetB=t0.b;meetD=meetA;meetW=-1;sheet='meet';renderSheet()};
     }
     if(sheet==='share'){
+      $('plg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);renderSheet()};
+      $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.replace(/:?\s*https?:\/\/\S+\s*$/,'');
       $('copy').onclick=function(){
         var b=$('copyl'),done=function(){b.textContent='Copied ✓';setTimeout(function(){if(b.isConnected)b.textContent='Copy'},1800)};
@@ -1284,7 +1287,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function myTripsCal(){
     var st=people[0].stays.filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:1});
     if(!st.length)return '';
-    var h='<div class="sep"></div><button type="button" class="calt" id="calt" aria-expanded="false"><span>📅 Add to calendar</span><i>›</i></button><div class="gcl2" id="calls" hidden>';
+    var h='<div class="sep"></div><button type="button" class="calt" id="calt" aria-expanded="false"><span>Add to calendar</span><i>›</i></button><div class="gcl2" id="calls" hidden>';
     st.forEach(function(x){var a=x.a.replace(/-/g,''),b=next(x.b).replace(/-/g,''),em=x.e||emoFor(0,x.city);
       var b64=btoa(unescape(encodeURIComponent(icsOf([x])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
       h+='<div class="crow"><span>'+esc(x.city)+' <i>'+range(x.a,x.b)+'</i></span><span class="cbt">'
@@ -1606,15 +1609,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* your plans as plain text: home base, then every upcoming trip in date order */
   var PL={
-    en:{j:'Join me on Overlap',f:'',t:'My plans',h:'Home base: ',none:'No trips planned yet.',noneH:'No trips planned yet, so I am in {c}.',to:' to ',oth:'Otherwise in {c}.'},
+    en:{n:'English',j:'Join me on Overlap',f:'',t:'My plans',h:'Home base: ',none:'No trips planned yet.',noneH:'No trips planned yet, so I am in {c}.',to:' to ',oth:'Otherwise in {c}.'},
+    it:{n:'Italiano',j:'Raggiungimi su Overlap',f:'dal ',t:'I miei piani',h:'Base: ',none:'Ancora nessun viaggio.',noneH:'Ancora nessun viaggio, quindi sono a {c}.',to:' al ',oth:'Per il resto sono a {c}.'},
+    de:{n:'Deutsch',j:'Komm zu Overlap',f:'',t:'Meine Pl\u00e4ne',h:'Zuhause: ',none:'Noch keine Reisen geplant.',noneH:'Noch keine Reisen, ich bin in {c}.',to:' bis ',oth:'Sonst bin ich in {c}.'},
+    fr:{n:'Fran\u00e7ais',j:'Rejoins-moi sur Overlap',f:'du ',t:'Mes plans',h:'Chez moi : ',none:'Pas encore de voyage.',noneH:'Pas encore de voyage, je suis \u00e0 {c}.',to:' au ',oth:'Sinon je suis \u00e0 {c}.'},
+    es:{n:'Espa\u00f1ol',j:'\u00danete a Overlap',f:'del ',t:'Mis planes',h:'En casa: ',none:'A\u00fan sin viajes.',noneH:'A\u00fan sin viajes, estoy en {c}.',to:' al ',oth:'Si no, estoy en {c}.'}
   };
-  var plang='en';
+  var PLO=['en','it','de','fr','es'], plang=PL[lsGet('ov-plang')]?lsGet('ov-plang'):'en', pemo=lsGet('ov-pemo')==='1';
   function plainPlans(lg){
     lg=PL[lg]?lg:'en';var w=PL[lg], me=people[0];
     var mf=new Intl.DateTimeFormat(lg,{month:'short'});
     function mon(x){return mf.format(new Date(x.y,x.m,1)).replace('.','')}
     function dayY(s){var x=parts(s);return x.d+' '+mon(x)+(x.y!==n0.getFullYear()?' '+x.y:'')}
-    var st=me.stays.filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+    var st0=me.stays.filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}), st=[];
+    /* back to back trips in the same place read as one */
+    st0.forEach(function(s){var l=st[st.length-1];if(l&&area(l.city,s.city)&&s.a<=addDays(l.b,1)){if(s.b>l.b)l.b=s.b}else st.push({city:s.city,a:s.a,b:s.b})});
     var l=[w.t];
     l.push('');
     if(!st.length)l.push(me.home?w.noneH.replace('{c}',me.home):w.none);
@@ -1623,7 +1632,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(s.a===s.b)r=dayY(s.a);
       else if(x.m===y.m&&x.y===y.y)r=w.f+x.d+w.to+dayY(s.b);
       else r=w.f+(x.y===y.y?x.d+' '+mon(x):dayY(s.a))+w.to+dayY(s.b);
-      l.push(s.city+': '+r);
+      l.push((pemo?emoFor(0,s.city)+' ':'')+s.city+': '+r);
     });
     if(st.length&&me.home)l.push('',w.oth.replace('{c}',me.home));
     if(myCode)l.push('',w.j+': '+location.origin+'/?i='+encodeURIComponent(myCode));
