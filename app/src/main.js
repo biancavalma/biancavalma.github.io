@@ -862,7 +862,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
         +'<label for="fnote" class="tlb">Note</label><div class="xtra" style="margin-top:0"><input id="fnote" type="text" maxlength="200" placeholder="For a wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st&&st.priv?'me':st&&st.close?'close':'all';
-          return '</div>'+withFriends()+'<label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','All'],['close','Best friends'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Add to my calendar</span><button type="button" role="switch" class="sw'+(calPref().on?' on':'')+'" id="fcal" aria-checked="'+calPref().on+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calPref().on?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
+          return '</div>'+withFriends()+'<label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','All'],['close','Best friends'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Add to my calendar</span><button type="button" role="switch" class="sw'+(calOn?' on':'')+'" id="fcal" aria-checked="'+calOn+'" aria-label="Add to my calendar"></button></div><div class="calk" id="calk"'+(calOn?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="save">'+(edit!==null?'Save changes':'Add trip')+'</button>'
         +'</div>'
         ;
@@ -1036,7 +1036,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         $('err').textContent='';renderPick();
       };
       if($('frep'))$('frep').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('rephint').hidden=b.getAttribute('data-r')==='0'};
-      if($('fcal'))$('fcal').onclick=function(){var p=calPref();p.on=!p.on;calPref(p);this.classList.toggle('on',p.on);this.setAttribute('aria-checked',String(p.on));$('calk').hidden=!p.on};
+      if($('fcal'))$('fcal').onclick=function(){calOn=!calOn;this.classList.toggle('on',calOn);this.setAttribute('aria-checked',String(calOn));$('calk').hidden=!calOn};
       if($('calk'))$('calk').onclick=function(e){var x=e.target.closest('[data-k]');if(!x)return;var p=calPref();p.k=x.getAttribute('data-k');calPref(p);[].forEach.call(this.children,function(y){y.classList.toggle('on',y===x)})};
       $('fvis').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;visSel=b.getAttribute('data-v');tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
@@ -1246,9 +1246,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<a class="cg" data-ext="1" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.city)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.note||'Added from Overlap')+'">Google</a></span></div>'});
     return h+'</div>';
   }
+  /* add to the phone's calendar: off every time a trip window opens */
+  var calOn=false;
   function calPref(v){
     if(v){try{localStorage.setItem('ovcal',JSON.stringify(v))}catch(e){}return v}
-    var d={on:false,k:'apple'};try{var j=JSON.parse(localStorage.getItem('ovcal')||'null');if(j)d={on:!!j.on,k:j.k==='google'?'google':'apple'}}catch(e){}return d;
+    /* off every time: only the choice of Apple or Google is remembered */
+    var d={on:false,k:'apple'};try{var j=JSON.parse(localStorage.getItem('ovcal')||'null');if(j)d={on:false,k:j.k==='google'?'google':'apple'}}catch(e){}return d;
   }
   function calOpen(st,k){
     var a=st.a.replace(/-/g,''),b=next(st.b).replace(/-/g,''),t=st.city,u;
@@ -1270,7 +1273,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var p=parts(s.a<T?T:s.a);ry=p.y;rm=p.m;
     wfSel=[];sheet='add';renderSheet();
   }
-  function openAdd(d){
+  function openAdd(d){calOn=false;
     edit=null;trip=null;wfSel=[];ra=d&&d>=T?d:null;rb=null;
     var p=parts(ra||T);ry=p.y;rm=p.m;
     sheet='add';renderSheet();
@@ -1510,7 +1513,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else{
       var ron=$('frep')&&$('frep').querySelector('.on'), every=ron?+ron.getAttribute('data-r'):0;
       var made=addMine(ns);made.then(function(id){sendInvites(id,inv,c)});
-      var cp0=calPref();if(cp0.on)calOpen(ns,cp0.k);
+      var cp0=calPref();if(calOn)calOpen(ns,cp0.k);calOn=false;
       undoToast('Trip added',function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()});
       if(every){var lim=addDays(a,92);for(var k=every;addDays(a,k)<=lim;k+=every){var cp={city:c,a:addDays(a,k),b:addDays(b,k),e:e,note:ns.note,priv:ns.priv,close:ns.close};addMine(cp)}}
     }
@@ -1592,7 +1595,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
     });
   }
-  $('add').onclick=function(){sheet='add';edit=null;wfSel=[];selD=null;ra=rb=null;ry=vy;rm=vm;if(iso(ry,rm,28)<T){ry=n0.getFullYear();rm=n0.getMonth()}renderSheet()};
+  $('add').onclick=function(){calOn=false;sheet='add';edit=null;wfSel=[];selD=null;ra=rb=null;ry=vy;rm=vm;if(iso(ry,rm,28)<T){ry=n0.getFullYear();rm=n0.getMonth()}renderSheet()};
 
   /* ---------- real data ---------- */
 
