@@ -1134,3 +1134,5 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .f.mt #mnote{height:42px}
 .f.mt .add{margin-top:2px}
 .ovmeet{font-size:18px}.ovbox .wa{padding:0 12px}.ovbox .ovc i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frtop{display:flex;gap:8px}.frtop button{flex:1;height:46px;margin:0;font-size:15px}
+.gtabs{align-items:center}.offchip{margin-left:auto;flex:none;height:30px;padding:0 10px;border-radius:999px;background:var(--t1);color:var(--soft);font-weight:800;font-size:12.5px}.offchip i{font-style:normal;color:var(--ink);margin-left:2px}

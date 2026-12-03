@@ -729,12 +729,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* two lists: Best friends see every trip, Work only trips for All */
     /* pick a group on top and see who is in it; each friend has a Best friend / Work switch */
     var nB=people.filter(function(x,k){return k>0&&closeIds.indexOf(x.id)>=0}).length, nW=people.length-1-nB;
-    var grp=v10&&!v&&people.length>1?'<div class="gtabs">'+[['all','All',people.length-1],['best','Best friends',nB],['work','Work',nW]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'';
+    var off=allF.filter(function(f){return MUTE[f.id]});
+    /* switched off friends: a small button next to the tabs, the list opens in its own window */
+    var OFFC=off.length&&!v?'<button type="button" class="offchip" id="offb">Off <i>'+off.length+'</i></button>':'';
+    var grp=v10&&!v&&people.length>1?'<div class="gtabs">'+[['all','All',people.length-1],['best','Best friends',nB],['work','Work',nW]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
     var body=(!v10||v||gTab==='all'?hBest+hWork:gTab==='best'?(hBest||'<p class="empty">Nobody here yet. Open a friend below in All and tap Best friend.</p>'):(hWork||'<p class="empty">Nobody in Work.</p>'));
     h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body);
-    var off=allF.filter(function(f){return MUTE[f.id]});
     /* friends switched off: one small row, the list opens in its own window */
-    if(off.length&&!v)h+='<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+'</i><b aria-hidden="true">\u203a</b></button>';
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
     $('friends').innerHTML=h||'<p class="empty">No friend or city matches that.</p>';
