@@ -2,6 +2,8 @@
 document.documentElement.setAttribute('data-look','a');
 import './style.css';
 import * as api from './api.js';
+import { norm, guess } from './places.js';
+import { sayParse } from './say.js';
 /* updates arrive at once: phones keep the old page for a few minutes, so compare with the newest build number and reload when it changed */
 /* returns true when a newer version is loading, so nothing old is ever shown */
 function checkUpdate(){
@@ -14,6 +16,10 @@ function checkUpdate(){
     }).catch(function(){clearTimeout(t);done(false)})}catch(e){clearTimeout(t);done(false)}
   });
 }
+/* anything that breaks is noted for Bianca, at most 5 different notes each time the app opens */
+(function(){var sent={},n=0;function note(m,w){m=String(m||'');if(!m||sent[m]||n>=5||/Script error|ResizeObserver/.test(m))return;sent[m]=1;n++;try{api.logError&&api.logError(m,w,__BUILD__)}catch(e){}}
+  window.addEventListener('error',function(e){note(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;note(r&&(r.message||r.error_description)||r,'promise'+(r&&r.code?' '+r.code:''))});})();
 if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 
   var COL=['#9fe3c9','#ffc59e','#cbb8ff','#a6d4ff','#ffb0d0','#d3e98a','#ffd98a','#b5ead7'];
@@ -41,48 +47,6 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var ISO=/^\d{4}-\d{2}-\d{2}$/;
   /* every place gets a picture: the one you chose for that city before, else a suggestion, else a pin */
   /* Overlap picks the picture for each place itself: a big list of cities, regions and countries, then a few word clues, then a pin */
-  var EMO={
-    venice:'🛶',venezia:'🛶',florence:'🌻',firenze:'🌻',rome:'🏛️',roma:'🏛️',milan:'🛍️',milano:'🛍️',naples:'🍕',napoli:'🍕',turin:'🍫',torino:'🍫',
-    bologna:'🍝',genoa:'⚓',genova:'⚓',verona:'💌',siena:'🐎',pisa:'🗼',lucca:'🚲',como:'⛵','lake como':'⛵','lago di como':'⛵',garda:'⛵',
-    portofino:'⛵','cinque terre':'🌈',amalfi:'🍋',positano:'🍋',capri:'🍋',sorrento:'🍋',puglia:'🫒',bari:'🫒',lecce:'🫒',
-    sicily:'🍋',sicilia:'🍋',palermo:'🍋',catania:'🌋',taormina:'🌋',sardinia:'🏝️',sardegna:'🏝️',cagliari:'🏝️',tuscany:'🍷',toscana:'🍷',
-    chianti:'🍷',montalcino:'🍷',montepulciano:'🍷',maremma:'🍷',forte:'🏖️','forte dei marmi':'🏖️',viareggio:'🏖️',elba:'🏝️',
-    trento:'🏔️',bolzano:'🏔️',dolomites:'🏔️',dolomiti:'🏔️',cortina:'⛷️','cortina d ampezzo':'⛷️',courmayeur:'⛷️',cervinia:'⛷️',
-    zurich:'🏔️',zurigo:'🏔️',geneva:'⛲',ginevra:'⛲',bern:'🐻',basel:'🎨',lucerne:'🏔️',luzern:'🏔️',lugano:'⛵',locarno:'⛵',
-    zermatt:'🏔️','st moritz':'⛷️','sankt moritz':'⛷️',verbier:'⛷️',davos:'⛷️',gstaad:'⛷️',lausanne:'⛵',interlaken:'🏔️',engadin:'⛷️',
-    switzerland:'🏔️',svizzera:'🏔️',italy:'🍝',italia:'🍝',
-    paris:'🥐',parigi:'🥐',nice:'🌊',nizza:'🌊',cannes:'🎬',marseille:'⚓',lyon:'🍷',bordeaux:'🍷',provence:'💜',chamonix:'⛷️',corsica:'🏝️',
-    'saint tropez':'⛵','st tropez':'⛵',monaco:'🏎️',france:'🥐',francia:'🥐',
-    london:'💂',londra:'💂',edinburgh:'🏰',dublin:'🍀',manchester:'⚽',uk:'💂',england:'💂',scotland:'🏰',ireland:'🍀',
-    barcelona:'🌞',madrid:'🐂',seville:'💃',sevilla:'💃',valencia:'🥘',malaga:'☀️',ibiza:'🎶',mallorca:'☀️',majorca:'☀️',palma:'☀️',
-    menorca:'🏖️',minorca:'🏖️',formentera:'🏖️','san sebastian':'🍤',bilbao:'🎨',canaries:'🌋',tenerife:'🌋','gran canaria':'🌋',spain:'🌞',spagna:'🌞',
-    lisbon:'🚋',lisbona:'🚋',porto:'🍷',algarve:'🏖️',madeira:'🌺',azores:'🐋',portugal:'🚋',portogallo:'🚋',comporta:'🏖️',
-    munich:'🥨',monaco_di_baviera:'🥨',berlin:'🐻',berlino:'🐻',hamburg:'⚓',frankfurt:'🏦',cologne:'⛪',vienna:'🎻',wien:'🎻',salzburg:'🎶',
-    innsbruck:'⛷️',prague:'🏰',praga:'🏰',budapest:'♨️',krakow:'🏰',warsaw:'🏙️',amsterdam:'🚲',rotterdam:'⚓',brussels:'🧇',bruxelles:'🧇',
-    copenhagen:'🧜',stockholm:'🛶',oslo:'🛶',helsinki:'🛶',reykjavik:'🌋',iceland:'🌋',athens:'🏛️',atene:'🏛️',santorini:'🌅',mykonos:'🏖️',
-    crete:'🏝️',greece:'🏛️',grecia:'🏛️',istanbul:'🕌',croatia:'⛵',split:'⛵',dubrovnik:'🏰',hvar:'⛵',malta:'⛵',cyprus:'🏖️',
-    'new york':'🗽',nyc:'🗽','los angeles':'🌴',la:'🌴','san francisco':'🌉',miami:'🌴',chicago:'🏙️',boston:'🦞','las vegas':'🎰',
-    hawaii:'🌺',mexico:'🌮','mexico city':'🌮',tulum:'🌴',cancun:'🏖️','costa rica':'🦥',cuba:'🚗',havana:'🚗','buenos aires':'💃',
-    'rio de janeiro':'🏖️','sao paulo':'🏙️',brazil:'🏖️',brasile:'🏖️',rio:'🏖️',peru:'🦙',lima:'🦙',cusco:'🦙',chile:'🏔️',patagonia:'🏔️',colombia:'☕',cartagena:'🌴',toronto:'🍁',
-    montreal:'🍁',vancouver:'🍁',canada:'🍁',usa:'🗽',
-    tokyo:'🍣',kyoto:'⛩️',osaka:'🍜',japan:'🗾',giappone:'🗾',seoul:'🏙️',beijing:'🏯',shanghai:'🏙️','hong kong':'🌃',singapore:'🦁',
-    bangkok:'🛺',phuket:'🏝️','koh samui':'🏝️',thailand:'🛺',bali:'🌴',ubud:'🌴',canggu:'🏄',uluwatu:'🏄',lombok:'🏝️',indonesia:'🌴',
-    vietnam:'🍜',hanoi:'🍜','ho chi minh':'🍜',sri:'🐘','sri lanka':'🐘',india:'🕌',goa:'🏖️',delhi:'🕌',mumbai:'🌆',nepal:'🏔️',kathmandu:'🏔️',
-    maldives:'🐠',maldive:'🐠',mauritius:'🐠',seychelles:'🐠',zanzibar:'🏝️',dubai:'🌆','abu dhabi':'🕌',doha:'🌆',oman:'🏜️',
-    marrakech:'🐪',marrakesh:'🐪',morocco:'🐪',cairo:'🐪',egypt:'🐪','cape town':'🏔️',kenya:'🦒',tanzania:'🦒',safari:'🦒',
-    sydney:'🦘',melbourne:'☕',australia:'🦘','new zealand':'🥝',auckland:'🥝',tel:'🌊','tel aviv':'🌊',jerusalem:'🕍'};
-  var CLUE=[[/\b(ski|skiing|chalet|neve|snow)\b/,'⛷️'],[/\b(beach|spiaggia|mare|sea|coast|costa|playa|plage|bay)\b/,'🏖️'],
-    [/\b(island|isola|isla|ile|koh|ko|nusa|islands|isole)\b/,'🏝️'],[/\b(lake|lago|lac|see)\b/,'⛵'],[/\b(mount|monte|mont|berg|alp|alps|valley|val)\b/,'🏔️'],
-    [/\b(san|santa|saint|st)\b/,'⛪'],[/\b(wedding|matrimonio)\b/,'💍'],[/\b(festival|concert)\b/,'🎶'],[/\b(work|office|conference)\b/,'💼']];
-  function norm(c){return String(c||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim()}
-  function guess(city){
-    var k=norm(city);if(!k)return '📍';
-    if(EMO[k])return EMO[k];
-    var w=k.split(' '),i,j;
-    for(i=w.length;i>0;i--)for(j=0;j+i<=w.length;j++){var sub=w.slice(j,j+i).join(' ');if(sub.length>2&&EMO[sub])return EMO[sub]}
-    for(i=0;i<CLUE.length;i++)if(CLUE[i][0].test(k))return CLUE[i][1];
-    return '📍';
-  }
   function emoFor(p,city){
     var k=norm(city), st=people[p]?people[p].stays:[], i;
     if(!k)return '📍';
@@ -331,93 +295,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function binAdd(s){var l=binList();l.unshift({city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close,del:Date.now()});binSave(l)}
   /* a sentence -> a trip to confirm, in Italian, English, German, French and Spanish:
      "New York from 7 to 15 August", "sarò a Firenze dal 3 al 6 marzo per un matrimonio", "Paris du 6 au 10 janvier" */
-  var SAY_MON=(function(){var o={},L=[
-    ['gennaio gen january jan januar jänner janvier janv enero ene',0],['febbraio feb february februar février fevrier févr fevr febrero',1],
-    ['marzo mar march märz maerz mars',2],['aprile apr april avril avr abril abr',3],['maggio mag may mai mayo',4],
-    ['giugno giu june jun juni juin junio',5],['luglio lug july jul juli juillet juil julio',6],['agosto ago august aug août aout',7],
-    ['settembre sett set september sept sep septembre septiembre setiembre',8],['ottobre ott october oct oktober okt octobre octubre',9],
-    ['novembre nov november noviembre',10],['dicembre dic december dec dezember dez décembre decembre déc diciembre',11]];
-    L.forEach(function(x){x[0].split(' ').forEach(function(w){o[w]=x[1]})});return o})();
-  var SAY_MRX='('+Object.keys(SAY_MON).sort(function(a,b){return b.length-a.length}).join('|')+')\\.?(?![a-zà-ÿ])';
-  var SAY_NUMW={due:2,two:2,zwei:2,deux:2,dos:2,tre:3,three:3,drei:3,trois:3,tres:3,quattro:4,four:4,vier:4,quatre:4,cuatro:4,cinque:5,five:5,'fünf':5,cinq:5,cinco:5,sei:6,six:6,sechs:6,seis:6,sette:7,seven:7,sieben:7,sept:7,siete:7,otto:8,eight:8,acht:8,huit:8,ocho:8,nove:9,nine:9,neun:9,neuf:9,nueve:9,dieci:10,ten:10,zehn:10,dix:10,diez:10,undici:11,eleven:11,dodici:12,twelve:12,quindici:15,fifteen:15,venti:20,twenty:20,trenta:30,thirty:30,primo:1,first:1,premier:1,primero:1,erster:1,ersten:1};
-  var SAY_ONE='(?:un|una|uno|a|an|one|ein|eine|einen|une)';
-  function sayParse(text,today){
-    var raw=String(text||''), t=' '+raw.toLowerCase().replace(/[’`´]/g,"'").replace(/[;!?]/g,' ').replace(/,/g,' , ')+' ';
-    t=t.replace(/(\d+)\s*(st|nd|rd|th|°|º|ª|er|ère|eme|ème)(?![a-z])/g,'$1').replace(/(\d+)\.(?=\s|$)/g,'$1');
-    t=t.replace(/[a-zà-ÿ]+/g,function(w){return SAY_NUMW[w]!=null&&!SAY_MON.hasOwnProperty(w)?String(SAY_NUMW[w]):w}).replace(/\s+/g,' ');
-    var T0=new Date(today+'T12:00:00'), spans=[], D=[];
-    function take(re,fn){var r=new RegExp(re,'g'),m;while((m=r.exec(t))){var a=m.index,b=a+m[0].length;if(spans.some(function(s){return a<s[1]&&b>s[0]}))continue;spans.push([a,b]);fn(m,a)}}
-    // dates: 6/1, 6.1.2027 (day/month)
-    take('(?<![\\d/.])(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{2,4}))?(?![\\d/.])',function(m,a){var mo=+m[2];if(mo>=1&&mo<=12)D.push({i:a,d:+m[1],m:mo-1})});
-    // 6 gennaio, 6 of january, 6 de enero, 6 di gennaio
-    take('(\\d{1,2})\\s+(?:of\\s+|di\\s+|de\\s+|del\\s+)?'+SAY_MRX,function(m,a){D.push({i:a,d:+m[1],m:SAY_MON[m[2]]})});
-    // january 6, jan 6
-    take(SAY_MRX+'\\s+(\\d{1,2})(?!\\d|\\s*[/.:]\\d)(?!\\s+(?:of\\s+|di\\s+|de\\s+)?'+SAY_MRX+')',function(m,a){D.push({i:a,d:+m[2],m:SAY_MON[m[1]]})});
-    // a bare day number: dal 6 al 10 gennaio
-    take('(?<![\\d:])(\\d{1,2})(?![\\d:])(?!\\s*(?:giorn|day|tag|jour|d[ií]a|nott|night|n[äa]cht|nuit|noche|settiman|week|woch|semai|seman|h\\b|ore|uhr|pm|am\\b))',function(m,a){var n=+m[1];if(n>=1&&n<=31)D.push({i:a,d:n,m:null})});
-    var whole=null;
-    take('(?:tutto(?:\\s+il\\s+mese\\s+di)?|tutto\\s+il|all\\s+of|the\\s+whole\\s+of|whole|all|den\\s+ganzen|ganzen|tout|todo(?:\\s+el\\s+mes\\s+de)?|todo)\\s+'+SAY_MRX,function(m){whole=SAY_MON[m[1]]});
-    D.sort(function(x,y){return x.i-y.i});
-    // relative days
-    var rel=null;
-    take("(?:dopodomani|day after tomorrow|übermorgen|après[- ]demain|pasado mañana)",function(){rel=2});
-    take("(?:oggi|today|heute|aujourd'hui|hoy)",function(){if(rel==null)rel=0});
-    take("(?:domani|tomorrow|morgen|demain|mañana)",function(){if(rel==null)rel=1});
-    var wk=null;
-    take("(?:(?:questo|this|il|the|dieses|ce|este|el|next|prossimo|nächstes|naechstes|prochain|próximo|proximo)\\s+)*(?:fine\\s*settimana|weekend|week-end|wochenende|fin de semana)(?:\\s+(?:prossimo|prochain|que viene))?",function(m){wk=/next|prossimo|nächstes|naechstes|prochain|próximo|proximo|que viene/.test(m[0])?'next':'this'});
-    take("(?:(?:la\\s+|the\\s+|el\\s+)?(?:settimana prossima|prossima settimana|next week|nächste woche|naechste woche|semaine prochaine|la semaine prochaine|próxima semana|proxima semana|semana que viene))",function(){wk='nextweek'});
-    // how long: per una settimana, for 3 days, für 5 Nächte, pendant 3 jours, durante 2 semanas, 4 notti
-    var dur=null;
-    take("(?:(?:per|for|für|fuer|pour|pendant|durante|por|während)\\s+)?(?:(\\d{1,2})|"+SAY_ONE+")\\s+(giorni|giorno|days?|tage?n?|jours?|d[ií]as?|notti|notte|nights?|n[äa]chte?|nuits?|noches?|settimane|settimana|weeks?|wochen?|semaines?|semanas?)(?![a-z])",function(m){var q=m[1]?+m[1]:1,u=m[2];dur=/settim|week|woch|semai|seman/.test(u)?q*7:/nott|night|n[äa]cht|nuit|noch/.test(u)?q+1:q});
-    function mk(y,mo,d){var x=new Date(y,mo,d,12);return x.getMonth()!==((mo%12)+12)%12?null:x}
-    function addd(x,n){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+n,12)}
-    var A=null,B=null,ask=false,y=T0.getFullYear();
-    var withM=D.filter(function(x){return x.m!=null});
-    /* days without a month (dal 2 al 5): this month if still to come, otherwise next month */
-    if(D.length>=2&&!withM.length&&(spans.length>D.length||/(?:dal|from|du|del|vom|desde|tra|between|entre)\s+\d/.test(t))){var mm=D[0].d>=T0.getDate()?T0.getMonth():T0.getMonth()+1;D[0].m=mm%12;if(mm>11)y++;withM=[D[0]]}
-    if(D.length>=2&&withM.length){
-      var s0=D[0],e0=D[1],sm=s0.m,em=e0.m,inferred=false;
-      if(sm==null){sm=em!=null?em:withM[0].m;inferred=true}
-      if(em==null)em=sm;
-      A=mk(y,sm,s0.d);B=A?mk(y,em,e0.d):null;if(!A||!B)return null;
-      if(B<A&&!inferred)B=mk(y+1,em,e0.d);
-      if(B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=mk(A.getFullYear()+1,sm,s0.d);B=mk(B.getFullYear()+1,em,e0.d)}
-      if(B<A){if(inferred){A=mk(A.getFullYear(),sm-1,s0.d);ask=true;if(!A||B<A)return null}else B=mk(B.getFullYear()+1,em,e0.d)}
-    }else if(withM.length===1&&D.length===1){
-      A=mk(y,withM[0].m,withM[0].d);if(!A)return null;
-      if(A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0))A=mk(++y,withM[0].m,withM[0].d);
-      B=dur?addd(A,dur-1):A;
-    }else if(whole!=null&&!D.length){A=mk(y,whole,1);B=new Date(y,whole+1,0,12);if(B<T0){A=mk(++y,whole,1);B=new Date(y,whole+1,0,12)}
-    }else if(rel!=null){A=addd(T0,rel);B=dur?addd(A,dur-1):A}
-    else if(wk){var k=(6-T0.getDay()+7)%7;
-      if(wk==='nextweek'){var mon=(8-T0.getDay())%7||7;A=addd(T0,mon);B=addd(A,6)}
-      else{if(wk==='next'&&k<2)k+=7;A=addd(T0,k);B=addd(A,1)}
-      if(dur&&wk!=='nextweek')B=addd(A,dur-1)}
-    else return null;
-    if(dur&&D.length>=2){}
-    // what is left: the place, and the reason for the trip
-    var left='';spans.sort(function(a,b){return a[0]-b[0]});var pos=0;spans.forEach(function(s){left+=t.slice(pos,s[0])+' ';pos=s[1]});left+=t.slice(pos);
-    var w=left.replace(/[.]/g,' ').split(/\s+/).filter(Boolean), note='', cut=-1;
-    var PUR=/^(matrimonio|wedding|hochzeit|mariage|boda|lavoro|work|arbeit|travail|trabajo|business|affaires|negocios|vacanza|vacanze|holiday|holidays|vacation|urlaub|ferien|vacances|vacaciones|conferenza|conference|konferenz|conférence|conferencia|congresso|congress|compleanno|birthday|geburtstag|anniversaire|cumpleaños|festa|party|fête|fiesta|visita|visit|visite|besuch|concerto|concert|konzert|concierto|meeting|riunione|réunion|reunión|fiera|fair|messe|feria|laurea|graduation|battesimo|christening|baptême|bautizo|ski|sci|skiurlaub|yoga|retreat|corso|course|kurs|cours|curso|capodanno|natale|christmas|weihnachten|noël|navidad|pasqua|easter|ostern|pâques|ferragosto|addio|bachelorette|weekend)$/;
-    var ART=/^(per|for|für|fuer|zum|zur|pour|por|para|un|una|uno|a|an|ein|eine|einen|une|il|la|lo|le|the|ferma|di|del|della|de|du|des|el|los|las|al|au|aux)$/;
-    for(var i=0;i<w.length;i++){if(PUR.test(w[i])){cut=i;while(cut>0&&ART.test(w[cut-1]))cut--;break}}
-    if(cut<0){for(i=1;i<w.length;i++)if(/^(con|with|mit|avec|coi|col|colla)$/.test(w[i])){cut=i;break}}
-    if(cut<0){var ci=w.indexOf(',');if(ci>0)cut=ci;else for(i=1;i<w.length;i++)if(/^(per|for|für|pour|para|zum|zur)$/.test(w[i])){cut=i;break}}
-    if(cut>0){var nw=w.slice(cut).filter(function(x){return x!==','});while(nw.length&&ART.test(nw[0])&&!/^(con|with|mit|avec)$/.test(nw[0]))nw.shift();while(nw.length&&/^(dal|al|fino|from|to|until|du|au|del|vom|bis)$/.test(nw[nw.length-1]))nw.pop();note=nw.join(' ');w=w.slice(0,cut)}
-    w=w.filter(function(x){return x!==','&&!/^[-–—\/.]+$/.test(x)});
-    var FILL=/^(sarò|saro|sono|vado|andrò|andro|torno|io|i'll|i|will|i'm|im|am|be|going|go|ich|bin|werde|sein|fahre|fliege|gehe|je|serai|vais|suis|j'irai|estaré|estare|voy|estoy|iré|ire|in|a|ad|at|to|nach|e|and|poi|then|da|from|dal|dall'|dalle|al|all'|alle|il|lo|la|le|the|ok|okay|allora|so|um|ehm|tra|fra|between|per|for|ci|of|di|on|vom|von|bis|zum|zur|zu|du|au|aux|jusqu'au|jusqu'à|jusqu'a|jusque|entre|et|les|à|en|del|desde|hasta|el|y|de|fino|sino|until|till|through|thru|up|nel|nella|ne|im|am|starting|starts|da|e|sera|will|be|there|là|la|lì|li|hier|ici|aquí|aqui|qui)$/;
-    var ARTC=/^(il|lo|la|le|les|el|los|las|the|l')$/;
-    while(w.length&&FILL.test(w[0])&&!(ARTC.test(w[0])&&w.length>1&&!FILL.test(w[1])))w.shift();
-    while(w.length&&(FILL.test(w[w.length-1])||ARTC.test(w[w.length-1])))w.pop();
-    var c=w.join(' ');if(!c||/\d/.test(c))return null;
-    if(note){var oi=raw.toLowerCase().lastIndexOf(note);if(oi>=0)note=raw.slice(oi,oi+note.length);note=note.charAt(0).toUpperCase()+note.slice(1)}
-    var LOW=/^(de|di|da|del|della|delle|dei|do|dos|das|du|des|y|e|von|van|der|den|am|an|sur|sous|en|la|le|les|lès|el|al|on|upon|by)$/;
-    function up(x){return x.charAt(0).toUpperCase()+x.slice(1)}
-    var city=c.split(' ').map(function(x,k){
-      return x.split('-').map(function(y,j){if((k>0||j>0)&&LOW.test(y))return y;var ap=y.match(/^(d|l|dell|all|sull)'(.+)$/);if(ap)return (k>0||j>0?ap[1]:up(ap[1]))+"'"+up(ap[2]);return up(y)}).join('-')}).join(' ');
-    function f(x){return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
-    return {city:city,a:f(A),b:f(B),ask:ask,note:note};
-  }
   var SAY_ALIAS={firenze:'Florence',florenz:'Florence',venezia:'Venice',venedig:'Venice',roma:'Rome',rom:'Rome',milano:'Milan',mailand:'Milan',napoli:'Naples',neapel:'Naples',torino:'Turin',genova:'Genoa',zurigo:'Zurich','zürich':'Zurich',ginevra:'Geneva',genf:'Geneva',wien:'Vienna',londra:'London',parigi:'Paris',berlino:'Berlin',lisbona:'Lisbon',lissabon:'Lisbon',barcellona:'Barcelona',atene:'Athens',praga:'Prague',prag:'Prague','münchen':'Munich',monaco:'Munich','monaco di baviera':'Munich',mosca:'Moscow',bruxelles:'Brussels','nuova york':'New York','new york city':'New York',nyc:'New York',ny:'New York','köln':'Cologne',colonia:'Cologne',copenaghen:'Copenhagen',stoccolma:'Stockholm',varsavia:'Warsaw',edimburgo:'Edinburgh',siviglia:'Seville',basilea:'Basel'};
   /* a city you already used keeps your spelling; common Italian and German names become the English ones friends use */
   function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var cc=ctryOf(c);if(cc&&CTRYN[cc])return CTRYN[cc];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];return c}

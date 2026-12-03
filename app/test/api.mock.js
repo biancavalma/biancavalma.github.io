@@ -70,6 +70,7 @@ export const setClose = async () => {};
 export const setHidden = async () => {};
 export const myPlaces = async () => null, setTripPlace = async () => {}, setHomePlace = async () => {};
 export const invitePlans = async () => [{ city: 'Zurich', a: d(9), b: d(12) }, { city: 'Lisbon', a: d(30), b: d(35) }];
+export const logError = (m, w) => console.log('error-log', m, w);
 export const logEvent = (k, n) => console.log('event', k, n || 1);
 export const setDigest = async () => {};
 export const contactsSupported = P.has('ios');

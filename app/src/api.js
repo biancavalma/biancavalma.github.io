@@ -84,6 +84,13 @@ export function logEvent(kind, n) {
   try { sb.from('app_events').insert({ kind, n: n || 1 }).then(() => {}, () => {}); } catch (e) {}
 }
 
+/* when something breaks: a short note for Bianca (the error, where, which version, which phone), never plans or names */
+export function logError(msg, place, ver) {
+  try {
+    sb.from('app_errors').insert({ msg: String(msg || '').slice(0, 300), place: String(place || '').slice(0, 200), ver: String(ver || '').slice(0, 20), device: String(navigator.userAgent || '').slice(0, 200) }).then(() => {}, () => {});
+  } catch (e) {}
+}
+
 /* the Sunday summary alert: on unless turned off (needs update 18) */
 export async function setDigest(uid, on) {
   const { error } = await sb.from('profiles').update({ digest: on }).eq('id', uid);
