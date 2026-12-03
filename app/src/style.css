@@ -1183,3 +1183,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .shopt button{height:32px;padding:0 14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--t1);font-weight:800;font-size:13px;color:var(--ink)}
 .shopt button.on{background:var(--ink);color:var(--onink);box-shadow:none}
 #plg::after{content:' \203a';opacity:.5}
+
+/* You page: share sits at the end of the year line */
+.mestrow{display:flex;align-items:center;gap:10px}.mestrow .mestat{flex:1;min-width:0}.mestrow .mesh{width:36px;height:36px;margin-top:6px}.mesh svg{width:18px;height:18px}
+.merow .meset+.meset{margin-left:-4px}
