@@ -328,9 +328,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +(v10?'<button type="button" class="ovmeet" data-om="'+ovRs.length+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
       };
-      h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':'<p class="hint">No trips together yet.</p>');away.forEach(row);if(away.length)h+='</div>';
-      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+home.length+'</i></button>';
-        if(showH){h+='<div class="ovbox">';home.forEach(row);h+='</div>'}}
+      /* one card per friend: a single overlap as before, several as small date chips (tap one to message about it) */
+      var groups=function(list){var by={},order=[];list.forEach(function(r){if(!by[r.p]){by[r.p]=[];order.push(r.p)}by[r.p].push(r)});return order.map(function(k){return by[k]})};
+      var card=function(g){if(g.length===1){row(g[0]);return}var r0=g[0],i0=ovRs.length;
+        h+='<div class="ovc ovg">'+face(r0.p,40,false)+'<span class="tx"><b>'+esc(people[r0.p].n.split(' ')[0])+'</b></span>'
+          +(v10?'<button type="button" class="ovmeet" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
+          +'<button type="button" class="wa" data-oi="'+i0+'">'+CHAT+'Message</button><span class="ovch">'
+          +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" data-oi="'+k+'">'+esc(r.fc)+' '+range(r.a,r.b)+'</button>'}).join('')+'</span></div>'};
+      var ga=groups(away), gh=groups(home);
+      h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':'<p class="hint">No trips together yet.</p>');ga.forEach(card);if(away.length)h+='</div>';
+      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
+        if(showH){h+='<div class="ovbox">';gh.forEach(card);h+='</div>'}}
     }
     $('ovlist').innerHTML=h;
     if($('ovhome'))$('ovhome').onclick=function(){tap();lsSet('ov-showhome',lsGet('ov-showhome')==='1'?'':'1');renderOverlaps()};

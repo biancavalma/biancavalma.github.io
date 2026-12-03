@@ -1187,3 +1187,8 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 /* You page: share sits at the end of the year line */
 .mestrow{display:flex;align-items:center;gap:10px}.mestrow .mestat{flex:1;min-width:0}.mestrow .mesh{width:36px;height:36px;margin-top:6px}.mesh svg{width:18px;height:18px}
 .merow .meset+.meset{margin-left:-4px}
+
+/* Overlaps: one card per friend, each overlap a small yellow chip */
+.ovg{flex-wrap:wrap}.ovg b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovch{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 2px 50px}
+.ovch button{white-space:nowrap;font-size:12px;font-weight:700;line-height:1.2;padding:4px 9px;border-radius:999px;background:#FFE36E;color:#3d2a00}
