@@ -1089,3 +1089,8 @@ html:root[data-theme="light"]{color-scheme:light}
 .ovbox .ovc:last-child{border-bottom:0}
 .ovbox .ovc b{font-size:14.5px}.ovbox .ovc i{font-size:12.5px}
 .ovbox .wa{height:32px;padding:0 11px;font-size:12.5px}
+/* calendar: one month, arrows next to the month name */
+.calcard .mbar .marr{width:34px;height:34px;border-radius:50%;background:var(--t1);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.calcard .mbar{gap:6px}
+.cell .mt{width:6px;height:6px;border-radius:50%;background:var(--ink);top:4px;right:5px}
+#list{display:block;margin-top:10px}

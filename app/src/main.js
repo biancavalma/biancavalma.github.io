@@ -514,7 +514,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       var lb='';if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting">\ud83e\udd42</span>':'')+lb+'</button>';
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
     }
     return h;
   }
@@ -523,14 +523,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function calcOften(){oftenSet={};var cnt={},lim=addDays(T,90);overlaps().forEach(function(r){if(r.a>lim)return;var a=r.a<T?T:r.a,b=r.b>lim?lim:r.b;var n=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;cnt[r.p]=(cnt[r.p]||0)+n});for(var k in cnt)if(cnt[k]>=20)oftenSet[k]=true}
   function startYM(){var y=n0.getFullYear(),m=n0.getMonth();if(vy<y||(vy===y&&vm<m)){y=vy;m=vm}return [y,m]}
   function renderGrid(){
-    calcOften();var s0=startYM(), h='', k;
-    for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
-      h+='<section class="mon" data-y="'+y+'" data-m="'+m+'"><div class="mhd">'+MN[m]+(y!==n0.getFullYear()?' '+y:'')+'</div><div class="grid">'+monthCells(y,m)+'</div></section>'}
+    /* one month at a time: arrows or a swipe change it */
+    calcOften();var h='<section class="mon cur" data-y="'+vy+'" data-m="'+vm+'"><div class="grid">'+monthCells(vy,vm)+'</div></section>';
     $('grid').innerHTML=h;
-    var key=vy+'-'+vm;
-    if(key!==lastKey){lastKey=key;var sec=$('grid').querySelector('.mon[data-y="'+vy+'"][data-m="'+vm+'"]');
-      if(sec&&!(vy===n0.getFullYear()&&vm===n0.getMonth()))requestAnimationFrame(function(){scrolling=true;toSec(sec);setTimeout(function(){scrolling=false},100)})}
-    topLabel();
+    lastKey=vy+'-'+vm;topLabel();
   }
   function stickH(){var s=document.querySelector('.calcard .stick'),t=document.querySelector('#app .top');return (s?s.offsetHeight+4:60)+(t?t.offsetHeight:0)}
   /* the month bar sticks right under the header, whatever its height on this phone */
@@ -589,13 +585,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(Math.abs(y-lastY)>6)lastY=y},{passive:true});
   document.addEventListener('click',function(e){if(e.target.closest('.tabs'))document.querySelector('.tabs').classList.remove('mini')},true);
   var tlT=0;document.addEventListener('scroll',function(){cancelAnimationFrame(tlT);tlT=requestAnimationFrame(function(){if($('v-cal').hidden)return;topLabel();
-    var last=$('grid').lastElementChild;if(NM<120&&last&&last.getBoundingClientRect().top<window.innerHeight*3){NM+=6;renderGrid()}})},{passive:true,capture:true});
+})},{passive:true,capture:true});
+  function stepMonth(k){var m=vm+k,y=vy;if(m<0){m=11;y--}if(m>11){m=0;y++}if(y<n0.getFullYear()-1||y>n0.getFullYear()+5)return;vy=y;vm=m;selD=null;tap();renderGrid();renderList()}
+  $('mprev').onclick=function(){stepMonth(-1)};$('mnext').onclick=function(){stepMonth(1)};
+  (function(){var x0=null,y0=0;$('grid').addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+    $('grid').addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();stepMonth(dx<0?1:-1)}},{passive:true})})();
   /* like booking a flight: tap the first day, then the last day, and the trip form opens with both */
   var pkHide=false, gs=null, gbar=document.createElement('div');gbar.className='gbar';gbar.hidden=true;document.body.appendChild(gbar);
   function showBar(){
     gbar.hidden=!gs;if(!gs)return;
     var mc=where(0,gs), ms=stayAt(0,gs), fr=[], names=[];
-    for(var i=1;i<people.length;i++){var c=where(i,gs);if(c){fr.push(i);if(tripAt(i,gs)||c===mc)names.push(people[i].n+' '+(c===mc?'\u2764\ufe0f':'in '+c))}}
+    for(var i=1;i<people.length;i++){var c=where(i,gs);if(c){fr.push(i);if(tripAt(i,gs)||c===mc)names.push(people[i].n+' '+(c===mc?'with you':'in '+c))}}
     var ovr=overlaps().filter(function(r){return r.a<=gs&&gs<=r.b})[0]||null;
     var line1=day(gs)+' \u00b7 '+(mc||'')+(ms&&ms.note?' \u00b7 '+ms.note:'');
     gbar.innerHTML='<button type="button" class="gi" id="gwho"><b>'+esc(line1)+'</b><i>'+(names.length?esc(names.slice(0,2).join(', '))+(names.length>2?' +'+(names.length-2):'')+' \u203a':'Tap your last day to add a trip')+'</i></button>'
@@ -620,7 +620,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   });
   /* the calendar opens on this week; past days stay above in grey, scroll up to see them */
   function toToday(smooth){var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
-  $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
+  $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;renderGrid();renderList()};
   var swiped=0;
 
   function row(p,a,b,attrs,tagged){
@@ -638,8 +638,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else if(selP!==null)title='Where '+(selP===0?'you':esc(people[selP].n))+' will be';
     else if(selC)title='Who will be in '+esc(selC);
     else{
-      title='Coming up in '+MN[vm];
-      var m0=iso(vy,vm,1), m1=iso(vy,vm,new Date(vy,vm+1,0).getDate());
+      var thisM=vy===n0.getFullYear()&&vm===n0.getMonth();
+      title=thisM?'This week':'Coming up in '+MN[vm];
+      var m0=thisM?T:iso(vy,vm,1), m1=thisM?addDays(T,6):iso(vy,vm,new Date(vy,vm+1,0).getDate());
       st=st.filter(function(s){return s.a<=m1&&s.b>=m0});
     }
     people.forEach(function(p,i){
@@ -647,13 +648,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(selC?p.home===selC:selP!==null)cnt++,homes+=row(i,selP!==null?esc(p.home):esc(p.n),selP!==null?'Home':'Lives here','data-p="'+i+'" data-h="1"',false);
     });
     h=homes;
-    if(!st.length&&!homes)h+='<p class="empty">'+(selC||selP!==null?'No plans shared here yet.':'No trips this month yet.')+'</p>';
+    if(!st.length&&!homes)h+='<p class="empty">'+(selC||selP!==null?'No plans shared here yet.':title==='This week'?'Nobody is travelling this week.':'No trips this month yet.')+'</p>';
     st.forEach(function(s){
       var a,b;
       var so=people[s.p].stays[s.i];
       if(selP!==null){a=ec(s.p,s.city,so);b=range(s.a,s.b)}
       else if(selC){a=esc(people[s.p].n);b=range(s.a,s.b)}
-      else{a=ec(s.p,s.city,so);b=range(s.a,s.b)}
+      else{a=(s.p?esc(people[s.p].n.split(' ')[0]):'You')+' \u00b7 '+esc(s.city);b=range(s.a,s.b)}
       h+=row(s.p,a,b,'data-p="'+s.p+'" data-i="'+s.i+'"',shared(s));
     });
     LT=title;LB=h;cnt+=st.length;
@@ -697,11 +698,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
       /* one slim row per friend: photo, name, where they are, their trips stacked; Best | Work on the right */
       var best=closeIds.indexOf(p.id)>=0;
-      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,38,false)+'<span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
+      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,52,false)+'<span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
       /* one line per friend: the next trip, the rest behind "+N" */
-      var open=!!expF[p.id], show=open?st:st.slice(0,1);
+      var many=allF.length>6, open=!many||!!expF[p.id], show=open?st:st.slice(0,1);
       show.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
-      if(st.length>1)h+='<span class="more" data-more="'+esc(p.id)+'">'+(open?'Less':'+'+(st.length-1))+'</span>';
+      if(many&&st.length>1)h+='<span class="more" data-more="'+esc(p.id)+'">'+(open?'Less':'+'+(st.length-1))+'</span>';
       h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<span class="gseg gsm"><button type="button" data-setg="best" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?' class="on"':'')+'>Best</button><button type="button" data-setg="work" data-gid2="'+esc(p.id)+'" data-n="'+esc(p.n)+'"'+(best?'':' class="on"')+'>Work</button></span>':'')+'</div>';
       if(closeIds.indexOf(p.id)>=0)hBest+=h;else hWork+=h;
     });
