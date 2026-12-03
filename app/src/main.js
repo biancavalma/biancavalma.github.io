@@ -215,7 +215,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   /* older iPhone app versions close if you pick the camera: ask to update first */
   document.addEventListener('click',function(e){
     if(!e.target.closest('.avpick'))return;
-    if(api.native&&!(window.OverlapNative&&window.OverlapNative.photo)){e.preventDefault();e.stopPropagation();toast('To add a photo, first update Overlap: open TestFlight and tap Update.')}
+    if(api.native&&!(window.OverlapNative&&window.OverlapNative.photo)){e.preventDefault();e.stopPropagation();toast('To add a photo, first update Overlap in the App Store.')}
   },true);
   document.addEventListener('change',function(e){
     if((e.target.id!=='avin'&&!(e.target.classList&&e.target.classList.contains('avin')))||!e.target.files||!e.target.files[0])return;
@@ -1950,8 +1950,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       gEmail=em;try{localStorage.setItem('ov-email',em)}catch(e){}
       var after=function(){
         if(api.TESTFLIGHT){
-          gate('<div class="hd">Get the Overlap app</div><p class="hint">Overlap is in testing, so it installs through TestFlight, Apple\u2019s app for trying new apps.</p>'
-            +'<ol class="steps"><li><span>Tap the button below and install TestFlight</span></li><li><span>Come back to the same link and tap Install</span></li><li><span>Open Overlap and sign in with '+esc(em)+'</span></li></ol>'
+          gate('<div class="hd">Get the Overlap app</div><p class="hint">It\u2019s free on the App Store.</p>'
+            +'<ol class="steps"><li><span>Tap the button below and download Overlap</span></li><li><span>Open it and sign in with '+esc(em)+'</span></li></ol>'
             +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(api.TESTFLIGHT)+'" target="_blank" rel="noopener">Get Overlap</a>'
             +'<button type="button" class="link" id="gweb">Use it in the browser instead</button>');
           $('gweb').onclick=function(){showEmail(name)};
@@ -1974,7 +1974,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}
-    var acc=(invite?api.acceptCode(invite).catch(function(){}):Promise.resolve()).then(function(){return api.claimInvites?api.claimInvites().catch(function(){}):0});
+    var acc=(invite?api.acceptCode(invite).then(function(){setTimeout(function(){toast('Request sent. You\u2019ll see each other\u2019s plans once it\u2019s accepted.')},1500)},function(){}):Promise.resolve()).then(function(){return api.claimInvites?api.claimInvites().catch(function(){}):0});
     var shown=false;
     function show(d){
       apply(d);

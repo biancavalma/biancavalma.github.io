@@ -45,7 +45,7 @@ begin
   if auth.uid() is null or other is null or other = auth.uid() then raise exception 'invalid'; end if;
   insert into reports (reporter, reported, reason) values (auth.uid(), other, left(coalesce(why, ''), 500));
   perform block_user(other);
-  select id into admin from auth.users where lower(email) = 'bianca.valmarana@gmail.com';
+  select id into admin from profiles where username = 'bianca';
   if admin is not null then
     insert into notifications (user_id, title, body, url) values (admin, 'Overlap: someone was reported', 'Open Supabase, table reports, to see it.', '/');
   end if;

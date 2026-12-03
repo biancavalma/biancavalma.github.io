@@ -381,6 +381,7 @@ grant execute on function public.delete_me() to authenticated;
 
 -- Update 5: usernames and finding people by name or @username, like Instagram.
 
+alter table public.profiles add column if not exists phone text not null default '' check (char_length(phone) <= 20);
 alter table public.profiles add column if not exists username citext unique
   check (username ~ '^[a-z0-9._]{3,20}$');
 grant update (name, home, phone, username) on public.profiles to authenticated;
