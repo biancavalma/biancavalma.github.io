@@ -463,7 +463,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* one filter button: it says what you are looking at; tap it to choose, × goes back to everyone */
   function renderPills(){
     var cs=cities();if(selC&&cs.indexOf(selC)<0)selC=null;
-    var lab=onlyMe?'Just me':selC?esc(selC):selP!==null?face(selP,22,false)+esc(people[selP].n):'Everyone';
+    /* the filter says whose calendar you are looking at */
+    var lab=onlyMe||selP===0?'Your calendar':selC?'<span class="flab">'+esc(selC)+' calendar</span>':selP!==null?face(selP,22,false)+'<span class="flab">'+esc(people[selP].n.split(' ')[0])+'\u2019s calendar</span>':'Everyone';
     var on=onlyMe||selC||selP!==null;
     $('pills').innerHTML='<button type="button" class="pillb on fsel" data-f="menu">'+lab+' <span class="car">\u25be</span></button>'
       +(on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'');
@@ -566,9 +567,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!scrolling){vy=y;vm=m;lastKey=vy+'-'+vm}
     if(cur!==curSec){if(curSec)curSec.classList.remove('cur');cur.classList.add('cur');curSec=cur}
     $('mlabel').textContent=MN[m]+' '+y;
-    /* whose calendar this is, when a friend or a city is picked */
-    var cw=selP!==null?(selP===0?'Your calendar':people[selP].n.split(' ')[0]+'\u2019s calendar'):selC?selC+' calendar':onlyMe?'Your calendar':'';
-    if($('calwho'))$('calwho').textContent=cw;
+
     var far=y!==n0.getFullYear()||m!==n0.getMonth();
     $('tod').hidden=!far;$('mlabel').parentNode.classList.toggle('far',far);
   }

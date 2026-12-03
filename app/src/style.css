@@ -1110,3 +1110,4 @@ html:root[data-theme="light"]{color-scheme:light}
 .calcap .lg i{display:inline-block;width:10px;height:10px;border-radius:3px}
 .calcap .ly{background:var(--ovy,#FFEB85)}.calcap .lp{background:var(--t1);margin-left:6px}
 .calcap b:empty{display:none}.calcap:has(b:empty){display:none}
+.fsel{max-width:62vw;min-width:0}.fsel .flab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
