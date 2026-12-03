@@ -1874,7 +1874,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}
-    var acc=invite?api.acceptCode(invite).catch(function(){}):Promise.resolve();
+    var acc=(invite?api.acceptCode(invite).catch(function(){}):Promise.resolve()).then(function(){return api.claimInvites?api.claimInvites().catch(function(){}):0});
     var shown=false;
     function show(d){
       apply(d);

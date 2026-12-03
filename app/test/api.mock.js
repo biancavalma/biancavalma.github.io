@@ -79,3 +79,4 @@ export const makePlan = async (t, c, a, b) => { plan = { ...plan, title: t, city
 export const planInfo = async () => plan;
 export const joinPlan = async () => { plan.joined = true; plan.people = plan.people.concat('You'); };
 export const leavePlan = async () => { plan.joined = false; };
+export const claimInvites = async () => 0;

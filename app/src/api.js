@@ -116,6 +116,11 @@ export async function requestByEmail(email) {
   if (error) throw error;
 }
 
+/* invites I opened through a link (maybe in Safari) become friendships when I sign in (needs update 20) */
+export async function claimInvites() {
+  const { data, error } = await sb.rpc('claim_link_invites');
+  return error ? 0 : data || 0;
+}
 export async function acceptCode(code) {
   const { error } = await sb.rpc('accept_code', { code });
   if (error) throw error;
