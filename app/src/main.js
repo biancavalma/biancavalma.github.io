@@ -1369,9 +1369,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!invOk)return '';
     var st=edit!==null?people[0].stays[edit]:null, g={};
     if(st&&st.id)guests.forEach(function(x){if(x.trip_id===st.id)g[x.to_user]=x.status});
-    /* the invite box first, then every friend you are connected with (also the ones hidden from your calendar) */
+    /* friends you can bring along: not the ones switched off, unless already invited to this trip */
     var h='<div class="wf"><div class="tlb">With</div><div class="wfl">';
-    var list=allF.length?allF:people.slice(1);
+    var list=(allF.length?allF:people.slice(1)).filter(function(f){return !MUTE[f.id]||g[f.id]});
     list.forEach(function(f){var id=f.id,stt=g[id],k=pidx(id);
       h+='<button type="button" class="wfb'+(stt?' done':wfSel.indexOf(id)>=0?' on':'')+'" data-wf="'+id+'"'+(stt?' disabled':'')+'>'+(k>0?face(k,34,false):initials(f,34))+'<b>'+esc(f.n)+'</b>'+(stt?'<i>'+(stt==='accepted'?'joined':stt==='declined'?'not now':'invited')+'</i>':'')+'</button>'});
     return h+'<button type="button" class="wfb wfnew" id="wfnew" aria-label="Invite a new friend"><span class="wfplus">+</span><b>Invite</b></button></div></div>';
