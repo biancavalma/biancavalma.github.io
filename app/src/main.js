@@ -523,10 +523,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function calcOften(){oftenSet={};var cnt={},lim=addDays(T,90);overlaps().forEach(function(r){if(r.a>lim)return;var a=r.a<T?T:r.a,b=r.b>lim?lim:r.b;var n=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;cnt[r.p]=(cnt[r.p]||0)+n});for(var k in cnt)if(cnt[k]>=20)oftenSet[k]=true}
   function startYM(){var y=n0.getFullYear(),m=n0.getMonth();if(vy<y||(vy===y&&vm<m)){y=vy;m=vm}return [y,m]}
   function renderGrid(){
-    /* one month at a time: arrows or a swipe change it */
-    calcOften();var h='<section class="mon cur" data-y="'+vy+'" data-m="'+vm+'"><div class="grid">'+monthCells(vy,vm)+'</div></section>';
+    calcOften();var s0=startYM(), h='', k;
+    for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
+      h+='<section class="mon" data-y="'+y+'" data-m="'+m+'"><div class="mhd">'+MN[m]+(y!==n0.getFullYear()?' '+y:'')+'</div><div class="grid">'+monthCells(y,m)+'</div></section>'}
     $('grid').innerHTML=h;
-    lastKey=vy+'-'+vm;topLabel();
+    var key=vy+'-'+vm;
+    if(key!==lastKey){lastKey=key;var sec=$('grid').querySelector('.mon[data-y="'+vy+'"][data-m="'+vm+'"]');
+      if(sec&&!(vy===n0.getFullYear()&&vm===n0.getMonth()))requestAnimationFrame(function(){scrolling=true;toSec(sec);setTimeout(function(){scrolling=false},100)})}
+    topLabel();
   }
   function stickH(){var s=document.querySelector('.calcard .stick'),t=document.querySelector('#app .top');return (s?s.offsetHeight+4:60)+(t?t.offsetHeight:0)}
   /* the month bar sticks right under the header, whatever its height on this phone */
@@ -585,11 +589,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(Math.abs(y-lastY)>6)lastY=y},{passive:true});
   document.addEventListener('click',function(e){if(e.target.closest('.tabs'))document.querySelector('.tabs').classList.remove('mini')},true);
   var tlT=0;document.addEventListener('scroll',function(){cancelAnimationFrame(tlT);tlT=requestAnimationFrame(function(){if($('v-cal').hidden)return;topLabel();
-})},{passive:true,capture:true});
-  function stepMonth(k){var m=vm+k,y=vy;if(m<0){m=11;y--}if(m>11){m=0;y++}if(y<n0.getFullYear()-1||y>n0.getFullYear()+5)return;vy=y;vm=m;selD=null;tap();renderGrid();renderList()}
-  $('mprev').onclick=function(){stepMonth(-1)};$('mnext').onclick=function(){stepMonth(1)};
-  (function(){var x0=null,y0=0;$('grid').addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-    $('grid').addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();stepMonth(dx<0?1:-1)}},{passive:true})})();
+
+    var last=$('grid').lastElementChild;if(NM<120&&last&&last.getBoundingClientRect().top<window.innerHeight*3){NM+=6;renderGrid()}})},{passive:true,capture:true});
   /* like booking a flight: tap the first day, then the last day, and the trip form opens with both */
   var pkHide=false, gs=null, gbar=document.createElement('div');gbar.className='gbar';gbar.hidden=true;document.body.appendChild(gbar);
   function showBar(){
@@ -620,7 +621,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   });
   /* the calendar opens on this week; past days stay above in grey, scroll up to see them */
   function toToday(smooth){var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
-  $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;renderGrid();renderList()};
+  $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
   var swiped=0;
 
   function row(p,a,b,attrs,tagged){
@@ -638,9 +639,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else if(selP!==null)title='Where '+(selP===0?'you':esc(people[selP].n))+' will be';
     else if(selC)title='Who will be in '+esc(selC);
     else{
-      var thisM=vy===n0.getFullYear()&&vm===n0.getMonth();
-      title=thisM?'This week':'Coming up in '+MN[vm];
-      var m0=thisM?T:iso(vy,vm,1), m1=thisM?addDays(T,6):iso(vy,vm,new Date(vy,vm+1,0).getDate());
+      title='Coming up in '+MN[vm];
+      var m0=iso(vy,vm,1), m1=iso(vy,vm,new Date(vy,vm+1,0).getDate());
       st=st.filter(function(s){return s.a<=m1&&s.b>=m0});
     }
     people.forEach(function(p,i){
@@ -698,6 +698,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(v&&p.n.toLowerCase().indexOf(v)<0&&p.home.toLowerCase().indexOf(v)<0&&!st.some(function(s){return s.city.toLowerCase().indexOf(v)>=0}))return;
       /* one slim row per friend: photo, name, where they are, their trips stacked; Best | Work on the right */
       var best=closeIds.indexOf(p.id)>=0;
+      if(FRB){
+        /* test design B: one big card per friend, yellow when you meet */
+        var nx=st[0]||null, hit=nx&&shared(nx), now=nx&&nx.a<=T;
+        var rest=st.slice(1);
+        h+='<button type="button" class="fcb'+(hit?' y':'')+'" data-p="'+i+'">'+(hit?'<span class="fbadge">With you</span>':'')+face(i,64,false)
+          +'<b class="fbn">'+esc(p.n.split(' ')[0])+'</b><span class="fbc">'+esc(nx?nx.city:(p.home||''))+'</span>'
+          +'<span class="fbw">'+(nx?(now?'Now, until '+day(nx.b):range(nx.a,nx.b)):'At home')+'</span>'
+          +(rest.length?'<span class="fbr">Then '+esc(rest.slice(0,2).map(function(o){return o.city}).join(', '))+(rest.length>2?' +'+(rest.length-2):'')+'</span>':'')+'</button>';
+        if(best)hBest+=h;else hWork+=h;return;
+      }
       h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'">'+face(i,52,false)+'<span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
       /* one line per friend: the next trip, the rest behind "+N" */
       var many=allF.length>6, open=!many||!!expF[p.id], show=open?st:st.slice(0,1);
@@ -710,7 +720,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* pick a group on top and see who is in it; each friend has a Best friend / Work switch */
     var nB=people.filter(function(x,k){return k>0&&closeIds.indexOf(x.id)>=0}).length, nW=people.length-1-nB;
     var grp=v10&&!v&&people.length>1?'<div class="gtabs">'+[['all','All',people.length-1],['best','Best friends',nB],['work','Work',nW]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'';
-    h=grp+(!v10||v||gTab==='all'?hBest+hWork:gTab==='best'?(hBest||'<p class="empty">Nobody here yet. Open a friend below in All and tap Best friend.</p>'):(hWork||'<p class="empty">Nobody in Work.</p>'));
+    var body=(!v10||v||gTab==='all'?hBest+hWork:gTab==='best'?(hBest||'<p class="empty">Nobody here yet. Open a friend below in All and tap Best friend.</p>'):(hWork||'<p class="empty">Nobody in Work.</p>'));
+    h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body);
     var off=allF.filter(function(f){return MUTE[f.id]});
     /* friends switched off: one small row, the list opens in its own window */
     if(off.length&&!v)h+='<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+'</i><b aria-hidden="true">\u203a</b></button>';
@@ -752,7 +763,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(u){setMute(u.getAttribute('data-unmute'),false);return}
     var mo=e.target.closest('[data-more]');if(mo){e.stopPropagation();var id=mo.getAttribute('data-more');expF[id]=!expF[id];tap();renderFriends();return}
     var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
-    var c=e.target.closest('button.fcard');if(!c)return;
+    var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
     selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
   });
   $('invite').onclick=function(){sheet='invite';selD=null;renderSheet()};
@@ -1390,7 +1401,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
-  var expF={};
+  var expF={}, FRB=/[?&]frb/.test(location.search);
   var planTrip=null, planCode='', planData=null, contFound=[];
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
   function findContacts(){var b=$('findc');if(b){b.disabled=true;b.textContent='Looking\u2026'}
