@@ -907,23 +907,23 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           /* at a glance: photo, name with @username, city and number; one small Edit */
           ?'<div class="pcard"><label class="avbig avpick avtap" aria-label="'+(people[0].av?'Change photo':'Add a photo')+'">'+face(0,64,false)+(people[0].av?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><div class="pinfo"><b>'+esc(me.full||'Your name')+'</b>'+(me.user?'<span class="pun">@'+esc(me.user)+'</span>':'')
             +'<i>\ud83d\udccd '+esc(me.home||'Where you live')+'</i>'+(me.phone?'<i>WhatsApp '+esc(me.phone)+'</i>':'')+'</div><button type="button" class="pedit" id="edith">Edit</button></div>'
-            +palPicker()+(!people[0].av?'<label class="ghost avpick avsm">Add a photo<input id="avin" type="file" accept="image/*" hidden></label>':'')
+            +palPicker()
           :'<div class="avrow"><label class="avbig avpick avtap" aria-label="Change photo">'+face(0,72,false)+'<input class="avin" type="file" accept="image/*" hidden></label><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
           +'<div class="f" id="setf"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(me.full||'')+'">'
         +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div>'
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
-        +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
-        +'<div class="sep"></div>'
+        +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button><button type="button" class="link" id="editx">Cancel</button>'+'</div>')
+        +(setEdit?'':'<div class="sep"></div>'
         +'<div class="frow" id="alrow"'+(ps==='granted'?' style="display:none"':'')+'><span class="tx">Overlap alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
         +(ps==='granted'?'<button type="button" id="poff">Turn off</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
-        +(digestOn!==null&&ps==='granted'?'<button type="button" class="priv'+(digestOn?' on':'')+'" id="dgst"><span class="sw"></span><span class="pl"><b>Sunday summary</b><i>Who is going where in the week ahead</i></span></button>':'')
+        +(digestOn!==null&&ps==='granted'?'<div class="frow"><span class="tx">Sunday summary<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Who is going where in the week ahead</i></span><button type="button" role="switch" class="sw'+(digestOn?' on':'')+'" id="dgst" aria-checked="'+digestOn+'" aria-label="Sunday summary"></button></div>':'')
         +'<div class="frow"><span class="tx">Deleted trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(binList().length?binList().length+' you can restore':'None')+'</i></span><button type="button" id="binb">See</button></div>'
         +'<div id="blkbox"></div>'
+        +'<button type="button" class="ghost" id="aboutb">About Overlap</button>'
         +'<button type="button" class="ghost" id="out">Sign out</button>'
         +'<button type="button" class="link delsm" id="delme">Delete my account</button>'
-        +'<button type="button" class="ghost" id="aboutb">About Overlap</button>'
-        +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+(ps==='granted'?' \u00b7 <a href="#" id="alertsl">Alerts</a>':'')+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>';
+        +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+(ps==='granted'?' \u00b7 <a href="#" id="alertsl">Alerts</a>':'')+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>');
     }else{
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
@@ -992,6 +992,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         bx.innerHTML='<div class="sep"></div><p class="fsub2">Blocked</p>'+list.map(function(b){return '<div class="frow"><span class="tx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'<p class="hint">After unblocking, add each other again from Friends.</p>';
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Run the database update (sql.html).')})}});
+      if($('editx'))$('editx').onclick=function(){setEdit=false;renderSheet()};
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-pressed',String(!on))};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
@@ -1000,10 +1001,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('alertsl'))$('alertsl').onclick=function(e){e.preventDefault();var r=$('alrow');if(r){r.style.display='';r.scrollIntoView({behavior:'smooth',block:'center'})}};
       if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderAll()})};
       if($('phow'))$('phow').onclick=function(){sheet='install';renderSheet()};
-      if($('dgst'))$('dgst').onclick=function(){var b=this,on=!digestOn;digestOn=on;b.classList.toggle('on',on);tap();
+      if($('dgst'))$('dgst').onclick=function(){var b=this,on=!digestOn;digestOn=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));tap();
         api.setDigest(people[0].id,on).then(function(){toast(on?'Sunday summary on':'Sunday summary off')},function(){digestOn=!on;b.classList.toggle('on',!on);toast('Could not save')})};
-      $('delme').onclick=function(){sheet='delete';renderSheet()};
-      $('out').onclick=function(){api.disablePush().catch(function(){}).then(api.signOut).then(function(){try{localStorage.removeItem('ov-cache')}catch(e){}location.replace('/')})};
+      if($('delme'))$('delme').onclick=function(){sheet='delete';renderSheet()};
+      if($('out'))$('out').onclick=function(){api.disablePush().catch(function(){}).then(api.signOut).then(function(){try{localStorage.removeItem('ov-cache')}catch(e){}location.replace('/')})};
     }
     if(sheet==='year'){
       $('ypr').onclick=function(){yv--;renderSheet()};$('ynx').onclick=function(){yv++;renderSheet()};
