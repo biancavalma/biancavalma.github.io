@@ -73,6 +73,23 @@ export async function inviteName(code) {
   return data;
 }
 
+/* the next plans of whoever sent the invite link: city and dates only (needs update 18) */
+export async function invitePlans(code) {
+  const { data, error } = await sb.rpc('invite_plans', { code });
+  return error ? [] : (data || []);
+}
+
+/* a count of what people do (an overlap opened, a message sent), never what they wrote */
+export function logEvent(kind, n) {
+  try { sb.from('app_events').insert({ kind, n: n || 1 }).then(() => {}, () => {}); } catch (e) {}
+}
+
+/* the Sunday summary alert: on unless turned off (needs update 18) */
+export async function setDigest(uid, on) {
+  const { error } = await sb.from('profiles').update({ digest: on }).eq('id', uid);
+  if (error) throw error;
+}
+
 export async function requestByCode(code, email) {
   const { error } = await sb.rpc('request_by_code', { code, email });
   if (error) throw error;
@@ -120,7 +137,7 @@ export async function unfriend(id) {
 
 // Me, my friends, all trips we can see (from two months ago on), and requests waiting for me
 export async function loadAll(uid) {
-  const [p, t, r, ti, tg, mu, cf, hf] = await Promise.all([
+  const [p, t, r, ti, tg, mu, cf, hf, dg] = await Promise.all([
     /* every database update has been run, so ask for all columns; one retry if the network hiccups */
     sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url').then((r) => (r.error ? sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url') : r)),
     tripsQuery(),
@@ -130,6 +147,7 @@ export async function loadAll(uid) {
     sb.rpc('my_meetups'),
     sb.from('close_friends').select('friend'),
     sb.from('hidden_from').select('friend'),
+    sb.from('profiles').select('digest').eq('id', uid).maybeSingle(),
   ]);
   if (p.error) throw p.error;
   if (t.error) throw t.error;
@@ -151,6 +169,7 @@ export async function loadAll(uid) {
     close: cf.error ? [] : (cf.data || []).map((x) => x.friend),
     hidden: hf.error ? [] : (hf.data || []).map((x) => x.friend),
     hideReady: !hf.error,
+    digest: dg.error ? null : !(dg.data && dg.data.digest === false),
     v10: !mu.error && !cf.error,
   };
 }
@@ -265,6 +284,9 @@ function ask(type, wait = 20000) {
     setTimeout(() => { if (waiting[id]) { delete waiting[id]; resolve({ state: 'error' }); } }, wait);
   });
 }
+// the phone's calendar (iPhone app only): next 6 months of events, read only after the person agrees
+export const calendarSupported = native && !!(window.OverlapNative && window.OverlapNative.calendar);
+export function calendarEvents() { return calendarSupported ? ask('calendar-events', 60000) : Promise.resolve({ state: 'unsupported' }); }
 let nativeState = 'default', nativeToken = '';
 async function saveToken(token) {
   const { error } = await sb.from('push_subscriptions').upsert({ endpoint: token, p256dh: '-', auth: '-' }, { onConflict: 'endpoint' });

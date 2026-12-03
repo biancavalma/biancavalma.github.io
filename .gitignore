@@ -4,3 +4,4 @@ app/dist
 .env.local
 ios-app/node_modules
 ios-app/.expo
+*.local

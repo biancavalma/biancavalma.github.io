@@ -14,7 +14,7 @@ const db = {
     { id: 'f2', name: 'Paola', home: 'Zurich', avatar_url: 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8EC5FF"/><stop offset="1" stop-color="#FFD1E3"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/><circle cx="28" cy="12" r="5" fill="#FFE14D"/><path d="M0 32l12-12 10 9 6-5 12 10v6H0z" fill="#5BA36B"/></svg>'), stays: [{ id: 'x2', city: 'Florence', a: d(5), b: d(9) }, { id: 'x3', city: 'Bali', a: d(25), b: d(40) }] },
     { id: 'f3', name: 'Masha', home: 'London', stays: [] } ],
   tripInvites: P.has('noreq') ? [] : [{ id: 'ti1', from_user: 'f1', from_name: 'Mariechen', city: 'Lisbon', start_date: d(30), end_date: d(33), emoji: '', note: '' }],
-  guests: [], invitesReady: true, v10: true, close: ['f2'],
+  guests: [], invitesReady: true, v10: true, digest: true, close: ['f2'],
   meetups: P.has('noreq') ? [] : [{ id: 'm1', from_user: 'f1', to_user: 'me', day: d(4), city: 'Florence', note: 'Aperitivo?', status: 'pending' }],
   requests: P.has('noreq') ? [] : [{ id: 'r1', from_name: 'Giulia' }],
 };
@@ -41,10 +41,13 @@ export const requestUser = async () => 'sent';
 export const setUsername = async () => {};
 
 export const calendarSupported = new URLSearchParams(location.search).has('ios');
+const dt = (n, h) => d(n) + 'T' + (h || '08') + ':00:00Z';
 export const calendarEvents = async () => ({ state: 'granted', events: [
-  { title: 'Flight to London', location: 'Heathrow Airport', start: '2026-12-02T08:00:00Z', end: '2026-12-02T10:00:00Z', allDay: false },
-  { title: 'Hotel', location: 'Hotel Arts Barcelona', start: '2026-12-09T00:00:00Z', end: '2026-12-13T00:00:00Z', allDay: true },
-  { title: 'Dentist', location: 'Zurich', start: '2026-12-05T08:00:00Z', end: '2026-12-05T09:00:00Z', allDay: false } ] });
+  { title: 'Flight LX 318 ZRH to LHR', location: '', start: dt(6), end: dt(6, '10'), allDay: false },
+  { title: 'Flight LX 325 LHR to ZRH', location: '', start: dt(9, '17'), end: dt(9, '19'), allDay: false },
+  { title: 'Hotel', location: 'Hotel Arts Barcelona', start: dt(20, '00'), end: dt(24, '00'), allDay: true },
+  { title: 'Lisbon', location: '', start: dt(40, '00'), end: dt(44, '00'), allDay: true },
+  { title: 'Dentist', location: 'Zurich', start: dt(5), end: dt(5, '09'), allDay: false } ] });
 
 export const canShare = true, shareText = (t) => console.log('share', t);
 
@@ -65,3 +68,6 @@ export const answerMeetup = async () => { db.meetups = []; };
 export const setClose = async () => {};
 export const setHidden = async () => {};
 export const myPlaces = async () => null, setTripPlace = async () => {}, setHomePlace = async () => {};
+export const invitePlans = async () => [{ city: 'Zurich', a: d(9), b: d(12) }, { city: 'Lisbon', a: d(30), b: d(35) }];
+export const logEvent = (k, n) => console.log('event', k, n || 1);
+export const setDigest = async () => {};

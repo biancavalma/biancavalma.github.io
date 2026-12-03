@@ -7,7 +7,7 @@ import * as api from './api.js';
 function checkUpdate(){
   return new Promise(function(done){
     var t=setTimeout(function(){done(false)},1500);
-    try{fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    try{fetch(import.meta.env.BASE_URL+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
       clearTimeout(t);
       if(!d||!d.v||d.v===__BUILD__){done(false);return}var u=new URL(location.href);if(u.searchParams.get('v')===d.v){done(false);return}
       u.searchParams.set('v',d.v);location.replace(u.toString());done(true);
@@ -122,7 +122,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   var n0=new Date(), T=iso(n0.getFullYear(),n0.getMonth(),n0.getDate());
   var setEdit=false, onlyMe=false, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
-  var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, mSorry=null, selM=null, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
+  var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, mSorry=null, selM=null, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], digestOn=null, v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
 
   function index(){
     UP=[];
@@ -279,13 +279,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       mm.forEach(function(m){var o=m.from_user===me.id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<button type="button" class="mechip mtg'+(m.status==='yes'?' ok':'')+'" data-mtg="'+esc(m.id)+'">'+face(k,22,false)+' '+esc(people[k].n)+' \u00b7 '+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'<i>'+(m.status==='yes'?'Confirmed':m.from_user===me.id?'Waiting':'To answer')+'</i></button>'});}
     h+='</div><div class="iic meic"><button type="button" id="meadd"><span class="ib ibd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Add trip</button>'
-      +'<button type="button" id="meshare"><span class="ib ibg">'+ISHARE+'</span>Share</button>'
+      +'<button type="button" id="meshare"><span class="ib ibg">'+ISHARE+'</span>Share</button>'+(api.calendarSupported?'<button type="button" id="mefind"><span class="ib ibp"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 9.5 12 14l4.5-4.5M5 19h14"/></svg></span>Find trips</button>':'')
       +'<button type="button" id="mecal"><span class="ib ibp"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13.5v4M10 15.5h4"/></svg></span>Calendar</button></div></div>';
     el.innerHTML=h;
     $('meset').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
     $('meshr').onclick=function(){sheet='share';selD=null;renderSheet()};
     $('meadd').onclick=function(){$('add').click()};
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
+    if($('mefind'))$('mefind').onclick=function(){tap();calScan(true)};
     $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
     el.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){selT=UP[+b.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}}});
@@ -318,7 +319,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var COPYI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
   var MOREI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
   var ovRs=[], dayOv={}, msgR=null;
-  function openMsg(r){if(!r)return;msgR=r;sheet='msg';renderSheet()}
+  /* counts only (which action, how many), so we can see if overlaps turn into messages */
+  function log(k,n){try{if(api.logEvent)api.logEvent(k,n)}catch(e){}}
+  function openMsg(r){if(!r)return;msgR=r;sheet='msg';renderSheet();log('ov_open')}
   /* deleted trips stay here for 60 days so they can be put back */
   function binList(){try{var l=JSON.parse(localStorage.getItem('ovbin')||'[]'),lim=Date.now()-60*864e5;return l.filter(function(x){return x&&x.del>lim})}catch(e){return []}}
   function binSave(l){try{localStorage.setItem('ovbin',JSON.stringify(l.slice(0,40)))}catch(e){}}
@@ -793,6 +796,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var bl=binList();
       h+=head('Deleted trips')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+emoFor(0,b.city)+' '+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
         +'<button type="button" class="ghost" id="binback">Back to settings</button>';
+    }else if(sheet==='calimp'){
+      h+=head('From your calendar')+'<p class="hint">Tick the trips to add. You can change them later.</p><div class="calil">'
+        +calFound.map(function(o,k){return '<button type="button" class="cali on" data-ci="'+k+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></button>'}).join('')
+        +'</div><button type="button" class="add hd" id="caladd">Add trips</button><button type="button" class="ghost" id="calskip">Not now</button>';
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
@@ -911,6 +918,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="sep"></div>'
         +'<div class="frow" id="alrow"'+(ps==='granted'?' style="display:none"':'')+'><span class="tx">Overlap alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
         +(ps==='granted'?'<button type="button" id="poff">Turn off</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
+        +(digestOn!==null&&ps==='granted'?'<button type="button" class="priv'+(digestOn?' on':'')+'" id="dgst"><span class="sw"></span><span class="pl"><b>Sunday summary</b><i>Who is going where in the week ahead</i></span></button>':'')
         +'<div class="frow"><span class="tx">Deleted trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(binList().length?binList().length+' you can restore':'None')+'</i></span><button type="button" id="binb">See</button></div>'
         +'<div id="blkbox"></div>'
         +'<button type="button" class="ghost" id="out">Sign out</button>'
@@ -993,6 +1001,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('alertsl'))$('alertsl').onclick=function(e){e.preventDefault();var r=$('alrow');if(r){r.style.display='';r.scrollIntoView({behavior:'smooth',block:'center'})}};
       if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderAll()})};
       if($('phow'))$('phow').onclick=function(){sheet='install';renderSheet()};
+      if($('dgst'))$('dgst').onclick=function(){var b=this,on=!digestOn;digestOn=on;b.classList.toggle('on',on);tap();
+        api.setDigest(people[0].id,on).then(function(){toast(on?'Sunday summary on':'Sunday summary off')},function(){digestOn=!on;b.classList.toggle('on',!on);toast('Could not save')})};
       $('delme').onclick=function(){sheet='delete';renderSheet()};
       $('out').onclick=function(){api.disablePush().catch(function(){}).then(api.signOut).then(function(){try{localStorage.removeItem('ov-cache')}catch(e){}location.replace('/')})};
     }
@@ -1024,15 +1034,22 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
     if(sheet==='msg'&&msgR){var mt=waText(msgR),ph=(people[msgR.p].phone||'').replace(/[^\d+]/g,'');
-      $('mwa').onclick=function(){api.openExternal(waHref(msgR));close()};
-      $('msms').onclick=function(){api.openExternal('sms:'+ph+'&body='+encodeURIComponent(mt));close()};
-      $('mcopy').onclick=function(){try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
-      if($('mmore'))$('mmore').onclick=function(){api.shareText(mt)};
+      $('mwa').onclick=function(){log('ov_msg');api.openExternal(waHref(msgR));close()};
+      $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+ph+'&body='+encodeURIComponent(mt));close()};
+      $('mcopy').onclick=function(){log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
+      if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(mt)};
     }
     if(sheet==='home'&&$('binb'))$('binb').onclick=function(){tap();sheet='bin';renderSheet()};
     if(sheet==='bin'){$('binback').onclick=function(){sheet='home';renderSheet()};
       document.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-rs'),bl=binList(),t=bl[k];if(!t)return;
         addMine({city:t.city,a:t.a,b:t.b,e:t.e,note:t.note,priv:t.priv,close:t.close});bl.splice(k,1);binSave(bl);index();renderAll();tap();toast('Trip restored');sheet='bin';renderSheet()}})}
+    if(sheet==='calimp'){var upd=function(){var n=document.querySelectorAll('.cali.on').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
+      document.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(){tap();b.classList.toggle('on');upd()}});
+      $('caladd').onclick=function(){var pick=[],skip=[];document.querySelectorAll('[data-ci]').forEach(function(b){var o=calFound[+b.getAttribute('data-ci')];(b.classList.contains('on')?pick:skip).push(o)});
+        pick.forEach(function(o){addMine({city:o.city,a:o.a,b:o.b,e:''})});calNoAdd(skip.concat(pick));calFound=[];tap('success');close();index();renderAll();log('cal_import',pick.length);
+        toast(pick.length===1?'1 trip added':pick.length+' trips added')};
+      $('calskip').onclick=function(){calNoAdd(calFound);calFound=[];close();renderReqs()};
+    }
     if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
       else if(f==='me'){onlyMe=true;selC=null;selP=null;close();renderAll()}}});
@@ -1040,7 +1057,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;meetD=b.getAttribute('data-md');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
       $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)})};
       $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();if(meetW>=0)note=(MWHAT[meetW][0]+' '+MWHAT[meetW][1]+(note?' \u00b7 '+note:'')).slice(0,200);
-        api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(){meetups.push({id:'tmp'+Date.now(),from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});close();toast('Sent to '+people[meetF].n);renderGrid()},
+        api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(){log('meet');meetups.push({id:'tmp'+Date.now(),from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});close();toast('Sent to '+people[meetF].n);renderGrid()},
           function(){b.disabled=false;toast('Could not send. Run the database update (sql.html).')})};
     }
     if(sheet==='friend'){
@@ -1301,16 +1318,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
+  /* an invite link that carries the trip, so the friend can say "I'll be there too" before signing up */
+  function tripLink(c,a,b){var l=location.origin+'/?i='+encodeURIComponent(myCode);if(c&&a)l+='&c='+encodeURIComponent(c)+'&a='+a+'&b='+(b||a);return l}
   function tripInviteText(){
-    var c=String(($('fc')&&$('fc').value)||'').trim(), link=location.origin+'/?i='+encodeURIComponent(myCode);
+    var c=String(($('fc')&&$('fc').value)||'').trim(), link=tripLink(c,ra,rb);
     var when=ra?(rb?range(ra,rb):day(ra)):'';
     /* written as the person inviting: "I'm going to Florence, 21 to 24 Jan. Come with me?" */
     var trip0=c||when?'I\u2019m going to '+(c?emoFor(0,c)+' '+c:'')+(c&&when?', ':'')+(when||'')+'. Come with me? ':'';
-    return trip0+'Join me on Overlap so you can add the trip too, and we\u2019ll always see when we\u2019re in the same city: '+link;
+    return trip0+'Tap to say you\u2019re coming, and we\u2019ll always see when we\u2019re in the same city: '+link;
   }
   function oneTripText(st){
-    var link=location.origin+'/?i='+encodeURIComponent(myCode);
-    return 'I’ll be in '+(st.e||emoFor(0,st.city))+' '+st.city+', '+range(st.a,st.b)+'.'+(st.note?' '+st.note:'')+'\nJoin me on Overlap, so we know when we are in the same city: '+link;
+    var link=tripLink(st.city,st.a,st.b);
+    return 'I’ll be in '+(st.e||emoFor(0,st.city))+' '+st.city+', '+range(st.a,st.b)+'.'+(st.note?' '+st.note:'')+' Coming too? '+link;
   }
   function initials(f,size){if(f.av)return '<img class="avimg" src="'+esc(f.av)+'" alt="'+esc(f.n)+'" style="width:'+size+'px;height:'+size+'px">';return '<span class="ini" style="width:'+size+'px;height:'+size+'px">'+esc(String(f.n||'?').slice(0,2))+'</span>'}
   function pidx(id){for(var k=0;k<people.length;k++)if(people[k].id===id)return k;return -1}
@@ -1318,7 +1337,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function homePlace(){var h=placeInfo(people[0].home);if(h&&!h.whole&&api.setHomePlace)api.setHomePlace(people[0].id,h).catch(function(){});else placeSoon()}
   function placeSoon(){clearTimeout(placeSoon.t);placeSoon.t=setTimeout(syncPlaces,2000)}
   /* colour palettes: each person picks their own, kept on this phone */
-  var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "lino": ["Lino", "#EFEAE2", "#E7EEF2", "#8696A0"], "neutro": ["Neutro", "#FAFAFA", "#D4D4D4", "#0B0B0B"], "azzurro": ["Azzurro", "#F2F6FB", "#8DB6E6", "#FFE14D"], "matcha": ["Matcha", "#F4F7EE", "#A8D672", "#FF9FB2"], "sabbia": ["Sabbia", "#F6F1E8", "#F2C14E", "#3E8E63"], "corallo": ["Corallo", "#FFF5F0", "#FF8A65", "#4FD1C5"],};
+  var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "neutro": ["Neutro", "#FAFAFA", "#D4D4D4", "#0B0B0B"]};
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
@@ -1495,13 +1514,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+(r.emoji||emoFor(0,r.city))+' '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
-    }).join('');
+    }).join('')+(calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>':'');
     $('reqs').innerHTML=reqHtml;
     var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
     $('bbad').hidden=!cnt;$('bbad').textContent=cnt>9?'9+':String(cnt);
     if($('actl'))$('actl').innerHTML=reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>';
     renderOnb();
   }
+  $('reqs').addEventListener('click',function(e){if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}});
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   $('bell').onclick=function(){sheet='activity';selD=null;renderSheet()};
   /* first steps for new people: where you live, a first trip, a friend */
@@ -1511,7 +1531,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var el=$('onb');if(!el)return;
     var st=[[!!people[0].home,'Set where you live','onbhome'],[people[0].stays.length>0,'Add your first trip','onbtrip'],[people.length>1,'Invite a friend','onbinv'],[!!people[0].av,'Add your photo','onbpic']];
     var done=st.filter(function(x){return x[0]}).length;
-    if(done===st.length||lsGet('ov-onb-x')){el.hidden=true;el.innerHTML='';}else{
+    if(done===st.length||(st[0][0]&&st[1][0]&&st[2][0])||lsGet('ov-onb-x')){el.hidden=true;el.innerHTML='';}else{
       el.hidden=false;
       el.innerHTML='<div class="onbh"><b>Get started</b><span>'+done+' of '+st.length+'</span><button type="button" class="x" id="onbx" aria-label="Close">\u00d7</button></div><div class="onbbar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'
         +st.map(function(x){return '<button type="button" class="onbs'+(x[0]?' ok':'')+'" id="'+x[2]+'"'+(x[0]?' disabled':'')+'><span class="ck">'+(x[0]?'\u2713':'')+'</span>'+x[1]+(x[0]?'':'<span class="go">\u203a</span>')+'</button>'}).join('');
@@ -1577,7 +1597,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var me=d.me;
     people[0].id=me.id;people[0].home=me.home||'';people[0].full=me.name||'';people[0].phone=me.phone||'';people[0].phoneCol=me.phone!==undefined;people[0].av=me.avatar_url||'';people[0].avCol=me.avatar_url!==undefined;people[0].stays=me.stays;
     people[0].user=me.username||'';people[0].userCol=me.username!==undefined;autoUser(me);
-    myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];hidIds=d.hidden||[];v10=!!d.v10;
+    myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];hidIds=d.hidden||[];v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
     allF=d.friends.map(function(f){
       return {id:f.id,n:String(f.name||'Friend').trim().split(' ')[0].slice(0,20)||'Friend',full:f.name||'',home:f.home||'',phone:f.phone||'',av:f.avatar_url||'',stays:f.stays};
     });
@@ -1608,6 +1628,65 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return loading;
   }
 
+
+  /* ---------- trips found in the phone's calendar ----------
+     flights, trains, hotels and multi-day events become trip suggestions; nothing is added without a tap */
+  var IATA={ZRH:'Zurich',GVA:'Geneva',BSL:'Basel',FLR:'Florence',PSA:'Pisa',FCO:'Rome',CIA:'Rome',MXP:'Milan',LIN:'Milan',BGY:'Milan',VCE:'Venice',TSF:'Venice',NAP:'Naples',BLQ:'Bologna',TRN:'Turin',PMO:'Palermo',CTA:'Catania',BRI:'Bari',OLB:'Olbia',CAG:'Cagliari',LHR:'London',LGW:'London',STN:'London',LCY:'London',LTN:'London',CDG:'Paris',ORY:'Paris',AMS:'Amsterdam',FRA:'Frankfurt',MUC:'Munich',BER:'Berlin',HAM:'Hamburg',VIE:'Vienna',MAD:'Madrid',BCN:'Barcelona',PMI:'Palma',MAH:'Menorca',IBZ:'Ibiza',LIS:'Lisbon',OPO:'Porto',ATH:'Athens',JMK:'Mykonos',JTR:'Santorini',CPH:'Copenhagen',ARN:'Stockholm',OSL:'Oslo',DUB:'Dublin',EDI:'Edinburgh',BRU:'Brussels',PRG:'Prague',BUD:'Budapest',WAW:'Warsaw',IST:'Istanbul',DXB:'Dubai',DOH:'Doha',JFK:'New York',EWR:'New York',LGA:'New York',BOS:'Boston',LAX:'Los Angeles',SFO:'San Francisco',MIA:'Miami',ORD:'Chicago',YYZ:'Toronto',MEX:'Mexico City',SJO:'Costa Rica',LIR:'Costa Rica',GRU:'Sao Paulo',DPS:'Bali',BKK:'Bangkok',SIN:'Singapore',HKG:'Hong Kong',NRT:'Tokyo',HND:'Tokyo',SYD:'Sydney',CPT:'Cape Town',NCE:'Nice',GOA:'Genoa',GVA2:'Geneva'};
+  var CALKW=/\b(flight|flug|volo|vol|vuelo|train|treno|zug|tren|hotel|airbnb|booking|check-?in|stay|trip|viaggio|reise|voyage|viaje|vacanza|vacanze|holiday|vacation|urlaub|ferien|vacances|vacaciones)\b/i;
+  var CALTO=/(?:\bto|\bper|\bnach|\bpour|\bpara|\bverso|\bin|\b[àa])\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'.\- ]{1,40})$/;
+  function calDay(t,allDay,end){var d=new Date(t);if(end&&allDay)d=new Date(d.getTime()-36e5*12);return iso(d.getFullYear(),d.getMonth(),d.getDate())}
+  /* the city an event points to: an airport code, "to X" in the title, the event's address, or a title that is a place */
+  function calWhere(e){var ti=String(e.title||'').trim(), lo=String(e.location||'').trim(), m;
+    var codes=(ti+' '+lo).match(/\b[A-Z]{3}\b/g)||[];var dest=codes.length?IATA[codes[codes.length-1]]:null;if(dest)return Promise.resolve(dest);
+    m=ti.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').match(CALTO);
+    if(m&&CALKW.test(ti))return resolveCity(m[1].replace(/\b(from|da|dal|von|de|desde)\b.*$/i,'').trim());
+    if(lo&&lo.length<120)return addrCity(lo);
+    if(ti&&ti.split(' ').length<=3&&!CALKW.test(ti))return resolveCity(ti);
+    return Promise.resolve('');
+  }
+  function addrCity(q){return fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lang=en').then(function(r){return r.json()}).then(function(j){
+      var p=(j.features&&j.features[0]&&j.features[0].properties)||{};var c=p.city||(p.osm_key==='place'?p.name:'')||p.county||'';return c?sayCity(c):''}).catch(function(){return ''})}
+  function calTrips(evs){
+    var home=people[0].home||'', cand=[], today=T;
+    evs.forEach(function(e){if(!e||!e.start)return;var a=calDay(e.start,e.allDay,false), b=calDay(e.end||e.start,e.allDay,true);if(b<a)b=a;if(b<today)return;
+      var long=b>a, kw=CALKW.test(String(e.title||''))||/\b[A-Z]{3}\b/.test(String(e.title||''));
+      if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw})});
+    cand=cand.slice(0,40);
+    return Promise.all(cand.map(function(c){return calWhere(c.e).then(function(city){c.city=city;return c})})).then(function(list){
+      list=list.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
+      /* a flight out with no end: the trip runs until the next flight home, else until a hotel in that city ends */
+      list.forEach(function(c){if(c.a!==c.b)return;
+        var back=list.filter(function(o){return o!==c&&o.a>c.a&&o.a<=addDays(c.a,30)&&!area(o.city,c.city)})[0];
+        var stay=list.filter(function(o){return o!==c&&o.a>=c.a&&o.a<=addDays(c.a,1)&&o.b>o.a&&area(o.city,c.city)})[0];
+        if(stay)c.b=stay.b;else if(back)c.b=back.a});
+      /* trips home are only used above, to know when a trip ends */
+      list=list.filter(function(c){return !c.home});
+      /* one suggestion per city and stretch of days */
+      var out=[];list.sort(function(x,y){return x.a<y.a?-1:1}).forEach(function(c){
+        var same=out.filter(function(o){return area(o.city,c.city)&&c.a<=addDays(o.b,1)&&c.b>=addDays(o.a,-1)})[0];
+        if(same){if(c.a<same.a)same.a=c.a;if(c.b>same.b)same.b=c.b;return}
+        out.push({city:c.city,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60)})});
+      /* skip what is already a trip, or was turned down before */
+      var no=calNo();
+      return out.filter(function(o){var k=fold(o.city)+'|'+o.a;if(no[k])return false;
+        return !people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a})});
+    });
+  }
+  function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no')||'{}')}catch(e){return {}}}
+  function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no',JSON.stringify(no))}catch(e){}}
+  var calFound=[], calBusy=false;
+  /* ask: true when the person tapped "Find trips in my calendar"; otherwise a quiet check, only if they said yes before */
+  function calScan(ask){
+    if(!api.calendarSupported||calBusy)return;if(!ask&&lsGet('ov-cal')!=='1')return;
+    calBusy=true;if(ask)toast('Looking in your calendar…');
+    api.calendarEvents().then(function(r){
+      if(!r||r.state!=='granted'){calBusy=false;if(ask)toast(r&&r.state==='denied'?'Overlap can’t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendar');return}
+      lsSet('ov-cal','1');
+      return calTrips(r.events||[]).then(function(found){calBusy=false;calFound=found;renderReqs();
+        if(ask){if(found.length){sheet='calimp';selD=null;renderSheet()}else toast('No new trips in your calendar')}});
+    },function(){calBusy=false;if(ask)toast('Could not read your calendar')});
+  }
+
   /* ---------- before signing in ---------- */
 
   var qs=new URLSearchParams(location.search), invite=qs.get('i')||'';
@@ -1617,7 +1696,25 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function splashOff(){var sp=$('splash');if(!sp||sp.classList.contains('go'))return;setTimeout(function(){sp.classList.add('go');setTimeout(function(){sp.remove()},700)},Math.max(0,900-(Date.now()-spT0)))}
   setTimeout(splashOff,6000);
   function gate(h){splashOff();$('gate').hidden=false;$('app').hidden=true;$('gbody').innerHTML=h}
-  function inviteLine(name){return name?'<div class="hd">'+esc(name)+' invited you</div><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
+  /* the invite link can carry a trip (c, a, b), and shows the inviter's next plans: tap "Me too" and it is added after signing in */
+  var invTrip=(function(){var c=String(qs.get('c')||'').trim().slice(0,40),a=qs.get('a')||'',b=qs.get('b')||a;return c&&ISO.test(a)&&ISO.test(b)&&b>=a?{city:c,a:a,b:b}:null})(), invPlans=[];
+  function joinList(){try{return JSON.parse(localStorage.getItem('ov-join')||'[]')}catch(e){return []}}
+  function joinSave(l){try{localStorage.setItem('ov-join',JSON.stringify(l.slice(0,8)))}catch(e){}}
+  function joinKey(o){return fold(o.city)+'|'+o.a}
+  function planRows(name){
+    var l=invPlans.slice();if(invTrip&&!l.some(function(o){return joinKey(o)===joinKey(invTrip)}))l.unshift(invTrip);
+    else if(invTrip)l.sort(function(x,y){return joinKey(x)===joinKey(invTrip)?-1:joinKey(y)===joinKey(invTrip)?1:0});
+    l=l.filter(function(o){return o.b>=T});if(!l.length)return '';invPlans=l;
+    var on={};joinList().forEach(function(o){on[joinKey(o)]=1});
+    return '<p class="invt">Where '+esc(name)+' will be</p><div class="invpl">'+l.map(function(o,k){var me=on[joinKey(o)];
+      return '<div class="invr'+(invTrip&&k===0?' hl':'')+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+'</i></span><button type="button" class="metoo'+(me?' on':'')+'" data-jn="'+k+'" aria-pressed="'+!!me+'">'+(me?'Going \u2713':'Me too')+'</button></div>'}).join('')+'</div>';
+  }
+  function bindPlans(){document.querySelectorAll('[data-jn]').forEach(function(b){b.onclick=function(){var o=invPlans[+b.getAttribute('data-jn')];if(!o)return;
+    var l=joinList(),k=joinKey(o),i=-1;l.forEach(function(x,j){if(joinKey(x)===k)i=j});if(i>=0)l.splice(i,1);else l.push({city:o.city,a:o.a,b:o.b});joinSave(l);
+    var on=i<0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'Going \u2713':'Me too';
+    var h=$('invh');if(h)h.textContent=joinList().length?'Sign up below and '+(joinList().length===1?'it':'they')+'\u2019ll be in your plans.':''}})}
+  function inviteLine(name){var pr=name?planRows(name):'';setTimeout(bindPlans,0);
+    return name?'<div class="hd">'+esc(name)+' invited you</div>'+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
 
   function showEmail(name){
     gate(inviteLine(name)
@@ -1698,7 +1795,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;
-    if(!booted){booted=true;setTimeout(syncPlaces,3000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+    if(!booted){booted=true;setTimeout(syncPlaces,3000);setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}
@@ -1710,7 +1807,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       shown=true;
       $('gate').hidden=true;$('app').hidden=false;
       var d0=qs.get('d');if(d0&&ISO.test(d0)){var p=parts(d0);vy=p.y;vm=p.m}
-      if(location.search)history.replaceState(null,'','/');
+      if(location.search)history.replaceState(null,'',import.meta.env.BASE_URL);
       renderAll();setHdr();if(tab==='cal')requestAnimationFrame(function(){toToday(false)});
       ready=true;splashOff();
     }
@@ -1718,17 +1815,23 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var c=invite?null:readCache();if(c){try{show(c)}catch(e){shown=false}}
     return acc.then(function(){try{localStorage.removeItem('ov-invite')}catch(e){}invite='';return api.loadAll(uid)}).then(function(d){
       saveCache(d);offline(false);var first=!shown;show(d);
-      welcome();
+      welcome();joinTrips();
+      if(lsGet('ov-oc')!==T){lsSet('ov-oc',T);var oc=overlaps(false).length;if(oc)log('ov_count',oc)}
       if(first&&qs.get('add')==='1'&&!sheet&&people[0].home)$('add').click();
       api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet()},function(){});
     },function(){if(shown){offline(true);return}gate('<div class="hd">Could not load Overlap</div><p class="hint">Check your connection and try again.</p><button type="button" class="add hd" id="gretry">Try again</button>');$('gretry').onclick=function(){location.reload()}});
   }
+  /* trips picked with "Me too" on an invite link: added once signed in, unless already there */
+  function joinTrips(){var l=joinList();if(!l.length)return;joinSave([]);var added=[];
+    l.forEach(function(o){if(o.b<T)return;if(people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a}))return;addMine({city:o.city,a:o.a,b:o.b,e:''});added.push(o.city);log('join_trip')});
+    if(added.length){index();renderAll();tap('success');toast((added.length===1?'Trip added: ':'Trips added: ')+added.join(', '))}}
   function boot(){
     if(!api.configured){gate('<div class="hd">Almost there</div><p class="hint">Overlap is not connected to its database yet. Follow SETUP.md.</p>');return}
-    if(!api.native&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+    if(!api.native&&import.meta.env.BASE_URL==='/'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
     api.session().then(function(s){
       if(s)return start(s);
-      var nm=invite?api.inviteName(invite):Promise.resolve(null);
+      var nm=invite?Promise.all([api.inviteName(invite),api.invitePlans?api.invitePlans(invite).catch(function(){return []}):[]]).then(function(r){
+        invPlans=(r[1]||[]).map(function(o){return {city:o.city,a:o.a,b:o.b}});return r[0]}):Promise.resolve(null);
       nm.then(function(name){
         if(api.isIOS&&!api.standalone)showInstall(name);else showEmail(name);
       });
