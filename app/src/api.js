@@ -285,7 +285,8 @@ function ask(type, wait = 20000) {
   });
 }
 // the phone's calendar (iPhone app only): next 6 months of events, read only after the person agrees
-export const calendarSupported = native && !!(window.OverlapNative && window.OverlapNative.calendar);
+// calv 2: the iPhone app build where reading the calendar was fixed; older builds hide the button
+export const calendarSupported = native && !!(window.OverlapNative && window.OverlapNative.calendar && window.OverlapNative.calv >= 2);
 export function calendarEvents() { return calendarSupported ? ask('calendar-events', 60000) : Promise.resolve({ state: 'unsupported' }); }
 let nativeState = 'default', nativeToken = '';
 async function saveToken(token) {
