@@ -1175,3 +1175,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .fseg{display:flex;background:var(--card);border-radius:999px;padding:3px}.fseg i{font-style:normal;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--soft)}
 .fseg.on i:first-child,.fseg:not(.on) i:last-child{background:var(--ink);color:var(--onink)}
 #sheet .fseg{flex:none;width:auto!important;height:auto;margin:0}
+.ovhome{display:flex;align-items:center;gap:8px;margin:12px auto 8px;height:34px;padding:0 14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--t1);font-weight:800;font-size:13px;color:var(--soft)}.ovhome i{font-style:normal;color:var(--ink);background:var(--t1);border-radius:999px;padding:1px 7px}
+.bk{flex:none;width:36px;height:36px;border-radius:50%;background:var(--t1);color:var(--ink);display:flex;align-items:center;justify-content:center;margin-right:8px}
+.shd{align-items:center}
+.shd .hd{flex:1;min-width:0;text-align:left}

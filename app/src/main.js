@@ -447,14 +447,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
     else if(!rs.length){h='<div class="card list"><div class="hd">No overlaps yet</div><p class="hint">'+(people.length<2?'Invite a friend, then you see here when you are in the same city.':'Add your next trip and you see here who will be there too.')+'</p>'+(people.length<2?'<button type="button" class="ghost" id="ovinv" style="margin:0 0 6px">Invite a friend</button>':'')+'</div>'}
     else{
-      h='<p class="ovh">Coming up</p><div class="ovbox">';
-      rs.forEach(function(r){
+      /* overlaps in your own city are hidden behind one row: you already know you live in the same place */
+      var away=rs.filter(function(r){return !r.home}), home=rs.filter(function(r){return r.home}), showH=lsGet('ov-showhome')==='1';
+      var row=function(r){
         h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'">'+face(r.p,40,false)+'<span class="tx"><b>'+esc(people[r.p].n.split(' ')[0])+'</b><i>'+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.home?', in your city':'')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
           +(v10?'<button type="button" class="ovmeet" data-om="'+ovRs.length+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
           +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
-      });h+='</div>';
+      };
+      h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':'<p class="hint">No trips together yet.</p>');away.forEach(row);if(away.length)h+='</div>';
+      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>'+(showH?'Hide':'Show')+' same city</span><i>'+home.length+'</i></button>';
+        if(showH){h+='<div class="ovbox">';home.forEach(row);h+='</div>'}}
     }
     $('ovlist').innerHTML=h;
+    if($('ovhome'))$('ovhome').onclick=function(){tap();lsSet('ov-showhome',lsGet('ov-showhome')==='1'?'':'1');renderOverlaps()};
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
@@ -786,9 +791,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function close(){justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   $('veil').onclick=close;
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
+  /* windows opened from another window remember where they came from, so a back arrow can return there */
+  var sHist=[], sLast=null, sBack=false;
+  function sKey(){return sheet?{s:sheet,more:fMore,edit:setEdit}:null}
+  function goBack(){var b=sHist.pop();if(!b)return;sBack=true;sheet=b.s;fMore=b.more;setEdit=b.edit;justSent=false;renderSheet()}
   function renderSheet(){
     var el=$('sheet');
     $('veil').hidden=!sheet;el.hidden=!sheet;
+    var k=sKey();
+    if(!k){sHist=[];sLast=null}
+    else{if(!sBack&&sLast&&(sLast.s!==k.s||sLast.more!==k.more||sLast.edit!==k.edit)){if(justSent&&k.s==='mtg')sHist=[];else sHist.push(sLast)}sBack=false;sLast=k}
     if(!sheet)return;
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){
@@ -962,7 +974,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="link delsm" id="unf">Remove friend</button>'
         +'<div class="brow"><button type="button" class="linkb" id="fblock">Block</button><button type="button" class="linkb" id="frep">Report</button></div>'
         +'<div class="repbox" id="repbox" hidden><label for="repwhy">What happened? (optional)</label><textarea id="repwhy" maxlength="500" rows="3"></textarea><p class="hint">We look at every report. Reporting also blocks them.</p><button type="button" class="ghost danger" id="repsend">Send report and block</button></div>'
-        +'<button type="button" class="ghost" id="fback">Back</button>';
+        ;
     }else if(sheet==='friend'){
       /* one friend: where they will be, and a quick way to meet */
       var fr=people[selF], ft=UP.filter(function(u){return u.p===selF&&u.b>=T}).slice(0,4);
@@ -991,7 +1003,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div>'
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
-        +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button><button type="button" class="link" id="editx">Cancel</button>'+'</div>')
+        +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
         +(setEdit?'':'<div class="sep"></div>'
         +'<div class="frow" id="alrow"'+(ps==='granted'?' style="display:none"':'')+'><span class="tx">Overlap alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
         +(ps==='granted'?'<button type="button" id="poff">Turn off</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
@@ -1007,6 +1019,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       openEdit(trip);return;
     }
     el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');
+    if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
     $('x').onclick=close;
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
     if(!el._tm){el._tm=1;el.addEventListener('click',function(e){var m=$('tmenu');if(m&&!m.hidden&&!e.target.closest('#tmenu,#tmore'))m.hidden=true})}
@@ -1073,7 +1086,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         bx.innerHTML='<div class="sep"></div><p class="fsub2">Blocked</p>'+list.map(function(b){return '<div class="frow"><span class="tx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'<p class="hint">After unblocking, add each other again from Friends.</p>';
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Run the database update (sql.html).')})}});
-      if($('editx'))$('editx').onclick=function(){setEdit=false;renderSheet()};
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-pressed',String(!on))};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
@@ -1181,7 +1193,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('fsee').onclick=function(){var i=selF;sheet=null;selP=i;selC=null;selD=null;tab='cal';jump();renderAll();window.scrollTo(0,0)};
     }
     if(sheet==='friend'&&fMore){
-      $('fback').onclick=function(){fMore=false;renderSheet()};
       $('unf').onclick=function(){
         var f=people[selF];if(!f)return;
         if(!this.dataset.sure){this.dataset.sure='1';this.textContent='Remove '+f.n+'? You would both have to add each other again. Tap to confirm';this.classList.add('sure');return}
