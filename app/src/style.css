@@ -1277,3 +1277,5 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 #fbody[hidden],#save[hidden],.sayman[hidden]{display:none}
 .sayno{color:var(--soft);font-weight:700}
 .sayl em{font-style:normal}
+/* while the keyboard is up, Add trip sits at the end instead of floating over the form */
+.sheet:focus-within #save{position:static;box-shadow:none}
