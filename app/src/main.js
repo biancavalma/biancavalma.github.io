@@ -226,6 +226,16 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   $('t-me').onclick=function(){tab='me';renderAll();window.scrollTo(0,0)};
   /* your own page: who you are and your plans in words, like a friend's card */
   /* one small line: this year's trips, countries and overlaps */
+  /* no overlaps yet: your next trips and your year, so the app is useful on your own */
+  function soloHome(){var me=people[0],nx=me.stays.filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+    if(!nx.length)return '<div class="solo"><div class="soh"><span>No trips yet</span><b class="hd">Where are you going next?</b></div><button type="button" class="add hd" id="soadd">Add a trip</button></div>';
+    var f=nx[0],dd=Math.round((new Date(f.a)-new Date(T))/864e5),when=f.a<=T?'Now, until '+day(f.b):dd===1?'Next trip tomorrow':'Next trip in '+dd+' days';
+    var y=String(n0.getFullYear()),yr=me.stays.filter(function(s){return s.a.slice(0,4)===y||s.b.slice(0,4)===y}),cc={},days=0;
+    yr.forEach(function(s){var c=ctryOf(s.city)||(GEO[fold(s.city)]&&GEO[fold(s.city)][2])||fold(s.city);cc[c]=1;var a=s.a.slice(0,4)<y?y+'-01-01':s.a,b=s.b.slice(0,4)>y?y+'-12-31':s.b;days+=Math.round((new Date(b)-new Date(a))/864e5)+1});
+    return '<div class="solo"><div class="soh"><span>'+when+'</span><b class="hd">'+esc(f.city)+'</b></div>'
+      +'<div class="sotl">'+nx.slice(0,4).map(function(s,i){return '<button type="button" class="soit" data-ed="'+me.stays.indexOf(s)+'"><b>'+esc(s.city)+'</b><i>'+range(s.a,s.b)+'</i></button>'}).join('')+'</div>'
+      +(yr.length?'<div class="sost"><div><b class="hd">'+yr.length+'</b><i>'+(yr.length===1?'trip':'trips')+' in '+y+'</i></div><div><b class="hd">'+Object.keys(cc).length+'</b><i>'+(Object.keys(cc).length===1?'country':'countries')+'</i></div><div><b class="hd">'+days+'</b><i>days away</i></div></div>':'')
+      +'<p class="hint sohint">When a friend will be where you are, it shows up here in yellow.</p></div>'}
   function meStats(){var y=String(n0.getFullYear()), st=people[0].stays.filter(function(s){return s.a.slice(0,4)===y||s.b.slice(0,4)===y});
     if(!st.length)return '';var cc={};st.forEach(function(s){var c=ctryOf(s.city)||(GEO[fold(s.city)]&&GEO[fold(s.city)][2])||fold(s.city);cc[c]=1});
     var ov=overlaps(true).filter(function(r){return r.a.slice(0,4)===y||r.b.slice(0,4)===y}).length;
@@ -352,7 +362,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +'<button type="button" class="wa" data-oi="'+i0+'">'+CHAT+'Message</button><span class="ovch">'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" data-oi="'+k+'">'+esc(r.fc)+' '+range(r.a,r.b)+'</button>'}).join('')+'</span></div>'};
       var ga=groups(away), gh=groups(home);
-      h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':'<p class="hint">No trips together yet.</p>');ga.forEach(card);if(away.length)h+='</div>';
+      h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':soloHome());ga.forEach(card);if(away.length)h+='</div>';
       if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
         if(showH){h+='<div class="ovbox">';gh.forEach(card);h+='</div>'}}
     }
@@ -361,7 +371,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
-  $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}});
+  $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}})
+  $('ovlist').addEventListener('click',function(e){var b=e.target.closest('.soit[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'));return}if(e.target.closest('#soadd')){tap();$('add').click()}});;
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0)}
@@ -819,10 +830,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="dangerbtn" id="delyes">Yes, delete my account</button><button type="button" class="ghost" id="delno">No, keep it</button></div>';
     }else if(sheet==='share'){
       h+=head('Share your plans')
-        +'<div class="shc"><p class="hint">For friends who are not on Overlap.</p>'
+        +'<div class="shc">'
+        +(v10?'<div class="whos pgw" id="pgw">'+[['all','Everyone'],['friends','Friends'],['best','Besties']].filter(function(x){return x[0]!=='friends'||v24}).map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')
+        +'<div class="plc" id="plc"></div>'
         +'<div class="shopt"><button type="button" id="plg">'+PL[plang].n+'</button><button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
-        +'<div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
-        +'<div class="iic"><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
+        +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
+        +'<div class="iic five"><button type="button" id="pimg"><span class="ib ibg">'+IPIC+'</span>Image</button><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
         +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>'
         +myTripsCal();
@@ -1207,7 +1220,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='share'){
       $('plg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
-      var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.replace(/:?\s*https?:\/\/\S+\s*$/,'');
+      var tx=plainPlans(plang);$('ptx').value=tx;$("plc").innerHTML=planCardHtml();
+      if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
+      $('pimg').onclick=function(){tap();log('plan_img');planImage().then(function(c){showPlanPic(c.toDataURL('image/png'),'png')},function(){toast('Could not make the image')})};
+      $('ppdf').onclick=function(){tap();log('plan_pdf');planImage().then(function(c){sharePdf(c)},function(){toast('Could not make the PDF')})};
       $('copy').onclick=function(){
         var b=$('copyl'),done=function(){b.textContent='Copied ✓';setTimeout(function(){if(b.isConnected)b.textContent='Copy'},1800)};
         var old=function(){var t=$('ptx');t.focus();t.select();t.setSelectionRange(0,tx.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.blur();if(ok)done();else b.textContent='Select and copy'};
@@ -1580,16 +1596,84 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     fr:{n:'Fran\u00e7ais',j:'Rejoins-moi sur Overlap',f:'du ',t:'Mes plans',h:'Chez moi : ',none:'Pas encore de voyage.',noneH:'Pas encore de voyage, je suis \u00e0 {c}.',to:' au ',oth:'Sinon je suis \u00e0 {c}.'},
     es:{n:'Espa\u00f1ol',j:'\u00danete a Overlap',f:'del ',t:'Mis planes',h:'En casa: ',none:'A\u00fan sin viajes.',noneH:'A\u00fan sin viajes, estoy en {c}.',to:' al ',oth:'Si no, estoy en {c}.'}
   };
+  /* the title changes with who the plans are for */
+  var PGT={en:{all:'Where I\u2019ll be',friends:'For my friends: where I\u2019ll be',best:'Just for my besties \ud83d\udc9b'},
+    it:{all:'Dove sarò',friends:'Per i miei amici: dove sarò',best:'Solo per le mie besties \ud83d\udc9b'},
+    de:{all:'Wo ich sein werde',friends:'Für meine Freunde: wo ich sein werde',best:'Nur für meine Besties \ud83d\udc9b'},
+    fr:{all:'Où je serai',friends:'Pour mes amis : où je serai',best:'Rien que pour mes besties \ud83d\udc9b'},
+    es:{all:'Dónde estaré',friends:'Para mis amigos: dónde estaré',best:'Solo para mis besties \ud83d\udc9b'}};
+  var pgrp=lsGet('ov-pgrp')||'all';
+  function tripsFor(g){return people[0].stays.filter(function(s){return !s.priv&&(g==='best'||!s.close)&&(g!=='all'||!s.nowork)})}
   var PLO=['en','it','de','fr','es'], plang=PL[lsGet('ov-plang')]?lsGet('ov-plang'):'en', pemo=lsGet('ov-pemo')==='1';
+  /* the plans card: the same look in the window, as an image and as a PDF */
+  var IPIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg>';
+  var IPDF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  function cardRows(){var lg=PL[plang]?plang:'en',me=people[0],out=[],st=[];
+    tripsFor(pgrp).filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}).forEach(function(s){var l=st[st.length-1];if(l&&area(l.city,s.city)&&s.a<=addDays(l.b,1)){if(s.b>l.b)l.b=s.b}else st.push({city:s.city,a:s.a,b:s.b})});
+    st.forEach(function(s){out.push({c:(pemo?emoFor(0,s.city)+' ':'')+cityL(s.city,lg),d:rangeL(s.a,s.b,lg).replace(/^(il|dal|am|vom|le|du|el|del) /,'')})});
+    return out}
+  function planTitle(){return (PGT[plang]||PGT.en)[pgrp]||PGT.en.all}
+  function planCardHtml(){var r=cardRows(),me=people[0],more=r.length>7?r.length-6:0;if(more)r=r.slice(0,6);
+    return '<div class="pch"><span>'+esc((me.full||me.n||'').split(' ')[0])+'</span><b class="hd">'+esc(planTitle())+'</b></div>'
+      +(r.length?r.map(function(x){return '<div class="pcr"><b>'+esc(x.c)+'</b><i>'+esc(x.d)+'</i></div>'}).join(''):'<p class="pce">'+esc(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
+      +(more?'<p class="pce">+'+more+'</p>':'')
+      +'<div class="pcf">'+document.querySelector('.brand svg').outerHTML+'<span><b class="hd">Overlap</b><i>See when we\u2019re in the same city</i></span></div>'}
+  function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000'}
+  function planImage(){
+    var r=cardRows(),more=r.length>9?r.length-8:0;if(more)r=r.slice(0,8);
+    var W=1080,H=Math.max(1080,Math.min(1350,350+(r.length+(more?1:0))*92+400)),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    var fh='Fredoka, "Trebuchet MS", sans-serif', fb='Nunito, "Trebuchet MS", sans-serif';
+    var logo=new Image(),svg=document.querySelector('.brand svg').cloneNode(true);svg.setAttribute('width','120');svg.setAttribute('height','120');
+    logo.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    return Promise.all([document.fonts&&document.fonts.ready||Promise.resolve(),new Promise(function(ok){logo.onload=ok;logo.onerror=ok})]).then(function(){
+      var rr=function(X,Y,w,h,rad){x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.closePath()};
+      x.fillStyle=cssv('--bg');x.fillRect(0,0,W,H);
+      x.fillStyle=cssv('--card');rr(60,60,W-120,H-120,64);x.fill();
+      var me=people[0],y=190;
+      x.fillStyle=cssv('--soft');x.font='700 40px '+fb;x.fillText((me.full||me.n||'').split(' ')[0],130,y);
+      y+=90;x.fillStyle=cssv('--ink');var t=planTitle(),fs=76;x.font='600 '+fs+'px '+fh;while(x.measureText(t).width>W-260&&fs>44){fs-=4;x.font='600 '+fs+'px '+fh}x.fillText(t,130,y);
+      y+=70;
+      if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,130,y+60)}
+      r.forEach(function(o,i){var yy=y+i*92;
+        x.fillStyle=i%2?'rgba(0,0,0,0)':cssv('--pill');rr(110,yy,W-220,78,39);x.fill();
+        x.fillStyle=cssv('--ink');x.font='600 44px '+fh;var c0=o.c;while(x.measureText(c0).width>480&&c0.length>3)c0=c0.slice(0,-2)+'\u2026';x.fillText(c0,150,yy+54);
+        x.fillStyle=cssv('--soft');x.font='700 36px '+fb;x.textAlign='right';x.fillText(o.d,W-150,yy+52);x.textAlign='left'});
+      if(more){x.fillStyle=cssv('--soft');x.font='700 36px '+fb;x.fillText('+'+more,150,y+r.length*92+50)}
+      try{x.drawImage(logo,130,H-260,104,104)}catch(e){}
+      x.fillStyle=cssv('--ink');x.font='600 52px '+fh;x.fillText('Overlap',254,H-200);
+      x.fillStyle=cssv('--soft');x.font='700 32px '+fb;x.fillText('See when we\u2019re in the same city',254,H-155);
+      return c})}
+  /* a one page PDF holding the card as a JPEG: no library needed */
+  function pdfFrom(c){var j=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]),W=c.width,H=c.height,pw=595,ph=Math.round(595*H/W);
+    var parts=[],off=[],len=0,add=function(s){off.push(len);parts.push(s);len+=s.length};
+    var head='%PDF-1.4\n';parts.push(head);len=head.length;
+    var cs='q '+pw+' 0 0 '+ph+' 0 0 cm /I Do Q';
+    add('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');
+    add('2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n');
+    add('3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+pw+' '+ph+']/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n');
+    add('4 0 obj<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.length+'>>stream\n'+j+'\nendstream endobj\n');
+    add('5 0 obj<</Length '+cs.length+'>>stream\n'+cs+'\nendstream endobj\n');
+    var x='xref\n0 6\n0000000000 65535 f \n'+off.map(function(o){return ('000000000'+o).slice(-10)+' 00000 n \n'}).join('');
+    var all=parts.join('')+x+'trailer<</Size 6/Root 1 0 R>>\nstartxref\n'+len+'\n%%EOF';
+    var b=new Uint8Array(all.length);for(var i=0;i<all.length;i++)b[i]=all.charCodeAt(i)&255;return new Blob([b],{type:'application/pdf'})}
+  function sharePdf(c){var blob=pdfFrom(c),name=((people[0].full||'my').split(' ')[0]+'-plans.pdf').replace(/[^\w.-]/g,'');
+    try{var f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
+    var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+  /* the image full size: press and hold to save or share it (works in the app and in Safari) */
+  function showPlanPic(src){
+    try{var bin=atob(src.split(',')[1]),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);var f=new File([u8],'my-plans.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
+    var o=document.createElement('div');o.className='picov';o.innerHTML='<img src="'+src+'" alt="My plans"><p>Press and hold the image to save or share it</p><button type="button" class="add hd">Done</button>';
+    document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove()}}
   function plainPlans(lg){
     lg=PL[lg]?lg:'en';var w=PL[lg], me=people[0];
     var mf=new Intl.DateTimeFormat(lg,{month:'short'});
     function mon(x){return mf.format(new Date(x.y,x.m,1)).replace('.','')}
     function dayY(s){var x=parts(s);return x.d+' '+mon(x)+(x.y!==n0.getFullYear()?' '+x.y:'')}
-    var st0=me.stays.filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}), st=[];
+    var st0=tripsFor(pgrp).filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}), st=[];
     /* back to back trips in the same place read as one */
     st0.forEach(function(s){var l=st[st.length-1];if(l&&area(l.city,s.city)&&s.a<=addDays(l.b,1)){if(s.b>l.b)l.b=s.b}else st.push({city:s.city,a:s.a,b:s.b})});
-    var l=[w.t];
+    var l=[(PGT[lg]||PGT.en)[pgrp]||w.t];
     l.push('');
     if(!st.length)l.push(me.home?w.noneH.replace('{c}',me.home):w.none);
     st.forEach(function(s){

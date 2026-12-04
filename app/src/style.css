@@ -1230,3 +1230,31 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 /* switched-off friends: one quiet row at the bottom of the list */
 .offrow{display:flex;align-items:center;justify-content:space-between;width:100%;margin:6px 0 0;padding:12px 2px;background:none;color:var(--soft);font-weight:800;font-size:13.5px}
 .offrow i{font-style:normal}
+
+/* on your own: next trip, the next few, and your year */
+.solo{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.soh span{display:block;font-size:13px;font-weight:800;color:var(--soft)}
+.soh b{display:block;font-size:30px;line-height:1.1;margin:2px 0 12px}
+.sotl{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.soit{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 14px;border-radius:999px;background:var(--pill);color:var(--ink);text-align:left}
+.soit b{font-weight:800;font-size:14.5px}.soit i{font-style:normal;font-weight:700;font-size:13px;color:var(--soft)}
+.sost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sost div{background:var(--t0);border-radius:16px;padding:10px 6px;text-align:center}
+.sost b{display:block;font-size:24px;line-height:1}.sost i{display:block;font-style:normal;font-weight:700;font-size:11.5px;color:var(--soft);margin-top:3px}
+.sohint{margin:12px 2px 0;font-size:12.5px}
+/* the plans card in the Share window */
+.pgw{margin-bottom:10px}
+.plc{text-align:left;background:var(--bg);border:1px solid var(--pill);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:10px}
+.pch span{display:block;font-size:13px;font-weight:800;color:var(--soft)}.pch b{display:block;font-size:22px;line-height:1.15;margin:2px 0 10px}
+.pcr{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:999px}
+.pcr:nth-child(even){background:var(--pill)}
+.pcr b{font-weight:800;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcr i{font-style:normal;font-weight:700;font-size:13px;color:var(--soft);white-space:nowrap}
+.pce{color:var(--soft);font-weight:700;font-size:13.5px;margin:4px 2px}
+.pcf{display:flex;align-items:center;gap:8px;margin-top:12px}.pcf svg{width:30px;height:30px;flex:none}
+.pcf b{display:block;font-size:15px;line-height:1}.pcf i{display:block;font-style:normal;font-weight:700;font-size:11.5px;color:var(--soft)}
+.picov{position:fixed;inset:0;z-index:999;background:rgba(20,10,15,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.picov img{max-width:100%;max-height:70vh;border-radius:20px;-webkit-touch-callout:default;user-select:auto}
+.picov p{color:#fff;font-weight:800;font-size:14px;margin:0;text-align:center}.picov .add{max-width:320px}
+.plc + .langs, .plc ~ .iic{margin-top:6px}
+
+.iic.five{gap:4px;justify-content:space-between}.iic.five button{min-width:0;flex:1}
