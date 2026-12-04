@@ -1613,35 +1613,37 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     st.forEach(function(s){out.push({c:(pemo?emoFor(0,s.city)+' ':'')+cityL(s.city,lg),d:rangeL(s.a,s.b,lg).replace(/^(il|dal|am|vom|le|du|el|del) /,'')})});
     return out}
   function planTitle(){return (PGT[plang]||PGT.en)[pgrp]||PGT.en.all}
-  function planCardHtml(){var r=cardRows(),me=people[0],more=r.length>7?r.length-6:0;if(more)r=r.slice(0,6);
-    return '<div class="pch"><span>'+esc((me.full||me.n||'').split(' ')[0])+'</span><b class="hd">'+esc(planTitle())+'</b></div>'
-      +(r.length?r.map(function(x){return '<div class="pcr"><b>'+esc(x.c)+'</b><i>'+esc(x.d)+'</i></div>'}).join(''):'<p class="pce">'+esc(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
-      +(more?'<p class="pce">+'+more+'</p>':'')
-      +'<div class="pcf">'+document.querySelector('.brand svg').outerHTML+'<span><b class="hd">Overlap</b><i>See when we\u2019re in the same city</i></span></div>'}
+  function planCardHtml(){var r=cardRows(),me=people[0],more=r.length>9?r.length-8:0;if(more)r=r.slice(0,8);
+    return '<div class="plh">'+face(0,48,false)+'<span><b class="hd">'+esc((me.full||me.n||'').split(' ')[0])+'</b><i>'+esc(planTitle())+'</i></span></div>'
+      +'<div class="mechips plcs">'+(r.length?r.map(function(x){return '<span class="mechip">'+esc(x.c)+', '+esc(x.d)+'</span>'}).join(''):'<p class="pce">'+esc(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
+      +(more?'<span class="pce">+'+more+'</span>':'')+'</div>'
+      +'<div class="pcf">'+document.querySelector('.brand svg').outerHTML+'<span><b class="hd">Overlap</b></span></div>'}
   function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000'}
   function planImage(){
-    var r=cardRows(),more=r.length>9?r.length-8:0;if(more)r=r.slice(0,8);
-    var W=1080,H=Math.max(1080,Math.min(1350,350+(r.length+(more?1:0))*92+400)),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
-    var fh='Fredoka, "Trebuchet MS", sans-serif', fb='Nunito, "Trebuchet MS", sans-serif';
-    var logo=new Image(),svg=document.querySelector('.brand svg').cloneNode(true);svg.setAttribute('width','120');svg.setAttribute('height','120');
-    logo.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-    return Promise.all([document.fonts&&document.fonts.ready||Promise.resolve(),new Promise(function(ok){logo.onload=ok;logo.onerror=ok})]).then(function(){
+    var r=cardRows(),more=r.length>11?r.length-10:0;if(more)r=r.slice(0,10);
+    var W=1080,H=Math.max(1080,Math.min(1350,330+(r.length+(more?1:0))*104+240)),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    var fh='Fredoka, "Trebuchet MS", sans-serif', fb='Nunito, "Trebuchet MS", sans-serif',me=people[0];
+    var ld=function(src,cors){return new Promise(function(ok){var im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})};
+    var svg=document.querySelector('.brand svg').cloneNode(true);svg.setAttribute('width','96');svg.setAttribute('height','96');
+    return Promise.all([document.fonts&&document.fonts.ready||Promise.resolve(),ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))),me.av?ld(me.av,true):Promise.resolve(null)]).then(function(a){
+      var logo=a[1],av=a[2];
       var rr=function(X,Y,w,h,rad){x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.closePath()};
-      x.fillStyle=cssv('--bg');x.fillRect(0,0,W,H);
-      x.fillStyle=cssv('--card');rr(60,60,W-120,H-120,64);x.fill();
-      var me=people[0],y=190;
-      x.fillStyle=cssv('--soft');x.font='700 40px '+fb;x.fillText((me.full||me.n||'').split(' ')[0],130,y);
-      y+=90;x.fillStyle=cssv('--ink');var t=planTitle(),fs=76;x.font='600 '+fs+'px '+fh;while(x.measureText(t).width>W-260&&fs>44){fs-=4;x.font='600 '+fs+'px '+fh}x.fillText(t,130,y);
-      y+=70;
-      if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,130,y+60)}
-      r.forEach(function(o,i){var yy=y+i*92;
-        x.fillStyle=i%2?'rgba(0,0,0,0)':cssv('--pill');rr(110,yy,W-220,78,39);x.fill();
-        x.fillStyle=cssv('--ink');x.font='600 44px '+fh;var c0=o.c;while(x.measureText(c0).width>480&&c0.length>3)c0=c0.slice(0,-2)+'\u2026';x.fillText(c0,150,yy+54);
-        x.fillStyle=cssv('--soft');x.font='700 36px '+fb;x.textAlign='right';x.fillText(o.d,W-150,yy+52);x.textAlign='left'});
-      if(more){x.fillStyle=cssv('--soft');x.font='700 36px '+fb;x.fillText('+'+more,150,y+r.length*92+50)}
-      try{x.drawImage(logo,130,H-260,104,104)}catch(e){}
-      x.fillStyle=cssv('--ink');x.font='600 52px '+fh;x.fillText('Overlap',254,H-200);
-      x.fillStyle=cssv('--soft');x.font='700 32px '+fb;x.fillText('See when we\u2019re in the same city',254,H-155);
+      var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#FFF6F9');g.addColorStop(1,'#FDE6EF');x.fillStyle=g;x.fillRect(0,0,W,H);
+      var nm=(me.full||me.n||'').split(' ')[0];
+      x.save();x.beginPath();x.arc(170,190,80,0,7);x.closePath();x.clip();
+      if(av){try{var s0=Math.min(av.width,av.height);x.drawImage(av,(av.width-s0)/2,(av.height-s0)/2,s0,s0,90,110,160,160)}catch(e){av=null}}
+      if(!av){x.fillStyle=cssv('--brand');x.fillRect(90,110,160,160);x.fillStyle='#fff';x.font='600 72px '+fh;x.textAlign='center';x.fillText(nm.charAt(0).toUpperCase(),170,215);x.textAlign='left'}
+      x.restore();
+      x.fillStyle=cssv('--ink');x.font='600 72px '+fh;x.fillText(nm,290,180);
+      var t=planTitle(),fs=42;x.fillStyle=cssv('--soft');x.font='700 '+fs+'px '+fb;while(x.measureText(t).width>W-340&&fs>28){fs-=2;x.font='700 '+fs+'px '+fb}x.fillText(t,290,240);
+      var y=340;
+      if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,90,y+60)}
+      r.forEach(function(o,i){var yy=y+i*104,tx=o.c+', '+o.d;x.font='600 46px '+fh;while(x.measureText(tx).width>W-260&&tx.length>4)tx=tx.slice(0,-2)+'…';
+        var w=x.measureText(tx).width+72;x.fillStyle='#FBD3E2';rr(90,yy,w,86,43);x.fill();x.fillStyle=cssv('--ink');x.fillText(tx,126,yy+59)});
+      if(more){x.fillStyle=cssv('--soft');x.font='700 40px '+fb;x.fillText('+'+more,110,y+r.length*104+58)}
+      if(logo)try{x.drawImage(logo,90,H-150,72,72)}catch(e){}
+      x.fillStyle=cssv('--ink');x.font='600 44px '+fh;x.fillText('Overlap',178,H-98);
+      x.fillStyle=cssv('--soft');x.font='700 28px '+fb;x.textAlign='right';x.fillText('See when we’re in the same city',W-90,H-100);x.textAlign='left';
       return c})}
   /* a one page PDF holding the card as a JPEG: no library needed */
   function pdfFrom(c){var j=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]),W=c.width,H=c.height,pw=595,ph=Math.round(595*H/W);

@@ -1258,3 +1258,8 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .plc + .langs, .plc ~ .iic{margin-top:6px}
 
 .iic.five{gap:4px;justify-content:space-between}.iic.five button{min-width:0;flex:1}
+.plc{box-shadow:none;background:linear-gradient(135deg,#FFF6F9,#FDE6EF);border:0}
+.plh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.plh img,.plh svg{border-radius:50%;flex:none}
+.plh b{display:block;font-size:20px;line-height:1.1}.plh i{display:block;font-style:normal;font-weight:700;font-size:13.5px;color:var(--soft)}
+.plcs{margin-top:0}.plcs .mechip{background:#FBD3E2}
+.plc .pcf{margin-top:14px}.plc .pcf svg{width:24px;height:24px}
