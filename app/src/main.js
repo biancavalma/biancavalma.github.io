@@ -546,7 +546,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var pr=e.target.closest('.lprev .row[data-p]');if(pr){pickRow(pr);return}
     if(Date.now()-swiped<400)return;
     var c=e.target.closest('.cell');if(!c)return;
-    var d=c.getAttribute('data-d');
+    var d=c.getAttribute('data-d');if(!d)return;
     /* tapping a day only shows who is where; trips are added with the + button */
     gs=null;showBar();selD=d;sheet='day';renderGrid();renderSheet();
   });
@@ -746,6 +746,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var k=sKey();
     if(!k){sHist=[];sLast=null}
     else{if(!sBack&&sLast&&(sLast.s!==k.s||sLast.more!==k.more||sLast.edit!==k.edit)){if(justSent&&k.s==='mtg')sHist=[];else sHist.push(sLast)}sBack=false;sLast=k}
+    if(sheet==='day'&&!selD){sheet=null;$('veil').hidden=true;el.hidden=true;return}
     if(!sheet)return;
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){
