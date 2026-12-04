@@ -20,7 +20,7 @@ function checkUpdate(){
 (function(){var sent={},n=0;function note(m,w){m=String(m||'');if(!m||sent[m]||n>=5||/Script error|ResizeObserver/.test(m))return;sent[m]=1;n++;try{api.logError&&api.logError(m,w,__BUILD__)}catch(e){}}
   window.addEventListener('error',function(e){note(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});
   window.addEventListener('unhandledrejection',function(e){var r=e.reason;note(r&&(r.message||r.error_description)||r,'promise'+(r&&r.code?' '+r.code:''))});})();
-if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
+if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){if(document.hidden)return;var sh=document.getElementById('sheet'),ae=document.activeElement;if((sh&&!sh.hidden)||(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))return;checkUpdate()});
 
   var COL=['#9fe3c9','#ffc59e','#cbb8ff','#a6d4ff','#ffb0d0','#d3e98a','#ffd98a','#b5ead7'];
   var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -717,7 +717,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
   function close(){justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
-  $('veil').onclick=close;
+  $('veil').onclick=function(){var ae=document.activeElement;if(sheet&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('sheet').contains(ae)){ae.blur();return}close()};
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   /* windows opened from another window remember where they came from, so a back arrow can return there */
   var sHist=[], sLast=null, sBack=false;
@@ -972,7 +972,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
-    $('x').onclick=close;
+    $('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
     if(!el._tm){el._tm=1;el.addEventListener('click',function(e){var m=$('tmenu');if(m&&!m.hidden&&!e.target.closest('#tmenu,#tmore'))m.hidden=true})}
     /* remove the trip straight from the day, with Undo */
@@ -1026,7 +1026,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* the real mic comes with the next App Store update; for now it opens the keyboard, whose mic does the listening */
         $('saymic').onclick=function(){$('say').focus();toast('Tap the mic on your keyboard')};
         $('saytop').onclick=function(){tap();var w=$('sayw');w.hidden=!w.hidden;if(!w.hidden){$('say').focus();toast('Tap the mic on your keyboard and say it')}};
-        $('say').addEventListener('input',function(){clearTimeout(sayT);sayT=setTimeout(sayShow,250)});
+        $('say').addEventListener('input',function(){clearTimeout(sayT);sayT=setTimeout(sayShow,250);try{sessionStorage.setItem('ov-say',JSON.stringify({v:this.value,t:Date.now()}))}catch(e){}});
+        try{var dr=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr&&dr.v&&Date.now()-dr.t<6e5){$('say').value=dr.v;setTimeout(sayShow,50)}}catch(e){}
         $('say').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(sayT);sayShow();this.blur()}});
       }
       if($('wfnew'))$('wfnew').onclick=function(){var t=tripInviteText();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
@@ -1573,6 +1574,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       undoToast('Trip saved',function(){var k=people[0].stays.indexOf(ns);if(k<0)return;people[0].stays[k]=old;keep(api.updateTrip(old.id,old));index();renderAll()})}
     else{
       var ron=$('frep')&&$('frep').querySelector('.on'), every=ron?+ron.getAttribute('data-r'):0;
+      try{sessionStorage.removeItem('ov-say')}catch(e){}
       var made=addMine(ns);made.then(function(id){sendInvites(id,inv,c)});
       var cp0=calPref();if(calOn)calOpen(ns,cp0.k);calOn=false;
       undoToast('Trip added',function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()});
@@ -2080,7 +2082,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;
-    if(!booted){booted=true;setTimeout(syncPlaces,3000);setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}
