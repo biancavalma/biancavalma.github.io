@@ -149,7 +149,7 @@ export async function unfriend(id) {
 
 // Me, my friends, all trips we can see (from two months ago on), and requests waiting for me
 export async function loadAll(uid) {
-  const [p, t, r, ti, tg, mu, cf, hf, dg] = await Promise.all([
+  const [p, t, r, ti, tg, mu, cf, hf, dg, wf] = await Promise.all([
     /* every database update has been run, so ask for all columns; one retry if the network hiccups */
     sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url').then((r) => (r.error ? sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url') : r)),
     tripsQuery(),
@@ -160,6 +160,7 @@ export async function loadAll(uid) {
     sb.from('close_friends').select('friend'),
     sb.from('hidden_from').select('friend'),
     sb.from('profiles').select('digest').eq('id', uid).maybeSingle(),
+    sb.from('work_friends').select('friend'),
   ]);
   if (p.error) throw p.error;
   if (t.error) throw t.error;
@@ -169,7 +170,7 @@ export async function loadAll(uid) {
   const stays = (id) =>
     (t.data || [])
       .filter((s) => s.user_id === id)
-      .map((s) => ({ id: s.id, city: s.city, a: s.start_date, b: s.end_date, e: s.emoji || undefined, note: s.note || '', priv: !!s.private, close: !!s.close }));
+      .map((s) => ({ id: s.id, city: s.city, a: s.start_date, b: s.end_date, e: s.emoji || undefined, note: s.note || '', priv: !!s.private, close: !!s.close, nowork: !!s.nowork }));
   return {
     me: { ...me, stays: stays(uid) },
     friends: friends.map((f) => ({ ...f, stays: stays(f.id) })),
@@ -180,6 +181,8 @@ export async function loadAll(uid) {
     meetups: mu.error ? [] : mu.data || [],
     close: cf.error ? [] : (cf.data || []).map((x) => x.friend),
     hidden: hf.error ? [] : (hf.data || []).map((x) => x.friend),
+    work: wf.error ? [] : (wf.data || []).map((x) => x.friend),
+    v24: !wf.error && noworkCol,
     hideReady: !hf.error,
     digest: dg.error ? null : !(dg.data && dg.data.digest === false),
     v10: !mu.error && !cf.error,
@@ -199,16 +202,19 @@ export async function saveProfile(uid, fields) {
 // notes and private trips need update-4-trips.sql; until it has run, trips save without them
 let tripExtras = true;
 let closeCol = true; // trips for close friends need update-10
+let noworkCol = true; // trips for Friends (not Work) need update 24
 const missingCol = (e) => e && (e.code === '42703' || e.code === 'PGRST204' || /column/i.test(e.message || ''));
 function tripRow(s) {
   const r = { city: s.city, start_date: s.a, end_date: s.b, emoji: s.e || null };
   if (tripExtras) { r.note = s.note || null; r.private = !!s.priv; }
   if (tripExtras && closeCol) r.close = !!s.close;
+  if (tripExtras && closeCol && noworkCol) r.nowork = !!s.nowork;
   return r;
 }
 async function tripsQuery() {
   const q = (cols) => sb.from('trips').select(cols).gte('end_date', back(62)).order('start_date');
-  let r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close');
+  let r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close, nowork');
+  if (r.error && missingCol(r.error)) { noworkCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close'); }
   if (r.error && missingCol(r.error)) { closeCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private'); }
   if (r.error && missingCol(r.error)) { tripExtras = false; return q('id, user_id, city, start_date, end_date, emoji'); }
   return r;
@@ -445,6 +451,20 @@ export async function setHidden(uid, friend, on) {
   const r = on ? await sb.from('hidden_from').insert({ owner: uid, friend }) : await sb.from('hidden_from').delete().eq('owner', uid).eq('friend', friend);
   if (r.error && r.error.code !== '23505') throw r.error;
 }
+/* three groups: 'best' (Besties), 'friends', 'work' (update 24) */
+export async function setGroup(uid, friend, g) {
+  const { error } = await sb.rpc('set_group', { f: friend, g });
+  if (!error) return;
+  if (g === 'work') throw error; // Work needs update 24
+  await setClose(uid, friend, g === 'best');
+}
+export async function acceptInto(id, g) {
+  const { error } = await sb.rpc('accept_into', { req: id, g: g || 'friends' });
+  if (!error) return;
+  if (g && g !== 'friends') throw error;
+  await acceptRequest(id);
+}
+
 export async function setClose(uid, friend, on) {
   const r = on ? await sb.from('close_friends').insert({ owner: uid, friend }) : await sb.from('close_friends').delete().eq('owner', uid).eq('friend', friend);
   if (r.error && r.error.code !== '23505') throw r.error;
