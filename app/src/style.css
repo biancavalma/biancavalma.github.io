@@ -1273,3 +1273,5 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .fnw{margin-top:12px!important}.fnw input{height:44px!important;font-size:15px!important}
 #save{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px var(--card)}
 .f .whenrow{margin-top:12px}
+.sayman{display:block;margin:12px auto 2px;background:none;color:var(--soft);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#fbody[hidden],#save[hidden],.sayman[hidden]{display:none}
