@@ -1595,7 +1595,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var un=String($('fu').value||'').trim().replace(/^@/,'').toLowerCase();
     if(un===(people[0].user||'')&&un)return true;
     if(!/^[a-z0-9._]{3,20}$/.test(un)){$('err').textContent='Pick a username: 3 to 20 letters, numbers, dots or underscores.';return false}
-    api.setUsername(uid,un).then(function(){people[0].user=un;again()},function(e){$('err').textContent=e&&e.code==='23505'?'@'+un+' is taken. Try another.':'Could not save the username.'});
+    /* the button says it is working, and a slow connection ends in a clear message instead of nothing */
+    var btn=$('savew')||$('saveh'),lbl=btn&&btn.textContent,fin=false,end=function(){fin=true;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=lbl}};
+    if(btn){btn.disabled=true;btn.textContent='One moment\u2026'}
+    setTimeout(function(){if(!fin){end();if($('err'))$('err').textContent='Overlap could not be reached. Check your connection and tap again.'}},15000);
+    api.setUsername(uid,un).then(function(){if(fin)return;end();people[0].user=un;again()},function(e){if(fin)return;end();$('err').textContent=e&&e.code==='23505'?'@'+un+' is already taken. If it\u2019s you, sign out and sign in with the email you used before. Otherwise pick another.':'Could not save the username. Try again.'});
     return false;
   }
   function saveWelcome(){
