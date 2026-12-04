@@ -250,7 +250,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
     var ovs=overlaps();
     mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
-      h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \u00b7 Only me':s.close?' \u00b7 Besties':s.nowork?' \u00b7 Friends':'')+'</button>';
+      h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \u00b7 Only me':s.close?' \u00b7 Only Besties':'')+'</button>';
       w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
       h+='</div>'});
     var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T});
@@ -660,8 +660,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
     var OFFC='', OFFR=off.length&&!v?'<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>':'';
     var tabsOn=v10&&!v&&people.length>8;if(!tabsOn)gTab='all';
-    var grp=tabsOn?'<div class="gtabs">'+[['all','All',people.length-1],['best','Besties',nB],['friends','Friends',nF]].concat(v24?[['work','Work',nW]]:[]).map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
-    var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Friends next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
+    var grp=tabsOn?'<div class="gtabs">'+[['all','Everyone',people.length-1],['best','Besties',nB]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
+    var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Everyone next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
     h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
@@ -937,7 +937,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='grp'){
       var gi=pidx(gPick),gc=grpOf(gPick);
       h+=head(gi>0?esc(people[gi].n.split(' ')[0]):'Group')+'<div class="gpk">'
-        +[['best','Sees every trip, also the ones for Besties'],['friends','Sees trips for Everyone and Friends'],['work','Sees only trips for Everyone']].filter(function(o){return o[0]!=='work'||v24}).map(function(o){return '<button type="button" data-gset="'+o[0]+'"'+(gc===o[0]?' class="on"':'')+'><b>'+GRPN[o[0]]+'</b><i>'+o[1]+'</i></button>'}).join('')+'</div>';
+        +[['friends','Sees your trips for Everyone'],['best','Sees every trip, also the ones for Only Besties']].map(function(o){return '<button type="button" data-gset="'+o[0]+'"'+(gc===o[0]?' class="on"':'')+'><b>'+GRPN[o[0]]+'</b><i>'+o[1]+'</i></button>'}).join('')+'</div>';
     }else if(sheet==='install'){
       h+=head('Add Overlap to your Home Screen')+installSteps()
         +'<p class="hint" style="margin-top:8px">Then open Overlap from its icon. Alerts only work from there.</p>'
@@ -1733,10 +1733,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function fofBtn(x){return x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-fadd="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>'}
   function fofTile(x){return '<div class="foft">'+fofAv(x,46)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+esc(x.home||'')+'</i>'+fofBtn(x)+'</div>'}
   /* three groups: Besties see every trip, Friends all but Besties-only, Work only trips for Everyone; new friends are in Friends */
-  var workIds=[], v24=false, reqGrp={}, GRPN={best:'Besties',friends:'Friends',work:'Work'};
-  function grpOf(id){return closeIds.indexOf(id)>=0?'best':workIds.indexOf(id)>=0?'work':'friends'}
+  var workIds=[], v24=false, reqGrp={}, GRPN={best:'Besties',friends:'Everyone',work:'Everyone'};
+  function grpOf(id){return closeIds.indexOf(id)>=0?'best':'friends'}
   function grpPut(id,g){closeIds=closeIds.filter(function(x){return x!==id});workIds=workIds.filter(function(x){return x!==id});if(g==='best')closeIds.push(id);else if(g==='work')workIds.push(id)}
-  function grpSeg(id,cur,attr,small){return '<span class="gseg g3'+(small?' gsm':'')+'">'+['best','friends','work'].filter(function(g){return g!=='work'||v24}).map(function(g){return '<button type="button" '+attr+'="'+g+'" data-gid2="'+esc(id)+'"'+(cur===g?' class="on"':'')+'>'+GRPN[g]+'</button>'}).join('')+'</span>'}
+  function grpSeg(id,cur,attr,small){return '<span class="gseg g3'+(small?' gsm':'')+'">'+['friends','best'].map(function(g){return '<button type="button" '+attr+'="'+g+'" data-gid2="'+esc(id)+'"'+(cur===g?' class="on"':'')+'>'+GRPN[g]+'</button>'}).join('')+'</span>'}
   function setGrp(id,g,after){var was=grpOf(id);if(was===g)return;tap();grpPut(id,g);var k=pidx(id),n=k>0?people[k].n.split(' ')[0]:'';renderFriends();if(after)after();
     api.setGroup(people[0].id,id,g).then(function(){toast(n+' is in '+GRPN[g])},function(){grpPut(id,was);renderFriends();if(after)after();toast('Could not save')})}
   function renderReqs(){
@@ -1835,7 +1835,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(kE){var nE=refind(kE);if(nE>=0)edit=nE;else if(sheet==='add'){edit=null;sheet=null;setTimeout(renderSheet,0);toast('That trip changed on another device. Open it again.')}}
     if(kT){var nT=refind(kT);trip=nT>=0?nT:null;if(nT<0&&sheet==='trip'){sheet=null;setTimeout(renderSheet,0)}}
     people[0].user=me.username||'';people[0].userCol=me.username!==undefined;autoUser(me);
-    myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];workIds=d.work||[];if(api.getSuggestable&&suggestOn===null)api.getSuggestable(people[0].id).then(function(v){suggestOn=v},function(){});v24=!!d.v24;hidIds=d.hidden||[];v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
+    myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];workIds=d.work||[];if(workIds.length){workIds.forEach(function(w){api.setGroup(me.id,w,'friends').catch(function(){})});workIds=[]}if(api.getSuggestable&&suggestOn===null)api.getSuggestable(people[0].id).then(function(v){suggestOn=v},function(){});v24=!!d.v24;hidIds=d.hidden||[];v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
     allF=d.friends.map(function(f){
       return {id:f.id,n:String(f.name||'Friend').trim().split(' ')[0].slice(0,20)||'Friend',full:f.name||'',home:f.home||'',phone:f.phone||'',av:f.avatar_url||'',stays:f.stays};
     });
