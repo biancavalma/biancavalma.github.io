@@ -1235,7 +1235,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
 
-      $('ppdf').onclick=function(){tap();log('plan_pdf');planImage().then(function(c){sharePdf(c)},function(){toast('Could not make the PDF')})};
+      /* the PDF is made as soon as the sheet opens, so the tap shares it at once (iPhone only allows sharing straight from a tap) */
+      var pdfC=null,pdfKey=pgrp+plang;planImage().then(function(c){if(sheet==='share'&&pgrp+plang===pdfKey)pdfC=c},function(){});
+      $('ppdf').onclick=function(){tap();log('plan_pdf');if(pdfC){sharePdf(pdfC);return}
+        toast('One moment\u2026');planImage().then(function(c){pdfC=c;toast('Ready: tap PDF again')},function(){toast('Could not make the PDF')})};
       $('copy').onclick=function(){
         var b=$('copyl'),done=function(){b.textContent='Copied ✓';setTimeout(function(){if(b.isConnected)b.textContent='Copy'},1800)};
         var old=function(){var t=$('ptx');t.focus();t.select();t.setSelectionRange(0,tx.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.blur();if(ok)done();else b.textContent='Select and copy'};
@@ -1438,9 +1441,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       [/\b(?:per\s+le\s+|for\s+my\s+|for\s+)?besties\b/i,'close']];
     VR.forEach(function(x){if(!vis&&x[0].test(t)){vis=x[1];t=t.replace(x[0],' ')}});
     var list=(allF.length?allF:people.slice(1));
+    /* friends only after "with", "con", "mit"..., so a name like Al or Mar never eats a date ("dal 3 al 5") */
+    var wm=t.match(/\s(?:with|con|insieme a|assieme a|mit|avec|together with)\s/i),wi=wm?wm.index:-1;
+    if(wi<0)list=[];
     list.forEach(function(f){var nm=String(f.n||'').trim();if(!nm)return;var first=nm.split(' ')[0];
       [nm,first].some(function(q){var e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');var re=new RegExp('(?:\\s*(?:,|\\b(?:with|con|insieme a|assieme a|mit|avec|and|e|ed|y|et|und|plus)\\b))*\\s*\\b'+e+'\\b','i');
-        if(q.length>1&&re.test(t)){ids.push(f.id);names.push(first);t=t.replace(re,' ');return true}})});
+        var mm=re.exec(t);if(q.length>1&&mm&&mm.index+mm[0].length>wi+1){ids.push(f.id);names.push(first);t=t.slice(0,mm.index)+' '+t.slice(mm.index+mm[0].length);return true}})});
     t=t.replace(/\s+(?:with|con|insieme|mit|avec)\s*$/i,' ');
     var r=sayParse(t.trim(),T);if(!r)return null;r.vis=vis;r.with=ids;r.withN=names;return r}
   function withFriends(){
@@ -1684,7 +1690,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var all=parts.join('')+x+'trailer<</Size 6/Root 1 0 R>>\nstartxref\n'+len+'\n%%EOF';
     var b=new Uint8Array(all.length);for(var i=0;i<all.length;i++)b[i]=all.charCodeAt(i)&255;return new Blob([b],{type:'application/pdf'})}
   function sharePdf(c){var blob=pdfFrom(c),name=((people[0].full||'my').split(' ')[0]+'-plans.pdf').replace(/[^\w.-]/g,'');
-    try{var f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
+    try{var f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=='AbortError')toast('Could not share the PDF')});return}}catch(e){}
+    /* inside the app a download would open the PDF over Overlap with no way back, so say it instead */
+    if(api.native){toast('The PDF isn\u2019t ready in the app yet. Use Copy or WhatsApp.');return}
     var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
   /* the image full size: press and hold to save or share it (works in the app and in Safari) */
   function showPlanPic(src){
