@@ -1283,3 +1283,8 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 #say{display:block;width:100%;box-sizing:border-box;resize:none;overflow:hidden;font:inherit;font-weight:700;font-size:var(--inp,17px);line-height:1.35;color:var(--ink);padding:13px 16px;border-radius:18px;min-height:52px;-webkit-appearance:none;outline:none}
 #say::placeholder{color:var(--soft);opacity:.7;font-weight:600}
 .sayw textarea{border:0!important;background:var(--card)!important;box-shadow:0 0 0 1.5px var(--pink) inset}
+/* username: available or taken, while you type */
+.ust{margin:6px 4px 0;font-size:13.5px;font-weight:700;color:var(--soft);min-height:0}
+.ust:empty{display:none}
+.ust.ok{color:#2e7d4f}.ust.no{color:#c2185b}
+.ualt{display:inline-block;margin:6px 0 0;padding:6px 12px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}

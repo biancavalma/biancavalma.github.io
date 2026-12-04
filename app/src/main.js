@@ -821,7 +821,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='hello'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
         +'<div class="wel">'+document.querySelector('.brand svg').outerHTML+'<div class="hd">Welcome to Overlap</div><p class="hint">Tell friends who you are and which city you live in. You show up there every day, and any trip you add takes over while you travel.</p></div>'
-        +'<div class="f"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol?'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>':'')+'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(people[0].phone||'')+'"><label for="fw">Your city</label><input id="fw" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div>'
+        +'<div class="f"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol?'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(people[0].phone||'')+'"><label for="fw">Your city</label><input id="fw" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div>'
         +'<div class="helpal">'+palPicker(true)+'</div><p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></div>'
@@ -951,7 +951,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
             +palPicker()
           :'<div class="avrow"><label class="avbig avpick avtap" aria-label="Change photo">'+face(0,72,false)+'<input class="avin" type="file" accept="image/*" hidden></label><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
           +'<div class="f" id="setf"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(me.full||'')+'">'
-        +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div>'
+        +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div><p class="ust" id="fus"></p>'
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
         +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
@@ -1063,7 +1063,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-pressed',String(!on))};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
-      if($('saveh')){$('saveh').onclick=saveHome;citySug($('fh'),$('hsug'),homeList,null,true)}
+      if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
       if($('alertsl'))$('alertsl').onclick=function(e){e.preventDefault();var r=$('alrow');if(r){r.style.display='';r.scrollIntoView({behavior:'smooth',block:'center'})}};
       if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderAll()})};
@@ -1257,7 +1257,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       citySug($('fw'),$('wsug'),homeList,function(){$('err').textContent=''},true);
       $('fw').addEventListener('input',function(){$('err').textContent=''});
       $('fw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveWelcome()}});
-      $('savew').onclick=saveWelcome;
+      $('savew').onclick=saveWelcome;userLive();
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;tap();setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
     }
     if(sheet==='add'&&$('del'))$('del').onclick=function(){var s=people[0].stays.splice(edit,1)[0];if(s)binAdd(s);if(s&&s.id)keep(api.deleteTrip(s.id));edit=null;index();close();renderAll();
@@ -1590,16 +1590,32 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     });
   }
   /* username is required once the database has the column; returns true when nothing is left to save */
+  /* while you type a username: free, or taken with a free one to tap instead */
+  var unT=null,unTaken={};
+  function userLive(){var i=$('fu'),o=$('fus');if(!i||!o||!people[0].userCol)return;
+    var run=function(){clearTimeout(unT);var un=String(i.value||'').trim().replace(/^@/,'').toLowerCase();
+      if(un!==i.value.replace(/^@/,''))i.value=un;
+      if(!un||un===(people[0].user||'')){o.className='ust';o.textContent='';return}
+      if(!/^[a-z0-9._]{3,20}$/.test(un)){o.className='ust no';o.textContent=un.length<3?'At least 3 letters':'Only letters, numbers, dots and underscores';return}
+      o.className='ust';o.textContent='Checking\u2026';
+      unT=setTimeout(function(){api.searchPeople(un).then(function(list){if(i.value!==un)return;
+        var used={};list.forEach(function(x){if(x.username)used[String(x.username).toLowerCase()]=1});
+        if(!used[un]&&!unTaken[un]){o.className='ust ok';o.innerHTML='\u2713 @'+esc(un)+' is available';return}
+        var alt=[un+'_',un+'.'+(String(people[0].home||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,6)||'x'),un+'1',un+'2',un+'_1'].filter(function(x){return x.length<=20&&/^[a-z0-9._]{3,20}$/.test(x)&&!used[x]&&!unTaken[x]})[0];
+        o.className='ust no';o.innerHTML='@'+esc(un)+' is already taken'+(alt?'. <button type="button" class="ualt" data-u="'+esc(alt)+'">Use @'+esc(alt)+'</button>':'');
+        var b=o.querySelector('.ualt');if(b)b.onclick=function(){tap();i.value=b.getAttribute('data-u');run()}},function(){o.className='ust';o.textContent=''})},350)};
+    i.addEventListener('input',run);if(i.value&&i.value!==(people[0].user||''))run()}
   function userOk(again){
     if(!$('fu')||!people[0].userCol)return true;
     var un=String($('fu').value||'').trim().replace(/^@/,'').toLowerCase();
     if(un===(people[0].user||'')&&un)return true;
     if(!/^[a-z0-9._]{3,20}$/.test(un)){$('err').textContent='Pick a username: 3 to 20 letters, numbers, dots or underscores.';return false}
+    if($('fus')&&/\bno\b/.test($('fus').className)){$('err').textContent='Pick another username first.';try{$('fu').focus()}catch(e){}return false}
     /* the button says it is working, and a slow connection ends in a clear message instead of nothing */
     var btn=$('savew')||$('saveh'),lbl=btn&&btn.textContent,fin=false,end=function(){fin=true;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=lbl}};
     if(btn){btn.disabled=true;btn.textContent='One moment\u2026'}
     setTimeout(function(){if(!fin){end();if($('err'))$('err').textContent='Overlap could not be reached. Check your connection and tap again.'}},15000);
-    api.setUsername(uid,un).then(function(){if(fin)return;end();people[0].user=un;again()},function(e){if(fin)return;end();$('err').textContent=e&&e.code==='23505'?'@'+un+' is already taken. If it\u2019s you, sign out and sign in with the email you used before. Otherwise pick another.':'Could not save the username. Try again.'});
+    api.setUsername(uid,un).then(function(){if(fin)return;end();people[0].user=un;again()},function(e){if(fin)return;end();$('err').textContent=e&&e.code==='23505'?(unTaken[un]=1,$('fu')&&$('fu').dispatchEvent(new Event('input')),'@'+un+' is already taken. Pick another.'):'Could not save the username. Try again.'});
     return false;
   }
   function saveWelcome(){

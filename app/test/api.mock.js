@@ -7,7 +7,7 @@ export const pushSupported = true, native = false, APPSTORE = P.has('tf') ? 'htt
 export const openExternal = () => {}, deleteAccount = async () => { signedIn = false; };
 let signedIn = !P.has('out');
 const db = {
-  me: { avatar_url: '', id: 'me', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: P.has('new') ? [] : [
+  me: { avatar_url: '', id: 'me', username: P.has('new') ? '' : 'bianca', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: P.has('new') ? [] : [
     { id: 't1', city: 'Florence', a: d(3), b: d(7), e: '🌻' }, { id: 't2', city: 'London', a: d(18), b: d(20) } ] },
   friends: P.has('new') ? [] : [
     { id: 'f1', name: 'Mariechen', home: 'Florence', stays: [{ id: 'x1', city: 'Zurich', a: d(11), b: d(13) }] },
