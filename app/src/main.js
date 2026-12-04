@@ -1009,7 +1009,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           sayGot.with=[];
           (sayR.with||[]).forEach(function(id){var b=document.querySelector('[data-wf="'+id+'"]');if(b&&!b.disabled){if(wfSel.indexOf(id)<0)wfSel.push(id);b.classList.add('on');sayGot.with.push(id)}})};
         window.__sayVis=function(){sayGot.vis=false;var x=$('sayvis');if(x)x.textContent={all:'Everyone',close:'Only Besties',me:'Only me'}[visSel]||'Everyone'};
-        var sayTop=function(){var sh=$('sheet');if(sh&&document.activeElement===$('say')){sh.scrollTop=0;requestAnimationFrame(function(){sh.scrollTop=0})}};
+        var sayTop=function(){var sh=$('sheet');if(sh){sh.scrollTop=0;setTimeout(function(){sh.scrollTop=0},350)}};
         var fOpen=function(){if(!$('fbody').hidden)return;$('fbody').hidden=false;$('save').hidden=false;$('sayman').hidden=true;sayTop()};
         $('sayman').onclick=function(){tap();fOpen();$('fc').focus()};
         setTimeout(function(){try{$('say').focus()}catch(e){}},250);
@@ -1027,9 +1027,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* the real mic comes with the next App Store update; for now it opens the keyboard, whose mic does the listening */
         $('saymic').onclick=function(){$('say').focus();toast('Tap the mic on your keyboard')};
         $('saytop').onclick=function(){tap();var w=$('sayw');w.hidden=!w.hidden;if(!w.hidden){$('say').focus();toast('Tap the mic on your keyboard and say it')}};
-        $('say').addEventListener('input',function(){clearTimeout(sayT);sayT=setTimeout(function(){sayShow();sayTop()},this.value.length<6?400:1100);try{sessionStorage.setItem('ov-say',JSON.stringify({v:this.value,t:Date.now()}))}catch(e){}});
+        $('say').addEventListener('input',function(){clearTimeout(sayT);$('sayres').innerHTML=this.value.trim()?'<p class="sayl sayno">Tap \u2713 on the keyboard when you\u2019re done</p>':'';try{sessionStorage.setItem('ov-say',JSON.stringify({v:this.value,t:Date.now()}))}catch(e){}});
         try{var dr=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr&&dr.v&&Date.now()-dr.t<6e5){$('say').value=dr.v;setTimeout(sayShow,50)}}catch(e){}
-        $('say').addEventListener('blur',function(){clearTimeout(sayT);if(this.value.trim())sayShow()});
+        $('say').addEventListener('blur',function(){clearTimeout(sayT);if(this.value.trim()){sayShow();sayTop()}});
         $('say').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(sayT);sayShow();this.blur()}});
       }
       if($('wfnew'))$('wfnew').onclick=function(){var t=tripInviteText();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
