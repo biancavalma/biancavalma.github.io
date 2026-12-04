@@ -995,20 +995,30 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(edit===null&&!trip){var cnt={},top='';me.stays.forEach(function(x){if(x.city&&x.city!==me.home)cnt[x.city]=(cnt[x.city]||0)+1});for(var c in cnt)if(!top||cnt[c]>cnt[top])top=c;
         if(top){$('fc').value=top;$('fc').addEventListener('focus',function(){var f=this;setTimeout(function(){try{f.select()}catch(e){}},0)},{once:true})}}
       $('save').onclick=saveTrip;renderPick();
+      /* a message from saving (a clash, a missing day) shows right above the button, never under it */
+      try{new MutationObserver(function(){if($('err')&&$('err').textContent){var sh=$('err').closest('.sheet');if(sh)sh.scrollTo({top:sh.scrollHeight,behavior:'smooth'})}}).observe($('err'),{childList:true,characterData:true,subtree:true})}catch(e){}
       if($('say')){var sayR=null,sayT=null;
-        var sayFill=function(){if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;
-          if(sayR.vis){visSel=sayR.vis;[].forEach.call($('fvis').children,function(x){x.classList.toggle('on',x.getAttribute('data-v')===visSel)})}
-          (sayR.with||[]).forEach(function(id){if(wfSel.indexOf(id)<0){var b=document.querySelector('[data-wf="'+id+'"]');if(b&&!b.disabled){wfSel.push(id);b.classList.add('on')}}})};
+        /* what the sentence set is remembered, so typing something else takes it back */
+        var sayGot={with:[],vis:false,note:''};
+        var setVis=function(v){visSel=v;[].forEach.call($('fvis').children,function(x){x.classList.toggle('on',x.getAttribute('data-v')===v)})};
+        var sayFill=function(){var nb=$('fnote');
+          if(sayR.note){if(nb&&(!nb.value||nb.value===sayGot.note))nb.value=sayR.note;sayGot.note=sayR.note}
+          else if(sayGot.note){if(nb&&nb.value===sayGot.note)nb.value='';sayGot.note=''}
+          if(sayR.vis&&$('fvis').querySelector('[data-v="'+sayR.vis+'"]')){setVis(sayR.vis);sayGot.vis=true}else if(sayGot.vis){setVis('all');sayGot.vis=false}
+          sayGot.with.forEach(function(id){if((sayR.with||[]).indexOf(id)<0){var k=wfSel.indexOf(id);if(k>=0)wfSel.splice(k,1);var b=document.querySelector('[data-wf="'+id+'"]');if(b)b.classList.remove('on')}});
+          sayGot.with=[];
+          (sayR.with||[]).forEach(function(id){var b=document.querySelector('[data-wf="'+id+'"]');if(b&&!b.disabled){if(wfSel.indexOf(id)<0)wfSel.push(id);b.classList.add('on');sayGot.with.push(id)}})};
+        window.__sayVis=function(){sayGot.vis=false;var x=$('sayvis');if(x)x.textContent={all:'Everyone',close:'Only Besties',me:'Only me'}[visSel]||'Everyone'};
         var fOpen=function(){if(!$('fbody').hidden)return;$('fbody').hidden=false;$('save').hidden=false;$('sayman').hidden=true};
         $('sayman').onclick=function(){tap();fOpen();$('fc').focus()};
         setTimeout(function(){try{$('say').focus()}catch(e){}},250);
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayPlus(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
-          if(!sayR){box.innerHTML='';return}
+          if(!sayR){box.innerHTML=v.length>3?'<p class="sayl sayno">Add where and when, like \u201cVenice 12 to 15 Dec\u201d</p>':'';return}
           if(!sayR.ask){fOpen();sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
           var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
-          var wn=(sayR.with||[]).map(function(id){var k=pidx(id);return k>0?people[k].n.split(' ')[0]:''}).filter(Boolean);
+          var wn=sayR.withN||[],vl={all:'Everyone',close:'Only Besties',me:'Only me'}[visSel]||'Everyone';
           box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', from '+day(sayR.a)+' to '+day(sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
-            :'<p class="sayl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>'+esc(sayR.city)+'</b>, '+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+(wn.length?' \u00b7 with '+esc(wn.join(', ')):'')+(sayR.vis&&sayR.vis!=='all'?' \u00b7 '+(sayR.vis==='me'?'Only me':'Only Besties'):'')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</span></p>';
+            :'<p class="sayl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>'+esc(sayR.city)+'</b>, '+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+(wn.length&&visSel!=='me'?' \u00b7 with '+esc(wn.join(', ')):'')+' \u00b7 <em id="sayvis">'+vl+'</em>'+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</span></p>';
           if($('sayyes'))$('sayyes').onclick=function(){sayR.ask=false;tap();fOpen();sayShow(true)};
           if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;saveTrip()};
           if($('saychg'))$('saychg').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
@@ -1035,7 +1045,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('frep'))$('frep').onclick=function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('rephint').hidden=b.getAttribute('data-r')==='0'};
       if($('fcal'))$('fcal').onclick=function(){calOn=!calOn;this.classList.toggle('on',calOn);this.setAttribute('aria-checked',String(calOn));$('calk').hidden=!calOn};
       if($('calk'))$('calk').onclick=function(e){var x=e.target.closest('[data-k]');if(!x)return;var p=calPref();p.k=x.getAttribute('data-k');calPref(p);[].forEach.call(this.children,function(y){y.classList.toggle('on',y===x)})};
-      $('fvis').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;visSel=b.getAttribute('data-v');tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
+      $('fvis').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;visSel=b.getAttribute('data-v');tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});if(window.__sayVis)window.__sayVis()};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTrip()}});
@@ -1422,7 +1432,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* friends you can bring on a trip: tap their faces, they get an invite to Join */
   /* the typed sentence: friends named in it, who sees it, then dates, place and note */
   function sayPlus(v,T){
-    var t=' '+v+' ',vis=null,ids=[];
+    var t=' '+v+' ',vis=null,ids=[],names=[];
     var VR=[[/\b(?:only|just|solo|soltanto|nur|seulement|sólo)\s+(?:for\s+|per\s+|a\s+|alle?\s+|le\s+|my\s+|mie\s+|für\s+|meine\s+|pour\s+|mes\s+|para\s+|mis\s+)*(?:besties|bestie|best friends|migliori amiche|migliori amici|amiche del cuore)\b/i,'close'],
       [/\b(?:only me|just me|solo io|solo per me|nur ich|nur für mich|seulement moi|juste moi|solo yo|privat[eo]?|private)\b/i,'me'],
       [/\b(?:per\s+le\s+|for\s+my\s+|for\s+)?besties\b/i,'close']];
@@ -1430,9 +1440,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var list=(allF.length?allF:people.slice(1));
     list.forEach(function(f){var nm=String(f.n||'').trim();if(!nm)return;var first=nm.split(' ')[0];
       [nm,first].some(function(q){var e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');var re=new RegExp('(?:\\s*(?:,|\\b(?:with|con|insieme a|assieme a|mit|avec|and|e|ed|y|et|und|plus)\\b))*\\s*\\b'+e+'\\b','i');
-        if(q.length>1&&re.test(t)){ids.push(f.id);t=t.replace(re,' ');return true}})});
+        if(q.length>1&&re.test(t)){ids.push(f.id);names.push(first);t=t.replace(re,' ');return true}})});
     t=t.replace(/\s+(?:with|con|insieme|mit|avec)\s*$/i,' ');
-    var r=sayParse(t.trim(),T);if(!r)return null;r.vis=vis;r.with=ids;return r}
+    var r=sayParse(t.trim(),T);if(!r)return null;r.vis=vis;r.with=ids;r.withN=names;return r}
   function withFriends(){
     if(!invOk)return '';
     var st=edit!==null?people[0].stays[edit]:null, g={};

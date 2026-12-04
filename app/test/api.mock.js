@@ -27,7 +27,7 @@ export const requestByCode = async () => {}, requestByEmail = async () => {}, ac
 export const acceptRequest = async () => { db.requests = []; }, ignoreRequest = async () => {}, unfriend = async () => {};
 export const loadAll = async () => JSON.parse(JSON.stringify(db));
 export const saveProfile = async (u, f) => { db.me.name = f.name; db.me.home = f.home; };
-export const addTrip = async (s) => { const id = 'n' + Math.random(); db.me.stays.push({ ...s, id }); return id; };
+export const addTrip = async (s) => { const id = 'n' + Math.random(); db.me.stays.push({ ...s, id }); if (typeof window !== 'undefined') window.__added = { ...s, id }; return id; };
 export const updateTrip = async (id, s) => { const i = db.me.stays.findIndex((x) => x.id === id); if (i >= 0) db.me.stays[i] = { ...s, id }; }, deleteTrip = async () => {};
 export const watch = () => () => {};
 let perm = P.has('alerts') ? 'granted' : 'default';
@@ -55,7 +55,7 @@ export const hasPhoneApp = async () => false;
 
 export const uploadAvatar = async (u, b) => URL.createObjectURL(b);
 export const removeAvatar = async () => {};
-export const inviteToTrip = async (t, ids) => ids.length;
+export const inviteToTrip = async (t, ids) => { if (typeof window !== 'undefined') window.__inv = ids; return ids.length; };
 export const answerTripInvite = async () => { db.tripInvites = []; };
 export const REVIEW_EMAIL = 'review.overlap@example.com';
 export const signInPassword = async () => ({});
