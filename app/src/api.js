@@ -5,9 +5,16 @@ const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
 export const configured = !!(URL && KEY);
+/* a weak signal can leave a request hanging for minutes: after 25 seconds it fails, so buttons say so instead of waiting forever */
+function patientFetch(input, init) {
+  if (typeof AbortController === 'undefined') return fetch(input, init);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
+  if (init && init.signal) init.signal.addEventListener('abort', () => c.abort());
+  return fetch(input, Object.assign({}, init, { signal: c.signal })).finally(() => clearTimeout(t));
+}
 
 export const sb = configured
-  ? createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
+  ? createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }, global: { fetch: patientFetch } })
   : null;
 
 const today = () => {

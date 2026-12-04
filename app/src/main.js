@@ -183,7 +183,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   },true);
   document.addEventListener('change',function(e){
     if((e.target.id!=='avin'&&!(e.target.classList&&e.target.classList.contains('avin')))||!e.target.files||!e.target.files[0])return;
-    if(people[0].avCol===false){toast('Run the database update first (sql.html).');return}
+    if(people[0].avCol===false){toast('Not available yet. Try again later.');return}
     var f0=e.target.files[0];e.target.value='';
     cropPhoto(f0).then(function(b){if(!b)return;toast('Uploading photo…');
     return Promise.resolve(b).then(function(b){return api.uploadAvatar(people[0].id,b)}).then(function(url){people[0].av=url;renderAll();toast('Photo saved')},function(err){var m=String(err&&(err.message||err.error||err.statusCode)||'').slice(0,90);toast('Could not save the photo'+(m?': '+m:'. Try again.'));try{console.error(err)}catch(e){}})});
@@ -694,7 +694,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var b=x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-req="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
         return '<div class="pcard"><span class="pav">'+esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>'+(x.username?'@'+esc(x.username):'')+'</i></span>'+b+'</div>'}).join('')
         :'<p class="empty">Nobody found. Invite them below.</p>';
-    },function(){if($('people'))$('people').innerHTML='<p class="empty">Search will work after the last database update.</p>'})},300);
+    },function(){if($('people'))$('people').innerHTML='<p class="empty">Could not search. Check your connection and try again.</p>'})},300);
   }
   var selF=null;
   $('friends').addEventListener('click',function(e){
@@ -714,7 +714,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var hb=e.target.closest('[data-hide]');
     if(hb){var id=hb.getAttribute('data-hide'),n=String(hb.getAttribute('data-n')||'').split(' ')[0],on=hidIds.indexOf(id)<0;tap();
       if(on)hidIds.push(id);else hidIds=hidIds.filter(function(x){return x!==id});renderFriends();
-      api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save. Run the database update (sql.html).')});
+      api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save. Check your connection and try again.')});
       return}
     var rq=e.target.closest('[data-req]');
     if(rq){rq.disabled=true;api.requestUser(rq.getAttribute('data-req')).then(function(st){rq.textContent=st==='friend'?'Friends!':'Requested';rq.classList.add('done');if(st==='friend')reload()},function(){rq.disabled=false;toast('Could not send that. Try again.')});return}
@@ -1079,21 +1079,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       api.myBlocks().then(function(list){var bx=$('blkbox');if(!bx||!list.length)return;
         bx.innerHTML='<div class="sep"></div><p class="fsub2">Blocked</p>'+list.map(function(b){return '<div class="frow"><span class="tx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'<p class="hint">After unblocking, add each other again from Friends.</p>';
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
-          api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Run the database update (sql.html).')})}});
+          api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-pressed',String(!on))};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
       if($('alertsl'))$('alertsl').onclick=function(e){e.preventDefault();var r=$('alrow');if(r){r.style.display='';r.scrollIntoView({behavior:'smooth',block:'center'})}};
-      if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderAll()})};
+      if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderAll()},function(){toast('Could not turn alerts off. Try again.')})};
       if($('phow'))$('phow').onclick=function(){sheet='install';renderSheet()};
       if($('sugg'))$('sugg').onclick=function(){var b=this,on=!suggestOn;suggestOn=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));tap();
         api.setSuggestable(people[0].id,on).then(function(){toast(on?'Friends of friends can find you':'Hidden from friends of friends')},function(){suggestOn=!on;b.classList.toggle('on',!on);toast('Could not save')})};
       if($('dgst'))$('dgst').onclick=function(){var b=this,on=!digestOn;digestOn=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));tap();
         api.setDigest(people[0].id,on).then(function(){toast(on?'Sunday summary on':'Sunday summary off')},function(){digestOn=!on;b.classList.toggle('on',!on);toast('Could not save')})};
       if($('delme'))$('delme').onclick=function(){sheet='delete';renderSheet()};
-      if($('out'))$('out').onclick=function(){api.disablePush().catch(function(){}).then(api.signOut).then(function(){try{localStorage.removeItem('ov-cache')}catch(e){}location.replace('/')})};
+      if($('out'))$('out').onclick=function(){var go=function(){try{localStorage.removeItem('ov-cache')}catch(e){}location.replace('/')};api.disablePush().catch(function(){}).then(api.signOut).then(go,go)};
     }
     if(sheet==='year'){
       $('ypr').onclick=function(){yv--;renderSheet()};$('ynx').onclick=function(){yv++;renderSheet()};
@@ -1133,7 +1133,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='friend'&&$('fgrp'))$('fgrp').onclick=function(){tap();gPick=people[selF].id;sheet='grp';renderSheet()};
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
-      api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Best friends':'Moved to Work')},function(){b.classList.toggle('on',!on);toast('Could not save. Run the database update (sql.html).')})};
+      api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Best friends':'Moved to Work')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
@@ -1154,7 +1154,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('plmake'))$('plmake').onclick=function(){var t=String($('pltitle').value||'').trim();if(!t){$('err').textContent='Give the plan a name.';return}
         var b=this;b.disabled=true;b.textContent='Making it\u2026';
         api.makePlan(t,planTrip.city,planTrip.a,planTrip.b,planTrip.id).then(function(code){planCode=code;var m=plansMap();if(planTrip.id){m[planTrip.id]=code;plansSave(m)}planData={title:t,people:[]};log('plan_make');tap('success');renderSheet()},
-          function(){b.disabled=false;b.textContent='Make the link';$('err').textContent='Could not make the link. Run the database update (sql.html).'})};
+          function(){b.disabled=false;b.textContent='Make the link';$('err').textContent='Could not make the link. Check your connection and try again.'})};
       if($('plcopy'))$('plcopy').onclick=function(){copyText(plLink(),$('plcopyl'),'Copy link')};
       if($('plshare'))$('plshare').onclick=function(){var t=(planData?planData.title:planTrip.city)+', '+planTrip.city+', '+range(planTrip.a,planTrip.b)+'. Are you in? '+plLink();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
     }
@@ -1194,7 +1194,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(id){log('meet');var mid=id||('tmp'+Date.now());meetups.push({id:mid,from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});tap('success');
           /* straight to the invitation: see it, send it on WhatsApp too, or cancel it */
           selM=mid;justSent=true;sheet='mtg';renderSheet();renderGrid()},
-          function(){b.disabled=false;toast('Could not send. Run the database update (sql.html).')})};
+          function(){b.disabled=false;toast('Could not send. Check your connection and try again.')})};
     }
     if(sheet==='friend'&&!fMore){
       var fp=people[selF];
@@ -1213,12 +1213,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('fblock').onclick=function(){
         var f=people[selF];if(!f)return;
         if(!this.dataset.sure){this.dataset.sure='1';this.textContent='Tap again to block '+f.n;return}
-        api.blockUser(f.id).then(function(){close();toast('Blocked');reload()},function(){toast('Could not block. Run the database update (sql.html).')});
+        api.blockUser(f.id).then(function(){close();toast('Blocked');reload()},function(){toast('Could not block. Check your connection and try again.')});
       };
       $('frep').onclick=function(){$('repbox').hidden=false;$('repwhy').focus()};
       $('repsend').onclick=function(){
         var f=people[selF];if(!f)return;this.disabled=true;
-        api.reportUser(f.id,$('repwhy').value).then(function(){close();toast('Thanks, we got your report');reload()},function(){toast('Could not send. Run the database update (sql.html).')});
+        api.reportUser(f.id,$('repwhy').value).then(function(){close();toast('Thanks, we got your report');reload()},function(){toast('Could not send. Check your connection and try again.')});
       };
     }
     if(sheet==='install')$('ok').onclick=close;
@@ -1241,7 +1241,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('mgchg').onclick=function(){var t=UP.filter(function(u){return u.p===gk&&u.a<=g.day&&u.b>=g.day})[0];meetF=gk;meetC=g.city;meetA=t?(t.a<T?T:t.a):g.day;meetB=t?t.b:addDays(g.day,6);meetD=g.day;meetW=-1;sheet='meet';renderSheet()};
       $('mgx').onclick=function(){var b=this;b.disabled=true;
         api.cancelMeetup(g.id).then(function(){meetups=meetups.filter(function(m){return m.id!==g.id});mSorry={k:gk,d:g.day,c:g.city};selM=null;sheet='mtgsorry';renderAll()},
-          function(){b.disabled=false;toast('Could not cancel. Run the database update (update 15).')})};
+          function(){b.disabled=false;toast('Could not cancel. Check your connection and try again.')})};
     }
     if(sheet==='mtgsorry'&&mSorry){var ms=mSorry,mp=people[ms.k];
       $('msya').onclick=function(){api.openExternal('https://wa.me/'+(mp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(plang==='en'||!WT[plang]?'Hi '+mp.n+', I\u2019m so sorry but I can\u2019t make it on '+day(ms.d)+' in '+ms.c+' \ud83d\ude4f Can we find another day?':fillT({it:'Ciao {w}, scusami tanto ma non riesco {d} a {c} \ud83d\ude4f Troviamo un altro giorno?',de:'Hallo {w}, es tut mir so leid, aber ich schaffe es {d} in {c} nicht \ud83d\ude4f Finden wir einen anderen Tag?',fr:'Coucou {w}, je suis vraiment désolée mais je ne peux pas {d} à {c} \ud83d\ude4f On trouve un autre jour ?',es:'Hola {w}, lo siento mucho pero no puedo {d} en {c} \ud83d\ude4f ¿Buscamos otro día?'}[plang],{w:mp.n,d:rangeL(ms.d,ms.d,plang),c:cityL(ms.c,plang)})));mSorry=null;close()};
@@ -1281,7 +1281,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the username follows the name until the person changes it */
       if($('fu')&&$('fn')){var uTouched=false;$('fu').addEventListener('input',function(e){if(e.isTrusted)uTouched=true});
         $('fn').addEventListener('input',function(){if(uTouched)return;var sl=slug(String(this.value||'').trim().split(' ')[0]);if(sl.length>=3){$('fu').value=sl;$('fu').dispatchEvent(new Event('input'))}})}
-      if($('wout'))$('wout').onclick=function(){api.signOut().then(function(){try{localStorage.removeItem('ov-cache');localStorage.removeItem('ov-email')}catch(e){}location.replace('/')})};
+      if($('wout'))$('wout').onclick=function(){var go=function(){try{localStorage.removeItem('ov-cache');localStorage.removeItem('ov-email')}catch(e){}location.replace('/')};api.signOut().then(go,go)};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;tap();setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
     }
     if(sheet==='add'&&$('del'))$('del').onclick=function(){var s=people[0].stays.splice(edit,1)[0];if(s)binAdd(s);if(s&&s.id)keep(api.deleteTrip(s.id));edit=null;index();close();renderAll();
@@ -1405,7 +1405,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
   var SKIP={country:1,state:1,region:1,province:1,county:1,continent:1,archipelago:1,ocean:1,sea:1,municipality:0};
   function photon(q,n){
-    return fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit='+(n||6)+'&lang=en&osm_tag=place')
+    var ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},6000):0;
+    return fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit='+(n||6)+'&lang=en&osm_tag=place',ac?{signal:ac.signal}:undefined)
+      .then(function(r){clearTimeout(tm);return r})
       .then(function(r){return r.json()}).then(function(j){
         var out=[],seen={};
         (j.features||[]).forEach(function(f){
@@ -1433,8 +1435,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* never correct a city silently: if the list knows it under another name, ask first */
   function checkCity(inp,t,go){
+    /* a slow connection: say what is happening instead of a button that seems dead */
+    var slow=setTimeout(function(){var e0=$('err');if(e0&&!e0.textContent)e0.textContent='Checking the city\u2026'},500);
     resolveCity(t).then(function(r){
-      var e=$('err');
+      clearTimeout(slow);var e=$('err');if(e&&e.textContent==='Checking the city\u2026')e.textContent='';
       if(!r){e.textContent='We could not find "'+t+'". Check the spelling or tap a city in the list.';return}
       if(fold(r)===fold(t))return go(r);
       e.innerHTML='Did you mean <b>'+esc(r)+'</b>? <button type="button" class="ghost" id="cyes" style="margin:8px 0 0">Yes, '+esc(r)+'</button>';
@@ -1492,7 +1496,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!ids.length||!tripId)return;
     api.inviteToTrip(tripId,ids).then(function(){
       ids.forEach(function(u){guests.push({trip_id:tripId,to_user:u,status:'pending'})});
-      toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Run the database update (sql.html).')});
+      toast(ids.length===1?'Invite sent':'Invites sent')},function(){toast('Could not send the invite. Check your connection and try again.')});
   }
   /* invite someone who is not on Overlap yet to the trip being added */
   var fMore=false, justSent=false, expF={}, FRB=/[?&]frb/.test(location.search);
@@ -1502,7 +1506,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
     api.contactNumbers().then(function(r){
       if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}
-      contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(){done();toast('Could not check. Run the database update (sql.html).')});
+      contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(){done();toast('Could not check. Check your connection and try again.')});
     },function(){done();toast('Could not read your contacts')});
   }
   function plansMap(){try{return JSON.parse(localStorage.getItem('ov-plans')||'{}')}catch(e){return {}}}
