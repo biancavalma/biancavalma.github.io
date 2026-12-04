@@ -1266,3 +1266,10 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .shc .ptxv{margin-bottom:10px}
 .saytop{display:none!important}
 .sayw input{border:0!important;background:var(--card)!important;box-shadow:0 0 0 1.5px var(--pink) inset}
+/* new trip: one line that confirms what was understood, a short note field, Add trip always in reach */
+.sayl{display:flex;gap:7px;align-items:flex-start;margin:8px 4px 0;font-size:14px;font-weight:700;color:var(--soft);line-height:1.35}
+.sayl svg{flex:none;color:var(--ink);background:#FDE58A;border-radius:50%;padding:2px;margin-top:1px}
+.sayl b{color:var(--ink)}
+.fnw{margin-top:12px!important}.fnw input{height:44px!important;font-size:15px!important}
+#save{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px var(--card)}
+.f .whenrow{margin-top:12px}
