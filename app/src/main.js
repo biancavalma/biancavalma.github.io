@@ -668,13 +668,22 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var tabsOn=v10&&!v&&people.length>8;if(!tabsOn)gTab='all';
     var grp=tabsOn?'<div class="gtabs">'+[['all','Everyone',people.length-1],['best','Besties',nB]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
     var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Everyone next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
-    h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
+    h=(!v&&pymk&&pymk.length?pymkHtml():'')+grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
     $('friends').innerHTML=h||'<p class="empty">No friend or city matches that.</p>';
     if(v.length>=2)findPeople(q);
+    if(pymk===null&&people.length>1)loadPymk();
   }
+  /* people you may know: friends of your friends, the ones with most friends in common first */
+  var pymk=null,pymkBusy=false;
+  function pymkHtml(){return '<p class="fsub">People you may know</p><div class="pymk">'+pymk.slice(0,12).map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>'}
+  function loadPymk(){if(pymkBusy||!api.friendsOfFriend)return;pymkBusy=true;
+    var fr=people.slice(1,13),all={};
+    Promise.all(fr.map(function(f){return api.friendsOfFriend(f.id).then(function(l){l.forEach(function(x){if(x.status==='friend')return;var o=all[x.id];if(!o){o=all[x.id]=x;o.common=0;o.via='Friend of '+f.n.split(' ')[0]}o.common++})},function(){})})).then(function(){
+      pymk=Object.keys(all).map(function(k){return all[k]}).sort(function(a,b){return b.common-a.common||String(a.name).localeCompare(String(b.name))});pymkBusy=false;
+      if(pymk.length&&tab==='fr')renderFriends()})}
   var pt=null, pn=0;
   function findPeople(t){
     clearTimeout(pt);var my=++pn;
@@ -689,6 +698,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   var selF=null;
   $('friends').addEventListener('click',function(e){
+    var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&$('friends').contains(fa)&&fa.closest('.pymk')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
+      api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send, try again.')});return}
     if(e.target.closest('#offb')){tap();sheet='muted';selD=null;renderSheet();return}
     var gt=e.target.closest('[data-gtab]');if(gt){tap();gTab=gt.getAttribute('data-gtab');renderFriends();return}
     var ak=e.target.closest('[data-ask]');if(ak){tap();var ai=+ak.getAttribute('data-ask'),ap=people[ai],w=ap.n.split(' ')[0];
@@ -797,7 +808,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         ?'<p class="hint">Already on Overlap. Add them to see each other\u2019s plans.</p>'+cf.map(function(x){
           var b=x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-creq="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
           return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?'))+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>'+(x.username?'@'+esc(x.username):'')+'</i></span>'+b+'</div>'}).join('')
-        :'<p class="hint">'+(contFound.length?'Everyone in your contacts on Overlap is already your friend.':'None of your contacts is on Overlap yet.')+' Invite the ones you travel with.</p>')
+        :'<p class="hint">'+(contFound.length?'Everyone in your contacts on Overlap is already your friend.':'None of your contacts is on Overlap yet.')+' Invite the ones you travel with.</p>'
+          /* says how many numbers were checked: few means the iPhone shares only some contacts */
+          +(contFound.length?'':'<p class="hint" style="margin-top:6px">We checked '+contN+(contN===1?' number':' numbers')+'.'+(contN<30?' Overlap may see only some of your contacts. To check all of them: iPhone Settings, Apps, Overlap, Contacts, Full Access.':'')+'</p>'))
         +'<button type="button" class="add hd" id="cinv">Invite a friend</button>';
     }else if(sheet==='muted'){
       var offL=allF.filter(function(f){return MUTE[f.id]});
@@ -1087,8 +1100,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
-      /* the link opens a web page, so the message also carries the App Store link and the @name to search in the app */
-      var invMsgOf=function(){var w=IM[plang]||IM.en;return w[0]+'\n\n'+w[1]+api.APPSTORE+'\n'+(people[0].user?w[2]+people[0].user+'\n':'')+'\n'+w[3]+link}, invMsg=invMsgOf();
+      /* one link does it all: it opens the app, or on an iPhone without it, a page with the App Store button and the @name to add */
+      var invMsgOf=function(){var w=IM[plang]||IM.en;return w[0]+'\n'+link}, invMsg=invMsgOf();
       if($('ilg'))$('ilg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;invMsg=invMsgOf()};
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
@@ -1482,13 +1495,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* invite someone who is not on Overlap yet to the trip being added */
   var fMore=false, justSent=false, expF={}, FRB=/[?&]frb/.test(location.search);
-  var planTrip=null, planCode='', planData=null, contFound=[];
+  var planTrip=null, planCode='', planData=null, contFound=[], contN=0;
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
   function findContacts(){var b=null;if(b){b.disabled=true;b.textContent='Looking\u2026'}
     var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
     api.contactNumbers().then(function(r){
       if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}
-      return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(){done();toast('Could not check. Run the database update (sql.html).')});
+      contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(){done();toast('Could not check. Run the database update (sql.html).')});
     },function(){done();toast('Could not read your contacts')});
   }
   function plansMap(){try{return JSON.parse(localStorage.getItem('ov-plans')||'{}')}catch(e){return {}}}
@@ -1760,9 +1773,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       l.push((pemo?emoFor(0,s.city)+' ':'')+s.city+': '+r);
     });
     if(st.length&&me.home)l.push('',w.oth.replace('{c}',me.home));
-    var im=IM&&(IM[lg]||IM.en);
-    if(im&&api.APPSTORE){l.push('',w.j+'. '+im[1]+api.APPSTORE);if(me.user)l.push(im[2]+me.user);if(myCode)l.push(im[3]+location.origin+'/?i='+encodeURIComponent(myCode)+(me.user?'&u='+encodeURIComponent(me.user):''))}
-    else if(myCode)l.push('',w.j+': '+location.origin+'/?i='+encodeURIComponent(myCode));
+    if(myCode)l.push('',w.j+': '+location.origin+'/?i='+encodeURIComponent(myCode)+(me.user?'&u='+encodeURIComponent(me.user):''));
     return l.join('\n');
   }
   $('share').onclick=function(){sheet='share';selD=null;renderSheet()};
