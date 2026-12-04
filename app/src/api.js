@@ -92,6 +92,21 @@ export function logError(msg, place, ver) {
 }
 
 /* the Sunday summary alert: on unless turned off (needs update 18) */
+/* friends of a friend you may know, and the switch to be shown to friends of friends (update 25) */
+export async function friendsOfFriend(id) {
+  const { data, error } = await sb.rpc('friends_of_friend', { f: id });
+  if (error) throw error;
+  return data || [];
+}
+export async function getSuggestable(uid) {
+  const r = await sb.from('profiles').select('suggestable').eq('id', uid).maybeSingle();
+  return r.error ? null : !(r.data && r.data.suggestable === false);
+}
+export async function setSuggestable(uid, on) {
+  const { error } = await sb.from('profiles').update({ suggestable: !!on }).eq('id', uid);
+  if (error) throw error;
+}
+
 export async function setDigest(uid, on) {
   const { error } = await sb.from('profiles').update({ digest: on }).eq('id', uid);
   if (error) throw error;

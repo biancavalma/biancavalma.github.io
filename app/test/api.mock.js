@@ -75,6 +75,8 @@ export const invitePlans = async () => [{ city: 'Zurich', a: d(9), b: d(12) }, {
 export const logError = (m, w) => console.log('error-log', m, w);
 export const logEvent = (k, n) => console.log('event', k, n || 1);
 export const setDigest = async () => {};
+export const friendsOfFriend = async (id) => id === 'f2' ? [{ id: 'q1', name: 'Giulia Neri', home: 'Milan', common: 2, status: 'none' }, { id: 'q2', name: 'Luca', home: 'London', common: 1, status: 'none' }, { id: 'q3', name: 'Marta', home: 'Rome', common: 1, status: 'sent' }, { id: 'q4', name: 'Sofia', home: 'Paris', common: 0, status: 'none' }, { id: 'q5', name: 'Teo', home: 'Turin', common: 0, status: 'none' }] : [];
+export const getSuggestable = async () => true, setSuggestable = async () => {};
 export const contactsSupported = P.has('ios');
 export const contactNumbers = async () => ({ state: 'granted', numbers: ['+41 79 123 45 67', '+39 333 111 2222'] });
 export const findByPhones = async () => [{ id: 'x1', name: 'Marta Rossi', username: 'marta.r', status: 'none' }, { id: 'f2', name: 'Paola', username: 'paola', status: 'friend' }];

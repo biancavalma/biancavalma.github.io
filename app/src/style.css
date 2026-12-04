@@ -1211,3 +1211,18 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .fcard .tog{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--butter);color:#3d2a00;font-weight:800;font-size:12.5px;font-style:normal}
 .fcard .askp{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;margin-top:6px;height:28px;padding:0 12px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:12.5px}
 .gtabs.gsolo{justify-content:flex-end;border-bottom:0;margin-bottom:0}
+
+/* friends of a friend: four small tiles, the full list in its own window */
+.fofg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}
+.foft{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.foft b{font-size:13px;font-weight:800;margin-top:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foft i{font-style:normal;font-weight:600;font-size:11px;color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
+.foft .padd{height:26px;padding:0 12px;font-size:12px}
+.fofav{border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;flex:none;font-weight:800}
+.fofall{display:block;margin:4px auto 8px;font-weight:800;font-size:13px;color:var(--soft);background:none}
+.fofl .pcard{margin-bottom:6px}
+/* first launch: three quick steps */
+.stl{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
+.stl button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border-radius:16px;background:var(--t0);color:var(--ink)}
+.stl .stn{width:26px;height:26px;border-radius:50%;background:var(--butter);color:#3d2a00;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.stl .tx b{display:block;font-size:15px;font-weight:800}.stl .tx i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)}
