@@ -603,7 +603,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return st.length?'Next in '+st[0].city+', from '+day(st[0].a):'No plans shared';
   }
   function renderFriends(){
-    var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='';
+    var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='', rows=[];
+    /* friends in the order you will see them: the next overlap first, then friends with trips, then the rest */
+    var nextOv={};overlaps(true).forEach(function(r){if(!r.both&&r.b>=T&&!nextOv[r.p])nextOv[r.p]=r});
     people.forEach(function(p,i){
       if(i===0)return;var h='';
       var st=UP.filter(function(s){return s.p===i});
@@ -622,14 +624,23 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +(rest.length?'<span class="fbr">Then '+esc(rest.slice(0,2).map(function(o){return o.city}).join(', '))+(rest.length>2?' +'+(rest.length-2):'')+'</span>':'')+'</button>';
         if(gp==='best')hBest+=h;else if(gp==='work')hWork+=h;else hFr+=h;return;
       }
-      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'"><span class="fpic" data-cal="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'+(st.length?'<span class="pl">':'');
+      var tg=nextOv[i];
+      /* the trip already told by the yellow line is not repeated below it */
+      if(tg)st=st.filter(function(s){return !(fold(s.city)===fold(tg.fc)&&s.a<=tg.b&&s.b>=tg.a)});
+      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'"><span class="fpic" data-cal="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'
+        +(tg?'<span class="tog"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>'+esc(tg.ctry&&tg.city===tg.fc?(CTRYN[tg.ctry]||tg.city):tg.city)+', '+range(tg.a,tg.b)+'</span>':'')
+        +(!tg&&!st.length?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'')
+        +(st.length?'<span class="pl">':'');
       /* one line per friend: the next trip, the rest behind "+N" */
       var many=allF.length>6, open=!many||!!expF[p.id], show=open?st:st.slice(0,1);
       show.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
       if(many&&st.length>1)h+='<span class="more" data-more="'+esc(p.id)+'">'+(open?'Less':'+'+(st.length-1))+'</span>';
       h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<button type="button" class="gpill g-'+gp+'" data-gpick="'+esc(p.id)+'">'+GRPN[gp]+'</button>':'')+'</div>';
-      if(gp==='best')hBest+=h;else if(gp==='work')hWork+=h;else hFr+=h;
+      rows.push({g:gp,h:h,k:(tg?'0'+tg.a:st.length?'1'+st[0].a:'2')+'|'+p.n.toLowerCase()});
     });
+    rows.sort(function(x,y){return x.k<y.k?-1:x.k>y.k?1:0});
+    rows.forEach(function(r){if(r.g==='best')hBest+=r.h;else if(r.g==='work')hWork+=r.h;else hFr+=r.h});
+    var hAll=rows.map(function(r){return r.h}).join('');
     /* two lists: Best friends see every trip, Work only trips for All */
     /* pick a group on top and see who is in it; each friend has a Best friend / Work switch */
     var nB=people.filter(function(x,k){return k>0&&grpOf(x.id)==='best'}).length, nW=people.filter(function(x,k){return k>0&&grpOf(x.id)==='work'}).length, nF=people.length-1-nB-nW;
@@ -637,8 +648,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
     var OFFC=off.length&&!v?'<button type="button" class="offchip" id="offb">Off <i>'+off.length+'</i></button>':'';
-    var grp=v10&&!v&&people.length>1?'<div class="gtabs">'+[['all','All',people.length-1],['best','Besties',nB],['friends','Friends',nF]].concat(v24?[['work','Work',nW]]:[]).map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
-    var body=(!v10||v||gTab==='all'?hBest+hFr+hWork:gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Friends next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
+    var tabsOn=v10&&!v&&people.length>8;if(!tabsOn)gTab='all';
+    var grp=tabsOn?'<div class="gtabs">'+[['all','All',people.length-1],['best','Besties',nB],['friends','Friends',nF]].concat(v24?[['work','Work',nW]]:[]).map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
+    if(!grp&&OFFC)grp='<div class="gtabs gsolo">'+OFFC+'</div>';
+    var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Friends next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
     h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body);
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
@@ -662,6 +675,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('friends').addEventListener('click',function(e){
     if(e.target.closest('#offb')){tap();sheet='muted';selD=null;renderSheet();return}
     var gt=e.target.closest('[data-gtab]');if(gt){tap();gTab=gt.getAttribute('data-gtab');renderFriends();return}
+    var ak=e.target.closest('[data-ask]');if(ak){tap();var ai=+ak.getAttribute('data-ask'),ap=people[ai],w=ap.n.split(' ')[0];
+      var AT={en:'Hi {w}! Add your trips on Overlap, so we can see when we\u2019re in the same city \ud83d\udc9b',it:'Ciao {w}! Aggiungi i tuoi viaggi su Overlap, così vediamo quando siamo nella stessa città \ud83d\udc9b',de:'Hallo {w}! Trag deine Reisen in Overlap ein, dann sehen wir, wann wir in derselben Stadt sind \ud83d\udc9b',fr:'Coucou {w} ! Ajoute tes voyages sur Overlap, pour voir quand on est dans la même ville \ud83d\udc9b',es:'¡Hola {w}! Añade tus viajes en Overlap, así vemos cuándo estamos en la misma ciudad \ud83d\udc9b'};
+      log('ask_plans');api.openExternal('https://wa.me/'+(ap.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(fillT(AT[plang]||AT.en,{w:w})));return}
     var gk=e.target.closest('[data-gpick]');if(gk){tap();gPick=gk.getAttribute('data-gpick');sheet='grp';renderSheet();return}
     var sg=e.target.closest('[data-setg]');
     if(sg){var id=sg.getAttribute('data-gid2'),n=String(sg.getAttribute('data-n')||'').split(' ')[0],on=sg.getAttribute('data-setg')==='best',was=closeIds.indexOf(id)>=0;if(on===was)return;tap();
