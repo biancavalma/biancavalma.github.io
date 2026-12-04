@@ -1264,3 +1264,5 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .plcs{margin-top:0}.plcs .mechip{background:#FBD3E2}
 .plc .pcf{margin-top:14px}.plc .pcf svg{width:24px;height:24px}
 .shc .ptxv{margin-bottom:10px}
+.saytop{display:none!important}
+.sayw input{border:0!important;background:var(--card)!important;box-shadow:0 0 0 1.5px var(--pink) inset}
