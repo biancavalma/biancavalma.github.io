@@ -1817,7 +1817,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function inviteLine(name){if(planGate)return planLine();var pr=name?planRows(name):'';setTimeout(bindPlans,0);
     /* in Safari on an iPhone: people who already have the app go straight to it and add the friend there */
     var iu=String(qs.get('u')||'').toLowerCase(), hasU=/^[a-z0-9._]{3,20}$/.test(iu);
-    var appBox=name&&api.isIOS&&!api.native?'<div class="plcard" style="margin:4px 0 14px"><b>Already have Overlap?</b><i>Open it, go to Friends and add '+(hasU?'<b style="display:inline">@'+esc(iu)+'</b>':esc(name))+'.</i><a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="overlap://">Open Overlap</a></div><p class="hint" style="margin:0 0 6px">New to Overlap? Start here:</p>':'';
+    var appBox=name&&api.isIOS&&!api.native?'<div class="plcard" style="margin:4px 0 14px"><b>Already have Overlap?</b><i>Open it, go to Friends and add '+(hasU?'<b style="display:inline">@'+esc(iu)+'</b>':esc(name))+'.</i><a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="overlap://'+esc(location.search)+'">Open Overlap</a></div><p class="hint" style="margin:0 0 6px">New to Overlap? Start here:</p>':'';
     return name?'<div class="hd">'+esc(name)+' invited you</div>'+appBox+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
 
   function showEmail(name){
@@ -1943,7 +1943,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         gate('<div class="hd">'+(name?esc(name)+' invited you to Overlap':'Overlap is an app')+'</div>'
           +'<p class="hint">See when you and your friends are in the same city. It\u2019s free on the App Store.</p>'
           +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="'+esc(api.APPSTORE)+'" target="_blank" rel="noopener">Get the app</a>'
-          +'<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;color:var(--ink)" href="overlap://">I have it: open Overlap</a>'
+          +'<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;color:var(--ink)" href="overlap://'+esc(location.search)+'">I have it: open Overlap</a>'
           +(name?'<p class="hint" style="margin-top:12px">Then go to Friends and add '+who+'.</p>':'')
           +'<button type="button" class="link" id="gwebok" style="margin-top:18px;opacity:.55;font-size:13px">Use the website instead</button>');
         $('gwebok').onclick=function(){lsSet('ov-web-ok','1');boot()};

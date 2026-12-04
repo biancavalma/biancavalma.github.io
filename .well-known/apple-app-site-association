@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["93VV2F4VS5.com.overlapfriends.app"],
+        "components": [
+          { "/": "/", "comment": "the main page with an invite, trip or plan link opens the Overlap app" },
+          { "/": "/index.html" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": { "apps": ["93VV2F4VS5.com.overlapfriends.app"] }
+}

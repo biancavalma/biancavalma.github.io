@@ -130,6 +130,28 @@ export default function App() {
     web.current?.injectJavaScript(`location.href = ${JSON.stringify(target)}; true;`);
   }, [last]);
 
+  // a link to the Overlap website (an invite, a trip, a group plan) or overlap://?i=… opens that page inside the app
+  const openLink = useCallback((url: string | null | undefined) => {
+    if (!url) return;
+    let target: string;
+    try {
+      const u = new URL(url);
+      if (u.protocol === 'overlap:') target = new URL('/' + u.search + u.hash, APP_URL).href;
+      else if (u.origin === ORIGIN) target = u.href;
+      else return;
+    } catch {
+      return;
+    }
+    if (target === APP_URL || target === APP_URL + '/') return;
+    setUri(target);
+    web.current?.injectJavaScript(`location.href = ${JSON.stringify(target)}; true;`);
+  }, []);
+  useEffect(() => {
+    Linking.getInitialURL().then(openLink).catch(() => {});
+    const sub = Linking.addEventListener('url', (e) => openLink(e.url));
+    return () => sub.remove();
+  }, [openLink]);
+
   const onMessage = useCallback(
     async (e: WebViewMessageEvent) => {
       let m: Msg;

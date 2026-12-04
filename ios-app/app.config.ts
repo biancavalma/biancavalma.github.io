@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: 'Overlap',
   slug: 'overlap',
   owner: process.env.EXPO_OWNER || settings.owner || undefined,
-  version: '1.1.0',
+  version: '1.2.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -21,6 +21,8 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: bundleId,
     supportsTablet: false,
+    // links to the Overlap website (invites, trips, plans) open straight in the app
+    associatedDomains: appUrl ? [`applinks:${new URL(appUrl).host}`] : [],
     buildNumber: '1',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,

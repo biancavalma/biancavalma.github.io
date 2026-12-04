@@ -74,6 +74,14 @@ console.log('Created distribution certificate', cert.data.id);
 const bundles = await api('GET', `/v1/bundleIds?filter[identifier]=${encodeURIComponent(BUNDLE_ID)}`);
 const bundle = (bundles.data || []).find((b) => b.attributes.identifier === BUNDLE_ID);
 if (!bundle) throw new Error(`Bundle ID ${BUNDLE_ID} is not registered in the Apple Developer account`);
+// links to the website open the app: the profile must carry the Associated Domains capability
+const caps = await api('GET', `/v1/bundleIds/${bundle.id}/bundleIdCapabilities`);
+if (!(caps.data || []).some((c) => c.attributes.capabilityType === 'ASSOCIATED_DOMAINS')) {
+  await api('POST', '/v1/bundleIdCapabilities', {
+    data: { type: 'bundleIdCapabilities', attributes: { capabilityType: 'ASSOCIATED_DOMAINS' }, relationships: { bundleId: { data: { type: 'bundleIds', id: bundle.id } } } },
+  });
+  console.log('Associated Domains switched on');
+}
 const profiles = await api('GET', `/v1/profiles?filter[name]=${encodeURIComponent(NAME)}`);
 for (const p of profiles.data || []) await api('DELETE', `/v1/profiles/${p.id}`);
 const profile = await api('POST', '/v1/profiles', {
