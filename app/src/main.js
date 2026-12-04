@@ -647,12 +647,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var off=allF.filter(function(f){return MUTE[f.id]});
 
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
-    var OFFC=off.length&&!v?'<button type="button" class="offchip" id="offb">Off <i>'+off.length+'</i></button>':'';
+    var OFFC='', OFFR=off.length&&!v?'<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>':'';
     var tabsOn=v10&&!v&&people.length>8;if(!tabsOn)gTab='all';
     var grp=tabsOn?'<div class="gtabs">'+[['all','All',people.length-1],['best','Besties',nB],['friends','Friends',nF]].concat(v24?[['work','Work',nW]]:[]).map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
-    if(!grp&&OFFC)grp='<div class="gtabs gsolo">'+OFFC+'</div>';
     var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Friends next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
-    h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body);
+    h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
