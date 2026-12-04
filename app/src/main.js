@@ -832,10 +832,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Share your plans')
         +'<div class="shc">'
         +(v10?'<div class="whos pgw" id="pgw">'+[['all','Everyone'],['friends','Friends'],['best','Besties']].filter(function(x){return x[0]!=='friends'||v24}).map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')
-        +'<div class="plc" id="plc"></div>'
+        +'<div class="ptxv" id="ptxv"></div>'
         +'<div class="shopt"><button type="button" id="plg">'+PL[plang].n+'</button><button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
         +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
-        +'<div class="iic five"><button type="button" id="pimg"><span class="ib ibg">'+IPIC+'</span>Image</button><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
+        +'<div class="iic"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
         +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>'
         +myTripsCal();
@@ -1061,11 +1061,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
       /* the link opens a web page, so the message also carries the App Store link and the @name to search in the app */
-      var IM={en:['Join me on Overlap, so we know when we are in the same city!','Get the app: ','Then add me in Friends: @','Or tap here: '],
-        it:['Unisciti a me su Overlap, così sappiamo quando siamo nella stessa città!','Scarica l\u2019app: ','Poi aggiungimi in Friends: @','Oppure tocca qui: '],
-        de:['Komm zu Overlap, dann sehen wir, wann wir in derselben Stadt sind!','Hol dir die App: ','Dann füg mich unter Friends hinzu: @','Oder tippe hier: '],
-        fr:['Rejoins-moi sur Overlap, pour savoir quand on est dans la même ville !','Télécharge l\u2019app : ','Puis ajoute-moi dans Friends : @','Ou touche ici : '],
-        es:['¡Únete a Overlap, así sabemos cuándo estamos en la misma ciudad!','Descarga la app: ','Luego añádeme en Friends: @','O toca aquí: ']};
       var invMsgOf=function(){var w=IM[plang]||IM.en;return w[0]+'\n\n'+w[1]+api.APPSTORE+'\n'+(people[0].user?w[2]+people[0].user+'\n':'')+'\n'+w[3]+link}, invMsg=invMsgOf();
       if($('ilg'))$('ilg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;invMsg=invMsgOf()};
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
@@ -1220,9 +1215,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='share'){
       $('plg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
-      var tx=plainPlans(plang);$('ptx').value=tx;$("plc").innerHTML=planCardHtml();
+      var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
-      $('pimg').onclick=function(){tap();log('plan_img');planImage().then(function(c){showPlanPic(c.toDataURL('image/png'),'png')},function(){toast('Could not make the image')})};
+
       $('ppdf').onclick=function(){tap();log('plan_pdf');planImage().then(function(c){sharePdf(c)},function(){toast('Could not make the PDF')})};
       $('copy').onclick=function(){
         var b=$('copyl'),done=function(){b.textContent='Copied ✓';setTimeout(function(){if(b.isConnected)b.textContent='Copy'},1800)};
@@ -1667,6 +1662,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
     var o=document.createElement('div');o.className='picov';o.innerHTML='<img src="'+src+'" alt="My plans"><p>Press and hold the image to save or share it</p><button type="button" class="add hd">Done</button>';
     document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove()}}
+  var IM={en:['Join me on Overlap, so we know when we are in the same city!','Get the app: ','Then add me in Friends: @','Or tap here: '],
+        it:['Unisciti a me su Overlap, così sappiamo quando siamo nella stessa città!','Scarica l\u2019app: ','Poi aggiungimi in Friends: @','Oppure tocca qui: '],
+        de:['Komm zu Overlap, dann sehen wir, wann wir in derselben Stadt sind!','Hol dir die App: ','Dann füg mich unter Friends hinzu: @','Oder tippe hier: '],
+        fr:['Rejoins-moi sur Overlap, pour savoir quand on est dans la même ville !','Télécharge l\u2019app : ','Puis ajoute-moi dans Friends : @','Ou touche ici : '],
+        es:['¡Únete a Overlap, así sabemos cuándo estamos en la misma ciudad!','Descarga la app: ','Luego añádeme en Friends: @','O toca aquí: ']};
   function plainPlans(lg){
     lg=PL[lg]?lg:'en';var w=PL[lg], me=people[0];
     var mf=new Intl.DateTimeFormat(lg,{month:'short'});
@@ -1686,7 +1686,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       l.push((pemo?emoFor(0,s.city)+' ':'')+s.city+': '+r);
     });
     if(st.length&&me.home)l.push('',w.oth.replace('{c}',me.home));
-    if(myCode)l.push('',w.j+': '+location.origin+'/?i='+encodeURIComponent(myCode));
+    var im=IM&&(IM[lg]||IM.en);
+    if(im&&api.APPSTORE){l.push('',w.j+'. '+im[1]+api.APPSTORE);if(me.user)l.push(im[2]+me.user);if(myCode)l.push(im[3]+location.origin+'/?i='+encodeURIComponent(myCode)+(me.user?'&u='+encodeURIComponent(me.user):''))}
+    else if(myCode)l.push('',w.j+': '+location.origin+'/?i='+encodeURIComponent(myCode));
     return l.join('\n');
   }
   $('share').onclick=function(){sheet='share';selD=null;renderSheet()};
