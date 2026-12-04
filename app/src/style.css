@@ -1279,3 +1279,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .sayl em{font-style:normal}
 /* while the keyboard is up, Add trip sits at the end instead of floating over the form */
 .sheet:focus-within #save{position:static;box-shadow:none}
+/* the sentence can be long: the box grows so all of it stays readable */
+#say{display:block;width:100%;box-sizing:border-box;resize:none;overflow:hidden;font:inherit;font-weight:700;font-size:var(--inp,17px);line-height:1.35;color:var(--ink);padding:13px 16px;border-radius:18px;min-height:52px;-webkit-appearance:none;outline:none}
+#say::placeholder{color:var(--soft);opacity:.7;font-weight:600}
+.sayw textarea{border:0!important;background:var(--card)!important;box-shadow:0 0 0 1.5px var(--pink) inset}

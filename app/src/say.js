@@ -29,16 +29,17 @@ function sayParse(text,today){
   D.sort(function(x,y){return x.i-y.i});
   // relative days
   var rel=null;
-  take("(?:dopodomani|day after tomorrow|übermorgen|après[- ]demain|pasado mañana)",function(){rel=2});
-  take("(?:oggi|today|heute|aujourd'hui|hoy)",function(){if(rel==null)rel=0});
-  take("(?:domani|tomorrow|morgen|demain|mañana)",function(){if(rel==null)rel=1});
+  take("(?<![a-zà-ÿ])(?:dopodomani|day after tomorrow|übermorgen|après[- ]demain|pasado mañana)(?![a-zà-ÿ])",function(){rel=2});
+  take("(?<![a-zà-ÿ])(?:oggi|today|heute|aujourd'hui|hoy)(?![a-zà-ÿ])",function(){if(rel==null)rel=0});
+  take("(?<![a-zà-ÿ])(?:domani|tomorrow|morgen|demain|mañana)(?![a-zà-ÿ])",function(){if(rel==null)rel=1});
   // a weekday: venerdì, friday, freitag, vendredi, viernes = the next one
   var WD=[['domenica sunday sonntag dimanche domingo',0],['lunedì lunedi monday montag lundi lunes',1],['martedì martedi tuesday dienstag mardi martes',2],['mercoledì mercoledi wednesday mittwoch mercredi miércoles miercoles',3],['giovedì giovedi thursday donnerstag jeudi jueves',4],['venerdì venerdi friday freitag vendredi viernes',5],['sabato saturday samstag samedi sábado sabado',6]],WDM={};
+  var WDS=[];
   WD.forEach(function(x){x[0].split(' ').forEach(function(w){WDM[w]=x[1]})});
-  take('(?:(?:next|prossimo|nächsten|naechsten|prochain|próximo|proximo|this|questo|on|il|el|le|am)\\s+)*('+Object.keys(WDM).join('|')+')(?![a-zà-ÿ])',function(m){if(rel==null){var k=(WDM[m[1]]-T0.getDay()+7)%7;rel=k||7}});
+  take('(?<![a-zà-ÿ])(?:(?:next|prossimo|nächsten|naechsten|prochain|próximo|proximo|this|questo|on|il|el|le|am)\\s+)*('+Object.keys(WDM).join('|')+')(?![a-zà-ÿ])',function(m){WDS.push(WDM[m[1]])});
   var wk=null;
-  take("(?:(?:questo|this|il|the|dieses|ce|este|el|next|prossimo|nächstes|naechstes|prochain|próximo|proximo)\\s+)*(?:fine\\s*settimana|weekend|week-end|wochenende|fin de semana)(?:\\s+(?:prossimo|prochain|que viene))?",function(m){wk=/next|prossimo|nächstes|naechstes|prochain|próximo|proximo|que viene/.test(m[0])?'next':'this'});
-  take("(?:(?:la\\s+|the\\s+|el\\s+)?(?:settimana prossima|prossima settimana|next week|nächste woche|naechste woche|semaine prochaine|la semaine prochaine|próxima semana|proxima semana|semana que viene))",function(){wk='nextweek'});
+  take("(?<![a-zà-ÿ])(?:(?:questo|this|il|the|dieses|ce|este|el|next|prossimo|nächstes|naechstes|prochain|próximo|proximo)\\s+)*(?:fine\\s*settimana|weekend|week-end|wochenende|fin de semana)(?:\\s+(?:prossimo|prochain|que viene))?",function(m){wk=/next|prossimo|nächstes|naechstes|prochain|próximo|proximo|que viene/.test(m[0])?'next':'this'});
+  take("(?<![a-zà-ÿ])(?:(?:la\\s+|the\\s+|el\\s+)?(?:settimana prossima|prossima settimana|next week|nächste woche|naechste woche|semaine prochaine|la semaine prochaine|próxima semana|proxima semana|semana que viene))",function(){wk='nextweek'});
   // how long: per una settimana, for 3 days, für 5 Nächte, pendant 3 jours, durante 2 semanas, 4 notti
   var dur=null;
   take("(?:(?:per|for|für|fuer|pour|pendant|durante|por|während)\\s+)?(?:(\\d{1,2})|"+SAY_ONE+")\\s+(giorni|giorno|days?|tage?n?|jours?|d[ií]as?|notti|notte|nights?|n[äa]chte?|nuits?|noches?|settimane|settimana|weeks?|wochen?|semaines?|semanas?)(?![a-z])",function(m){var q=m[1]?+m[1]:1,u=m[2];dur=/settim|week|woch|semai|seman/.test(u)?q*7:/nott|night|n[äa]cht|nuit|noch/.test(u)?q+1:q});
@@ -61,7 +62,12 @@ function sayParse(text,today){
     if(A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0))A=mk(++y,withM[0].m,withM[0].d);
     B=dur?addd(A,dur-1):A;
   }else if(whole!=null&&!D.length){A=mk(y,whole,1);B=new Date(y,whole+1,0,12);if(B<T0){A=mk(++y,whole,1);B=new Date(y,whole+1,0,12)}else if(A<T0)A=addd(T0,0);
-  }else if(rel!=null){A=addd(T0,rel);B=dur?addd(A,dur-1):A}
+  }else if(WDS.length>=2||(WDS.length===1&&rel!=null)){
+    /* giovedì e domenica, da giovedì a domenica, thursday to sunday, domani fino a domenica */
+    var s1=rel!=null?rel:(WDS[0]-T0.getDay()+7)%7;A=addd(T0,s1);var e1=WDS[WDS.length-1];B=addd(A,(e1-A.getDay()+7)%7||(rel!=null?0:7))
+  }else if(WDS.length===1){var k1=(WDS[0]-T0.getDay()+7)%7;A=addd(T0,k1||7);B=dur?addd(A,dur-1):A}
+  else if(rel!=null){A=addd(T0,rel);B=dur?addd(A,dur-1):A}
+  else if(D.length===1&&D[0].m==null){var m1=D[0].d>=T0.getDate()?T0.getMonth():T0.getMonth()+1,y1=y;if(m1>11){m1=0;y1++}A=mk(y1,m1,D[0].d);if(!A)return null;B=dur?addd(A,dur-1):A}
   else if(wk){var k=(6-T0.getDay()+7)%7;
     if(wk==='nextweek'){var mon=(8-T0.getDay())%7||7;A=addd(T0,mon);B=addd(A,6)}
     else{if(wk==='next'&&k<2)k+=7;A=addd(T0,k);B=addd(A,1)}
@@ -83,6 +89,7 @@ function sayParse(text,today){
   while(w.length&&FILL.test(w[0])&&!(ARTC.test(w[0])&&w.length>1&&!FILL.test(w[1])))w.shift();
   while(w.length&&(FILL.test(w[w.length-1])||ARTC.test(w[w.length-1])))w.pop();
   var c=w.join(' ');if(!c||/\d/.test(c))return null;
+  if(note&&note.split(/\s+/).every(function(x){return FILL.test(x)||ART.test(x)||/^(e|and|und|et|y|poi|then|torno|back)$/.test(x)}))note='';
   if(note){var oi=raw.toLowerCase().lastIndexOf(note);if(oi>=0)note=raw.slice(oi,oi+note.length);note=note.charAt(0).toUpperCase()+note.slice(1)}
   var LOW=/^(de|di|da|del|della|delle|dei|do|dos|das|du|des|y|e|von|van|der|den|am|an|sur|sous|en|la|le|les|lès|el|al|on|upon|by)$/;
   function up(x){return x.charAt(0).toUpperCase()+x.slice(1)}
