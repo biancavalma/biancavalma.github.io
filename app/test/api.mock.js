@@ -20,13 +20,13 @@ const db = {
 };
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);
 export const sendCode = async () => {};
-export const verifyCode = async () => { signedIn = true; return { user: { id: 'me' } }; };
+export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };
 export const signOut = async () => { signedIn = false; };
 export const inviteName = async () => 'Bianca';
 export const requestByCode = async () => {}, requestByEmail = async () => {}, acceptCode = async () => {};
 export const acceptRequest = async () => { db.requests = []; }, ignoreRequest = async () => {}, unfriend = async () => {};
 export const loadAll = async () => JSON.parse(JSON.stringify(db));
-export const saveProfile = async (u, f) => { db.me.name = f.name; db.me.home = f.home; };
+export const saveProfile = async (u, f) => { db.me.name = f.name; db.me.home = f.home; if (typeof window !== 'undefined') window.__prof = f; };
 export const addTrip = async (s) => { const id = 'n' + Math.random(); db.me.stays.push({ ...s, id }); if (typeof window !== 'undefined') window.__added = { ...s, id }; return id; };
 export const updateTrip = async (id, s) => { const i = db.me.stays.findIndex((x) => x.id === id); if (i >= 0) db.me.stays[i] = { ...s, id }; }, deleteTrip = async () => {};
 export const watch = () => () => {};

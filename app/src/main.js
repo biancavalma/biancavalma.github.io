@@ -288,7 +288,13 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var u=String(gEmail||'').split('@')[0].replace(/[0-9_]+/g,' ').split(/[.\-\s]+/).filter(function(w){return w.length>1}).slice(0,1);
     return u.map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ');
   }
-  function cleanPhone(v){v=String(v||'').trim();var plus=v.charAt(0)==='+';v=v.replace(/\D/g,'');if(!v)return '';if(!plus&&v.indexOf('00')===0)v=v.slice(2);return '+'+v.slice(0,15)}
+  /* a number typed without +39 or +41 gets the country of the phone's time zone, so WhatsApp links and contacts work */
+  var TZCC={'Europe/Rome':'39','Europe/Zurich':'41','Europe/Berlin':'49','Europe/Paris':'33','Europe/London':'44','Europe/Madrid':'34','Europe/Vienna':'43','Europe/Amsterdam':'31','Europe/Brussels':'32','Europe/Lisbon':'351','Europe/Monaco':'377','Europe/San_Marino':'378','Europe/Vatican':'39','Europe/Busingen':'49','America/New_York':'1','America/Chicago':'1','America/Denver':'1','America/Los_Angeles':'1','Asia/Makassar':'62','Asia/Jakarta':'62'};
+  function ccGuess(){try{return TZCC[Intl.DateTimeFormat().resolvedOptions().timeZone]||''}catch(e){return ''}}
+  function cleanPhone(v){v=String(v||'').trim();var plus=v.charAt(0)==='+';v=v.replace(/\D/g,'');if(!v)return '';
+    if(!plus&&v.indexOf('00')===0)v=v.slice(2);
+    else if(!plus){var cc=ccGuess();if(!cc)return v.length>=7?'?'+v:'';if(cc!=='39'&&v.charAt(0)==='0')v=v.slice(1);v=cc+v}
+    return '+'+v.slice(0,15)}
   function prev(s){var p=parts(s),x=new Date(p.y,p.m,p.d-1,12);return iso(x.getFullYear(),x.getMonth(),x.getDate())}
 var CLINK='\ud83e\udd42';
 var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>';
@@ -820,7 +826,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         ;
     }else if(sheet==='hello'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
-        +'<div class="wel">'+document.querySelector('.brand svg').outerHTML+'<div class="hd">Welcome to Overlap</div><p class="hint">Tell friends who you are and which city you live in. You show up there every day, and any trip you add takes over while you travel.</p></div>'
+        +'<div class="wel">'+document.querySelector('.brand svg').outerHTML+'<div class="hd">Welcome to Overlap</div><p class="hint">Tell friends who you are and which city you live in. You show up there every day, and any trip you add takes over while you travel.</p>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<p class="wem">New account for <b>'+esc(myEmail)+'</b><br><button type="button" class="link" id="wout">Used Overlap before with another email?</button></p>':'')+'</div>'
         +'<div class="f"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol?'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(people[0].phone||'')+'"><label for="fw">Your city</label><input id="fw" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div>'
         +'<div class="helpal">'+palPicker(true)+'</div><p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
@@ -1258,6 +1264,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('fw').addEventListener('input',function(){$('err').textContent=''});
       $('fw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveWelcome()}});
       $('savew').onclick=saveWelcome;userLive();
+      /* the username follows the name until the person changes it */
+      if($('fu')&&$('fn')){var uTouched=false;$('fu').addEventListener('input',function(e){if(e.isTrusted)uTouched=true});
+        $('fn').addEventListener('input',function(){if(uTouched)return;var sl=slug(String(this.value||'').trim().split(' ')[0]);if(sl.length>=3){$('fu').value=sl;$('fu').dispatchEvent(new Event('input'))}})}
+      if($('wout'))$('wout').onclick=function(){api.signOut().then(function(){try{localStorage.removeItem('ov-cache');localStorage.removeItem('ov-email')}catch(e){}location.replace('/')})};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;tap();setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
     }
     if(sheet==='add'&&$('del'))$('del').onclick=function(){var s=people[0].stays.splice(edit,1)[0];if(s)binAdd(s);if(s&&s.id)keep(api.deleteTrip(s.id));edit=null;index();close();renderAll();
@@ -1623,6 +1633,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!n){$('err').textContent='Add your name, so friends know who you are.';return}
     if(!c){$('err').textContent='Type your city or tap one above.';return}
     var ph=cleanPhone($('fp')&&$('fp').value);
+    if(ph&&ph.charAt(0)==='?'){$('err').textContent='Add your country code at the start, like +39 or +41.';return}
     if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
     if(!userOk(saveWelcome))return;
     checkCity($('fw'),c,function(r){
@@ -1639,7 +1650,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var h=document.querySelector('#sheet .shd .hd');if(h)h.textContent='Where are you going next?';
     var w=$('sayw');if(w){w.hidden=false;var x=$('say');if(x){x.placeholder='Florence from 12 to 15 March';try{x.focus()}catch(e){}}}}
   /* the first time someone opens the page without a home city, ask for it before anything else */
-  var asked=false, ready=false;
+  var asked=false, ready=false, myEmail='';
   function welcome(){
     if(asked||!ready||(people[0].home&&people[0].full&&(people[0].user||!people[0].userCol)&&(people[0].phone||!people[0].phoneCol))||sheet)return;
     asked=true;sheet='hello';selD=null;renderSheet();
@@ -1760,6 +1771,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!n){$('err').textContent='Add your name.';return}
     if(!c){$('err').textContent='Add the city where you live.';return}
     var ph=cleanPhone($('fp')&&$('fp').value);
+    if(ph&&ph.charAt(0)==='?'){$('err').textContent='Add your country code at the start, like +39 or +41.';return}
     if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
     if(!userOk(saveHome))return;
     checkCity($('fh'),c,function(r){
@@ -2062,8 +2074,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var go=function(){
       var c=String($('gcode').value||'').replace(/\D/g,'');
       if(c.length<6){$('err').textContent='Type the code from the email.';return}
-      $('gok').disabled=true;
-      api.verifyCode(gEmail,c).then(function(s){start(s)},function(){$('gok').disabled=false;$('err').textContent='That code did not work. Check it, or tap \u201cSend me a new code\u201d below.'});
+      $('gok').disabled=true;$('gok').textContent='Signing in\u2026';
+      api.verifyCode(gEmail,c).then(function(s){start(s)},function(e){$('gok').disabled=false;$('gok').textContent='Sign in';var m=String(e&&e.message||'');
+        $('err').textContent=/expired/i.test(m)?'That code has expired. Tap \u201cSend me a new code\u201d below.':/fetch|network|load failed/i.test(m)?'Overlap could not be reached. Check your connection and try again.':'That code did not work. Check it, or tap \u201cSend me a new code\u201d below.'});
     };
     $('gok').onclick=go;
     $('gcode').addEventListener('input',function(){if(this.value.replace(/\D/g,'').length===8)go()});
@@ -2104,7 +2117,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* ---------- start ---------- */
 
   function start(s){
-    uid=s.user.id;
+    uid=s.user.id;myEmail=String(s.user.email||'');
     if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}

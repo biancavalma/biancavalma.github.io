@@ -1288,3 +1288,4 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .ust:empty{display:none}
 .ust.ok{color:#2e7d4f}.ust.no{color:#c2185b}
 .ualt{display:inline-block;margin:6px 0 0;padding:6px 12px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
+.wem{margin:10px 0 0;font-size:13.5px;font-weight:700;color:var(--soft);line-height:1.4}.wem b{color:var(--ink)}.wem .link{margin-top:2px;font-size:13.5px}
