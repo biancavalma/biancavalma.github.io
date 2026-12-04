@@ -709,7 +709,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var sg=e.target.closest('[data-setg]');
     if(sg){var id=sg.getAttribute('data-gid2'),n=String(sg.getAttribute('data-n')||'').split(' ')[0],on=sg.getAttribute('data-setg')==='best',was=closeIds.indexOf(id)>=0;if(on===was)return;tap();
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});renderFriends();
-      api.setClose(people[0].id,id,on).then(function(){toast(on?n+' is a Best friend':n+' is in Work')},function(){if(on)closeIds=closeIds.filter(function(x){return x!==id});else closeIds.push(id);renderFriends();toast('Could not save')});
+      api.setClose(people[0].id,id,on).then(function(){toast(on?n+' is in Besties':n+' is in Everyone')},function(){if(on)closeIds=closeIds.filter(function(x){return x!==id});else closeIds.push(id);renderFriends();toast('Could not save')});
       return}
     var hb=e.target.closest('[data-hide]');
     if(hb){var id=hb.getAttribute('data-hide'),n=String(hb.getAttribute('data-n')||'').split(' ')[0],on=hidIds.indexOf(id)<0;tap();
@@ -1133,7 +1133,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='friend'&&$('fgrp'))$('fgrp').onclick=function(){tap();gPick=people[selF].id;sheet='grp';renderSheet()};
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
-      api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Best friends':'Moved to Work')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
+      api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Besties':'Moved to Everyone')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
