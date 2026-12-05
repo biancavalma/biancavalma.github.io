@@ -1338,3 +1338,15 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .rqbig .rqs{display:block;margin-top:8px}
 
 button.nrow{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
+
+/* You page in the Friends style */
+.mepage{padding:2px 0 0}
+.meme{border-bottom:0;padding-bottom:4px}
+.mepage .mestat{margin:6px 2px 0}
+.metrip{align-items:center}
+.dbox{width:52px;height:52px;border-radius:50%;background:var(--t1);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dbox b{font-size:18px;font-weight:800;color:var(--ink)}.dbox i{font-style:normal;font-size:11px!important;font-weight:700;color:var(--soft);margin-top:2px!important}
+.metrip .mefs{align-self:center}
+.mepage .meovs{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:-4px 0 8px 63px}
+.mepage .meovs[hidden]{display:none}
+.mepage .meovs span{display:inline-flex;align-items:center;gap:5px}
