@@ -519,3 +519,10 @@ export async function leavePlan(code) {
   const { error } = await sb.rpc('leave_plan', { c: code });
   if (error) throw error;
 }
+
+// the bell: the last alerts sent to me (friend requests, invites, plans...), newest first
+export async function myNews() {
+  const { data, error } = await sb.from('notifications').select('id, title, body, url, created_at').order('id', { ascending: false }).limit(30);
+  if (error) return [];
+  return data || [];
+}

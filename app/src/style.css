@@ -1307,3 +1307,10 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .sumc em{font-style:normal}
 .sumx{position:absolute;top:12px;right:12px;border:0;background:none;padding:4px;font:inherit;font-weight:800;font-size:14px;color:var(--soft);text-decoration:underline}
 .summore{display:block;border:0;background:none;padding:8px 2px;margin:4px 0 6px;font:inherit;font-weight:800;font-size:14px;color:var(--soft);text-align:left}
+
+/* the bell: a small number for what is new, and the list of recent alerts */
+.bell .tbi .bdot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--mint);color:var(--mintink);font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.nrow{display:flex;align-items:flex-start;gap:10px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+.nrow .tx{flex:1;min-width:0}.nrow b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.nrow i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--soft);margin-top:2px}
+.nrow .nago{flex:none;font-size:12px;font-weight:700;color:var(--soft);padding-top:2px}
+.nrow.new b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:6px;vertical-align:1px}

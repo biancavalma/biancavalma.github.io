@@ -893,8 +893,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         sent+='<button type="button" class="row" data-smtg="'+esc(m.id)+'">'+face(k,36,false)+'<span class="tx"><b>'+esc(people[k].n)+' \u00b7 '+esc(m.city)+'</b><i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+' \u00b7 '+(m.status==='yes'?'Confirmed':'Waiting')+'</i></span><span class="edt">Edit \u203a</span></button>'});
       guests.filter(function(g){return g.status==='pending'}).forEach(function(g){var k=pidx(g.to_user),ti=-1;me.stays.forEach(function(s,i){if(s.id===g.trip_id)ti=i});if(k<1||ti<0||me.stays[ti].b<T)return;var s=me.stays[ti];
         sent+='<button type="button" class="row" data-stinv="'+ti+'">'+face(k,36,false)+'<span class="tx"><b>'+esc(people[k].n)+' \u00b7 '+esc(s.city)+'</b><i>'+range(s.a,s.b)+' \u00b7 Trip invite, waiting</i></span><span class="edt">Edit \u203a</span></button>'});
-      h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||(sent?'':'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>'))
-        +(sent?'<p class="fsl">Sent by you</p>'+sent:'')+'</div>';
+      var nh=newsHtml();
+      h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||(sent||nh?'':'<p class="empty">Nothing new. Friend requests, trip invites and overlaps show up here.</p>'))
+        +nh+(sent?'<p class="fsl">Sent by you</p>'+sent:'')+'</div>';
     }else if(sheet==='year'){
       h+=yearView();
     }else if(sheet==='meet'){
@@ -1855,7 +1856,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
     }).join('')+(calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>':'');
-    $('reqs').innerHTML=reqHtml;
+    $('reqs').innerHTML=reqHtml;try{renderBell()}catch(e){}
     var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
     $('bbad').hidden=!cnt;$('bbad').textContent=cnt>9?'9+':String(cnt);
     if($('actl'))$('actl').innerHTML=reqHtml||'<p class="empty">Nothing new. Meeting proposals, friend requests and trip invites show up here.</p>';
@@ -1863,7 +1864,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   $('reqs').addEventListener('click',function(e){if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}});
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
-  $('bell').onclick=function(){sheet='activity';selD=null;renderSheet()};
+  /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
+  var news=[];
+  function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){news=l||[];renderBell();if(sheet==='activity')renderSheet()},function(){})}
+  function newsSeen(){return +(lsGet('ov-news-seen')||0)}
+  function renderBell(){var b=$('bell');if(!b)return;var t=b.querySelector('.tbi');if(!t)return;
+    var waiting=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
+    var fresh=(news||[]).filter(function(x){return x.id>newsSeen()}).length, n=Math.max(waiting,fresh);
+    var d=t.querySelector('.bdot');if(!n){if(d)d.remove();return}
+    if(!d){d=document.createElement('span');d.className='bdot';t.appendChild(d)}d.textContent=n>9?'9+':String(n)}
+  function ago(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'Just now':m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var dd=Math.round(h/24);if(dd<7)return dd===1?'Yesterday':dd+' days ago';return day(String(iso).slice(0,10))}
+  function newsHtml(){if(!news.length)return '';var seen=newsSeen();
+    return '<p class="fsl">Recent</p>'+news.map(function(x){return '<div class="nrow'+(x.id>seen?' new':'')+'"><span class="tx"><b>'+esc(x.title)+'</b><i>'+esc(x.body)+'</i></span><span class="nago">'+ago(x.created_at)+'</span></div>'}).join('')}
+  $('bell').onclick=function(){sheet='activity';selD=null;renderSheet();
+    setTimeout(function(){if(news.length)lsSet('ov-news-seen',String(news[0].id));renderBell()},1500)};
   /* first steps for new people: where you live, a first trip, a friend */
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -1975,6 +1989,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var open=sheet==='add'||sheet==='home'||sheet==='hello'||sheet==='invite';
       apply(d);
       if(open){renderTop();renderReqs();renderAlerts();renderPills();renderGrid();renderList();renderFriends()}else renderAll();
+      loadNews();
     },function(){loading=null;if(ready)offline(true)});
     return loading;
   }
@@ -2180,6 +2195,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(lsGet('ov-oc')!==T){lsSet('ov-oc',T);var oc=overlaps(false).length;if(oc)log('ov_count',oc)}
       if(first&&qs.get('add')==='1'&&!sheet&&people[0].home)$('add').click();
       api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet();askAlertsOnce()},function(){});
+      loadNews();
     },function(){if(shown){offline(true);return}gate('<div class="hd">Could not load Overlap</div><p class="hint">Check your connection and try again.</p><button type="button" class="add hd" id="gretry">Try again</button>');$('gretry').onclick=function(){location.reload()}});
   }
   /* trips picked with "Me too" on an invite link: added once signed in, unless already there */

@@ -86,3 +86,9 @@ export const planInfo = async () => plan;
 export const joinPlan = async () => { plan.joined = true; plan.people = plan.people.concat('You'); };
 export const leavePlan = async () => { plan.joined = false; };
 export const claimInvites = async () => 0;
+
+export const myNews = async () => [
+  { id: 3, title: 'Ghigo wants to share plans', body: 'Open Overlap and tap Accept to see each other\'s trips.', url: '/', created_at: new Date(Date.now() - 36e5).toISOString() },
+  { id: 2, title: 'Paola will be in Florence', body: '17 to 20 Dec, when you are there too.', url: '/', created_at: new Date(Date.now() - 864e5).toISOString() },
+  { id: 1, title: 'Masha accepted', body: 'You now see each other\'s trips on Overlap.', url: '/', created_at: new Date(Date.now() - 3 * 864e5).toISOString() },
+];
