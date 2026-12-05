@@ -886,6 +886,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='mtgsorry'&&mSorry){
       h+=head('Meeting cancelled')+'<p class="hint">'+esc(people[mSorry.k].n)+' gets told. Want to send a quick sorry?</p>'
         +'<div class="shc"><div class="iic"><button type="button" id="msya"><span class="ib ibw">'+WA+'</span>Say sorry</button><button type="button" id="msyn"><span class="ib ibg">\u00d7</span>Not now</button></div></div>';
+    }else if(sheet==='alerts'){
+      /* which alerts reach this phone: all on to start with, each one can be switched off */
+      if(alertsOff===null&&api.getAlertsOff){api.getAlertsOff(people[0].id).then(function(l){alertsOff=l||[];if(sheet==='alerts')renderSheet()},function(){alertsOff=[]})}
+      var ps2=api.pushState(), off=alertsOff||[];
+      h+=head('Alerts')+'<div class="f">'
+        +'<div class="frow"><span class="tx">This phone<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps2==='granted'?'Alerts on':'Alerts off')+'</i></span>'+(ps2==='granted'?'<button type="button" id="poff">Turn off</button>':ps2==='default'?'<button type="button" id="pon">Turn on</button>':'')+'</div>'
+        +'<p class="fsl">Send me alerts for</p>'
+        +ALK.map(function(k){var on=k[0]==='digest'?digestOn!==false:off.indexOf(k[0])<0;return '<div class="frow"><span class="tx">'+k[1]+'<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+k[2]+'</i></span><button type="button" role="switch" class="sw'+(on?' on':'')+'" data-ak="'+k[0]+'" aria-checked="'+on+'" aria-label="'+k[1]+'"></button></div>'}).join('')
+        +'<p class="hint" style="margin-top:10px">Everything also stays in the bell at the top, even when its alert is off.</p></div>';
     }else if(sheet==='activity'){
       /* what you sent: meetings you proposed and trip invites still waiting, tap one to change or cancel it */
       var sent='';
@@ -988,16 +997,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
         +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
         +(setEdit?'':'<div class="sep"></div>'
-        +'<div class="frow" id="alrow"'+(ps==='granted'?' style="display:none"':'')+'><span class="tx">Overlap alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
-        +(ps==='granted'?'<button type="button" id="poff">Turn off</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
-        +(digestOn!==null&&ps==='granted'?'<div class="frow"><span class="tx">Sunday summary<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Who is going where in the week ahead</i></span><button type="button" role="switch" class="sw'+(digestOn?' on':'')+'" id="dgst" aria-checked="'+digestOn+'" aria-label="Sunday summary"></button></div>':'')
+        +'<div class="frow" id="alrow"><span class="tx">Alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
+        +(ps==='granted'?'<button type="button" id="pchoose">Choose</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
         +(suggestOn!==null?'<div class="frow"><span class="tx">Show me to friends of friends<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your name, photo and city, never your trips</i></span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
         +'<div class="frow"><span class="tx">Deleted trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(binList().length?binList().length+' you can restore':'None')+'</i></span><button type="button" id="binb">See</button></div>'
         +'<div id="blkbox"></div>'
         +'<button type="button" class="ghost" id="aboutb">About Overlap</button>'
         +'<button type="button" class="ghost" id="out">Sign out</button>'
         +'<button type="button" class="link delsm" id="delme">Delete my account</button>'
-        +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+(ps==='granted'?' \u00b7 <a href="#" id="alertsl">Alerts</a>':'')+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>');
+        +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>');
     }else{
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
@@ -1100,7 +1108,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
-      if($('alertsl'))$('alertsl').onclick=function(e){e.preventDefault();var r=$('alrow');if(r){r.style.display='';r.scrollIntoView({behavior:'smooth',block:'center'})}};
+      if($('pchoose'))$('pchoose').onclick=function(){tap();sheet='alerts';renderSheet()};
       if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderAll()},function(){toast('Could not turn alerts off. Try again.')})};
       if($('phow'))$('phow').onclick=function(){sheet='install';renderSheet()};
       if($('sugg'))$('sugg').onclick=function(){var b=this,on=!suggestOn;suggestOn=on;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));tap();
@@ -1246,6 +1254,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('delno').onclick=function(){sheet='home';renderSheet()};
       $('delyes').onclick=function(){var b=this;b.disabled=true;b.textContent='Deleting\u2026';
         api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
+    }
+    if(sheet==='alerts'){
+      if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
+      if($('poff'))$('poff').onclick=function(){api.disablePush().then(function(){toast('Alerts off');renderSheet();renderAlerts()},function(){toast('Could not turn alerts off. Try again.')})};
+      document.querySelectorAll('[data-ak]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-ak'),on=!b.classList.contains('on');tap();b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+        if(k==='digest'){digestOn=on;api.setDigest(people[0].id,on).then(function(){},function(){toast('Could not save')});return}
+        var l=(alertsOff||[]).filter(function(x){return x!==k});if(!on)l.push(k);alertsOff=l;
+        api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
     if(sheet==='activity')$('actl').addEventListener('click',function(e){var m=e.target.closest('[data-smtg]'),t=e.target.closest('[data-stinv]');
@@ -1865,7 +1881,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('reqs').addEventListener('click',function(e){if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}});
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
-  var news=[];
+  var news=[], alertsOff=null;
+  var ALK=[['friends','Friend requests','When someone asks to be friends, or accepts'],['overlaps','Overlaps','When a friend will be where you are'],['invites','Trip invites and plans','Invites to trips and group plans, and who joins'],['meetups','Meet-ups','Coffee, dinner and other meet-up proposals'],['digest','Sunday summary','Who is going where in the week ahead']];
   function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){news=l||[];renderBell();if(sheet==='activity')renderSheet()},function(){})}
   function newsSeen(){return +(lsGet('ov-news-seen')||0)}
   function renderBell(){var b=$('bell');if(!b)return;var t=b.querySelector('.tbi');if(!t)return;

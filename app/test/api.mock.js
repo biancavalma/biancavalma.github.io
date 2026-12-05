@@ -92,3 +92,7 @@ export const myNews = async () => [
   { id: 2, title: 'Paola will be in Florence', body: '17 to 20 Dec, when you are there too.', url: '/', created_at: new Date(Date.now() - 864e5).toISOString() },
   { id: 1, title: 'Masha accepted', body: 'You now see each other\'s trips on Overlap.', url: '/', created_at: new Date(Date.now() - 3 * 864e5).toISOString() },
 ];
+
+let alOff = [];
+export const getAlertsOff = async () => alOff;
+export const setAlertsOff = async (u, l) => { alOff = l; };

@@ -526,3 +526,14 @@ export async function myNews() {
   if (error) return [];
   return data || [];
 }
+
+// which kinds of alerts I switched off (all on by default)
+export async function getAlertsOff(uid) {
+  const { data, error } = await sb.from('profiles').select('alerts_off').eq('id', uid).maybeSingle();
+  if (error) throw error;
+  return (data && data.alerts_off) || [];
+}
+export async function setAlertsOff(uid, list) {
+  const { error } = await sb.from('profiles').update({ alerts_off: list }).eq('id', uid);
+  if (error) throw error;
+}
