@@ -1298,3 +1298,12 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 /* switches: light with an edge and knob in the palette colour, never black */
 .sw.on,.on>.sw,.fsw.on .sw{background:var(--card)!important;box-shadow:inset 0 0 0 2px var(--pink)!important}
 .sw.on::after,.on>.sw::after,.fsw.on .sw::after{background:var(--pink)!important;box-shadow:none!important}
+
+/* a dictated trip: one summary card; where and dates fold away, the extras open on request */
+#fbody.saydone:not(.saymore)>*,#fbody.saydone>label[for=fc],#fbody.saydone>#fc,#fbody.saydone>#sug,#fbody.saydone>.whenrow,#fbody.saydone>.pk{display:none!important}
+.sumc{position:relative;background:var(--card);border-radius:18px;padding:14px 16px;margin:12px 0 4px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+.sumc b{display:block;font-size:20px;font-weight:800;color:var(--ink);padding-right:70px}
+.sumc span{display:block;color:var(--soft);font-weight:700;font-size:14px;margin-top:3px}
+.sumc em{font-style:normal}
+.sumx{position:absolute;top:12px;right:12px;border:0;background:none;padding:4px;font:inherit;font-weight:800;font-size:14px;color:var(--soft);text-decoration:underline}
+.summore{display:block;border:0;background:none;padding:8px 2px;margin:4px 0 6px;font:inherit;font-weight:800;font-size:14px;color:var(--soft);text-align:left}

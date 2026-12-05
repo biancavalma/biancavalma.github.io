@@ -1041,16 +1041,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           (sayR.with||[]).forEach(function(id){var b=document.querySelector('[data-wf="'+id+'"]');if(b&&!b.disabled){if(wfSel.indexOf(id)<0)wfSel.push(id);b.classList.add('on');sayGot.with.push(id)}})};
         window.__sayVis=function(){sayGot.vis=false;var x=$('sayvis');if(x)x.textContent={all:'Everyone',close:'Only Besties',me:'Only me'}[visSel]||'Everyone'};
         var sayTop=function(){var sh=$('sheet');if(sh){sh.scrollTop=0;setTimeout(function(){sh.scrollTop=0},350)}};
+        var sayFull=false;
         var fOpen=function(){if(!$('fbody').hidden)return;$('fbody').hidden=false;$('save').hidden=false;$('sayman').hidden=true;sayTop()};
         $('sayman').onclick=function(){tap();fOpen();$('fc').focus()};
         setTimeout(function(){try{$('say').focus()}catch(e){}},250);
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayPlus(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
           if(!sayR){box.innerHTML=v.length>3?'<p class="sayl sayno">Add where and when, like \u201cVenice 12 to 15 Dec\u201d</p>':'';return}
-          if(!sayR.ask){fOpen();sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
+          if(!sayR.ask){fOpen();if(!sayFull)$('fbody').classList.add('saydone');sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
           var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
           var wn=sayR.withN||[],vl={all:'Everyone',close:'Only Besties',me:'Only me'}[visSel]||'Everyone';
           box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', from '+day(sayR.a)+' to '+day(sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
-            :'<p class="sayl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>'+esc(sayR.city)+'</b>, '+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+(wn.length&&visSel!=='me'?' \u00b7 with '+esc(wn.join(', ')):'')+' \u00b7 <em id="sayvis">'+vl+'</em>'+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</span></p>';
+            :sayFull?'':'<div class="sumc"><button type="button" class="sumx" id="sumchg">Change</button><b>'+esc(sayR.city)+'</b><span>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+' \u00b7 <em id="sayvis">'+vl+'</em>'+(wn.length&&visSel!=='me'?' \u00b7 with '+esc(wn.join(', ')):'')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</span></div>'+($('fbody').classList.contains('saymore')?'':'<button type="button" class="summore" id="summore">+ Note, friends, who sees it</button>');
+          if($('sumchg'))$('sumchg').onclick=function(){tap();sayFull=true;$('fbody').classList.remove('saydone','saymore');sayShow(true)};
+          if($('summore'))$('summore').onclick=function(){tap();$('fbody').classList.add('saymore');this.remove()};
           if($('sayyes'))$('sayyes').onclick=function(){sayR.ask=false;tap();fOpen();sayShow(true)};
           if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;saveTrip()};
           if($('saychg'))$('saychg').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
