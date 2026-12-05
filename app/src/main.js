@@ -313,7 +313,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
      "New York from 7 to 15 August", "sarò a Firenze dal 3 al 6 marzo per un matrimonio", "Paris du 6 au 10 janvier" */
   var SAY_ALIAS={firenze:'Florence',florenz:'Florence',venezia:'Venice',venedig:'Venice',roma:'Rome',rom:'Rome',milano:'Milan',mailand:'Milan',napoli:'Naples',neapel:'Naples',torino:'Turin',genova:'Genoa',zurigo:'Zurich','zürich':'Zurich',ginevra:'Geneva',genf:'Geneva',wien:'Vienna',londra:'London',parigi:'Paris',berlino:'Berlin',lisbona:'Lisbon',lissabon:'Lisbon',barcellona:'Barcelona',atene:'Athens',praga:'Prague',prag:'Prague','münchen':'Munich',monaco:'Munich','monaco di baviera':'Munich',mosca:'Moscow',bruxelles:'Brussels','nuova york':'New York','new york city':'New York',nyc:'New York',ny:'New York','köln':'Cologne',colonia:'Cologne',copenaghen:'Copenhagen',stoccolma:'Stockholm',varsavia:'Warsaw',edimburgo:'Edinburgh',siviglia:'Seville',basilea:'Basel'};
   /* a city you already used keeps your spelling; common Italian and German names become the English ones friends use */
-  function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var cc=ctryOf(c);if(cc&&CTRYN[cc])return CTRYN[cc];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];return c}
+  function sayCity(c){var k=c.toLowerCase();if(SAY_ALIAS[k])return SAY_ALIAS[k];var cc=ctryOf(c);if(cc&&CTRYN[cc])return CTRYN[cc];var all=[];try{all=tripCities()}catch(e){}for(var i=0;i<all.length;i++)if(String(all[i]).toLowerCase()===k)return all[i];
+    /* dictation often mishears a place ("questa ricca" for Costa Rica): compare by sound with countries and known cities */
+    var sk=sound(c);if(sk.length<4)return c;var best=null,bd=99,pool=all.concat(COMMON,KNOWN,Object.keys(CTRYN).map(function(x){return CTRYN[x]}));
+    pool.forEach(function(x){var d=lev(sound(x),sk);if(d<bd){bd=d;best=x}});
+    return best&&(bd===0||(bd===1&&sk.length>=7)||(bd===2&&sk.length>=12))?best:c}
+  function sound(x){return fold(x).replace(/(.)\1+/g,'$1').replace(/qu/g,'k').replace(/ch(?=[ei])/g,'k').replace(/c(?=[aouk ]|$)/g,'k').replace(/ph/g,'f').replace(/y/g,'i').replace(/h/g,'').replace(/(.)\1+/g,'$1').replace(/ /g,'')}
   /* give the server each of my places' position and country, so phone alerts find the same overlaps the app shows */
   function placeInfo(c){var cc=ctryOf(c);if(cc)return {lat:null,lon:null,cc:cc,whole:true};var g=GEO[c];if(g&&g[2])return {lat:g[0],lon:g[1],cc:g[2],whole:false};
     if(g)ccOf(c);else geo(c);return null}
@@ -386,6 +391,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var m=e.target.closest('button[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
   $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
+  $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
+  /* the welcome card goes once someone is added or the page is left */
+  ['t-cal','t-ov','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){var nb=$('newbie');if(nb)nb.hidden=true})});
 
   /* filters: everyone, only me, one city, one friend */
   /* one filter button: it says what you are looking at, tap it to choose */
@@ -740,6 +748,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var sHist=[], sLast=null, sBack=false;
   function sKey(){return sheet?{s:sheet,more:fMore,edit:setEdit}:null}
   function goBack(){var b=sHist.pop();if(!b)return;sBack=true;sheet=b.s;fMore=b.more;setEdit=b.edit;justSent=false;renderSheet()}
+  /* a message in a sheet (city not found, a clash with another trip) can sit below the screen edge, behind the sticky button: bring it into view */
+  var errSeen={};
+  (function(){try{new MutationObserver(function(){var e=document.querySelector('#sheet #err'),t=e?e.textContent.trim():'';if(t===errSeen.t)return;errSeen.t=t;if(t&&t!=='Checking the city\u2026')setTimeout(function(){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}},30)}).observe(document.getElementById('sheet'),{childList:true,subtree:true,characterData:true})}catch(e){}})();
   function renderSheet(){
     var el=$('sheet');
     $('veil').hidden=!sheet;el.hidden=!sheet;
@@ -1567,6 +1578,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     function chips(list){box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1">Use my location</button>':'')+list.slice(0,inp.value?8:40).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
     function run(){
       var v=fold(inp.value), all=local(), exact=all.some(function(c){return fold(c)===v}), base=all.filter(function(c){return !v||exact||fold(c).indexOf(v)===0}).map(function(c){return {c:c}});
+      var cn=v.length>2&&CTRY[v]&&CTRYN[CTRY[v]];if(cn){base=base.filter(function(o){return fold(o.c)!==fold(cn)});base.unshift({c:cn,w:'Country'})}
       chips(base);clearTimeout(tm);
       if(v.length<2||exact)return;
       var my=++n;
@@ -1657,7 +1669,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     checkCity($('fw'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
-      setTimeout(function(){if(!showReqs()){sheet='start';renderSheet()}},350);
+      /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
+      setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;window.scrollTo(0,0);setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
     
     });
   }
