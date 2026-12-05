@@ -88,6 +88,12 @@ export const leavePlan = async () => { plan.joined = false; };
 export const claimInvites = async () => 0;
 
 export const myNews = async () => [
+  { id: 9, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Costa Rica, 27 Dec to 5 Jan.', url: '/', created_at: new Date(Date.now() - 19 * 6e4).toISOString() },
+  { id: 8, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Munich, 5 to 6 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
+  { id: 7, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Venice, 24 to 25 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
+  { id: 6, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Florence, 17 to 23 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
+  { id: 5, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Florence, 4 to 7 Feb.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
+  { id: 4, title: 'You overlap with Alessandra', body: 'You and Alessandra will both be in Venice, 25 Dec.', url: '/', created_at: new Date(Date.now() - 18 * 36e5).toISOString() },
   { id: 3, title: 'Ghigo wants to share plans', body: 'Open Overlap and tap Accept to see each other\'s trips.', url: '/', created_at: new Date(Date.now() - 36e5).toISOString() },
   { id: 2, title: 'Paola will be in Florence', body: '17 to 20 Dec, when you are there too.', url: '/', created_at: new Date(Date.now() - 864e5).toISOString() },
   { id: 1, title: 'Masha accepted', body: 'You now see each other\'s trips on Overlap.', url: '/', created_at: new Date(Date.now() - 3 * 864e5).toISOString() },
