@@ -191,7 +191,7 @@ input,textarea{font-size:var(--inp)}
 .chg{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
 
 /* palettes: each person picks one in settings (data-pal on <html>); lampone is the default */
-:root[data-pal="neutro"]{--bg:#FAFAFA;--ink:#0B0B0B;--soft:#737373;--pill:#F0F0F0;--pink:#A3A3A3;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#0B0B0B;--brand:#D4D4D4;--brand2:#FFD23F;--brand3:#FFE14D;--face:#0B0B0B}
+:root[data-pal="neutro"]{--bg:#F3F6FA;--ink:#1B2533;--soft:#66758A;--pill:#E2EAF4;--pink:#8FB0D8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1B2533;--brand:#9EBBE0;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1B2533}
 :root,:root[data-pal="lampone"]{--bg:#FFF6F9;--ink:#2A1420;--soft:#7E6272;--pill:#FDE3EC;--pink:#FF8FB8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#FF8FB8;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
 
 
@@ -900,12 +900,12 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .cell.c0{background-position-x:0%}.cell.c1{background-position-x:16.66%}.cell.c2{background-position-x:33.33%}.cell.c3{background-position-x:50%}.cell.c4{background-position-x:66.66%}.cell.c5{background-position-x:83.33%}.cell.c6{background-position-x:100%}
 
 /* Lino and Neutro set their own soft shades and trip colour */
-html[data-pal="neutro"]{--t1:#EFEFEF;--t0:#F8F8F8;--t2:#D4D4D4;--t3:#404040;--tink:#0B0B0B;--trip:#EDEDED;--tripink:#404040}
+html[data-pal="neutro"]{--t1:#E4ECF6;--t0:#F8FAFD;--t2:#C7D6EA;--t3:#4F6E96;--tink:#1B2533;--trip:#DCE6F3;--tripink:#34507A}
 html[data-pal="neutro"] body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
 /* night: set in Settings (on, off, or like the phone); html[data-theme] is set by the script in index.html; overlaps stay yellow */
-html:root[data-theme="dark"]{color-scheme:dark;--bg:#121214;--card:#1C1C1F;--ink:#F2F2F2;--soft:#9A9AA0;--pill:#2A2A2E;--on:#F2F2F2;--face:#F2F2F2;--onink:#121214;--t0:#18181B;--t1:#2A2A2E;--t2:#4A4A50;--t3:color-mix(in srgb,var(--pink) 70%,#fff);--tink:#F2F2F2;--trip:color-mix(in srgb,var(--pink) 30%,#1C1C1F);--tripink:color-mix(in srgb,var(--pink) 55%,#fff);--ring:#1C1C1F;--shadow:none;--ovy:#FFD84D}
+html:root[data-theme="dark"]{color-scheme:dark;--bg:#1D1820;--card:#28212B;--ink:#EEE6EF;--soft:#A898AA;--pill:#352B38;--on:#EEE6EF;--face:#EEE6EF;--onink:#1D1820;--t0:#221C25;--t1:#352B38;--t2:#4A3D4E;--t3:color-mix(in srgb,var(--pink) 70%,#fff);--tink:#EEE6EF;--trip:color-mix(in srgb,var(--pink) 30%,#28212B);--tripink:color-mix(in srgb,var(--pink) 55%,#fff);--ring:#28212B;--shadow:none;--ovy:#FFD84D}
 html[data-theme="dark"] body{background:var(--bg)!important}
 html[data-theme="dark"] .cell.hit,html[data-theme="dark"] .cell.hit .n,html[data-theme="dark"] .cell.hit .blab{color:#3D3000!important}
 html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--t1);color:var(--ink)}
@@ -934,8 +934,8 @@ html:root[data-theme="light"]{color-scheme:light}
 .sayw[hidden]{display:none}
 .sayi .saymic{display:none}.sayi input{padding-right:16px!important}
 /* the Night mode tile is always black */
-.pals .nighttile{background:#121214;color:#F2F2F2}
-.pals .nighttile.on{box-shadow:inset 0 0 0 2.5px #F2F2F2}
+.pals .nighttile{background:#1D1820;color:#EEE6EF}
+.pals .nighttile.on{box-shadow:inset 0 0 0 2.5px #EEE6EF}
 .pals .nighttile .moon{height:22px;display:flex;align-items:center}
 .whos{display:flex;gap:6px;margin:2px 0 10px}
 .whos button{flex:1;height:40px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13px;padding:0 6px}
@@ -1294,3 +1294,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .pymk::-webkit-scrollbar{display:none}
 .pymk .foft{flex:none;width:112px;padding:12px 8px;border-radius:18px;background:var(--card);box-shadow:0 2px 10px rgba(60,20,50,.06);scroll-snap-align:start}
 .pymk .foft i{white-space:normal;line-height:1.25;min-height:2.5em}
+
+/* switches: light with an edge and knob in the palette colour, never black */
+.sw.on,.on>.sw,.fsw.on .sw{background:var(--card)!important;box-shadow:inset 0 0 0 2px var(--pink)!important}
+.sw.on::after,.on>.sw::after,.fsw.on .sw::after{background:var(--pink)!important;box-shadow:none!important}

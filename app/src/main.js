@@ -1546,7 +1546,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function homePlace(){var h=placeInfo(people[0].home);if(h&&!h.whole&&api.setHomePlace)api.setHomePlace(people[0].id,h).catch(function(){});else placeSoon()}
   function placeSoon(){clearTimeout(placeSoon.t);placeSoon.t=setTimeout(syncPlaces,2000)}
   /* colour palettes: each person picks their own, kept on this phone */
-  var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "neutro": ["Neutro", "#FAFAFA", "#D4D4D4", "#0B0B0B"]};
+  var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "neutro": ["Cielo", "#F3F6FA", "#9EBBE0", "#FFE14D"]};
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
