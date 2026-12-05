@@ -344,7 +344,8 @@ export function openExternal(url) {
 }
 
 export function pushState() {
-  if (native) return nativeState === 'error' ? 'default' : nativeState;
+  // 'error' only happens once the phone already allows alerts (the token could not be refreshed): don't ask to turn them on again
+  if (native) return nativeState === 'error' ? 'granted' : nativeState;
   if (!pushSupported) return isIOS && !standalone ? 'install' : 'unsupported';
   return Notification.permission; // 'default' | 'granted' | 'denied'
 }

@@ -1669,6 +1669,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     checkCity($('fw'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
+      askAlertsOnce(true);
       /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
       setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;window.scrollTo(0,0);setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
     
@@ -1908,6 +1909,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     el.innerHTML='<span class="tx">Get told when you overlap<i>'+(ps==='install'?'Add Overlap to your Home Screen to turn on alerts':'One alert when a friend will be in your city')+'</i></span>'
       +'<button type="button" id="aon">'+(ps==='install'?'How':'Turn on')+'</button>';
     $('aon').onclick=function(){if(ps==='install'){sheet='install';renderSheet()}else turnOnAlerts()};
+  }
+  /* alerts can't be on before the phone asks (Apple's rule), so the phone asks once: at sign up, or the first time the app opens after this update */
+  function askAlertsOnce(now){
+    if(!api.native||api.pushState()!=='default'||!people[0].home||lsGet('ov-push-asked'))return;
+    lsSet('ov-push-asked','1');setTimeout(function(){turnOnAlerts()},now?600:1500);
   }
   function turnOnAlerts(){
     return api.enablePush().then(function(r){
@@ -2170,7 +2176,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       welcome();joinTrips();openPlan();showReqs();
       if(lsGet('ov-oc')!==T){lsSet('ov-oc',T);var oc=overlaps(false).length;if(oc)log('ov_count',oc)}
       if(first&&qs.get('add')==='1'&&!sheet&&people[0].home)$('add').click();
-      api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet()},function(){});
+      api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet();askAlertsOnce()},function(){});
     },function(){if(shown){offline(true);return}gate('<div class="hd">Could not load Overlap</div><p class="hint">Check your connection and try again.</p><button type="button" class="add hd" id="gretry">Try again</button>');$('gretry').onclick=function(){location.reload()}});
   }
   /* trips picked with "Me too" on an invite link: added once signed in, unless already there */
