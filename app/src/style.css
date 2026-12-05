@@ -1314,3 +1314,14 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .nrow .tx{flex:1;min-width:0}.nrow b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.nrow i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--soft);margin-top:2px}
 .nrow .nago{flex:none;font-size:12px;font-weight:700;color:var(--soft);padding-top:2px}
 .nrow.new b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:6px;vertical-align:1px}
+
+/* You page: two clear buttons, white trips, friends as small faces with a number (tap to see who) */
+.mebtns{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.mebtns button{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--pill);color:var(--ink);font:inherit;font-weight:800;font-size:14px}
+.mebtns svg{width:16px;height:16px}
+.meir{display:flex;align-items:center;gap:8px;min-width:0}
+.meir .mechip{min-width:0}
+.mefs{display:flex;align-items:center;flex:none;border:0;background:none;padding:2px 0 2px 8px}
+.mefs>:not(.cnt){margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px var(--bg)}
+.mefs .cnt{margin-left:6px;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--mint);color:var(--mintink);font-weight:800;font-size:12px;line-height:22px;text-align:center}
+.meovs[hidden]{display:none}
