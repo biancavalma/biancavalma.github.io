@@ -1101,8 +1101,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
-      /* one link does it all: it opens the app, or on an iPhone without it, a page with the App Store button and the @name to add */
-      var invMsgOf=function(){var w=IM[plang]||IM.en;return w[0]+'\n'+link}, invMsg=invMsgOf();
+      /* the App Store link comes first (new friends don't have the app yet, and WhatsApp previews the first link), then the @name to add; the Overlap link stays for Android and computers */
+      var invMsgOf=function(){var w=IM[plang]||IM.en,u=people[0].user;return w[0]+'\n\n'+w[1]+api.APPSTORE+(u?'\n'+w[2]+u:'')+'\n\n'+w[3]+link}, invMsg=invMsgOf();
       if($('ilg'))$('ilg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;invMsg=invMsgOf()};
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
@@ -1754,11 +1754,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
     var o=document.createElement('div');o.className='picov';o.innerHTML='<img src="'+src+'" alt="My plans"><p>Press and hold the image to save or share it</p><button type="button" class="add hd">Done</button>';
     document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove()}}
-  var IM={en:['Join me on Overlap, so we know when we are in the same city!','Get the app: ','Then add me in Friends: @','Or tap here: '],
-        it:['Unisciti a me su Overlap, così sappiamo quando siamo nella stessa città!','Scarica l\u2019app: ','Poi aggiungimi in Friends: @','Oppure tocca qui: '],
-        de:['Komm zu Overlap, dann sehen wir, wann wir in derselben Stadt sind!','Hol dir die App: ','Dann füg mich unter Friends hinzu: @','Oder tippe hier: '],
-        fr:['Rejoins-moi sur Overlap, pour savoir quand on est dans la même ville !','Télécharge l\u2019app : ','Puis ajoute-moi dans Friends : @','Ou touche ici : '],
-        es:['¡Únete a Overlap, así sabemos cuándo estamos en la misma ciudad!','Descarga la app: ','Luego añádeme en Friends: @','O toca aquí: ']};
+  var IM={en:['Join me on Overlap, so we know when we are in the same city!','Get the app: ','Then add me in Friends: @','On Android or a computer: '],
+        it:['Unisciti a me su Overlap, così sappiamo quando siamo nella stessa città!','Scarica l\u2019app: ','Poi aggiungimi in Friends: @','Da Android o computer: '],
+        de:['Komm zu Overlap, dann sehen wir, wann wir in derselben Stadt sind!','Hol dir die App: ','Dann füg mich unter Friends hinzu: @','Auf Android oder am Computer: '],
+        fr:['Rejoins-moi sur Overlap, pour savoir quand on est dans la même ville !','Télécharge l\u2019app : ','Puis ajoute-moi dans Friends : @','Sur Android ou ordinateur : '],
+        es:['¡Únete a Overlap, así sabemos cuándo estamos en la misma ciudad!','Descarga la app: ','Luego añádeme en Friends: @','En Android u ordenador: ']};
   function plainPlans(lg){
     lg=PL[lg]?lg:'en';var w=PL[lg], me=people[0];
     var mf=new Intl.DateTimeFormat(lg,{month:'short'});
