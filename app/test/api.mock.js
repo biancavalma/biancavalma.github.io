@@ -102,3 +102,7 @@ export const myNews = async () => [
 let alOff = [];
 export const getAlertsOff = async () => alOff;
 export const setAlertsOff = async (u, l) => { alOff = l; };
+
+let fo = [];
+export const getFriendOrder = async () => fo;
+export const setFriendOrder = async (u, l) => { fo = l; };

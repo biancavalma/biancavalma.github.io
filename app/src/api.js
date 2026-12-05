@@ -537,3 +537,14 @@ export async function setAlertsOff(uid, list) {
   const { error } = await sb.from('profiles').update({ alerts_off: list }).eq('id', uid);
   if (error) throw error;
 }
+
+// my own order of friends (ids, first = top)
+export async function getFriendOrder(uid) {
+  const { data, error } = await sb.from('profiles').select('friend_order').eq('id', uid).maybeSingle();
+  if (error) throw error;
+  return (data && data.friend_order) || [];
+}
+export async function setFriendOrder(uid, list) {
+  const { error } = await sb.from('profiles').update({ friend_order: list }).eq('id', uid);
+  if (error) throw error;
+}

@@ -399,6 +399,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var m=e.target.closest('button[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
   $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
+  $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
   /* the welcome card goes once someone is added or the page is left */
   ['t-cal','t-ov','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){var nb=$('newbie');if(nb)nb.hidden=true})});
@@ -635,6 +636,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(people[p].home)return 'At home in '+people[p].home+(st.length&&!short?', next '+st[0].city+' from '+day(st[0].a):'');
     return st.length?'Next in '+st[0].city+', from '+day(st[0].a):'No plans shared';
   }
+  /* your own order of friends: the ones you pick come first, in your order; the rest follow by next overlap */
+  var fOrder=[], shownOrder=[];
+  try{fOrder=JSON.parse(lsGet('ov-forder')||'[]')||[]}catch(e){fOrder=[]}
+  function saveOrder(l){fOrder=l;lsSet('ov-forder',JSON.stringify(l));if(api.setFriendOrder)api.setFriendOrder(people[0].id,l).then(function(){},function(){})}
+  function loadOrder(){if(!api.getFriendOrder)return;api.getFriendOrder(people[0].id).then(function(l){if(l&&l.length&&JSON.stringify(l)!==JSON.stringify(fOrder)){fOrder=l;lsSet('ov-forder',JSON.stringify(l));renderFriends()}},function(){})}
   function renderFriends(){
     var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='', rows=[];
     /* friends in the order you will see them: the next overlap first, then friends with trips, then the rest */
@@ -665,13 +671,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(!tg&&!st.length?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'')
         +(st.length?'<span class="pl">':'');
       /* one line per friend: the next trip, the rest behind "+N" */
-      var many=allF.length>6, open=!many||!!expF[p.id], show=open?st:st.slice(0,1);
+      var open=!!expF[p.id], show=open?st:st.slice(0,2);
       show.forEach(function(s){var w=shared(s);h+='<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'});
-      if(many&&st.length>1)h+='<span class="more" data-more="'+esc(p.id)+'">'+(open?'Less':'+'+(st.length-1))+'</span>';
-      h+=(st.length?'</span>':'')+'</span></button>'+(v10?'<button type="button" class="gpill g-'+gp+'" data-gpick="'+esc(p.id)+'">'+GRPN[gp]+'</button>':'')+'</div>';
-      rows.push({g:gp,h:h,k:(tg?'0'+tg.a:st.length?'1'+st[0].a:'2')+'|'+p.n.toLowerCase()});
+      if(!open&&st.length>2)h+='<span class="more">+'+(st.length-2)+'</span>';
+      h+=(st.length?'</span>':'')+(open?'<span class="fmorel" data-fsheet="'+i+'" role="button">Message, meet and more \u203a</span>':'')+'</span></button>'+(v10?'<button type="button" class="gpill g-'+gp+'" data-gpick="'+esc(p.id)+'">'+GRPN[gp]+'</button>':'')+'</div>';
+      var oi=fOrder.indexOf(p.id);
+      rows.push({id:p.id,g:gp,h:h,k:(oi>=0?'!'+('000'+oi).slice(-4):(tg?'0'+tg.a:st.length?'1'+st[0].a:'2'))+'|'+p.n.toLowerCase()});
     });
     rows.sort(function(x,y){return x.k<y.k?-1:x.k>y.k?1:0});
+    if(!v)shownOrder=rows.map(function(r){return r.id});
     rows.forEach(function(r){if(r.g==='best')hBest+=r.h;else if(r.g==='work')hWork+=r.h;else hFr+=r.h});
     var hAll=rows.map(function(r){return r.h}).join('');
     /* two lists: Best friends see every trip, Work only trips for All */
@@ -741,8 +749,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
     /* the photo opens that friend's calendar */
     var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
+    var fs=e.target.closest('[data-fsheet]');if(fs){e.stopPropagation();tap();selF=+fs.getAttribute('data-fsheet');sheet='friend';selD=null;renderSheet();return}
     var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
-    selF=+c.getAttribute('data-p');sheet='friend';selD=null;renderSheet();
+    var k=+c.getAttribute('data-p'),pid=people[k]&&people[k].id;if(c.classList.contains('fcb')){selF=k;sheet='friend';selD=null;renderSheet();return}
+    if(pid&&!expF[pid]){expF[pid]=true;tap();renderFriends();return}
+    openFriendCal(k);
   });
   /* the white + next to search: invite, or find friends in the contacts */
   $('invite').onclick=function(){tap();sheet=api.contactsSupported?'addfr':'invite';selD=null;renderSheet()};
@@ -894,6 +905,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='mtgsorry'&&mSorry){
       h+=head('Meeting cancelled')+'<p class="hint">'+esc(people[mSorry.k].n)+' gets told. Want to send a quick sorry?</p>'
         +'<div class="shc"><div class="iic"><button type="button" id="msya"><span class="ib ibw">'+WA+'</span>Say sorry</button><button type="button" id="msyn"><span class="ib ibg">\u00d7</span>Not now</button></div></div>';
+    }else if(sheet==='reorder'){
+      var ol=shownOrder.filter(function(id){return pidx(id)>0});
+      h+=head('Order your friends')+'<p class="hint" style="margin:0 2px 10px">Move up the friends you want to see first.</p><div class="ordl" id="ordl">'
+        +ol.map(function(id,n){var k=pidx(id);return '<div class="ordr" data-oid="'+esc(id)+'">'+face(k,36,false)+'<b>'+esc(people[k].n)+'</b>'
+          +'<button type="button" data-up="'+n+'" aria-label="Move up"'+(n===0?' disabled':'')+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>'
+          +'<button type="button" data-dn="'+n+'" aria-label="Move down"'+(n===ol.length-1?' disabled':'')+'><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>'}).join('')
+        +'</div><button type="button" class="big" id="orddone" style="margin-top:14px">Done</button>'+(fOrder.length?'<button type="button" class="summore" id="ordreset" style="margin:8px auto 0;text-align:center">Back to automatic order</button>':'');
     }else if(sheet==='alerts'){
       /* which alerts reach this phone: all on to start with, each one can be switched off */
       if(alertsOff===null&&api.getAlertsOff){api.getAlertsOff(people[0].id).then(function(l){alertsOff=l||[];if(sheet==='alerts')renderSheet()},function(){alertsOff=[]})}
@@ -1262,6 +1280,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('delno').onclick=function(){sheet='home';renderSheet()};
       $('delyes').onclick=function(){var b=this;b.disabled=true;b.textContent='Deleting\u2026';
         api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
+    }
+    if(sheet==='reorder'){
+      var mv=function(n,d){var l=shownOrder.filter(function(id){return pidx(id)>0}),m=n+d;if(m<0||m>=l.length)return;var t=l[n];l[n]=l[m];l[m]=t;tap();shownOrder=l;saveOrder(l.slice());renderSheet();renderFriends()};
+      document.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){mv(+b.getAttribute('data-up'),-1)}});
+      document.querySelectorAll('[data-dn]').forEach(function(b){b.onclick=function(){mv(+b.getAttribute('data-dn'),1)}});
+      $('orddone').onclick=function(){tap();sheet=null;renderSheet();renderFriends()};
+      if($('ordreset'))$('ordreset').onclick=function(){tap();saveOrder([]);renderFriends();renderSheet()};
     }
     if(sheet==='alerts'){
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
@@ -2027,7 +2052,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var open=sheet==='add'||sheet==='home'||sheet==='hello'||sheet==='invite';
       apply(d);
       if(open){renderTop();renderReqs();renderAlerts();renderPills();renderGrid();renderList();renderFriends()}else renderAll();
-      loadNews();
+      loadNews();loadOrder();
     },function(){loading=null;if(ready)offline(true)});
     return loading;
   }
