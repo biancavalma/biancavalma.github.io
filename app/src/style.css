@@ -1398,3 +1398,11 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .frl .pl span.hit{display:inline-flex;align-items:center;gap:5px}
 .meacts{gap:6px}.meact{height:34px;padding:0 11px;font-size:12.5px;gap:6px}.meact svg{width:14px;height:14px}
 .meact{padding:0 10px;font-size:12px;gap:5px}.meacts{gap:5px}.flinks .fmorel{margin-top:6px}
+/* Meet: one sheet for message and meeting */
+.mbar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px}
+.mbar2 .mhint{margin:0;text-align:left}
+.mlang{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;border-radius:999px;background:var(--t1);font-size:12.5px;font-weight:800;color:var(--soft)}
+.mlang select{-webkit-appearance:none;appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center;padding:0 20px 0 0;font:800 13px Nunito,sans-serif;color:var(--ink);height:30px}
+.mboth{margin:0 0 10px}
+.mboth .tx i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)}
+.sheet .mt{margin-top:4px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}

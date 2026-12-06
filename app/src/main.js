@@ -309,7 +309,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var ovRs=[], dayOv={}, msgR=null;
   /* counts only (which action, how many), so we can see if overlaps turn into messages */
   function log(k,n){try{if(api.logEvent)api.logEvent(k,n)}catch(e){}}
-  function openMsg(r){if(!r)return;msgR=r;sheet='msg';renderSheet();log('ov_open')}
+  /* Message and Let's meet are one sheet: pick a day and what if you like, the text follows, send it where you want */
+  function openMsg(r){if(!r)return;msgR=r;meetF=r.p;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=null;meetW=-1;sheet='meet';renderSheet();log('ov_open')}
+  var meetK='',mEdited=false,mBoth=true,meetAsked=false;
+  function langSel(id){return '<label class="mlang"><span>Language</span><select id="'+id+'" aria-label="Language">'+PLO.map(function(o){return '<option value="'+o+'"'+(o===plang?' selected':'')+'>'+PL[o].n+'</option>'}).join('')+'</select></label>'}
+  function meetR(){return overlaps(true).filter(function(r){return r.p===meetF&&r.a<=meetB&&r.b>=meetA})[0]||null}
+  function dayLong(d,lg){var p=parts(d);try{return new Date(p.y,p.m,p.d).toLocaleDateString({en:'en-GB',it:'it-IT',de:'de-DE',fr:'fr-FR',es:'es-ES'}[lg]||'en-GB',{weekday:'long',day:'numeric',month:'long'})}catch(e){return DW[(new Date(p.y,p.m,p.d).getDay()+6)%7]+' '+day(d)}}
+  function meetText(){var lg=PL[plang]?plang:'en',fm=people[meetF],mr=meetR();
+    var base=mr?waText(mr,lg):fillT(({en:'Hi {w}! Shall we meet in {c}?',it:'Ciao {w}! Ci vediamo a {c}?',de:'Hi {w}! Treffen wir uns in {c}?',fr:'Salut {w} ! On se voit \u00e0 {c} ?',es:'\u00a1Hola {w}! \u00bfNos vemos en {c}?'})[lg],{w:fm.n,c:cityL(meetC,lg)});
+    var WN={it:{Coffee:'Un caff\u00e8',Lunch:'Pranzo',Dinner:'Cena',Drinks:'Un drink'},de:{Coffee:'Kaffee',Lunch:'Mittagessen',Dinner:'Abendessen',Drinks:'Drinks'},fr:{Coffee:'Un caf\u00e9',Lunch:'D\u00e9jeuner',Dinner:'D\u00eener',Drinks:'Un verre'},es:{Coffee:'Un caf\u00e9',Lunch:'Comida',Dinner:'Cena',Drinks:'Unas copas'}};
+    var x=meetW>=0?((WN[lg]||{})[MWHAT[meetW][1]]||MWHAT[meetW][1]):'',d=meetD?dayLong(meetD,lg):'';if(!x&&!d)return base;
+    var L=({en:['{x} on {d}?','How about {d}?','{x}?'],it:['{x} {d}?','Che ne dici di {d}?','{x}?'],de:['{x} am {d}?','Wie w\u00e4re es am {d}?','{x}?'],fr:['{x} {d} ?','Que dis-tu de {d} ?','{x} ?'],es:['\u00bf{x} el {d}?','\u00bfQu\u00e9 tal el {d}?','\u00bf{x}?']})[lg];
+    var ln=fillT(x&&d?L[0]:d?L[1]:L[2],{x:x,d:d}),pm=base.match(/^([\s\S]*?)(\s*\([^()]*Overlap\))$/);
+    return pm?pm[1]+' '+ln+pm[2]:base+' '+ln}
   /* deleted trips stay here for 60 days so they can be put back */
   function binList(){try{var l=JSON.parse(localStorage.getItem('ovbin')||'[]'),lim=Date.now()-60*864e5;return l.filter(function(x){return x&&x.del>lim})}catch(e){return []}}
   function binSave(l){try{localStorage.setItem('ovbin',JSON.stringify(l.slice(0,40)))}catch(e){}}
@@ -755,7 +767,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
-  function close(){justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  function close(){meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   $('veil').onclick=function(){var ae=document.activeElement;if(sheet&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('sheet').contains(ae)){ae.blur();return}close()};
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   /* windows opened from another window remember where they came from, so a back arrow can return there */
@@ -877,7 +889,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="shc">'
         +(v10?'<div class="whos pgw" id="pgw">'+[['all','Everyone'],['best','Only Besties']].map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')
         +'<div class="ptxv" id="ptxv"></div>'
-        +'<div class="shopt"><button type="button" id="plg">'+PL[plang].n+'</button><button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
+        +'<div class="shopt">'+langSel('plg')+'<button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
         +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
         +'<div class="iic"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
@@ -929,15 +941,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='year'){
       h+=yearView();
     }else if(sheet==='meet'){
-      var fm=people[meetF], days=[], dd=meetA<T?T:meetA;
+      var fm=people[meetF], days=[], dd=meetA<T?T:meetA, mr=meetR(), mk=meetF+'|'+meetC+'|'+meetA+'|'+meetB;
+      if(mk!==meetK){meetK=mk;mEdited=false;mBoth=true;meetAsked=false}
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
-      /* kept short: a day, maybe what for, send */
+      /* one sheet: the overlap, a day and what (both optional), the text that follows them, then where to send it */
       h+=head('Meet '+esc(fm.n.split(' ')[0]))
-        +'<div class="mwho">'+face(meetF,40,false)+'<span><b>'+esc(meetC)+'</b><i>Pick a day, then send</i></span></div>'
+        +'<div class="mwho">'+face(meetF,40,false)+'<span><b>'+esc(meetC)+(mr?', '+range(mr.a,mr.b):'')+'</b><i>'+(mr?'You are both there':'Pick a day, if you like')+'</i></span></div>'
         +'<div class="f mt"><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
-        +'<div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div>'
-        +'<input id="mnote" maxlength="200" placeholder="Add a note, if you like" aria-label="Note">'
-        +'<button type="button" class="add hd" id="msend">Send to '+esc(fm.n)+'</button></div>';
+        +'<div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>'
+        +'<textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea>'
+        +'<div class="mbar2"><span class="mhint">Tap the text to change it</span>'+langSel('mlg')+'</div>'
+        +'<div class="frow mboth" id="mbothr"'+(meetD?'':' hidden')+'><span class="tx">Put it in both calendars<i>'+esc(fm.n.split(' ')[0])+' can say yes in Overlap</i></span><button type="button" role="switch" class="sw'+(mBoth?' on':'')+'" id="mboth" aria-checked="'+mBoth+'" aria-label="Put it in both calendars"></button></div>'
+        +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
@@ -958,7 +973,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Invite a friend')
         +'<div class="icard">'+face(0,64,false)+'<b class="hd">'+esc(me.n||'')+'</b>'+(me.user?'<i>@'+esc(me.user)+'</i>':'')
         +'<p class="hint">See when you are in the same city. Invited friends never see each other, and you can mute anyone anytime.</p>'
-        +'<div class="shopt" style="justify-content:center;margin:2px 0 8px"><button type="button" id="ilg">'+PL[plang].n+'</button></div>'
+        +'<div class="shopt" style="justify-content:center;margin:2px 0 8px">'+langSel('ilg')+'</div>'
         +'<div class="iic"><button type="button" id="icopy"><span class="ib ibp">'+ICOPY+'</span><span id="icopyl">Copy link</span></button>'
         +'<button type="button" id="iwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
         +(api.canShare?'<button type="button" id="ishare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div>'
@@ -1147,7 +1162,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
       /* the App Store link comes first (new friends don't have the app yet, and WhatsApp previews the first link), then the @name to add; the Overlap link stays for Android and computers */
       var invMsgOf=function(){var w=IM[plang]||IM.en,u=people[0].user;return w[0]+'\n'+api.APPSTORE+'\n\n'+w[3]+link}, invMsg=invMsgOf();
-      if($('ilg'))$('ilg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;invMsg=invMsgOf()};
+      if($('ilg'))$('ilg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);invMsg=invMsgOf()};
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
       if($('ishare'))$('ishare').onclick=function(){api.shareText(invMsg)};
@@ -1232,13 +1247,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
       else if(f==='me'){onlyMe=true;selC=null;selP=null;close();renderAll()}}});
     if(sheet==='meet'){
-      $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;meetD=b.getAttribute('data-md');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)})};
-      $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)})};
-      $('msend').onclick=function(){var b=this;b.disabled=true;var note=String($('mnote').value||'').trim();if(meetW>=0)note=(MWHAT[meetW][1]+(note?' \u00b7 '+note:'')).slice(0,200);
-        api.proposeMeetup(people[meetF].id,meetD,meetC,note).then(function(id){log('meet');var mid=id||('tmp'+Date.now());meetups.push({id:mid,from_user:people[0].id,to_user:people[meetF].id,day:meetD,city:meetC,note:note,status:'pending'});tap('success');
-          /* straight to the invitation: see it, send it on WhatsApp too, or cancel it */
-          selM=mid;justSent=true;sheet='mtg';renderSheet();renderGrid()},
-          function(){b.disabled=false;toast('Could not send. Check your connection and try again.')})};
+      var upd=function(){if(!mEdited)$('mbub').value=meetText();$('mbothr').hidden=!meetD};
+      $('mbub').oninput=function(){mEdited=true};
+      $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;tap();var v=b.getAttribute('data-md');meetD=meetD===v?null:v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x.getAttribute('data-md')===meetD)});upd()};
+      $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;tap();var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)});upd()};
+      $('mlg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);mEdited=false;upd()};
+      $('mboth').onclick=function(){tap();mBoth=!mBoth;this.classList.toggle('on',mBoth);this.setAttribute('aria-checked',mBoth)};
+      var mph=(people[meetF].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||meetText()};
+      /* with a day picked (and the switch on) the friend also gets it in Overlap, to say yes: it then sits in both calendars */
+      var ask=function(){if(!meetD||!mBoth||meetAsked)return;meetAsked=true;var f=meetF,d=meetD,c=meetC,note=meetW>=0?MWHAT[meetW][1]:'';
+        api.proposeMeetup(people[f].id,d,c,note).then(function(id){log('meet');meetups.push({id:id||('tmp'+Date.now()),from_user:people[0].id,to_user:people[f].id,day:d,city:c,note:note,status:'pending'});renderGrid()},function(){meetAsked=false;toast('Could not add it to Overlap. Check your connection.')})};
+      $('mwa').onclick=function(){ask();log('ov_msg');api.openExternal('https://wa.me/'+mph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
+      $('msms').onclick=function(){ask();log('ov_msg');api.openExternal('sms:'+mph+'&body='+encodeURIComponent(MT()));close()};
+      $('mcopy').onclick=function(){ask();var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
+      if($('mmore'))$('mmore').onclick=function(){ask();log('ov_msg');api.shareText(MT())};
     }
     if(sheet==='friend'&&!fMore){
       var fp=people[selF];
@@ -1316,7 +1338,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('ftmeet'))$('ftmeet').onclick=function(){meetF=t0.p;meetC=t0.city;meetA=t0.a<T?T:t0.a;meetB=t0.b;meetD=meetA;meetW=-1;sheet='meet';renderSheet()};
     }
     if(sheet==='share'){
-      $('plg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);renderSheet()};
+      $('plg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
