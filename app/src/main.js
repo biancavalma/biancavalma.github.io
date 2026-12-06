@@ -383,7 +383,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* one row per friend, like Friends: face, name, where they live, each overlap as a yellow line (tap it to message about it) */
       var card=function(g){var r0=g[0],p=r0.p,i0=ovRs.length;
         /* three small circles, like on a friend's page: message, let's meet, their calendar */
-        var act='<span class="ovact"><button type="button" class="oc oc1" data-oi="'+i0+'" aria-label="Message">'+CHAT+'</button>'+(v10?'<button type="button" class="oc oc2" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'<button type="button" class="oc oc3" data-cal="'+p+'" aria-label="Calendar">'+CALIC+'</button></span>';
+        var act='<span class="ovact"><button type="button" class="oc oc1" data-owa="'+i0+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'<button type="button" class="oc oc3" data-cal="'+p+'" aria-label="Calendar">'+CALIC+'</button></span>';
         h+='<div class="frl"><div class="fcard"><span class="fpic" data-cal="'+p+'" role="button">'+face(p,52,false)+'</span><span class="tx"><b class="fn">'+esc(people[p].n)+'</b><i>'+esc(status(p,true))+'</i>'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" class="tog" data-oi="'+k+'">'+TOGS+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?' \u00b7 also in '+esc(CTRYN[r.ctry]||r.fc):r.km?' \u00b7 '+r.km+' km from you':'')+'</button>'}).join('')
           +'</span></div>'+act+'</div>'};
@@ -402,7 +402,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0)}
-  $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
+  $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
+    var ow=e.target.closest('[data-owa]');if(ow){var rw=ovRs[+ow.getAttribute('data-owa')];if(!rw)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[rw.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(rw)));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
     var m=e.target.closest('[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
   $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
@@ -674,7 +675,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the trip already told by the yellow line is not repeated below it */
       if(tg)st=st.filter(function(s){return !(fold(s.city)===fold(tg.fc)&&s.a<=tg.b&&s.b>=tg.a)});
       var open=!!expF[p.id];
-      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-cal="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(status(i,true))+'</i>'
+      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-fsheet="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn" data-fsheet="'+i+'">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(status(i,true))+'</i>'
         +(!tg&&!st.length?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'');
       /* trips in date order; the overlap keeps its yellow line in its own place; the next two show, the rest behind "+N" */
       var bef=tg?st.filter(function(s){return s.a<tg.a}):st, aft=tg?st.filter(function(s){return s.a>=tg.a}):[];
@@ -1001,7 +1002,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var fr=people[selF], ft=UP.filter(function(u){return u.p===selF&&u.b>=T}).slice(0,4);
       h+='<div class="shd"><div class="hd"></div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
         +'<div class="fhero">'+face(selF,84,false)+'<b>'+esc(fr.n.split(' ')[0])+'</b><i>'+esc(status(selF,true))+'</i></div>'
-        +'<div class="facts"><button type="button" id="fmsg"><span class="ib fa1">'+CHAT+'</span>Message</button>'
+        +'<div class="facts"><button type="button" id="fmsg"><span class="ib fa1">'+WA+'</span>WhatsApp</button>'
         +(v10?'<button type="button" id="fmeet"><span class="ib fa2">'+CLINK+'</span>Let’s meet</button>':'')
         +'<button type="button" id="fsee"><span class="ib fa3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Calendar</button></div>'
         +(ft.length?'<p class="flbl">Next trips</p>'+ft.map(function(u){var w=shared(u);return '<div class="ftr'+(w?' y':'')+'"><b>'+esc(u.city)+'</b><i>'+range(u.a,u.b)+(w?' · with you':'')+'</i></div>'}).join(''):'<p class="flbl">No trips yet</p>')
