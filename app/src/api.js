@@ -522,7 +522,9 @@ export async function leavePlan(code) {
 
 // the bell: the last alerts sent to me (friend requests, invites, plans...), newest first
 export async function myNews() {
-  const { data, error } = await sb.from('notifications').select('id, title, body, url, created_at').order('id', { ascending: false }).limit(30);
+  // from_user (who the notice is about) exists after database update 30; before that, ask without it
+  let { data, error } = await sb.from('notifications').select('id, title, body, url, created_at, from_user').order('id', { ascending: false }).limit(30);
+  if (error) ({ data, error } = await sb.from('notifications').select('id, title, body, url, created_at').order('id', { ascending: false }).limit(30));
   if (error) return [];
   return data || [];
 }

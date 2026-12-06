@@ -1464,3 +1464,6 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 /* Overlaps: "Today in …" heads the page, with a small yellow dot so it reads as happening now */
 .ovtd{display:flex;align-items:center;gap:7px;color:var(--ink)}
 .ovtd::before{content:"";width:8px;height:8px;border-radius:50%;background:#FFD43B;box-shadow:0 0 0 3px rgba(255,212,59,.3)}
+/* Overlaps: month headings for the date-ordered list */
+.ovmo{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--soft);margin:12px 6px 6px;text-transform:none}
+.ovmo:first-of-type{margin-top:4px}
