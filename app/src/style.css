@@ -1493,3 +1493,6 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 .metabs{margin:12px 0 2px}
 html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme="dark"] .nfs{box-shadow:none!important}
 #friends>.frl:last-child,.nfs>.frl:last-child{border-bottom:0}
+/* less yellow: the date tile is soft and neutral, only the place stays yellow */
+.ovtl{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
+.ovtl i{color:var(--soft);opacity:1}
