@@ -1807,13 +1807,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function planTitle(){return (PGT[plang]||PGT.en)[pgrp]||PGT.en.all}
   function planCardHtml(){var r=cardRows(),me=people[0],more=r.length>9?r.length-8:0;if(more)r=r.slice(0,8);
     return '<div class="plh">'+face(0,48,false)+'<span><b class="hd">'+esc((me.full||me.n||'').split(' ')[0])+'</b><i>'+esc(planTitle())+'</i></span></div>'
-      +'<div class="mechips plcs">'+(r.length?r.map(function(x){return '<span class="mechip">'+esc(x.c)+', '+esc(x.d)+'</span>'}).join(''):'<p class="pce">'+esc(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
+      +'<div class="mechips plcs">'+(r.length?r.map(function(x){return '<span class="mechip"><b>'+esc(x.c)+'</b> <span class="pcd">'+esc(x.d)+'</span></span>'}).join(''):'<p class="pce">'+esc(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
       +(more?'<span class="pce">+'+more+'</span>':'')+'</div>'
       +'<div class="pcf">'+document.querySelector('.brand svg').outerHTML+'<span><b class="hd">Overlap</b></span></div>'}
   function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000'}
   function planImage(){
     var r=cardRows(),more=r.length>11?r.length-10:0;if(more)r=r.slice(0,10);
-    var W=1080,H=Math.max(1080,Math.min(1350,330+(r.length+(more?1:0))*104+240)),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    /* tall enough for every row, so the last trip never runs into the Overlap line at the bottom */
+    var W=1080,H=Math.max(1080,340+(r.length+(more?1:0))*104+220),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
     var fh='Fredoka, "Trebuchet MS", sans-serif', fb='Nunito, "Trebuchet MS", sans-serif',me=people[0];
     var ld=function(src,cors){return new Promise(function(ok){var im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})};
     var svg=document.querySelector('.brand svg').cloneNode(true);svg.setAttribute('width','96');svg.setAttribute('height','96');
@@ -1830,8 +1831,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var t=planTitle(),fs=42;x.fillStyle=cssv('--soft');x.font='700 '+fs+'px '+fb;while(x.measureText(t).width>W-340&&fs>28){fs-=2;x.font='700 '+fs+'px '+fb}x.fillText(t,290,240);
       var y=340;
       if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,90,y+60)}
-      r.forEach(function(o,i){var yy=y+i*104,tx=o.c+', '+o.d;x.font='600 46px '+fh;while(x.measureText(tx).width>W-260&&tx.length>4)tx=tx.slice(0,-2)+'…';
-        var w=x.measureText(tx).width+72;x.fillStyle='#FBD3E2';rr(90,yy,w,86,43);x.fill();x.fillStyle=cssv('--ink');x.fillText(tx,126,yy+59)});
+      /* the place in bold, the dates lighter */
+      r.forEach(function(o,i){var yy=y+i*104,cf='600 46px '+fh,df='600 42px '+fb,cc=o.c,dd='  '+o.d;
+        var mw=function(){x.font=cf;var a=x.measureText(cc).width;x.font=df;return a+x.measureText(dd).width};
+        while(mw()>W-260&&cc.length>4)cc=cc.slice(0,-2)+'…';
+        var w=mw()+72;x.fillStyle='#FBD3E2';rr(90,yy,w,86,43);x.fill();
+        x.font=cf;x.fillStyle=cssv('--ink');x.fillText(cc,126,yy+59);var cw=x.measureText(cc).width;
+        x.font=df;x.fillStyle=cssv('--soft');x.fillText(dd,126+cw,yy+58)});
       if(more){x.fillStyle=cssv('--soft');x.font='700 40px '+fb;x.fillText('+'+more,110,y+r.length*104+58)}
       if(logo)try{x.drawImage(logo,90,H-150,72,72)}catch(e){}
       x.fillStyle=cssv('--ink');x.font='600 44px '+fh;x.fillText('Overlap',178,H-98);

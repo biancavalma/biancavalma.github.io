@@ -1467,3 +1467,4 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 /* Overlaps: month headings for the date-ordered list */
 .ovmo{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--soft);margin:12px 6px 6px;text-transform:none}
 .ovmo:first-of-type{margin-top:4px}
+.plcs .mechip b{font-weight:800}.plcs .mechip .pcd{font-weight:600;color:var(--soft)}
