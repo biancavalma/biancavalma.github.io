@@ -247,16 +247,15 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var me=people[0], el=$('v-me');if(!el||!me)return;
     var mine=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'
-      +'<button type="button" class="shtop meshr" id="meshr" aria-label="Share my plans"><span class="shl">Share</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>'
-      +'<button type="button" class="meset" id="mecal" aria-label="Add to my calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13.5v4M10 15.5h4"/></svg></button>'+'<button type="button" class="meset" id="meset" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>'
-      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mestrow">'+(meStats()||'<span></span>')+'<button type="button" class="meset mesh" id="meshare" aria-label="Share my plans">'+ISHARE+'</button></div><div class="mechips">';
++'</div>'
+      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mestrow">'+(meStats()||'<span></span>')+'</div><div class="meacts"><button type="button" class="meact" id="meshare">'+ISHARE+'Share your plans as text</button><button type="button" class="meact" id="mecal">'+CALIC+'Share to your calendar</button></div><div class="mechips">';
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
     var ovs=overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
-    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),lab=esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \u00b7 Only me':s.close?' \u00b7 Only Besties':'');
-      if(!w.length){h+='<div class="meit"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button></div>';return}
+    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),lab=esc(s.city)+', '+range(s.a,s.b),vis=s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'';
+      if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
       var who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});var op=!!meOpen[o.i];
-      h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button></span>';
+      h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button>'+vis+'</span>';
       if(op){h+='<div class="meppl">';
         w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,24,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
         h+='<span class="fmorel" data-ed="'+o.i+'" role="button">Edit trip \u203a</span></div>'}
@@ -267,8 +266,6 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         h+='<button type="button" class="mechip mtg'+(m.status==='yes'?' ok':'')+'" data-mtg="'+esc(m.id)+'">'+face(k,22,false)+' '+esc(people[k].n)+' \u00b7 '+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'<i>'+(m.status==='yes'?'Confirmed':m.from_user===me.id?'Waiting':'To answer')+'</i></button>'});}
     h+='</div></div>';
     el.innerHTML=h;
-    $('meset').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
-    $('meshr').onclick=function(){sheet='share';selD=null;renderSheet()};
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
     $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
@@ -662,15 +659,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var tg=nextOv[i];
       /* the trip already told by the yellow line is not repeated below it */
       if(tg)st=st.filter(function(s){return !(fold(s.city)===fold(tg.fc)&&s.a<=tg.b&&s.b>=tg.a)});
-      h+='<div class="frl"><button type="button" class="fcard" data-p="'+i+'"><span class="fpic" data-cal="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+'</b><i>'+esc(status(i,true))+'</i>'
+      var open=!!expF[p.id];
+      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-cal="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(status(i,true))+'</i>'
         +(!tg&&!st.length?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'');
       /* trips in date order; the overlap keeps its yellow line in its own place; the next two show, the rest behind "+N" */
-      var open=!!expF[p.id], bef=tg?st.filter(function(s){return s.a<tg.a}):st, aft=tg?st.filter(function(s){return s.a>=tg.a}):[];
+      var bef=tg?st.filter(function(s){return s.a<tg.a}):st, aft=tg?st.filter(function(s){return s.a>=tg.a}):[];
       var B=open?bef:bef.slice(0,2), A=open?aft:aft.slice(0,Math.max(0,2-B.length)), hid=st.length-B.length-A.length;
-      var pl=function(l,x){return l.length||x?'<span class="pl">'+l.map(function(s){var w=shared(s);return '<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+esc(s.city)+', '+range(s.a,s.b)+'</span>'}).join('')+(x||'')+'</span>':''};
+      var pl=function(l,x){return l.length||x?'<span class="pl">'+l.map(function(s){var w=shared(s);return '<span data-ft="'+UP.indexOf(s)+'"'+(w?' class="hit"':'')+'>'+(w?TOGS:'')+esc(s.city)+', '+range(s.a,s.b)+'</span>'}).join('')+(x||'')+'</span>':''};
       var more=hid>0?'<span class="more">+'+hid+'</span>':'';
-      h+=tg?pl(B)+'<span class="tog"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>'+esc(tg.ctry&&tg.city===tg.fc?(CTRYN[tg.ctry]||tg.city):tg.city)+', '+range(tg.a,tg.b)+'</span>'+pl(A,more):pl(B,more);
-      h+=(open?'<span class="fmorel" data-fsheet="'+i+'" role="button">Message, meet and more \u203a</span>':'')+'</span></button>'+(v10?'<button type="button" class="gpill g-'+gp+'" data-gpick="'+esc(p.id)+'">'+GRPN[gp]+'</button>':'')+'</div>';
+      /* closed: just the friend; tap and their plans drop down, the overlap in yellow in its place */
+      if(open)h+=tg?pl(B)+'<span class="tog"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>'+esc(tg.ctry&&tg.city===tg.fc?(CTRYN[tg.ctry]||tg.city):tg.city)+', '+range(tg.a,tg.b)+'</span>'+pl(A,more):pl(B,more);
+      h+=(open?'<span class="flinks"><span class="fmorel" data-cal="'+i+'" role="button">Calendar \u203a</span><span class="fmorel" data-fsheet="'+i+'" role="button">Message, meet and more \u203a</span></span>':'')+'</span></button>'+(v10?'<button type="button" class="gpill g-'+gp+'" data-gpick="'+esc(p.id)+'">'+GRPN[gp]+'</button>':'')+'</div>';
       var oi=fOrder.indexOf(p.id);
       rows.push({id:p.id,g:gp,h:h,k:(oi>=0?'!'+('000'+oi).slice(-4):(tg?'0'+tg.a:st.length?'1'+st[0].a:'2'))+'|'+p.n.toLowerCase()});
     });
@@ -748,7 +747,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fs=e.target.closest('[data-fsheet]');if(fs){e.stopPropagation();tap();selF=+fs.getAttribute('data-fsheet');sheet='friend';selD=null;renderSheet();return}
     var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
     var k=+c.getAttribute('data-p'),pid=people[k]&&people[k].id;if(c.classList.contains('fcb')){selF=k;sheet='friend';selD=null;renderSheet();return}
-    if(pid&&!expF[pid]){expF[pid]=true;tap();renderFriends();return}
+    if(pid){expF[pid]=!expF[pid];tap();renderFriends();return}
     openFriendCal(k);
   });
   /* the white + next to search: invite, or find friends in the contacts */

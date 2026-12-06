@@ -1197,7 +1197,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 
 /* three groups: a small pill on each friend, a simple picker, and a choice when you accept */
 .gpill{flex:none;height:26px;padding:0 11px;margin-top:2px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:12px;white-space:nowrap}
-.gpill.g-best{background:var(--ink);color:var(--onink)}
+.gpill.g-best{background:#FFDDE0;color:#B0283C}
 .frl .gpill{margin-bottom:22px}
 .rqs{display:block;margin-top:7px}
 .rqs .gseg{background:var(--t0)}
@@ -1383,3 +1383,18 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .meppl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
 .meppl .meov{margin-left:0}
 .meppl .fmorel{margin-top:2px;text-decoration:none}
+/* You: share buttons with words, who sees a trip on the right */
+.meacts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.meact{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13px;font-family:inherit}
+.meact svg{width:16px;height:16px;flex:none}
+.mechips .meit{align-self:stretch}
+.metr,.mehit{display:flex;align-items:center;gap:6px;width:100%}
+.mevis{margin-left:auto;flex:none;height:24px;line-height:24px;padding:0 10px;border-radius:999px;background:#FFDDE0;color:#B0283C;font-weight:800;font-size:11.5px;white-space:nowrap}
+.mevis.me{background:var(--t1);color:var(--ink)}
+/* Friends: closed rows show just the friend (a small overlap symbol if you meet); open shows all plans */
+.fnov{display:inline-flex;vertical-align:-2px;margin-left:6px}
+.flinks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.flinks{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:0 16px}
+.frl .pl span.hit{display:inline-flex;align-items:center;gap:5px}
+.meacts{gap:6px}.meact{height:34px;padding:0 11px;font-size:12.5px;gap:6px}.meact svg{width:14px;height:14px}
+.meact{padding:0 10px;font-size:12px;gap:5px}.meacts{gap:5px}.flinks .fmorel{margin-top:6px}
