@@ -949,9 +949,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="mwho">'+face(meetF,40,false)+'<span><b>'+esc(meetC)+(mr?', '+range(mr.a,mr.b):'')+'</b><i>'+(mr?'You are both there':'Pick a day, if you like')+'</i></span></div>'
         +'<div class="f mt"><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
         +'<div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>'
-        +'<textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea>'
+        +'<div class="mbubw"><textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea><button type="button" class="mclr" id="mclr" aria-label="Clear the text">\u00d7</button></div>'
         +'<div class="mbar2"><span class="mhint">Tap the text to change it</span>'+langSel('mlg')+'</div>'
-        +'<div class="frow mboth" id="mbothr"'+(meetD?'':' hidden')+'><span class="tx">Put it in both calendars<i>'+esc(fm.n.split(' ')[0])+' can say yes in Overlap</i></span><button type="button" role="switch" class="sw'+(mBoth?' on':'')+'" id="mboth" aria-checked="'+mBoth+'" aria-label="Put it in both calendars"></button></div>'
+        +'<div class="mboth" id="mbothr"'+(meetD?'':' hidden')+'><button type="button" role="checkbox" class="mchk'+(mBoth?' on':'')+'" id="mboth" aria-checked="'+mBoth+'"><span class="bx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b>Also invite '+esc(fm.n.split(' ')[0])+' in Overlap</b><i>If '+esc(fm.n.split(' ')[0])+' says yes, it goes in both your calendars</i></span></button></div>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
@@ -1249,6 +1249,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='meet'){
       var upd=function(){if(!mEdited)$('mbub').value=meetText();$('mbothr').hidden=!meetD};
       $('mbub').oninput=function(){mEdited=true};
+      $('mclr').onclick=function(){tap();var t=$('mbub');t.value='';mEdited=true;t.focus()};
       $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;tap();var v=b.getAttribute('data-md');meetD=meetD===v?null:v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x.getAttribute('data-md')===meetD)});upd()};
       $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;tap();var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)});upd()};
       $('mlg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);mEdited=false;upd()};
