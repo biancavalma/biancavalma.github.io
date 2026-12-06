@@ -135,6 +135,11 @@ export async function requestUser(id) {
   if (error) throw error;
   return data;
 }
+// take back a friend request I sent (needs database update 31)
+export async function cancelRequest(id) {
+  const { error } = await sb.rpc('cancel_request', { other: id });
+  if (error) throw error;
+}
 export async function setUsername(uid, username) {
   const { error } = await sb.from('profiles').update({ username }).eq('id', uid);
   if (error) throw error;

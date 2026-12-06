@@ -723,7 +723,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var tabsOn=v10&&!v&&people.length>8;if(!tabsOn)gTab='all';
     var grp=tabsOn?'<div class="gtabs">'+[['all','Everyone',people.length-1],['best','Besties',nB]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
     var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Everyone next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
-    h=(!v&&pymk&&pymk.length?pymkHtml():'')+grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
+    /* suggestions go away once you asked them all */
+    h=(!v&&pymk&&pymk.some(function(x){return x.status!=='sent'})?pymkHtml():'')+grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
@@ -734,6 +735,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* people you may know: friends of your friends, the ones with most friends in common first */
   var pymk=null,pymkBusy=false;
   function pymkHtml(){return '<p class="fsub">People you may know</p><div class="pymk">'+pymk.slice(0,12).map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>'}
+  /* tap Requested once: it asks "Cancel request", tap again to take the request back */
+  document.addEventListener('click',function(e){var b=e.target.closest('.padd.done');if(!b||!/Requested|Cancel request/.test(b.textContent))return;
+    var id=b.getAttribute('data-fadd')||b.getAttribute('data-req')||b.getAttribute('data-creq');if(!id)return;e.stopImmediatePropagation();e.preventDefault();tap();
+    if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='Cancel request';clearTimeout(b._t);b._t=setTimeout(function(){if(b.classList.contains('ask')){b.classList.remove('ask');b.textContent='Requested'}},3500);return}
+    clearTimeout(b._t);b.disabled=true;
+    api.cancelRequest(id).then(function(){[pymk,fofList,contFound].forEach(function(l){(l||[]).forEach(function(x){if(x.id===id)x.status=''})});b.classList.remove('done','ask');b.disabled=false;b.textContent='Add';log('req_cancel');toast('Request cancelled')},
+      function(){b.disabled=false;b.classList.remove('ask');b.textContent='Requested';toast('Could not cancel. Try again.')})},true);
   function loadPymk(){if(pymkBusy||!api.friendsOfFriend)return;pymkBusy=true;
     var fr=people.slice(1,13),all={};
     Promise.all(fr.map(function(f){return api.friendsOfFriend(f.id).then(function(l){l.forEach(function(x){if(x.status==='friend')return;var o=all[x.id];if(!o){o=all[x.id]=x;o.common=0;o.via='Friend of '+f.n.split(' ')[0]}o.common++})},function(){})})).then(function(){
@@ -746,7 +754,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(my!==pn||!$('people'))return;
       r=r.filter(function(x){return x.status!=='friend'});
       $('people').innerHTML=r.length?r.map(function(x){
-        var b=x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-req="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
+        var b=x.status==='sent'?'<button type="button" class="padd done" data-req="'+esc(x.id)+'">Requested</button>':'<button type="button" class="padd" data-req="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
         return '<div class="pcard"><span class="pav">'+esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>'+(x.username?'@'+esc(x.username):'')+'</i></span>'+b+'</div>'}).join('')
         :'<p class="empty">Nobody found. Invite them below.</p>';
     },function(){if($('people'))$('people').innerHTML='<p class="empty">Could not search. Check your connection and try again.</p>'})},300);
@@ -754,7 +762,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var selF=null;
   $('friends').addEventListener('click',function(e){
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&$('friends').contains(fa)&&fa.closest('.pymk')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
-      api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send, try again.')});return}
+      api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send, try again.')});return}
     if(e.target.closest('#offb')){tap();sheet='muted';selD=null;renderSheet();return}
     var gt=e.target.closest('[data-gtab]');if(gt){tap();gTab=gt.getAttribute('data-gtab');renderFriends();return}
     var ak=e.target.closest('[data-ask]');if(ak){tap();var ai=+ak.getAttribute('data-ask'),ap=people[ai],w=ap.n.split(' ')[0];
@@ -772,7 +780,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save. Check your connection and try again.')});
       return}
     var rq=e.target.closest('[data-req]');
-    if(rq){rq.disabled=true;api.requestUser(rq.getAttribute('data-req')).then(function(st){rq.textContent=st==='friend'?'Friends!':'Requested';rq.classList.add('done');if(st==='friend')reload()},function(){rq.disabled=false;toast('Could not send that. Try again.')});return}
+    if(rq){rq.disabled=true;api.requestUser(rq.getAttribute('data-req')).then(function(st){rq.textContent=st==='friend'?'Friends!':'Requested';rq.classList.add('done');rq.disabled=false;if(st==='friend')reload()},function(){rq.disabled=false;toast('Could not send that. Try again.')});return}
     var m=e.target.closest('[data-mute]'),u=e.target.closest('[data-unmute]');
     if(m){setMute(m.getAttribute('data-mute'),true);return}
     if(u){setMute(u.getAttribute('data-unmute'),false);return}
@@ -872,7 +880,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var cf=contFound.filter(function(x){return x.status!=='friend'});
       h+=head('From your contacts')+(cf.length
         ?'<p class="hint">Already on Overlap. Add them to see each other\u2019s plans.</p>'+cf.map(function(x){
-          var b=x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-creq="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
+          var b=x.status==='sent'?'<button type="button" class="padd done" data-creq="'+esc(x.id)+'">Requested</button>':'<button type="button" class="padd" data-creq="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
           return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?'))+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>'+(x.username?'@'+esc(x.username):'')+'</i></span>'+b+'</div>'}).join('')
         :'<p class="hint">'+(contFound.length?'Everyone in your contacts on Overlap is already your friend.':'None of your contacts is on Overlap yet.')+' Invite the ones you travel with.</p>'
           /* says how many numbers were checked: few means the iPhone shares only some contacts */
@@ -1216,7 +1224,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +(list.length>4?'<button type="button" class="fofall" id="fofall">See all '+list.length+'</button>':'');
         if($('fofall'))$('fofall').onclick=function(){tap();sheet='fof';renderSheet()}},function(){})}
     if((sheet==='friend'||sheet==='fof')&&$('sheet'))$('sheet').onclick=function(e){var b=e.target.closest('[data-fadd]');if(!b||b.disabled)return;tap();var id=b.getAttribute('data-fadd');b.disabled=true;
-      api.requestUser(id).then(function(st){fofList.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');log('fof_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send, try again.')})};
+      api.requestUser(id).then(function(st){fofList.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('fof_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send, try again.')})};
     if(sheet==='friend'&&$('fgrp'))$('fgrp').onclick=function(){tap();gPick=people[selF].id;sheet='grp';renderSheet()};
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
@@ -1263,7 +1271,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='contacts'){
       $('cinv').onclick=function(){sheet='invite';renderSheet()};
       document.querySelectorAll('[data-creq]').forEach(function(b){b.onclick=function(){b.disabled=true;var id=b.getAttribute('data-creq');
-        api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})}});
+        api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})}});
     }
     if($('calfrom'))$('calfrom').onclick=function(){tap();calScan(true)};
     if(sheet==='calimp'){var upd=function(){var n=document.querySelectorAll('.cali.on').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
@@ -1945,7 +1953,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   var reqHtml='', gPick=null, fofList=[], fofName='', suggestOn=null;
   function fofAv(x,s){return x.avatar_url?'<img class="fofav" src="'+esc(x.avatar_url)+'" alt="" style="width:'+s+'px;height:'+s+'px">':'<span class="fofav pav" style="width:'+s+'px;height:'+s+'px">'+esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>'}
-  function fofBtn(x){return x.status==='sent'?'<button type="button" class="padd done" disabled>Requested</button>':'<button type="button" class="padd" data-fadd="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>'}
+  function fofBtn(x){return x.status==='sent'?'<button type="button" class="padd done" data-fadd="'+esc(x.id)+'">Requested</button>':'<button type="button" class="padd" data-fadd="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>'}
   function fofTile(x){return '<div class="foft">'+fofAv(x,46)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+esc(x.home||'')+'</i>'+fofBtn(x)+'</div>'}
   /* three groups: Besties see every trip, Friends all but Besties-only, Work only trips for Everyone; new friends are in Friends */
   var workIds=[], v24=false, reqGrp={}, GRPN={best:'Besties',friends:'Everyone',work:'Everyone'};
