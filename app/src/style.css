@@ -1496,3 +1496,6 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 /* less yellow: the date tile is soft and neutral, only the place stays yellow */
 .ovtl{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
 .ovtl i{color:var(--soft);opacity:1}
+/* day sheet: your own row plain like the friends' rows, edit and bin in a soft grey pill */
+.row.mine{background:none;padding:4px 0;border-radius:0}
+.dacts{background:color-mix(in srgb,var(--ink) 6%,var(--card))}

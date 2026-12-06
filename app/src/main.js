@@ -479,7 +479,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       ids.sort(function(x,y){var cx=closeIds.indexOf(people[x].id)>=0,cy=closeIds.indexOf(people[y].id)>=0;if(cx!==cy)return cx?-1:1;if(cnt[y]!==cnt[x])return cnt[y]-cnt[x];return (oftenSet[y]?1:0)-(oftenSet[x]?1:0)});
       return people[ids[0]].n.split(' ')[0]+(ids.length>1?' +'+(ids.length-1):'');
     }
-    var lab=[];for(i=0;i<n;i++){if(!D[i].key||(i>0&&D[i-1].key===D[i].key))continue;var e=i;while(e+1<n&&D[e+1].key===D[i].key)e++;var t=label(i,e);for(var j=i;j<=e;j++)lab[j]=t}
+    var lab=[];for(i=0;i<n;i++){if(!D[i].key||(i>0&&D[i-1].key===D[i].key&&(i+lead)%7!==0))continue;var e=i;while(e+1<n&&D[e+1].key===D[i].key&&(e+1+lead)%7!==0)e++;/* one label per week row, counting only the friends in that row */var t=label(i,e);for(var j=i;j<=e;j++)lab[j]=t}
     for(i=0;i<lead;i++)h+='<span></span>';
     for(i=1;i<=n;i++){
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
