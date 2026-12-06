@@ -1499,3 +1499,13 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 /* day sheet: your own row plain like the friends' rows, edit and bin in a soft grey pill */
 .row.mine{background:none;padding:4px 0;border-radius:0}
 .dacts{background:color-mix(in srgb,var(--ink) 6%,var(--card))}
+/* Overlaps, tighter: less padding and space between rows */
+.ovls{gap:6px}
+.ovrw{padding:9px 10px;gap:10px;border-radius:16px;align-items:center}
+.ovtl{width:52px;padding:5px 0 4px;border-radius:12px}
+.ovtl b{font-size:16px}.ovtl i{font-size:11px;margin-top:1px}
+.ovmid{gap:4px}
+.ovrw .tog{padding:3px 10px;font-size:14px}
+.ovp{font-size:12.5px}
+.ovrw .oc1{width:40px;height:40px}
+#v-ov .ovh{margin:2px 4px 6px}
