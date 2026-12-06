@@ -1450,3 +1450,4 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 .oc3{background:var(--t1);color:var(--ink)}.oc3 svg{width:16px;height:16px}
 .oc1 svg{width:18px;height:18px;fill:currentColor}
 .fa1 svg{fill:currentColor;width:24px;height:24px}
+.tog svg{flex:none}.ovfs .tog{white-space:normal;text-align:left;line-height:1.25}

@@ -383,7 +383,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* one row per friend, like Friends: face, name, where they live, each overlap as a yellow line (tap it to message about it) */
       var card=function(g){var r0=g[0],p=r0.p,i0=ovRs.length;
         /* three small circles, like on a friend's page: message, let's meet, their calendar */
-        var act='<span class="ovact"><button type="button" class="oc oc1" data-owa="'+i0+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'<button type="button" class="oc oc3" data-cal="'+p+'" aria-label="Calendar">'+CALIC+'</button></span>';
+        var act='<span class="ovact"><button type="button" class="oc oc1" data-owa="'+i0+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'</span>';
         h+='<div class="frl"><div class="fcard"><span class="fpic" data-cal="'+p+'" role="button">'+face(p,52,false)+'</span><span class="tx"><b class="fn">'+esc(people[p].n)+'</b><i>'+esc(status(p,true))+'</i>'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" class="tog" data-oi="'+k+'">'+TOGS+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?' \u00b7 also in '+esc(CTRYN[r.ctry]||r.fc):r.km?' \u00b7 '+r.km+' km from you':'')+'</button>'}).join('')
           +'</span></div>'+act+'</div>'};
