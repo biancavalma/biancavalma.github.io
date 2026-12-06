@@ -490,7 +490,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       var lb='';if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+'"><span class="n">'+i+'</span>'+(HOL[d]?'<span class="hdot" aria-label="Holiday"></span>':'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
     }
     return h;
   }
@@ -822,7 +822,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){
       var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0;
-      h+=head(wd+' '+day(selD));dayOv={};
+      h+=head(wd+' '+day(selD))+holHtml(selD);dayOv={};
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
@@ -1062,7 +1062,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           /* at a glance: photo, name with @username, city and number; one small Edit */
           ?'<div class="pcard"><label class="avbig avpick avtap" aria-label="'+(people[0].av?'Change photo':'Add a photo')+'">'+face(0,64,false)+(people[0].av?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><div class="pinfo"><b>'+esc(me.full||'Your name')+'</b>'+(me.user?'<span class="pun">@'+esc(me.user)+'</span>':'')
             +'<i>\ud83d\udccd '+esc(me.home||'Where you live')+'</i>'+(me.phone?'<i>WhatsApp '+esc(me.phone)+'</i>':'')+'</div><button type="button" class="pedit" id="edith">Edit</button></div>'
-            +palPicker()
+            +palPicker()+holPicker()
           :'<div class="avrow"><label class="avbig avpick avtap" aria-label="Change photo">'+face(0,72,false)+'<input class="avin" type="file" accept="image/*" hidden></label><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
           +'<div class="f" id="setf"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(me.full||'')+'">'
         +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div><p class="ust" id="fus"></p>'
@@ -1179,6 +1179,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-pressed',String(!on))};
+      if($('holcs'))$('holcs').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
@@ -1664,6 +1665,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
+  /* public holidays: a small dark dot on the day, the name in the day sheet; which countries is chosen in Settings (kept on this phone) */
+  var HOLC=[['IT','Italy'],['CH','Switzerland'],['DE','Germany'],['AT','Austria'],['FR','France'],['ES','Spain'],['PT','Portugal'],['GB','UK'],['NL','Netherlands'],['US','USA']], HOL={};
+  function holSel(){try{var v=JSON.parse(localStorage.getItem('ov-hol')||'null');if(Array.isArray(v))return v}catch(e){}
+    var h=people[0]&&people[0].home,g=h&&GEO[fold(h)],cc=g&&g[2]?String(g[2]).toUpperCase():(h&&ctryOf(h));return cc&&HOLC.some(function(x){return x[0]===cc})?[cc]:[]}
+  function holSave(l){try{localStorage.setItem('ov-hol',JSON.stringify(l))}catch(e){}}
+  function holLoad(){var sel=holSel(),y=n0.getFullYear(),jobs=[];HOL={};
+    sel.forEach(function(cc){[y,y+1].forEach(function(yr){var k='ov-hd-'+cc+yr,c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+      if(c&&Date.now()-c.t<30*864e5){holAdd(cc,c.l);return}
+      jobs.push(fetch('https://date.nager.at/api/v3/PublicHolidays/'+yr+'/'+cc).then(function(r){return r.ok?r.json():[]}).then(function(l){
+        l=(l||[]).filter(function(x){return x.global!==false}).map(function(x){return [x.date,x.name]});try{localStorage.setItem(k,JSON.stringify({t:Date.now(),l:l}))}catch(e){}holAdd(cc,l)},function(){}))})});
+    if(jobs.length)Promise.all(jobs).then(function(){try{renderAll()}catch(e){}})}
+  function holAdd(cc,l){(l||[]).forEach(function(x){var a=HOL[x[0]]||(HOL[x[0]]=[]),f=a.filter(function(o){return o.n===x[1]})[0];if(f){if(f.c.indexOf(cc)<0)f.c.push(cc)}else a.push({n:x[1],c:[cc]})})}
+  function holHtml(d){var a=HOL[d];if(!a||!a.length)return '';return '<p class="hday">'+a.map(function(o){return esc(o.n)+' <i>'+o.c.join(', ')+'</i>'}).join(' · ')+'</p>'}
+  function holPicker(){var sel=holSel();return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+HOLC.map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
     return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
   /* night mode is the last tile of the colour grid: black, on or off over any palette */
@@ -2319,7 +2334,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;myEmail=String(s.user.email||'');
-    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);holLoad();setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}

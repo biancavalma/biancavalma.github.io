@@ -1514,3 +1514,9 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 .shtop,.prow .shtop{height:34px!important;padding:0 12px!important;gap:6px;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--bg))!important;box-shadow:none!important;color:var(--ink)!important;font:800 13px Nunito,sans-serif}
 .shtop svg,.prow .shtop svg{width:16px;height:16px}
 .shtop .shl{font:inherit}
+/* public holidays: a tiny dark dot top right of the day; the name under the day sheet title; country chips in Settings */
+.hdot{position:absolute;top:5px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.75;pointer-events:none}
+.hday{margin:-6px 2px 10px;font-size:13px;font-weight:700;color:var(--soft)}.hday i{font-style:normal;font-weight:800;opacity:.7;font-size:11px}
+.holcs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.holcs button{height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--soft);font:800 13px Nunito,sans-serif}
+.holcs button.on{background:var(--ink);color:var(--onink,#fff)}
