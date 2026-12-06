@@ -518,10 +518,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var y=+cur.getAttribute('data-y'), m=+cur.getAttribute('data-m');
     if(!scrolling){vy=y;vm=m;lastKey=vy+'-'+vm}
     if(cur!==curSec){if(curSec)curSec.classList.remove('cur');cur.classList.add('cur');curSec=cur}
-    $('mlabel').textContent=MN[m]+' '+y;
-
+    /* touch the bar only when the month really changes: writing it on every scroll frame makes it shake on the iPhone */
+    var lb=MN[m]+' '+y;if($('mlabel').textContent!==lb)$('mlabel').textContent=lb;
     var far=y!==n0.getFullYear()||m!==n0.getMonth();
-    $('tod').hidden=!far;$('mlabel').parentNode.classList.toggle('far',far);
+    if($('tod').hidden!==!far)$('tod').hidden=!far;if($('mlabel').parentNode.classList.contains('far')!==far)$('mlabel').parentNode.classList.toggle('far',far);
   }
   /* one simple rule everywhere: the whole page scrolls, the small month bar sticks on top */
   function toSec(sec){var gd=sec.querySelector('.grid')||sec;window.scrollTo(0,gd.getBoundingClientRect().top+window.scrollY-stickH()+2)}

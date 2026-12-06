@@ -1441,3 +1441,4 @@ html:not([data-theme="dark"]) body.oncal{background:#F7D6E3!important}
 html[data-pal="neutro"]:not([data-theme="dark"]) body.oncal{background:#D9E4F2!important}
 html:not([data-theme="dark"]) .calcard,html:not([data-theme="dark"]) [data-look~="a"] .calcard{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 10px 28px rgba(120,40,80,.12)!important}
 html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
+.calcard .stick{-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
