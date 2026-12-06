@@ -95,6 +95,8 @@ export const myNews = async () => [
   { id: 5, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Florence, 4 to 7 Feb.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
   { id: 4, title: 'You overlap with Alessandra', body: 'You and Alessandra will both be in Venice, 25 Dec.', url: '/', created_at: new Date(Date.now() - 18 * 36e5).toISOString() },
   { id: 3, title: 'Ghigo wants to share plans', body: 'Open Overlap and tap Accept to see each other\'s trips.', url: '/', created_at: new Date(Date.now() - 36e5).toISOString() },
+  { id: 3.6, title: 'Alessandra: let\'s meet in Venice?', body: 'Thu 24 Dec. Open Overlap to answer.', url: '/', created_at: new Date(Date.now() - 2 * 864e5).toISOString() },
+  { id: 3.5, title: 'Alessandra invites you to Valencia', body: 'Open Overlap and tap Join to add it to your calendar.', url: '/', created_at: new Date(Date.now() - 2.5 * 864e5).toISOString() },
   { id: 2, title: 'Paola will be in Florence', body: '17 to 20 Dec, when you are there too.', url: '/', created_at: new Date(Date.now() - 864e5).toISOString() },
   { id: 1, title: 'Masha accepted', body: 'You now see each other\'s trips on Overlap.', url: '/', created_at: new Date(Date.now() - 3 * 864e5).toISOString() },
 ];

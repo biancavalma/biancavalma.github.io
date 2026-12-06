@@ -1313,7 +1313,14 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .nrow{display:flex;align-items:flex-start;gap:10px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
 .nrow .tx{flex:1;min-width:0}.nrow b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.nrow i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--soft);margin-top:2px}
 .nrow .nago{flex:none;font-size:12px;font-weight:700;color:var(--soft);padding-top:2px}
-.nrow.new b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:6px;vertical-align:1px}
+.nrow{align-items:center;gap:12px}
+.nrow .nago{align-self:flex-start;padding-top:4px}
+.nic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;background:var(--pill);overflow:hidden}
+.nic svg{width:26px;height:26px}
+.nicov,.nicmeet{background:color-mix(in srgb,var(--mint) 45%,var(--card))}
+.nicov svg{width:30px;height:30px}
+.nicfr{background:none}.nicfr svg,.nicfr img{width:38px!important;height:38px!important}
+.nicinv{background:color-mix(in srgb,var(--brand) 25%,var(--card))}
 
 /* You page: two clear buttons, white trips, friends as small faces with a number (tap to see who) */
 .mebtns{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
@@ -1337,7 +1344,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .rqbig .rqbt .no{height:44px;background:transparent;color:var(--soft)}
 .rqbig .rqs{display:block;margin-top:8px}
 
-button.nrow{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
+button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent);background:none;text-align:left;font:inherit;color:inherit}
 
 /* You page in the Friends style */
 .mepage{padding:2px 0 0}
