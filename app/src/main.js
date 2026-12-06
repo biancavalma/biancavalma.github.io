@@ -387,8 +387,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         h+='<div class="frl"><div class="fcard"><span class="fpic" data-cal="'+p+'" role="button">'+face(p,52,false)+'</span><span class="tx"><b class="fn">'+esc(people[p].n)+'</b><i>'+esc(status(p,true))+'</i>'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" class="tog" data-oi="'+k+'">'+TOGS+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?' \u00b7 also in '+esc(CTRYN[r.ctry]||r.fc):r.km?' \u00b7 '+r.km+' km from you':'')+'</button>'}).join('')
           +'</span></div>'+act+'</div>'};
-      var ga=groups(away), gh=groups(home), BX='<div class="ovfs">';
-      h='<p class="ovh">Coming up</p>'+(away.length?BX:soloHome());ga.forEach(card);if(away.length)h+='</div>';
+      /* today: friends who are where you are right now, because one of you travelled; shown first, then the rest coming up */
+      var now=away.filter(function(r){return r.a<=T}), later=away.filter(function(r){return r.a>T});
+      var gn=groups(now), ga=groups(later), gh=groups(home), BX='<div class="ovfs">';
+      h='';if(now.length){h+='<p class="ovh ovtd">Today in '+esc(where(0,T)||'your city')+'</p>'+BX;gn.forEach(card);h+='</div>'}
+      if(later.length||!now.length){h+='<p class="ovh">Coming up</p>'+(later.length?BX:soloHome());ga.forEach(card);if(later.length)h+='</div>'}
       if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
         if(showH){h+=BX;gh.forEach(card);h+='</div>'}}
     }
