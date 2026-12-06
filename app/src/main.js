@@ -312,7 +312,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* Messages (iMessage) gets the same text as WhatsApp */
   function viaSms(u){var m=String(u).match(/^https:\/\/wa\.me\/(\d*)\?text=([\s\S]*)$/);api.openExternal(m?'sms:'+(m[1]?'+'+m[1]:'')+'&body='+m[2]:u)}
   function openMsg(r){if(!r)return;msgR=r;meetF=r.p;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=null;meetW=-1;sheet='meet';renderSheet();log('ov_open')}
-  var meetK='',mEdited=false,mBoth=true,meetAsked=false;
+  var dayOth=false,meetK='',mEdited=false,mBoth=true,meetAsked=false;
   function langSel(id){return '<label class="mlang"><span>Language</span><select id="'+id+'" aria-label="Language">'+PLO.map(function(o){return '<option value="'+o+'"'+(o===plang?' selected':'')+'>'+PL[o].n+'</option>'}).join('')+'</select></label>'}
   function meetR(){return overlaps(true).filter(function(r){return r.p===meetF&&r.a<=meetB&&r.b>=meetA})[0]||null}
   function dayLong(d,lg){var p=parts(d);try{return new Date(p.y,p.m,p.d).toLocaleDateString({en:'en-GB',it:'it-IT',de:'de-DE',fr:'fr-FR',es:'es-ES'}[lg]||'en-GB',{weekday:'long',day:'numeric',month:'long'})}catch(e){return DW[(new Date(p.y,p.m,p.d).getDay()+6)%7]+' '+day(d)}}
@@ -788,7 +788,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!sheet)return;
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){
-      var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false;
+      var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0;
       h+=head(wd+' '+day(selD));dayOv={};
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
@@ -797,14 +797,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'<span class="edt">Edit \u203a</span></button><button type="button" class="dtrip" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></div>':'</div>');
           return;
         }
-        var ov=i>0?overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0]:null;if(ov)dayOv[i]=ov;
-        var tag=ov?(ov.ctry?' \u00b7 also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?' \u00b7 \ud83d\udccd '+ov.km+' km from you':' \u00b7 '+HEART+'with you'):'';
-        h+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+(away?ec(i,c,stayAt(i,selD)):esc(c)+', home')+tag+'</i></span>'
-          +(ov&&v10?'<button type="button" class="meetb" data-meet="'+i+'" aria-label="Let\u2019s meet?">'+CLINK+'</button>':'')
-          +(ov?'<button type="button" class="wa dwa" data-dm="'+i+'" aria-label="Message '+esc(x.n)+'">'+CHAT+'</button>':'')+'</div>';
+        var ov=overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
+        var st=away?'In '+ec(i,c,stayAt(i,selD)):'At home in '+esc(c);
+        /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
+        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><i>'+st+'</i><span class="tog">'+TOGS+(ov.ctry?'Also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><button type="button" class="wa" data-meet="'+i+'">'+CHAT+'Message</button></div>';
+        else{nOth++;othH+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+'</i></span></div>'}
       });
+      h+=ovH;
+      if(!ovH&&people.length>1&&any)h+='<p class="dnone">No overlaps this day</p>';
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<div class="mline">'+(m.status==='yes'?'Meeting '+esc(people[k].n)+' in '+esc(m.city):(m.from_user===people[0].id?'Waiting for '+esc(people[k].n)+' to answer':esc(people[k].n)+' asked to meet in '+esc(m.city)))+(m.note?'<i>'+esc(m.note)+'</i>':'')+'</div>'});
+      /* everyone else stays folded under one line; tap it and they drop down */
+      if(nOth){var oo=dayOth||!ovH;h+='<button type="button" class="dothb'+(oo?' on':'')+'" id="dothb" aria-expanded="'+oo+'"><span>Where the others are</span><i>'+nOth+'</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="doth" id="doth"'+(oo?'':' hidden')+'>'+othH+'</div>'}
       if(!any)h+='<p class="empty">Nobody has shared plans for this day.</p>';
       if(selD>=T)h+='<div class="dplusw"><button type="button" class="dplus" id="addday" aria-label="Add a trip from this day"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>';
     }else if(sheet==='mineday'){
@@ -1196,6 +1200,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Besties':'Moved to Everyone')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
+    if(sheet==='day'&&$('dothb'))$('dothb').onclick=function(){tap();var d=$('doth');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden);if(document.querySelector('.dfs'))dayOth=!d.hidden};
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
     if(sheet==='msg'&&msgR&&$('mlg'))$('mlg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;$('mbub').value=waText(msgR,plang)};
     if(sheet==='msg'&&msgR){var ph=(people[msgR.p].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||waText(msgR)};
