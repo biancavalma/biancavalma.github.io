@@ -991,6 +991,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* settings of one friend, kept out of the main card */
       var fr=people[selF];
       h+=head(esc(fr.n.split(' ')[0]))
+        +(v10?'<button type="button" class="fset" id="fgrp"><span>Group</span><i>'+GRPN[grpOf(fr.id)]+' \u203a</i></button>':'')
         +'<button type="button" class="priv'+(MUTE[fr.id]?'':' on')+'" id="fmute"><span class="sw"></span><span class="pl"><b>On my calendar</b><i>Their plans show on your calendar</i></span></button>'
         +'<button type="button" class="priv'+(hidIds.indexOf(fr.id)>=0?'':' on')+'" id="fhide"><span class="sw"></span><span class="pl"><b>Sees your plans</b><i>Turn off and they can’t see you</i></span></button>'
         +'<button type="button" class="link delsm" id="unf">Remove friend</button>'
@@ -1005,10 +1006,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="facts"><button type="button" id="fmsg"><span class="ib fa1">'+WA+'</span>WhatsApp</button>'
         +(v10?'<button type="button" id="fmeet"><span class="ib fa2">'+CLINK+'</span>Let’s meet</button>':'')
         +'<button type="button" id="fsee"><span class="ib fa3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Calendar</button></div>'
-        +(ft.length?'<p class="flbl">Next trips</p>'+ft.map(function(u){var w=shared(u);return '<div class="ftr'+(w?' y':'')+'"><b>'+esc(u.city)+'</b><i>'+range(u.a,u.b)+(w?' · with you':'')+'</i></div>'}).join(''):'<p class="flbl">No trips yet</p>')
-        +(v10?'<button type="button" class="fset" id="fgrp"><span>Group</span><i>'+GRPN[grpOf(fr.id)]+' \u203a</i></button>':'')
         +'<div id="fof"></div>'
-        +'<button type="button" class="fset" id="fmore"><span>Privacy and more</span><i>›</i></button>';
+        +'<button type="button" class="fset" id="fmore"><span>Group, privacy and more</span><i>›</i></button>';
     }else if(sheet==='fof'){
       h+=head(esc(fofName)+'\u2019s friends')+'<div class="fofl">'+fofList.map(function(x){return '<div class="pcard">'+fofAv(x,40)+'<span class="tx"><b>'+esc(x.name||'')+'</b><i>'+esc(x.home||'')+(x.common>0?' \u00b7 '+x.common+' in common':'')+'</i></span>'+fofBtn(x)+'</div>'}).join('')+'</div>';
     }else if(sheet==='start'){
