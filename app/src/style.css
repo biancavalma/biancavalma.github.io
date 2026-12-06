@@ -1510,3 +1510,7 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 .ovrw .oc1{width:40px;height:40px}
 #v-ov .ovh{margin:2px 4px 6px}
 .padd.done.ask{background:#FFDDE0;color:#B0283C}
+/* Calendar Share: same size and colour as Share on You */
+.shtop,.prow .shtop{height:34px!important;padding:0 12px!important;gap:6px;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--bg))!important;box-shadow:none!important;color:var(--ink)!important;font:800 13px Nunito,sans-serif}
+.shtop svg,.prow .shtop svg{width:16px;height:16px}
+.shtop .shl{font:inherit}
