@@ -387,14 +387,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         h+='<div class="frl"><div class="fcard"><span class="fpic" data-cal="'+p+'" role="button">'+face(p,52,false)+'</span><span class="tx"><b class="fn">'+esc(people[p].n)+'</b><i>'+esc(status(p,true))+'</i>'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" class="tog" data-oi="'+k+'">'+TOGS+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?' \u00b7 also in '+esc(CTRYN[r.ctry]||r.fc):r.km?' \u00b7 '+r.km+' km from you':'')+'</button>'}).join('')
           +'</span></div>'+act+'</div>'};
-      /* today: friends who are where you are right now, because one of you travelled; shown first, then the rest coming up */
+      /* date first: a small calendar tile, the place as the yellow line, the friends there as small faces below; friends in the same place on the same days share one row */
+      var MS=function(m){return MN[m].slice(0,3)};
+      var tile=function(a,b){var x=parts(a),y=parts(b),top=a===b?String(x.d):x.d+'–'+y.d,bot=x.m===y.m?MS(x.m):MS(x.m)+'–'+MS(y.m);
+        return '<span class="ovtl"><b>'+top+'</b><i>'+bot+'</i></span>'};
+      var rowA=function(list){var r0=list[0],k0=ovRs.length;list.forEach(function(r){ovRs.push(r)});
+        var note=r0.ctry?'also in '+esc(CTRYN[r0.ctry]||r0.fc):r0.km?r0.km+' km from you':'';
+        h+='<div class="ovrw">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
+          +'<span class="ovppl">'+list.map(function(r,j){return '<button type="button" class="ovp" data-oi="'+(k0+j)+'">'+face(r.p,24,false)+'<span>'+esc(people[r.p].n)+'</span></button>'}).join('')+'</span></span>'
+          +(list.length===1?'<button type="button" class="oc oc1" data-owa="'+k0+'" aria-label="WhatsApp">'+WA+'</button>':'')+'</div>'};
+      var bunch=function(rs){var by={},out=[];rs.forEach(function(r){var k=fold(r.fc)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]=[];out.push(by[k])}by[k].push(r)});return out};
       var now=away.filter(function(r){return r.a<=T}), later=away.filter(function(r){return r.a>T});
-      var gn=groups(now), gh=groups(home), BX='<div class="ovfs">';
-      h='';if(now.length){h+='<p class="ovh ovtd">Today in '+esc(where(0,T)||'your city')+'</p>'+BX;gn.forEach(card);h+='</div>'}
-      /* coming up in date order, under a small month heading; each overlap its own row, friend's face on the left of the yellow line */
-      if(later.length||!now.length){if(!later.length)h+='<p class="ovh">Coming up</p>'+soloHome();var mk='';
-        later.forEach(function(r){var p0=parts(r.a),k0=p0.y+'-'+p0.m;if(k0!==mk){if(mk)h+='</div>';mk=k0;h+='<p class="ovmo">'+MN[p0.m]+(p0.y!==n0.getFullYear()?' '+p0.y:'')+'</p>'+BX}card([r])});
-        if(mk)h+='</div>'}
+      var gh=groups(home), BX='<div class="ovfs">';
+      h='';if(now.length){h+='<p class="ovh ovtd">Today in '+esc(where(0,T)||'your city')+'</p><div class="ovls">';bunch(now).forEach(rowA);h+='</div>'}
+      if(later.length){h+='<p class="ovh">Coming up</p><div class="ovls">';bunch(later).forEach(rowA);h+='</div>'}
+      else if(!now.length)h+='<p class="ovh">Coming up</p>'+soloHome();
       if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
         if(showH){h+=BX;gh.forEach(card);h+='</div>'}}
     }

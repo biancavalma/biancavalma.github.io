@@ -1468,3 +1468,19 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 .ovmo{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--soft);margin:12px 6px 6px;text-transform:none}
 .ovmo:first-of-type{margin-top:4px}
 .plcs .mechip b{font-weight:800}.plcs .mechip .pcd{font-weight:600;color:var(--soft)}
+/* Overlaps, date first: tile on the left, yellow place, small faces with names below */
+.ovls{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.ovrw{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+.ovtl{flex:none;width:58px;padding:7px 0 6px;border-radius:14px;background:#FFF1A8;color:#3d2a00;text-align:center;line-height:1.1}
+.ovtl b{display:block;font-size:18px;font-weight:800;white-space:nowrap}
+.ovtl i{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:2px;opacity:.8}
+.ovmid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ovmid .tog{margin:0}
+.ovnt{font-style:normal;font-size:12px;font-weight:700;color:var(--soft);margin-top:-3px}
+.ovppl{display:flex;flex-wrap:wrap;gap:6px 12px}
+.ovp{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;border:0;font-size:13px;font-weight:700;color:var(--soft)}
+.ovp .face,.ovp img,.ovp>span:first-child{flex:none}
+.ovrw .oc1{flex:none;align-self:center}
+
+.ovrw .tog{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 12px;border:0;border-radius:999px;background:var(--butter);color:#3d2a00;font-family:inherit;font-weight:800;font-size:15px;font-style:normal;cursor:pointer;white-space:normal;text-align:left;line-height:1.25}
+.ovtl{background:var(--butter)}
