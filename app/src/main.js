@@ -420,6 +420,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* the filter says whose calendar you are looking at */
     var lab=onlyMe||selP===0?'Your calendar':selC?'<span class="flab">'+esc(selC)+' calendar</span>':selP!==null?face(selP,22,false)+'<span class="flab">'+esc(people[selP].n.split(' ')[0])+'\u2019s calendar</span>':'Everyone';
     var on=onlyMe||selC||selP!==null;
+    /* the soft yellow key on top of the calendar: not needed when you look at your own calendar */
+    if($('clg'))$('clg').hidden=!!(onlyMe||selP===0);
     $('pills').innerHTML='<button type="button" class="pillb on fsel" data-f="menu">'+lab+' <span class="car">\u25be</span></button>'
       +(on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'<button type="button" class="pillb fme" data-f="me">Just my calendar</button>');
   }
