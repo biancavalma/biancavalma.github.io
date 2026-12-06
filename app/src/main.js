@@ -2000,7 +2000,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var cap=function(x){return x.charAt(0).toUpperCase()+x.slice(1)};
     var TOG=function(x){return '<button type="button" class="tog" data-ngo="ov">'+TOGS+esc(x)+'</button>'};
     var PILL=function(x){return '<span class="npl">'+x+'</span>'};
-    var add=function(w,line,x){if(!by[w]){by[w]={w:w,at:x.created_at,n:false,l:[]};order.push(by[w])}
+    var add=function(w,line,x){var k0=pOf(w);if(k0>0)w='#'+k0;/* the same friend in one row, by name or by id */if(!by[w]){by[w]={w:w,at:x.created_at,n:false,l:[]};order.push(by[w])}
       if(x.id>seen)by[w].n=true;if(by[w].l.indexOf(line)<0)by[w].l.push(line)};
     /* the friend a notice is about, from the server (needed when they had no name yet) */
     var who=function(x){if(!x.from_user)return null;for(var k=1;k<people.length;k++)if(people[k].id===x.from_user)return '#'+k;return null};
@@ -2013,6 +2013,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){w=m[1];line=PILL(CLINK+' Let\u2019s meet in '+esc(m[2])+'? '+esc(b.replace(/\.?\s*Open Overlap.*$/,'')))}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){w=m[1];line=PILL(CLINK+' '+esc(cap(m[2])))}
       else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){w=m[1];line=PILL('\u2708\ufe0f '+esc(cap(m[2])))}
+      else if(m=t.match(/^Now friends with (.+)$/)){w=who(x)||m[1];line=PILL('\u2713 Now friends')}
       else if(m=t.match(/^(.+) accepted$/)){w=who(x)||m[1];line=PILL('\u2713 Now friends');if(w==='Your friend')return}
       else{w='';line=PILL(esc(t))}
       if(x.from_user&&who(x))w=who(x);
