@@ -724,17 +724,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var grp=tabsOn?'<div class="gtabs">'+[['all','Everyone',people.length-1],['best','Besties',nB]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
     var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Everyone next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
     /* suggestions go away once you asked them all */
-    h=(!v&&pymk&&pymk.some(function(x){return x.status!=='sent'})?pymkHtml():'')+grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
+    h=(!v&&pymkLive().some(function(x){return x.status!=='sent'})?pymkHtml():'')+grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
     $('friends').innerHTML=h||'<p class="empty">No friend or city matches that.</p>';
     if(v.length>=2)findPeople(q);
-    if(pymk===null&&people.length>1)loadPymk();
+    /* suggestions reload when your friends change, so someone you just accepted leaves the list */
+    if((pymk===null||pymkN!==people.length)&&people.length>1)loadPymk();
   }
   /* people you may know: friends of your friends, the ones with most friends in common first */
-  var pymk=null,pymkBusy=false;
-  function pymkHtml(){return '<p class="fsub">People you may know</p><div class="pymk">'+pymk.slice(0,12).map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>'}
+  var pymk=null,pymkBusy=false,pymkN=0;
+  function pymkLive(){var ids={};people.forEach(function(p){if(p.id)ids[p.id]=1});return (pymk||[]).filter(function(x){return !ids[x.id]&&x.status!=='friend'})}
+  function pymkHtml(){return '<p class="fsub">People you may know</p><div class="pymk">'+pymkLive().slice(0,12).map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>'}
   /* tap Requested once: it asks "Cancel request", tap again to take the request back */
   document.addEventListener('click',function(e){var b=e.target.closest('.padd.done');if(!b||!/Requested|Cancel request/.test(b.textContent))return;
     var id=b.getAttribute('data-fadd')||b.getAttribute('data-req')||b.getAttribute('data-creq');if(!id)return;e.stopImmediatePropagation();e.preventDefault();tap();
@@ -742,11 +744,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     clearTimeout(b._t);b.disabled=true;
     api.cancelRequest(id).then(function(){[pymk,fofList,contFound].forEach(function(l){(l||[]).forEach(function(x){if(x.id===id)x.status=''})});b.classList.remove('done','ask');b.disabled=false;b.textContent='Add';log('req_cancel');toast('Request cancelled')},
       function(){b.disabled=false;b.classList.remove('ask');b.textContent='Requested';toast('Could not cancel. Try again.')})},true);
-  function loadPymk(){if(pymkBusy||!api.friendsOfFriend)return;pymkBusy=true;
+  function loadPymk(){if(pymkBusy||!api.friendsOfFriend)return;pymkBusy=true;pymkN=people.length;
     var fr=people.slice(1,13),all={};
     Promise.all(fr.map(function(f){return api.friendsOfFriend(f.id).then(function(l){l.forEach(function(x){if(x.status==='friend')return;var o=all[x.id];if(!o){o=all[x.id]=x;o.common=0;o.via='Friend of '+f.n.split(' ')[0]}o.common++})},function(){})})).then(function(){
       pymk=Object.keys(all).map(function(k){return all[k]}).sort(function(a,b){return b.common-a.common||String(a.name).localeCompare(String(b.name))});pymkBusy=false;
-      if(pymk.length&&tab==='fr')renderFriends()})}
+      if(tab==='fr')renderFriends()})}
   var pt=null, pn=0;
   function findPeople(t){
     clearTimeout(pt);var my=++pn;
