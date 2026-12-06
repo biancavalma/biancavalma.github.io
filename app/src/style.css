@@ -1452,6 +1452,6 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 .fa1 svg{fill:currentColor;width:24px;height:24px}
 .tog svg{flex:none}.ovfs .tog{white-space:normal;text-align:left;line-height:1.25}
 .pillb.fme{background:#fff;color:var(--ink);border:1px solid var(--t1);font-weight:800}
-/* calendar: a soft key for the yellow */
-.clg{display:flex;align-items:center;gap:7px;margin:2px 8px 8px;font-size:12px;font-weight:700;color:var(--soft)}
-.clgy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:14px;border-radius:999px;background:var(--ovy,#FFE680)}
+/* calendar: a small, soft key for the yellow, just above the calendar */
+.clg{display:flex;align-items:center;gap:6px;margin:0 6px 6px;font-size:11px;font-weight:600;color:var(--soft);opacity:.8}
+.clgy{flex:none;width:8px;height:8px;border-radius:50%;background:#FFD23F}
