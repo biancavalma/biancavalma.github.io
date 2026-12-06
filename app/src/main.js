@@ -421,11 +421,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var lab=onlyMe||selP===0?'Your calendar':selC?'<span class="flab">'+esc(selC)+' calendar</span>':selP!==null?face(selP,22,false)+'<span class="flab">'+esc(people[selP].n.split(' ')[0])+'\u2019s calendar</span>':'Everyone';
     var on=onlyMe||selC||selP!==null;
     $('pills').innerHTML='<button type="button" class="pillb on fsel" data-f="menu">'+lab+' <span class="car">\u25be</span></button>'
-      +(on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'');
+      +(on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'<button type="button" class="pillb fme" data-f="me">Just my calendar</button>');
   }
   $('pills').addEventListener('click',function(e){
     var b=e.target.closest('button.pillb');if(!b)return;var f=b.getAttribute('data-f');tap();
     if(f==='all'){onlyMe=false;selC=null;selP=null;selD=null;renderAll();return}
+    /* one tap to your own calendar, easy to find for new people */
+    if(f==='me'){onlyMe=true;selC=null;selP=null;selD=null;renderAll();window.scrollTo(0,0);return}
     sheet='filter';selD=null;renderSheet();
   });
 

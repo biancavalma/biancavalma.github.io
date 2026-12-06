@@ -1451,3 +1451,4 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 .oc1 svg{width:18px;height:18px;fill:currentColor}
 .fa1 svg{fill:currentColor;width:24px;height:24px}
 .tog svg{flex:none}.ovfs .tog{white-space:normal;text-align:left;line-height:1.25}
+.pillb.fme{background:#fff;color:var(--ink);border:1px solid var(--t1);font-weight:800}
