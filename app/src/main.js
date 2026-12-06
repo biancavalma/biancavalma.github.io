@@ -800,13 +800,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
         if(i===0){
-          h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><button type="button" class="dtrip" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="dtrip" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></div>':'</div>');
+          h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><span class="dacts"><button type="button" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><i></i><button type="button" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></span></div>':'</div>');
           return;
         }
         var ov=overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
         var st=away?'In '+ec(i,c,stayAt(i,selD)):'At home in '+esc(c);
         /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
-        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><button type="button" class="wa" data-meet="'+i+'">'+CHAT+'Message</button></div>';
+        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'</span></div>';
         else{nOth++;othH+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+'</i></span></div>'}
       });
       h+=ovH;
@@ -1207,6 +1207,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day'&&$('dothb'))$('dothb').onclick=function(){tap();var d=$('doth');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
+    if(sheet==='day')document.querySelectorAll('[data-dwa]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-dwa'),r=dayOv[k];if(!r)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[k].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r)))}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
     if(sheet==='msg'&&msgR&&$('mlg'))$('mlg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;$('mbub').value=waText(msgR,plang)};
     if(sheet==='msg'&&msgR){var ph=(people[msgR.p].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||waText(msgR)};
