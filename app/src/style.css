@@ -1434,3 +1434,4 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .dothb svg{flex:none;color:var(--soft);transition:transform .2s}
 .dothb.on svg{transform:rotate(180deg)}
 .doth[hidden]{display:none}
+.dfs .tog{margin-top:5px}
