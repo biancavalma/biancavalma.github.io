@@ -1435,3 +1435,4 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .dothb.on svg{transform:rotate(180deg)}
 .doth[hidden]{display:none}
 .dfs .tog{margin-top:5px}
+.rowmine .dtrip{flex:none;width:44px;height:44px;border-radius:50%;background:var(--pill);color:var(--soft);display:inline-flex;align-items:center;justify-content:center;margin-left:6px}

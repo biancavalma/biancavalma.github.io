@@ -794,7 +794,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
         if(i===0){
-          h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'<span class="edt">Edit \u203a</span></button><button type="button" class="dtrip" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></div>':'</div>');
+          h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><button type="button" class="dtrip" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="dtrip" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></div>':'</div>');
           return;
         }
         var ov=overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
@@ -1059,6 +1059,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* remove the trip straight from the day, with Undo */
     if(sheet==='day'&&$('dtrip'))$('dtrip').onclick=function(){var s=stayAt(0,selD);if(!s)return;var i=people[0].stays.indexOf(s);people[0].stays.splice(i,1);binAdd(s);if(s.id)keep(api.deleteTrip(s.id));index();close();renderAll();
       undoToast('Trip removed',function(){binUndo(s);var cp={city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close,nowork:s.nowork};addMine(cp);index();renderAll()})};
+    if(sheet==='day'&&$('dedit'))$('dedit').onclick=function(){$('mine').click()};
     if(sheet==='day'&&$('mine'))$('mine').onclick=function(){
       
       var s=stayAt(0,selD);
