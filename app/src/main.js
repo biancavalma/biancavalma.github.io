@@ -241,6 +241,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var ov=overlaps(true).filter(function(r){return r.a.slice(0,4)===y||r.b.slice(0,4)===y}).length;
     return '<p class="mestat"><b>'+y+'</b> \u00b7 '+st.length+(st.length===1?' trip':' trips')+' \u00b7 '+Object.keys(cc).length+(Object.keys(cc).length===1?' country':' countries')+(ov?' \u00b7 '+ov+(ov===1?' overlap':' overlaps'):'')+'</p>'}
   var meOpen={};
+  var TOGS='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>';
   var CALIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;
@@ -251,9 +252,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mestrow">'+(meStats()||'<span></span>')+'<button type="button" class="meset mesh" id="meshare" aria-label="Share my plans">'+ISHARE+'</button></div><div class="mechips">';
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
     var ovs=overlaps();
-    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home});
-      h+='<div class="meit"><button type="button" class="mechip'+(w.length?' hit':'')+'" data-ed="'+o.i+'">'+esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \u00b7 Only me':s.close?' \u00b7 Only Besties':'')+'</button>';
-      w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,20,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
+    /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
+    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),lab=esc(s.city)+', '+range(s.a,s.b)+(s.priv?' \u00b7 Only me':s.close?' \u00b7 Only Besties':'');
+      if(!w.length){h+='<div class="meit"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button></div>';return}
+      var who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});var op=!!meOpen[o.i];
+      h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button></span>';
+      if(op){h+='<div class="meppl">';
+        w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,24,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
+        h+='<span class="fmorel" data-ed="'+o.i+'" role="button">Edit trip \u203a</span></div>'}
       h+='</div>'});
     var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T});
     if(mm.length){h+='</div><p class="mest" style="margin-top:16px">Meetings</p><div class="mechips">';
@@ -266,6 +272,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
     $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
+    el.querySelectorAll('[data-mo]').forEach(function(b){b.onclick=function(){tap();var k=b.getAttribute('data-mo');meOpen[k]=!meOpen[k];renderMe()}});
     el.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){selT=UP[+b.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}}});
     el.querySelectorAll('[data-mtg]').forEach(function(b){b.onclick=function(){selM=b.getAttribute('data-mtg');sheet='mtg';selD=null;renderSheet()}});
   }
@@ -362,22 +369,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else{
       /* overlaps in your own city are hidden behind one row: you already know you live in the same place */
       var away=rs.filter(function(r){return !r.both}), home=rs.filter(function(r){return r.both}), showH=lsGet('ov-showhome')==='1';
-      var row=function(r){
-        h+='<div class="ovc'+(r.km||r.ctry?' near':'')+'"><span class="fpic" data-cal="'+r.p+'" role="button">'+face(r.p,40,false)+'</span>'+'<span class="tx"><b>'+esc(people[r.p].n.split(' ')[0])+'</b><i>'+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?', also in '+esc(CTRYN[r.ctry]||r.fc):r.km?', '+r.km+' km from you in '+esc(r.city):r.both?', you both live here':r.home?', in your city':'')+'</i>'+(function(){var fs=stayAt(r.p,r.a);return fs&&fs.note?'<i class="note">\u201c'+esc(fs.note)+'\u201d</i>':''})()+'</span>'
-          +(v10?'<button type="button" class="ovmeet" data-om="'+ovRs.length+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
-          +'<button type="button" class="wa" data-oi="'+ovRs.length+'">'+CHAT+'Message</button></div>';ovRs.push(r);
-      };
-      /* one card per friend: a single overlap as before, several as small date chips (tap one to message about it) */
       var groups=function(list){var by={},order=[];list.forEach(function(r){if(!by[r.p]){by[r.p]=[];order.push(r.p)}by[r.p].push(r)});return order.map(function(k){return by[k]})};
-      var card=function(g){if(g.length===1){row(g[0]);return}var r0=g[0],i0=ovRs.length;
-        h+='<div class="ovc ovg"><span class="fpic" data-cal="'+r0.p+'" role="button">'+face(r0.p,40,false)+'</span>'+'<span class="tx"><b>'+esc(people[r0.p].n.split(' ')[0])+'</b></span>'
-          +(v10?'<button type="button" class="ovmeet" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')
-          +'<button type="button" class="wa" data-oi="'+i0+'">'+CHAT+'Message</button><span class="ovch">'
-          +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" data-oi="'+k+'">'+esc(r.fc)+' '+range(r.a,r.b)+'</button>'}).join('')+'</span></div>'};
-      var ga=groups(away), gh=groups(home);
-      h='<p class="ovh">Coming up</p>'+(away.length?'<div class="ovbox">':soloHome());ga.forEach(card);if(away.length)h+='</div>';
+      /* one row per friend, like Friends: face, name, where they live, each overlap as a yellow line (tap it to message about it) */
+      var card=function(g){var r0=g[0],p=r0.p,i0=ovRs.length;
+        h+='<div class="frl"><div class="fcard"><span class="fpic" data-cal="'+p+'" role="button">'+face(p,52,false)+'</span><span class="tx"><b class="fn">'+esc(people[p].n)+'</b><i>'+esc(status(p,true))+'</i>'
+          +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" class="tog" data-oi="'+k+'">'+TOGS+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?' \u00b7 also in '+esc(CTRYN[r.ctry]||r.fc):r.km?' \u00b7 '+r.km+' km from you':'')+'</button>'}).join('')
+          +(v10?'<span class="fmorel" data-om="'+i0+'" role="button">Let\u2019s meet '+CLINK+' \u203a</span>':'')
+          +'</span></div><button type="button" class="wa" data-oi="'+i0+'">'+CHAT+'Message</button></div>'};
+      var ga=groups(away), gh=groups(home), BX='<div class="ovfs">';
+      h='<p class="ovh">Coming up</p>'+(away.length?BX:soloHome());ga.forEach(card);if(away.length)h+='</div>';
       if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
-        if(showH){h+='<div class="ovbox">';gh.forEach(card);h+='</div>'}}
+        if(showH){h+=BX;gh.forEach(card);h+='</div>'}}
     }
     $('ovlist').innerHTML=h;
     if($('ovhome'))$('ovhome').onclick=function(){tap();lsSet('ov-showhome',lsGet('ov-showhome')==='1'?'':'1');renderOverlaps()};
@@ -390,7 +392,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('tadd').onclick=function(){tap();$('add').click()};
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0)}
   $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
-    var m=e.target.closest('button[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
+    var m=e.target.closest('[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
   $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
@@ -1291,6 +1293,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity'&&$('newsall'))$('newsall').onclick=function(){newsAll=true;renderSheet()};
+    if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
     if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();window.scrollTo(0,0)}});
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
     if(sheet==='activity')$('actl').addEventListener('click',function(e){var m=e.target.closest('[data-smtg]'),t=e.target.closest('[data-stinv]');
@@ -1923,33 +1926,29 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!d){d=document.createElement('span');d.className='bdot';t.appendChild(d)}d.textContent=n>9?'9+':String(n)}
   function ago(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'Just now':m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var dd=Math.round(h/24);if(dd<7)return dd===1?'Yesterday':dd+' days ago';return day(String(iso).slice(0,10))}
   var newsAll=false;
-  /* Activity: every line starts with what it is about (the overlap symbol for overlaps, the friend's face, a toast for meetups), new ones first */
+  /* Activity, like Friends: one row per friend, their news stacked under the name (yellow line with the overlap symbol for overlaps) */
   function pOf(nm){nm=String(nm||'').toLowerCase();for(var k=1;k<people.length;k++)if(String(people[k].n||'').split(' ')[0].toLowerCase()===nm)return k;return -1}
-  function nIcon(kind,who){var k=who?pOf(who):-1;
-    if(kind==='ov')return '<span class="nic nicov">'+TI.ov+'</span>';
-    if(kind==='fr'&&k>0)return '<span class="nic nicfr">'+face(k,38,false)+'</span>';
-    return '<span class="nic nic'+kind+'">'+({meet:CLINK,inv:'✈️',cal:TI.cal,fr:TI.fr}[kind]||'🔔')+'</span>'}
-  function newsHtml(){if(!news.length)return '';var seen=newsSeen(), g=[], by={}, ov={who:[],n:false,at:null};
-    news.forEach(function(x){if(/ wants to share plans$/.test(x.title))return;
-      /* overlaps already have their own tab: here they become one line */
-      var m=x.title.match(/^You overlap with (.+)$/);
-      if(m){if(ov.who.indexOf(m[1])<0)ov.who.push(m[1]);if(!ov.at)ov.at=x.created_at;if(x.id>seen)ov.n=true;return}
-      var k=x.title;if(!by[k]){by[k]={t:x.title,b:x.body,n:false,at:x.created_at};g.push(by[k])}if(x.id>seen)by[k].n=true});
-    var rows=g.map(function(o){var t=o.t,w,kind='other',sub='',go='',mm;
-      if(mm=t.match(/^(\S+) will be in /)){kind='ov';w=mm[1];sub=o.b||'';go='ov'}
-      else if(mm=t.match(/^(\S+) accepted$/)){kind='fr';w=mm[1];sub='You now see each other’s trips';go='fr'}
-      else if(mm=t.match(/^(\S+?):? (let.s meet in|said yes|can.t make it)/)){kind='meet';w=mm[1];sub=String(o.b||'').replace(/\s*Open Overlap.*$/,'').replace(/\.$/,'')}
-      else if(mm=t.match(/^(\S+) (invites you to|joined your|is in)/)){kind='inv';w=mm[1];sub=String(o.b||'').replace(/^Open Overlap.*$/,'')}
-      else if(/^Your friends this week/.test(t)){kind='cal';sub=o.b||''}
-      return {n:o.n,at:o.at,h:'<'+(go?'button type="button" data-ngo="'+go+'"':'div')+' class="nrow">'+nIcon(kind,w)+'<span class="tx"><b>'+esc(t)+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+'</span><span class="nago">'+ago(o.at)+'</span></'+(go?'button':'div')+'>'}});
-    if(ov.who.length)rows.push({n:ov.n,at:ov.at,h:'<button type="button" class="nrow" data-ngo="ov">'+nIcon('ov')+'<span class="tx"><b>New overlaps with '+esc(ov.who.slice(0,2).join(' and '))+(ov.who.length>2?' +'+(ov.who.length-2):'')+'</b><i>See them in Overlaps ›</i></span><span class="nago">'+ago(ov.at)+'</span></button>'});
-    if(!rows.length)return '';
-    rows.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
-    var nw=rows.filter(function(r){return r.n}),old=rows.filter(function(r){return !r.n}),lim=newsAll?99:5,out='';
-    if(nw.length)out+='<p class="fsl">New</p>'+nw.slice(0,lim).map(function(r){return r.h}).join('');
-    var left=Math.max(0,lim-nw.length);
-    if(old.length&&left)out+='<p class="fsl">Earlier</p>'+old.slice(0,left).map(function(r){return r.h}).join('');
-    return out+(rows.length>lim?'<button type="button" class="summore" id="newsall">Show all</button>':'')}
+  function newsFS(){var seen=newsSeen(),by={},order=[];
+    var cap=function(x){return x.charAt(0).toUpperCase()+x.slice(1)};
+    var TOG=function(x){return '<button type="button" class="tog" data-ngo="ov">'+TOGS+esc(x)+'</button>'};
+    var PILL=function(x){return '<span class="npl">'+x+'</span>'};
+    news.forEach(function(x){var t=x.title,b=String(x.body||''),m,w,line,mm;
+      if(/ wants to share plans$/.test(t))return;
+      if(m=t.match(/^You overlap with (.+)$/)){w=m[1];mm=b.match(/ in (.+?)\.?$/);line=TOG(mm?mm[1]:'')}
+      else if(m=t.match(/^(\S+) will be in (.+)$/)){w=m[1];line=TOG(m[2]+', '+b.replace(/,.*$/,''))}
+      else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){w=m[1];line=PILL(CLINK+' Let\u2019s meet in '+esc(m[2])+'? '+esc(b.replace(/\.?\s*Open Overlap.*$/,'')))}
+      else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){w=m[1];line=PILL(CLINK+' '+esc(cap(m[2])))}
+      else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){w=m[1];line=PILL('\u2708\ufe0f '+esc(cap(m[2])))}
+      else if(m=t.match(/^(\S+) accepted$/)){w=m[1];line=PILL('\u2713 Now friends')}
+      else{w='';line=PILL(esc(t))}
+      if(!by[w]){by[w]={w:w,at:x.created_at,n:false,l:[]};order.push(by[w])}
+      if(x.id>seen)by[w].n=true;if(by[w].l.indexOf(line)<0)by[w].l.push(line)});
+    if(!order.length)return '';
+    var lim=newsAll?99:5;
+    return '<div class="nfs">'+order.slice(0,lim).map(function(o){var k=pOf(o.w),nm=k>0?people[k].n:(o.w||'Overlap'),shown=o.l.slice(0,3);
+      return '<div class="frl"><div class="fcard"><span class="fpic"'+(k>0?' data-ncal="'+k+'" role="button"':'')+'>'+(k>0?face(k,52,false):'<span class="nini">'+(o.w?esc(o.w.charAt(0)):'\ud83d\udd14')+'</span>')+'</span><span class="tx"><b class="fn">'+esc(nm)+'</b><i>'+ago(o.at)+'</i><span class="nls">'+shown.join('')+(o.l.length>3?'<span class="npl">+'+(o.l.length-3)+'</span>':'')+'</span></span></div>'+(o.n?'<span class="gpill g-best">New</span>':'')+'</div>'}).join('')
+      +'</div>'+(order.length>lim?'<button type="button" class="summore" id="newsall">Show all</button>':'')}
+  function newsHtml(){return news.length?newsFS():''}
   $('bell').onclick=function(){sheet='activity';selD=null;renderSheet();
     setTimeout(function(){if(news.length)lsSet('ov-news-seen',String(news[0].id));renderBell()},1500)};
   /* first steps for new people: where you live, a first trip, a friend */
