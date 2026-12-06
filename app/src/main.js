@@ -240,17 +240,20 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(!st.length)return '';var cc={};st.forEach(function(s){var c=ctryOf(s.city)||(GEO[fold(s.city)]&&GEO[fold(s.city)][2])||fold(s.city);cc[c]=1});
     var ov=overlaps(true).filter(function(r){return r.a.slice(0,4)===y||r.b.slice(0,4)===y}).length;
     return '<p class="mestat"><b>'+y+'</b> \u00b7 '+st.length+(st.length===1?' trip':' trips')+' \u00b7 '+Object.keys(cc).length+(Object.keys(cc).length===1?' country':' countries')+(ov?' \u00b7 '+ov+(ov===1?' overlap':' overlaps'):'')+'</p>'}
-  var meOpen={};
+  var meOpen={}, mePast=false;
   var TOGS='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>';
   var CALIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;
-    var mine=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
+    /* Upcoming or Past, like the tabs on Friends; past trips newest first */
+    var all=me.stays.map(function(s,i){return {s:s,i:i}}),nUp=all.filter(function(o){return o.s.b>=T}).length,nPast=all.length-nUp;
+    if(mePast&&!nPast)mePast=false;
+    var mine=mePast?all.filter(function(o){return o.s.b<T}).sort(function(x,y){return x.s.a>y.s.a?-1:1}):all.filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">Share'+ISHARE+'</button>'
 +'</div>'
-      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mestrow">'+(meStats()||'<span></span>')+'</div><div class="mechips">';
-    if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
-    var ovs=overlaps();
+      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'')+'<div class="mechips">';
+    if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">'+(nPast?'No upcoming trips. Tap + to add one.':'No trips yet. Tap + to add one.')+'</p>';
+    var ovs=mePast?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
     mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),lab=esc(s.city)+', '+range(s.a,s.b),vis=s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'';
       if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
@@ -268,6 +271,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     el.innerHTML=h;
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
+    el.querySelectorAll('[data-mpast]').forEach(function(b){b.onclick=function(){tap();mePast=b.getAttribute('data-mpast')==='1';renderMe()}});
     el.querySelectorAll('[data-mo]').forEach(function(b){b.onclick=function(){tap();var k=b.getAttribute('data-mo');meOpen[k]=!meOpen[k];renderMe()}});
     el.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){selT=UP[+b.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}}});
     el.querySelectorAll('[data-mtg]').forEach(function(b){b.onclick=function(){selM=b.getAttribute('data-mtg');sheet='mtg';selD=null;renderSheet()}});
