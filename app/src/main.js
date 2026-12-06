@@ -246,9 +246,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;
     var mine=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
-    var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'
+    var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">Share'+ISHARE+'</button>'
 +'</div>'
-      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mestrow">'+(meStats()||'<span></span>')+'</div><div class="meacts"><button type="button" class="meact" id="meshare">'+ISHARE+'Share your plans as text</button><button type="button" class="meact" id="mecal">'+CALIC+'Share to your calendar</button></div><div class="mechips">';
+      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="mestrow">'+(meStats()||'<span></span>')+'</div><div class="mechips">';
     if(!mine.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
     var ovs=overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
@@ -267,7 +267,6 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     h+='</div></div>';
     el.innerHTML=h;
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
-    $('mecal').onclick=function(){sheet='share';selD=null;renderSheet();var b=$('calt');if(b)b.click()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
     el.querySelectorAll('[data-mo]').forEach(function(b){b.onclick=function(){tap();var k=b.getAttribute('data-mo');meOpen[k]=!meOpen[k];renderMe()}});
     el.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){selT=UP[+b.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}}});
@@ -310,6 +309,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* counts only (which action, how many), so we can see if overlaps turn into messages */
   function log(k,n){try{if(api.logEvent)api.logEvent(k,n)}catch(e){}}
   /* Message and Let's meet are one sheet: pick a day and what if you like, the text follows, send it where you want */
+  /* Messages (iMessage) gets the same text as WhatsApp */
+  function viaSms(u){var m=String(u).match(/^https:\/\/wa\.me\/(\d*)\?text=([\s\S]*)$/);api.openExternal(m?'sms:'+(m[1]?'+'+m[1]:'')+'&body='+m[2]:u)}
   function openMsg(r){if(!r)return;msgR=r;meetF=r.p;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=null;meetW=-1;sheet='meet';renderSheet();log('ov_open')}
   var meetK='',mEdited=false,mBoth=true,meetAsked=false;
   function langSel(id){return '<label class="mlang"><span>Language</span><select id="'+id+'" aria-label="Language">'+PLO.map(function(o){return '<option value="'+o+'"'+(o===plang?' selected':'')+'>'+PL[o].n+'</option>'}).join('')+'</select></label>'}
@@ -891,15 +892,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="ptxv" id="ptxv"></div>'
         +'<div class="shopt">'+langSel('plg')+'<button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
         +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
-        +'<div class="iic"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
-        +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +'<div class="iic five"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
+        +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="nwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
         +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>'
         +myTripsCal();
     }else if(sheet==='ftrip'&&selT){
       var tp=people[selT.p], sh=shared(selT), em=selT.e||emoFor(selT.p,selT.city);
       h+=head(esc(tp.n))
         +'<div class="shc"><div class="ftc">'+face(selT.p,64,false)+'<b class="hd">'+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+'</i>'+(sh?'<span class="fty">'+HEART+'You are there too</span>':'')+(selT.note?'<span class="ftn">'+esc(selT.note)+'</span>':'')+'</div>'
-        +'<div class="iic"><button type="button" id="ftwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +'<div class="iic"><button type="button" id="ftwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="ftwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
         +(v10?'<button type="button" id="ftmeet"><span class="ib ibp">'+CHAT+'</span>Let\u2019s meet</button>':'')+'</div></div>';
     }else if(sheet==='mtg'){
       var mg=meetups.filter(function(m){return m.id===selM})[0], mo=mg?(mg.from_user===people[0].id?mg.to_user:mg.from_user):null, mk=mo?pidx(mo):-1;
@@ -907,7 +908,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else h+=head(justSent?'Invitation sent':'Meeting')
         +'<div class="shc"><div class="ftc">'+face(mk,64,false)+'<b class="hd">'+esc(people[mk].n)+' \u00b7 '+esc(mg.city)+'</b><i>'+day(mg.day)+(mg.note?' \u00b7 '+esc(mg.note):'')+'</i><span class="fty'+(mg.status==='yes'?' ok':' wait')+'">'+(mg.status==='yes'?'Confirmed':'Waiting for an answer')+'</span></div>'
         +'<div class="iic"><button type="button" id="mgchg"><span class="ib ibp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Change day</button>'
-        +'<button type="button" id="mgwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +'<button type="button" id="mgwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="mgwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
         +'<button type="button" id="mgx"><span class="ib ibx">\u00d7</span>Cancel</button></div></div>';
     }else if(sheet==='mtgsorry'&&mSorry){
       h+=head('Meeting cancelled')+'<p class="hint">'+esc(people[mSorry.k].n)+' gets told. Want to send a quick sorry?</p>'
@@ -975,7 +976,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="hint">See when you are in the same city. Invited friends never see each other, and you can mute anyone anytime.</p>'
         +'<div class="shopt" style="justify-content:center;margin:2px 0 8px">'+langSel('ilg')+'</div>'
         +'<div class="iic"><button type="button" id="icopy"><span class="ib ibp">'+ICOPY+'</span><span id="icopyl">Copy link</span></button>'
-        +'<button type="button" id="iwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +'<button type="button" id="iwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
         +(api.canShare?'<button type="button" id="ishare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div>'
         +'<button type="button" class="iemt" id="iemt">Add by email instead</button></div>'
         +'<div id="iembox" hidden><div class="sep"></div><div class="f"><label for="iem">Add by email</label><input id="iem" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="friend@email.com" enterkeyhint="send"></div>'
@@ -1166,7 +1167,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
       if($('ishare'))$('ishare').onclick=function(){api.shareText(invMsg)};
-      if($('iwa'))$('iwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent(invMsg))};
+      var iwaU=function(){return 'https://wa.me/?text='+encodeURIComponent(invMsg)};if($('iwa'))$('iwa').onclick=function(){api.openExternal(iwaU())};if($('iwas'))$('iwas').onclick=function(){viaSms(iwaU())};
       $('isend').onclick=function(){
         var em=String($('iem').value||'').trim();
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Check the email address.';return}
@@ -1322,7 +1323,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(m){selM=m.getAttribute('data-smtg');justSent=false;sheet='mtg';renderSheet()}else if(t){openEdit(+t.getAttribute('data-stinv'))}});
     if(sheet==='mtg'&&$('mgx')){
       var g=meetups.filter(function(m){return m.id===selM})[0],gk=pidx(g.from_user===people[0].id?g.to_user:g.from_user),gp=people[gk];
-      $('mgwa').onclick=function(){api.openExternal('https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(plang==='en'||!WT[plang]?'Hi '+gp.n.split(' ')[0]+'! '+(g.note?g.note.split(' \u00b7 ')[0]+' on ':'Shall we meet on ')+day(g.day)+' in '+g.city+'? I sent you the invite on Overlap too.':fillT({it:'Ciao {w}! Ci vediamo {d} a {c}? Ti ho mandato l\u2019invito anche su Overlap.',de:'Hallo {w}! Treffen wir uns {d} in {c}? Ich habe dir auch auf Overlap eine Einladung geschickt.',fr:'Coucou {w} ! On se voit {d} à {c} ? Je t\u2019ai aussi envoyé l\u2019invitation sur Overlap.',es:'¡Hola {w}! ¿Nos vemos {d} en {c}? También te mandé la invitación en Overlap.'}[plang],{w:gp.n.split(' ')[0],d:rangeL(g.day,g.day,plang),c:cityL(g.city,plang)})))};
+      var mgwaU=function(){return 'https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(plang==='en'||!WT[plang]?'Hi '+gp.n.split(' ')[0]+'! '+(g.note?g.note.split(' \u00b7 ')[0]+' on ':'Shall we meet on ')+day(g.day)+' in '+g.city+'? I sent you the invite on Overlap too.':fillT({it:'Ciao {w}! Ci vediamo {d} a {c}? Ti ho mandato l\u2019invito anche su Overlap.',de:'Hallo {w}! Treffen wir uns {d} in {c}? Ich habe dir auch auf Overlap eine Einladung geschickt.',fr:'Coucou {w} ! On se voit {d} à {c} ? Je t\u2019ai aussi envoyé l\u2019invitation sur Overlap.',es:'¡Hola {w}! ¿Nos vemos {d} en {c}? También te mandé la invitación en Overlap.'}[plang],{w:gp.n.split(' ')[0],d:rangeL(g.day,g.day,plang),c:cityL(g.city,plang)}))};$('mgwa').onclick=function(){api.openExternal(mgwaU())};if($('mgwas'))$('mgwas').onclick=function(){viaSms(mgwaU())};
       $('mgchg').onclick=function(){var t=UP.filter(function(u){return u.p===gk&&u.a<=g.day&&u.b>=g.day})[0];meetF=gk;meetC=g.city;meetA=t?(t.a<T?T:t.a):g.day;meetB=t?t.b:addDays(g.day,6);meetD=g.day;meetW=-1;sheet='meet';renderSheet()};
       $('mgx').onclick=function(){var b=this;b.disabled=true;
         api.cancelMeetup(g.id).then(function(){meetups=meetups.filter(function(m){return m.id!==g.id});mSorry={k:gk,d:g.day,c:g.city};selM=null;sheet='mtgsorry';renderAll()},
@@ -1335,7 +1336,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='ftrip'&&selT){
       var t0=selT,tp0=people[t0.p],sh0=shared(t0);
       var msg='Hi '+tp0.n+'! I saw on Overlap you\u2019ll be in '+t0.city+' '+range(t0.a,t0.b)+'.'+(sh0?' I\u2019ll be there too, shall we meet?':' How are you?');
-      $('ftwa').onclick=function(){api.openExternal('https://wa.me/'+(tp0.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg))};
+      var ftwaU=function(){return 'https://wa.me/'+(tp0.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg)};$('ftwa').onclick=function(){api.openExternal(ftwaU())};if($('ftwas'))$('ftwas').onclick=function(){viaSms(ftwaU())};
       if($('ftmeet'))$('ftmeet').onclick=function(){meetF=t0.p;meetC=t0.city;meetA=t0.a<T?T:t0.a;meetB=t0.b;meetD=meetA;meetW=-1;sheet='meet';renderSheet()};
     }
     if(sheet==='share'){
@@ -1355,7 +1356,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       };
       if($('nshare'))$('nshare').onclick=function(){api.shareText(tx)};
       if($('calt'))$('calt').onclick=function(){var l=$('calls'),o=l.hidden;l.hidden=!o;this.setAttribute('aria-expanded',String(o));this.classList.toggle('open',o);var c=document.querySelector('.shc'),sp=this.previousElementSibling;if(c)c.hidden=o;if(sp&&sp.classList.contains('sep'))sp.hidden=o;var sh=$('sheet');if(sh&&sh.scrollTo)sh.scrollTo(0,0)};
-      $('nwa').onclick=function(){api.openExternal('https://wa.me/?text='+encodeURIComponent(tx))};
+      var nwaU=function(){return 'https://wa.me/?text='+encodeURIComponent(tx)};$('nwa').onclick=function(){api.openExternal(nwaU())};if($('nwas'))$('nwas').onclick=function(){viaSms(nwaU())};
     }
     if(sheet==='hello'){
       if(!$('fw').value)$('fw').value=tzCity();

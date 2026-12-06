@@ -1417,3 +1417,10 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .mchk.on .bx{background:var(--pink);box-shadow:none;color:#fff}
 .mchk .tx b{display:block;font-size:14px;font-weight:800}
 .mchk .tx i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft);margin-top:1px}
+/* message apps, the same soft look everywhere: WhatsApp soft green, Messages soft blue */
+.ibm{background:#DDEBFF;color:#2A64C6}
+.msgr i.mwa{background:#DDF5E6!important;color:#1E6B3D!important}.msgr i.mwa svg{fill:currentColor}
+.msgr i.msms{background:#DDEBFF!important;color:#2A64C6!important}
+/* You: a grey Share pill top right */
+.meshr2{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));color:var(--ink);font:800 13px Nunito,sans-serif}
+.meshr2 svg{width:16px;height:16px}
