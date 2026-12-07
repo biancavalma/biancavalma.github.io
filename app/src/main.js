@@ -397,7 +397,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else if(!rs.length){h='<div class="card list"><div class="hd">No overlaps yet</div><p class="hint">'+(people.length<2?'Invite a friend, then you see here when you are in the same city.':'Add your next trip and you see here who will be there too.')+'</p>'+(people.length<2?'<button type="button" class="ghost" id="ovinv" style="margin:0 0 6px">Invite a friend</button>':'')+'</div>'}
     else{
       /* overlaps in your own city are hidden behind one row: you already know you live in the same place */
-      var away=rs.filter(function(r){return !r.both}), home=rs.filter(function(r){return r.both}), showH=lsGet('ov-showhome')==='1';
+      var away=rs.filter(function(r){return !r.both}), home=rs.filter(function(r){return r.both}), showH=homeOpen;
       var groups=function(list){var by={},order=[];list.forEach(function(r){if(!by[r.p]){by[r.p]=[];order.push(r.p)}by[r.p].push(r)});return order.map(function(k){return by[k]})};
       /* one row per friend, like Friends: face, name, where they live, each overlap as a yellow line (tap it to message about it) */
       var card=function(g){var r0=g[0],p=r0.p,i0=ovRs.length;
@@ -431,8 +431,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     $('ovlist').innerHTML=h;
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
-    if($('ovhome'))$('ovhome').onclick=function(){tap();var on=lsGet('ov-showhome')!=='1';lsSet('ov-showhome',on?'1':'');renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
-    if($('ovhx'))$('ovhx').onclick=function(){tap();lsSet('ov-showhome','');renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
+    if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
+    if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
@@ -442,6 +442,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('tadd').onclick=function(){tap();$('add').click()};
   /* in Meet, tapping the friend opens their calendar */
   document.addEventListener('click',function(e){if(e.target.closest('#mwhob')&&meetF!=null)openFriendCal(meetF)});
+  /* the In Zurich list always starts closed, and closes again when you leave Friends */
+  var homeOpen=false;
+  ['t-cal','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){homeOpen=false})});
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();top0()}
   $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var ow=e.target.closest('[data-owa]');if(ow){var rw=ovRs[+ow.getAttribute('data-owa')];if(!rw)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[rw.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(rw)));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
