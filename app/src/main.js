@@ -410,7 +410,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* on Friends: the next three overlaps, See all for the rest */
       if(later.length){var bl=bunch(later);h+='<p class="ovh">Coming up</p><div class="ovls">';(ovAll?bl:bl.slice(0,3)).forEach(rowA);h+='</div>'+(bl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all '+bl.length)+'</button>':'')}
       else if(!now.length)h+='<p class="ovh">Coming up</p>'+soloHome();
-      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
+      if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+'</span><i>'+gh.length+'</i><b>'+(showH?'\u25b4':'\u25be')+'</b></button>';
         if(showH){h+=BX;gh.forEach(card);h+='</div>'}}
     }
     $('ovlist').innerHTML=h;
