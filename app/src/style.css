@@ -1857,3 +1857,12 @@ html[data-theme="dark"] .ivb.ivm{background:#2D3A4C;color:#9CC3F2}
 .welc .pinsh{fill:#E9D3D7!important}
 .emt .add{color:var(--onink)}
 .emtcal{padding:16px}
+
+/* narrow iPhones (SE, or Display Zoom on). The page title and the three round buttons stay on one line.
+   In the share row, long labels like WhatsApp / Messages don't run into each other. */
+@media (max-width:350px){
+  .brand{font-size:21px!important;gap:6px}
+  .brand .logo{width:32px;height:26px}
+  .tbtns{gap:4px!important}
+  .iic.five button{font-size:11px;letter-spacing:-.01em}
+}
