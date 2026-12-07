@@ -504,7 +504,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* friends you share many days with (a partner, a flatmate) get a soft yellow; meeting someone new stays bright */
   var oftenSet={};
   function calcOften(){oftenSet={};var cnt={},lim=addDays(T,90);overlaps().forEach(function(r){if(r.a>lim)return;var a=r.a<T?T:r.a,b=r.b>lim?lim:r.b;var n=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;cnt[r.p]=(cnt[r.p]||0)+n});for(var k in cnt)if(cnt[k]>=20)oftenSet[k]=true}
-  function startYM(){var y=n0.getFullYear(),m=n0.getMonth()-NB;while(m<0){m+=12;y--}if(vy<y||(vy===y&&vm<m)){y=vy;m=vm}return [y,m]}
+  /* NB months before this one are open; jumping to an earlier month opens the past down to it */
+  function startYM(){var nowI=n0.getFullYear()*12+n0.getMonth(),vI=vy*12+vm;if(nowI-vI>NB){NM+=nowI-vI-NB;NB=nowI-vI}var i=nowI-NB;return [Math.floor(i/12),i%12]}
   function renderGrid(){
     calcOften();var s0=startYM(), h='', k;
     for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
@@ -537,9 +538,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return h+'</div>';
   }
   function goMonth(y,m){
-    var s0=startYM(), want=(y-s0[0])*12+(m-s0[1]);
-    if(want+3>NM)NM=Math.min(240,want+6);
-    vy=y;vm=m;lastKey='';sheet=null;selD=null;renderAll();
+    vy=y;vm=m;var s0=startYM(), want=(y-s0[0])*12+(m-s0[1]);
+    if(want+3>NM)NM=Math.min(NB+240,want+6);
+    lastKey='';sheet=null;selD=null;renderAll();
   }
   var curSec=null;
   function topLabel(){
@@ -573,9 +574,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(y<40||y<lastY-6)tb.classList.remove('mini');else if(y>lastY+6)tb.classList.add('mini');
     if(Math.abs(y-lastY)>6)lastY=y},{passive:true});
   document.addEventListener('click',function(e){if(e.target.closest('.tabs'))document.querySelector('.tabs').classList.remove('mini')},true);
-  var tlT=0;document.addEventListener('scroll',function(){cancelAnimationFrame(tlT);tlT=requestAnimationFrame(function(){if($('v-cal').hidden)return;topLabel();
+  var tlT=0;document.addEventListener('scroll',function(){cancelAnimationFrame(tlT);tlT=requestAnimationFrame(function(){if($('v-cal').hidden||sheet)return;topLabel();
 
-    var last=$('grid').lastElementChild;if(NM<120&&last&&last.getBoundingClientRect().top<window.innerHeight*3){NM+=6;renderGrid()}})},{passive:true,capture:true});
+    var last=$('grid').lastElementChild;if(NM-NB<24&&last&&last.getBoundingClientRect().top<window.innerHeight*3){NM+=6;renderGrid()}})},{passive:true,capture:true});
   /* like booking a flight: tap the first day, then the last day, and the trip form opens with both */
   var pkHide=false, gs=null, gbar=document.createElement('div');gbar.className='gbar';gbar.hidden=true;document.body.appendChild(gbar);
   function showBar(){
@@ -847,6 +848,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* a message in a sheet (city not found, a clash with another trip) can sit below the screen edge, behind the sticky button: bring it into view */
   var errSeen={};
   (function(){try{new MutationObserver(function(){var e=document.querySelector('#sheet #err'),t=e?e.textContent.trim():'';if(t===errSeen.t)return;errSeen.t=t;if(t&&t!=='Checking the city\u2026')setTimeout(function(){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}},30)}).observe(document.getElementById('sheet'),{childList:true,subtree:true,characterData:true})}catch(e){}})();
+  /* keep the open sheet above the iPhone keyboard, wherever the page is scrolled */
+  function sheetFit(){var vv=window.visualViewport,sh=$('sheet');if(!vv||!sh)return;var off=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop)));sh.style.bottom=off?off+'px':'';sh.style.maxHeight=off?Math.round(vv.height-24)+'px':''}
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',sheetFit);window.visualViewport.addEventListener('scroll',sheetFit)}
   function renderSheet(){
     var el=$('sheet');
     $('veil').hidden=!sheet;el.hidden=!sheet;
