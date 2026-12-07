@@ -1732,3 +1732,6 @@ input[type="text"]:focus-visible,input[type="email"]:focus-visible,input:not([ty
 .sheet input:focus,.sheet textarea:focus{outline:none!important}
 .wel .welav{margin:2px 0 0}
 .welavt{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:2px}
+/* while typing, the keyboard covers the home bar area: no extra space under the window */
+.sheet:focus-within{padding-bottom:10px!important}
+.sheet:focus-within .sayman{margin-bottom:0!important}
