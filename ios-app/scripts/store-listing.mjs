@@ -159,7 +159,7 @@ if (loc) {
   if (set) {
     const old = await api('GET', `/v1/appScreenshotSets/${set.id}/appScreenshots`);
     for (const s of (old.json && old.json.data) || []) await api('DELETE', `/v1/appScreenshots/${s.id}`);
-    for (const n of [1, 2, 3, 4]) {
+    for (const n of [1, 2, 3, 4, 5]) {
       const file = path.join('store', `appstore-${n}.png`); const buf = fs.readFileSync(file);
       const res = await api('POST', '/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName: `overlap-${n}.png`, fileSize: buf.length }, relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } } } });
       if (!res.ok) { must('screenshot ' + n, res); continue; }
