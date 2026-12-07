@@ -21,6 +21,12 @@ on:
         type: boolean
         default: true
 
+# one build at a time: each build makes a new signing certificate and revokes the older one,
+# so two builds running together would leave the first one signed with a revoked certificate (ITMS-90721)
+concurrency:
+  group: iphone-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
