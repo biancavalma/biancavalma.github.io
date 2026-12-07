@@ -433,6 +433,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
   $('t-fr').onclick=function(){tab='fr';renderAll();top0()};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
+  /* new people can say hi to Bianca, who made Overlap: it also shows their WhatsApp works */
+  $('newbiehi').onclick=function(){tap();log('hi_bianca');api.openExternal('https://wa.me/393475286289?text='+encodeURIComponent('Hi Bianca! I\u2019m on Overlap :) testing your app!'))};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
   /* the welcome card goes once someone is added or the page is left */
   ['t-cal','t-ov','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){var nb=$('newbie');if(nb)nb.hidden=true})});
@@ -1860,7 +1862,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
       askAlertsOnce(true);
       /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
-      setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
+      setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb){nb.hidden=false;var hb=$('newbiehi');if(hb)hb.hidden=people[0].user==='bianca'}top0();setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
     
     });
   }
