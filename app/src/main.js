@@ -421,15 +421,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var gh=groups(home), BX='<div class="ovfs">';
       /* the first title carries a small grey "In Zurich" chip on the right; tapped, the friends who live there open right below */
       var hd1=true,hdr=function(cls,t){h+='<div class="ovhd"><p class="ovh'+cls+'">'+t+'</p>';
-        if(hd1&&home.length){h+='<button type="button" class="ovhome'+(showH?' on':'')+'" id="ovhome" aria-label="Friends who live in '+esc(people[0].home||'your city')+'">In '+esc(people[0].home||'your city')+' <i>'+gh.length+'</i></button></div>';if(showH){h+=BX;gh.forEach(card);h+='</div>'}}else h+='</div>';hd1=false};
+        if(hd1&&home.length){h+='<button type="button" class="ovhome'+(showH?' on':'')+'" id="ovhome" aria-label="Friends who live in '+esc(people[0].home||'your city')+'">In '+esc(people[0].home||'your city')+' <i>'+gh.length+'</i></button></div>'}else h+='</div>';hd1=false};
       h='';if(now.length){hdr(' ovtd','Today in '+esc(where(0,T)||'your city'));h+='<div class="ovls">';bunch(now).forEach(rowA);h+='</div>'}
       /* on Friends: the next three overlaps, See all for the rest */
       if(later.length){var bl=bunch(later);hdr('','Coming up');h+='<div class="ovls">';(ovAll?bl:bl.slice(0,3)).forEach(rowA);h+='</div>'+(bl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')}
       else if(!now.length){hdr('','Coming up');h+=soloHome()}
+      /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
+      if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
     $('ovlist').innerHTML=h;
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
-    if($('ovhome'))$('ovhome').onclick=function(){tap();lsSet('ov-showhome',lsGet('ov-showhome')==='1'?'':'1');renderOverlaps()};
+    if($('ovhome'))$('ovhome').onclick=function(){tap();var on=lsGet('ov-showhome')!=='1';lsSet('ov-showhome',on?'1':'');renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
+    if($('ovhx'))$('ovhx').onclick=function(){tap();lsSet('ov-showhome','');renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
