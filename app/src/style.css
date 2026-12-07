@@ -1520,3 +1520,28 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 .holcs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
 .holcs button{height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--soft);font:800 13px Nunito,sans-serif}
 .holcs button.on{background:var(--ink);color:var(--onink,#fff)}
+
+/* ---- one switch everywhere: off = grey track, knob left; on = colour track, knob right ---- */
+.sw,.fsw .sw{position:relative;display:block;width:44px;height:26px;border-radius:999px;flex:none;background:color-mix(in srgb,var(--ink) 16%,var(--card))!important;box-shadow:none!important;transition:background .2s}
+.sw::after,.fsw .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.22)!important;transform:none;transition:transform .2s}
+.sw.on,.on>.sw,.fsw.on .sw,.sw[aria-checked="true"],[aria-checked="true"]>.sw{background:var(--pink)!important;box-shadow:none!important}
+.sw.on::after,.on>.sw::after,.fsw.on .sw::after,.sw[aria-checked="true"]::after,[aria-checked="true"]>.sw::after{background:#fff!important;transform:translateX(18px)}
+
+/* ---- colours: smaller tiles, chosen one marked by a thin colour ring, not black ---- */
+.pals{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pals button{padding:7px 2px 6px;border-radius:14px;font-size:11px;gap:3px;background:color-mix(in srgb,var(--ink) 5%,var(--card));box-shadow:none}
+.pals button.on{background:var(--card);box-shadow:inset 0 0 0 2px var(--pink)}
+.pals i b{width:13px;height:13px}
+
+/* ---- night mode: a plain row with the same switch ---- */
+.nightrow{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:8px 2px;background:none;border:0;font:800 15px Nunito,sans-serif;color:var(--ink);text-align:left}
+.nightrow .moon{display:flex;width:22px;justify-content:center}.nightrow .moon svg{width:18px;height:18px}
+.nightrow .nl{flex:1}
+
+/* ---- public holidays: smaller chips, chosen = soft colour with a tick ---- */
+.holcs{gap:5px;margin:4px 0 8px}
+.holcs button{height:28px;padding:0 10px;font-size:12px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft);display:inline-flex;align-items:center;gap:4px}
+.holcs button .hck{display:none;font-size:11px}
+.holcs button.on{background:var(--t1);color:var(--ink)}
+.holcs button.on .hck{display:inline}
+.palsl{margin-top:12px}
