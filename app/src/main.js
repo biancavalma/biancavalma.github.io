@@ -433,8 +433,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
   $('t-fr').onclick=function(){tab='fr';renderAll();top0()};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
-  /* new people can say hi to Bianca, who made Overlap: it also shows their WhatsApp works */
-  $('newbiehi').onclick=function(){tap();log('hi_bianca');api.openExternal('https://wa.me/393475286289?text='+encodeURIComponent('Hi Bianca! I\u2019m on Overlap :) testing your app!'))};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
   /* the welcome card goes once someone is added or the page is left */
   ['t-cal','t-ov','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){var nb=$('newbie');if(nb)nb.hidden=true})});
@@ -935,6 +933,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var offL=allF.filter(function(f){return MUTE[f.id]});
       h+=head('Switched off')+'<p class="hint">They are not on your calendar. Turn one on to see their plans again.</p>'+(offL.length?offL.map(function(f){
         return '<div class="frow"><span class="tx">'+esc(f.n)+'</span><button type="button" role="switch" class="sw" data-unm="'+esc(f.id)+'" aria-checked="false" aria-label="Show '+esc(f.n)+' again"></button></div>'}).join(''):'<p class="empty">Nobody is switched off.</p>');
+    }else if(sheet==='wacheck'){
+      if(waStep===1)h+=head('Is this your WhatsApp?')+'<p class="hint">Friends will message you here. Tap below: WhatsApp should open a chat with yourself.</p><p class="wanum">'+esc(phoneNice(people[0].phone||''))+'</p>'
+        +(waOpened?'<button type="button" class="add hd" id="wayes">Yes, it opened my chat</button><button type="button" class="ghost" id="wafix">No, change my number</button>':'<button type="button" class="add hd" id="waopen">Open my WhatsApp</button>');
+      else h+=head('Say hi to Bianca')+'<p class="hint">She made Overlap and would love to know you\u2019re here.</p><button type="button" class="add hd" id="wahi">Say hi on WhatsApp</button><button type="button" class="ghost" id="wanot">Not now</button>';
     }else if(sheet==='invreq'){
       h+=head(requests.length===1?esc(String(requests[0].from_name||'A friend').split(' ')[0])+' invited you':'Friends who invited you')
         +'<p class="hint">Accept to see each other\u2019s plans and find out when you\u2019re in the same city.</p><div id="invl">'
@@ -1325,6 +1327,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('plin'))$('plin').onclick=function(){var b=this;b.disabled=true;joinPlanNow(planCode,planData).then(function(){close()},function(){b.disabled=false;toast('Could not join. Try again.')})};
       if($('plleave'))$('plleave').onclick=function(){api.leavePlan(planCode).then(function(){planData.joined=false;toast('You left the plan. Remove the trip too if you\u2019re not going.');renderSheet()},function(){toast('Could not save')})};
     }
+    if(sheet==='wacheck'){$('x').onclick=function(){tap();afterWelcome()};
+      if($('waopen'))$('waopen').onclick=function(){tap();log('wa_self');api.openExternal('https://wa.me/'+String(people[0].phone||'').replace(/\D/g,''));waOpened=true;setTimeout(renderSheet,400)};
+      if($('wayes'))$('wayes').onclick=function(){tap('success');log('wa_ok');if(people[0].user==='bianca'){afterWelcome();return}waStep=2;renderSheet()};
+      if($('wafix'))$('wafix').onclick=function(){tap();log('wa_fix');setEdit=true;sheet='home';selD=null;renderSheet()};
+      if($('wahi'))$('wahi').onclick=function(){tap();log('hi_bianca');api.openExternal('https://wa.me/393475286289?text='+encodeURIComponent('Hi Bianca! I\u2019m on Overlap :) testing your app! My number there: '+phoneNice(people[0].phone||'')));setTimeout(afterWelcome,600)};
+      if($('wanot'))$('wanot').onclick=function(){tap();afterWelcome()}}
     if(sheet==='invreq'){
       $('invl').onclick=function(e){if(e.target.closest('[data-rg]')){reqClick(e);return}var y=e.target.closest('[data-yes]'),n=e.target.closest('[data-no]');if(!y&&!n)return;reqClick(e);
         var id=(y||n).getAttribute(y?'data-yes':'data-no');requests=requests.filter(function(r){return r.id!==id});renderReqs();
@@ -1862,10 +1870,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
       askAlertsOnce(true);
       /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
-      setTimeout(function(){tab='fr';renderAll();var nb=$('newbie');if(nb){nb.hidden=false;var hb=$('newbiehi');if(hb)hb.hidden=people[0].user==='bianca'}top0();if(!showReqs())setTimeout(function(){try{$('q').focus()}catch(e){}},150)},350);
+      setTimeout(function(){waStep=1;waOpened=false;sheet='wacheck';selD=null;renderSheet()},350);
     
     });
   }
+  /* after the welcome: check the WhatsApp number opens your own chat, then say hi to Bianca, then Friends */
+  var waStep=1, waOpened=false;
+  function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();if(!showReqs())setTimeout(function(){try{$('q').focus()}catch(e){}},150)}
+  function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}
   /* friend requests in a window of their own, so nobody misses the friend who invited them */
   var reqShown=false;
   function showReqs(){if(reqShown||!requests.length||sheet)return false;var k=requests.map(function(r){return r.id}).sort().join(',')+'|'+T;if(lsGet('ov-reqw')===k)return false;lsSet('ov-reqw',k);reqShown=true;sheet='invreq';selD=null;renderSheet();return true}

@@ -1691,3 +1691,5 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 .clrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 6px}
 .clrow .clg{margin:0;min-width:0}
 .clrow .prevb{margin:0 0 0 auto;flex:none;padding:4px 10px;font-size:12px}
+
+.wanum{font-size:22px;font-weight:800;text-align:center;margin:14px 0 18px;color:var(--ink);letter-spacing:.3px}
