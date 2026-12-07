@@ -1100,7 +1100,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='grp'){
       var gi=pidx(gPick),gc=grpOf(gPick);
       h+=head(gi>0?esc(people[gi].n.split(' ')[0]):'Group')+'<div class="gpk">'
-        +[['friends','Sees your trips for Everyone'],['best','Sees every trip, also the ones for Only Besties']].map(function(o){return '<button type="button" data-gset="'+o[0]+'"'+(gc===o[0]?' class="on"':'')+'><b>'+GRPN[o[0]]+'</b><i>'+o[1]+'</i></button>'}).join('')+'</div>';
+        +[['friends','Sees your trips for Everyone'],['best','Sees every trip, also the ones for Only Besties']].map(function(o){return '<button type="button" data-gset="'+o[0]+'"'+(gc===o[0]?' class="on"':'')+'><b>'+GRPN[o[0]]+'</b><i>'+o[1]+'</i></button>'}).join('')+'<button type="button" class="goff" data-goff="1"><b>Switch off</b><i>Off your calendar and overlaps, still friends</i></button></div>';
     }else if(sheet==='install'){
       h+=head('Add Overlap to your Home Screen')+installSteps()
         +'<p class="hint" style="margin-top:8px">Then open Overlap from its icon. Alerts only work from there.</p>'
@@ -1290,6 +1290,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(k==='cal'){if(api.calendarSupported)calScan(true);else setTimeout(firstTrip,200)}else if(k==='con')findContacts();else{sheet='invite';renderSheet()}}});
       $('stlater').onclick=function(){close()}}
     if(sheet==='grp')document.querySelectorAll('[data-gset]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-gset');setGrp(gPick,g);close()}});
+    if(sheet==='grp')document.querySelectorAll('[data-goff]').forEach(function(b){b.onclick=function(){var id=gPick;tap();close();setMute(id,true);toast('Off your calendar. Find them in Friends, Switched off')}});
     if(sheet==='friend'&&$('fof')&&api.friendsOfFriend){var fid=people[selF].id,fnm=people[selF].n.split(' ')[0];
       api.friendsOfFriend(fid).then(function(list){if(!$('fof')||sheet!=='friend'||people[selF].id!==fid)return;fofList=list;fofName=fnm;if(!list.length)return;
         $('fof').innerHTML='<p class="flbl">'+esc(fnm)+'\u2019s friends you may know</p><div class="fofg">'+list.slice(0,4).map(fofTile).join('')+'</div>'

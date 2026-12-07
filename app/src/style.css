@@ -1206,6 +1206,7 @@ html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
 .gpk b{display:block;font-size:15px;font-weight:800}
 .gpk i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft);margin-top:2px}
 .gpk button.on{background:var(--ink);color:var(--onink)}.gpk button.on i{color:var(--onink);opacity:.72}
+.gpk button.goff{background:transparent;box-shadow:inset 0 0 0 1.5px var(--t1);margin-top:2px}
 
 /* Friends: the next time you meet, in yellow; a nudge for friends with no trips */
 .fcard .tog{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--butter);color:#3d2a00;font-weight:800;font-size:12.5px;font-style:normal}
