@@ -517,11 +517,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(sec&&!(vy===n0.getFullYear()&&vm===n0.getMonth()))requestAnimationFrame(function(){scrolling=true;toSec(sec);setTimeout(function(){scrolling=false},100)})}
     topLabel();
   }
-  function stickH(){var s=document.querySelector('.calcard .stick'),t=document.querySelector('#app .top');return (s?s.offsetHeight+4:60)+(t?t.offsetHeight:0)}
+  function stickH(){var t=document.querySelector('#app .top');return (t?t.offsetHeight:60)+4}
   /* the month bar sticks right under the header, whatever its height on this phone */
   /* the filter row lives inside the header, so one block stays still while scrolling (two separate ones wobble on iPhone) */
   (function(){var t=document.querySelector('#app .top'),r=document.querySelector('#v-cal .prow');if(t&&r)t.appendChild(r)})();
-  function setHdr(){var t=document.querySelector('#app .top'),r=document.querySelector('#app .top .prow');if(r)r.hidden=tab!=='cal';if(t)document.documentElement.style.setProperty('--hdr',Math.floor(t.getBoundingClientRect().height)+'px')}
+  /* the month bar too: inside the header, one block that never shakes (it used to be a second sticky bar under the header) */
+  (function(){var t=document.querySelector('#app .top'),k=document.querySelector('.calcard .stick');if(!t||!k)return;var w=document.createElement('div');w.className='calcard calstick';w.appendChild(k);t.appendChild(w);var cl=document.querySelector('#v-cal .clrow'),fr=document.getElementById('calframe');if(cl&&fr)fr.insertBefore(cl,fr.firstChild)})();
+  function setHdr(){var t=document.querySelector('#app .top'),r=document.querySelector('#app .top .prow');if(r)r.hidden=tab!=='cal';var cs=document.querySelector('#app .top .calstick');if(cs)cs.hidden=tab!=='cal';if(t)document.documentElement.style.setProperty('--hdr',Math.floor(t.getBoundingClientRect().height)+'px')}
   window.addEventListener('resize',setHdr);setTimeout(setHdr,0);setTimeout(setHdr,600);
   /* the month name on top follows the month you are looking at */
   /* full year: twelve small months, arrows for other years, tap a month to jump there */
