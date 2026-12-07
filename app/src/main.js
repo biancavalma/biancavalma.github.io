@@ -706,6 +706,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
   function renderFriends(){
     var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='', rows=[];
+    /* many friends: one slim line each (photo, name, city), so more fit on the screen */
+    var SLIM=people.length-1>=6;
     /* friends in the order you will see them: the next overlap first, then friends with trips, then the rest */
     var nextOv={};overlaps(true).forEach(function(r){if(!r.both&&r.b>=T&&!nextOv[r.p])nextOv[r.p]=r});
     people.forEach(function(p,i){
@@ -730,8 +732,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the trip already told by the yellow line is not repeated below it */
       if(tg)st=st.filter(function(s){return !(fold(s.city)===fold(tg.fc)&&s.a<=tg.b&&s.b>=tg.a)});
       var open=!!expF[p.id];
-      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-fsheet="'+i+'">'+face(i,52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(status(i,true))+'</i>'
-        +(!tg&&!st.length?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'');
+      var nowC=tripAt(i,T), sl=SLIM&&!open;
+      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-fsheet="'+i+'">'+face(i,sl?34:52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(sl?(nowC?'In '+nowC:(p.home||'')):status(i,true))+'</i>'
+        +(!tg&&!st.length&&!sl?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'');
       /* trips in date order; the overlap keeps its yellow line in its own place; the next two show, the rest behind "+N" */
       var bef=tg?st.filter(function(s){return s.a<tg.a}):st, aft=tg?st.filter(function(s){return s.a>=tg.a}):[];
       var B=open?bef:bef.slice(0,2), A=open?aft:aft.slice(0,Math.max(0,2-B.length)), hid=st.length-B.length-A.length;
@@ -762,6 +765,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
+    $('friends').classList.toggle('slim',SLIM);
     $('friends').innerHTML=h||'<p class="empty">No friend or city matches that.</p>';
     if(v.length>=2)findPeople(q);
     /* suggestions reload when your friends change, so someone you just accepted leaves the list */

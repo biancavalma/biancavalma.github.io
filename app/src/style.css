@@ -1693,3 +1693,11 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 .clrow .prevb{margin:0 0 0 auto;flex:none;padding:4px 10px;font-size:12px}
 
 .wanum{font-size:22px;font-weight:800;text-align:center;margin:14px 0 18px;color:var(--ink);letter-spacing:.3px}
+
+/* Friends with 6 or more: slim rows */
+#friends.slim .frl{padding:7px 2px;align-items:center}
+#friends.slim .frl .fcard:not(.open){align-items:center;gap:10px}
+#friends.slim .fcard:not(.open) .tx{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+#friends.slim .fcard:not(.open) .tx>i{margin:0;overflow:hidden;text-overflow:ellipsis}
+#friends.slim .fcard:not(.open) .tx>i::before{content:'\00b7  '}
+#friends.slim .frl .gpill{margin:0;height:22px;padding:0 9px;font-size:11px}
