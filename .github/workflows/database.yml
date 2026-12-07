@@ -1,8 +1,9 @@
 # Applies new database updates by itself.
 # Every file in supabase/migrations runs once, in name order, the first time it reaches GitHub.
 # Files that already ran are remembered in the table public.applied_updates, so nothing runs twice.
-# Secret needed (Settings > Secrets and variables > Actions):
-#   SUPABASE_DB_URL   from Supabase > Connect > Session pooler > URI, with your database password in it
+# Secret needed (Settings > Secrets and variables > Actions), either of:
+#   SUPABASE_DB_PASSWORD   just the database password (the address is filled in below)
+#   SUPABASE_DB_URL        the full Session pooler URI from Supabase > Connect
 name: Update database
 
 on:
@@ -18,11 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DB: ${{ secrets.SUPABASE_DB_URL }}
+      DBPW: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+      - name: Build the database address from the password
+        run: |
+          if [ -z "$DB" ] && [ -n "$DBPW" ]; then
+            enc=$(python3 -c 'import os,urllib.parse;print(urllib.parse.quote(os.environ["DBPW"],safe=""))')
+            echo "::add-mask::$enc"
+            echo "DB=postgresql://postgres.ngsvrqecszehmskkunku:$enc@aws-1-eu-west-1.pooler.supabase.com:5432/postgres" >> "$GITHUB_ENV"
+          fi
       - name: Stop if the database address is missing
         run: |
-          if [ -z "$DB" ]; then echo "::error::Add the SUPABASE_DB_URL secret first (see the top of this file)."; exit 1; fi
+          if [ -z "$DB" ]; then echo "::error::Add the SUPABASE_DB_PASSWORD secret first (see the top of this file)."; exit 1; fi
       - name: Run the updates that have not run yet
         run: |
           psql "$DB" -v ON_ERROR_STOP=1 -q -c "create table if not exists public.applied_updates (name text primary key, applied_at timestamptz not null default now()); alter table public.applied_updates enable row level security;"
