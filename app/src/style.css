@@ -1621,3 +1621,10 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 #frov .ovhome i,.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--soft);display:inline-flex;align-items:center;justify-content:center}
 .ovall{border:0;background:none;color:var(--soft);font-size:13px;padding:4px 10px}
 #frov .ovhome b{color:var(--soft);font-weight:800}
+/* Friends who live in your city: a small grey chip at the right of the first title */
+#frov .ovhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 6px}
+#frov .ovhd .ovh{margin:0}
+#frov .ovhd .ovhome{display:inline-flex;width:auto;margin:0;padding:4px 10px;height:26px;border-radius:999px;font-size:12px;gap:5px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft)}
+#frov .ovhd .ovhome.on{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
+#frov .ovhd .ovhome i{min-width:18px;height:18px;font-size:11px;padding:0 5px}
+#frov .ovfs{margin-bottom:8px}
