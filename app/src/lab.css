@@ -1,0 +1,55 @@
+/* Overlap Lab: the test version's look, only in /preview/.
+   An editorial, magazine feel: white pages, black ink, serif titles, one colour (the overlap yellow). */
+:root:root:root:not([data-theme="dark"]){
+  --bg:#FFFFFF; --card:#FFFFFF; --ink:#121212; --soft:#6E6A67; --pill:#F4F2EF;
+  --pink:#CFC8C1; --butter:#FFE45C; --mint:#FFE14D; --mintink:#3D3200; --on:#121212; --face:#121212;
+  --brand:#F2B8CB; --brand2:#FFD23F; --brand3:#FFE14D; --ovy:#FFE45C; --onink:#FFFFFF; --shadow:none;
+  --t0:#F7F5F2; --t1:#EEEBE7; --t3:#5E5955; --tink:#3A3633; --line:#ECE8E4;
+}
+html,body,button,input,textarea,select{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important;letter-spacing:-.005em}
+
+/* serif titles */
+.hd,#mlabel,.mhd,.fbc,.fhero b,#splash .spt,.sheet h2,.sheet .shd,.icard .hd{font-family:"Instrument Serif",Georgia,serif!important;font-weight:400!important;letter-spacing:-.01em!important}
+.brand.hd{font-size:34px!important}
+.calcard .mbar #mlabel{font-size:30px!important;line-height:1!important;color:var(--ink)!important}
+.mhd{font-size:28px!important;padding:22px 6px 8px!important;color:var(--ink)!important}
+.dows,.calcard .dows{font-size:11px!important;font-weight:600!important;color:#9A9590!important;letter-spacing:.06em}
+
+/* white everywhere, hairlines instead of tinted panels */
+html,body,#app,#app .top{background:#fff!important}
+.card,.calcard,.list,[data-look~="a"] .card,[data-look~="a"] .calcard{background:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#v-cal .calcard:not(.calstick),#v-fr .card,#v-me .card{border:1px solid var(--line)!important;border-radius:24px!important}
+
+/* calendar: today in black, weekends a quiet grey, your trips as a fine outline, overlaps the only colour */
+.cell.we,.cell.we .n,.cell.hol{color:#9A9590!important}
+.cell.mine:not(.hit){background:#fff!important;box-shadow:inset 0 0 0 1.5px #121212!important;color:#121212!important}
+.cell.mine.hp:not(.hit){box-shadow:inset 0 1.5px 0 #121212,inset 0 -1.5px 0 #121212!important}
+.cell.mine.hn:not(.hit){box-shadow:inset 0 1.5px 0 #121212,inset 0 -1.5px 0 #121212,inset 1.5px 0 0 #121212!important}
+.cell.mine.hp.hn:not(.hit){box-shadow:inset 0 1.5px 0 #121212,inset 0 -1.5px 0 #121212!important}
+.cell.mine.hp:not(.hn):not(.hit){box-shadow:inset 0 1.5px 0 #121212,inset 0 -1.5px 0 #121212,inset -1.5px 0 0 #121212!important}
+.cell.past.mine{box-shadow:none!important;background:#F4F2EF!important;color:#A8A39E!important}
+.cell.hit,.cell.hit.soft{background:#FFE45C!important;color:#121212!important}
+.cell.hit.soft{background:#FFF3B0!important}
+.cell .blab{font-weight:700!important;color:#121212!important;letter-spacing:0}
+.cell.today .n,.cell.today>span:first-child{font-weight:800}
+
+/* buttons and pills: black for the main one, outlined for the rest */
+.pills button,.yearb,#prevb,.prevb,.addf2,.ghost{background:#fff!important;color:#121212!important;box-shadow:inset 0 0 0 1px #DEDAD6!important;border:0!important}
+.pills button.on,.pills .on{background:#121212!important;color:#fff!important;box-shadow:none!important}
+.search{background:#F4F2EF!important;box-shadow:none!important}
+.frcnt{background:#F4F2EF!important;box-shadow:none!important}
+.frcnt button.on{background:#121212!important;color:#fff!important}
+.frcnt button.on b,.frcnt button.on span{color:#fff!important}
+
+/* bottom bar: clean white with a hairline, the + in black */
+.tabs{background:#fff!important;box-shadow:0 0 0 1px #ECE8E4,0 12px 30px rgba(0,0,0,.08)!important}
+.tab{color:#9A9590!important}
+.tab.on{color:#121212!important}
+#tadd,.tadd{background:#121212!important;color:#fff!important}
+
+/* friend requests: one quiet yellow strip */
+.req{background:#FFF3B0!important}
+.req .yes{background:#121212!important;color:#fff!important}
+
+/* sheets: white, generous, serif title */
+.sheet{background:#fff!important}

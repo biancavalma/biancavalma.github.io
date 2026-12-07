@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/preview/')) return;
   e.respondWith(
     fetch(req.mode === 'navigate' || url.pathname === '/version.json' ? new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }) : req)
       .then((res) => {

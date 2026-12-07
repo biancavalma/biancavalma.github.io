@@ -206,7 +206,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   /* on an iPhone browser, suggest the app (until it is dismissed for a week) */
   (function(){
-    if(api.native||!api.isIOS||!api.APPSTORE)return;
+    if(api.native||!api.isIOS||!api.APPSTORE||import.meta.env.MODE==='preview')return;
     var t=0;try{t=+localStorage.getItem('ov-getapp-x')||0}catch(e){}
     if(Date.now()-t<7*864e5)return;
     $('getappgo').href=api.APPSTORE;
