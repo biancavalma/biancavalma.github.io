@@ -1862,7 +1862,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
       askAlertsOnce(true);
       /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
-      setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb){nb.hidden=false;var hb=$('newbiehi');if(hb)hb.hidden=people[0].user==='bianca'}top0();setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
+      setTimeout(function(){tab='fr';renderAll();var nb=$('newbie');if(nb){nb.hidden=false;var hb=$('newbiehi');if(hb)hb.hidden=people[0].user==='bianca'}top0();if(!showReqs())setTimeout(function(){try{$('q').focus()}catch(e){}},150)},350);
     
     });
   }
