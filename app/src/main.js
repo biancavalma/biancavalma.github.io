@@ -1208,7 +1208,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var sayTop=function(){var sh=$('sheet');if(sh){sh.scrollTop=0;setTimeout(function(){sh.scrollTop=0},350)}};
         var sayFull=false;
         var fOpen=function(){if(!$('fbody').hidden)return;$('fbody').hidden=false;$('save').hidden=false;$('sayman').hidden=true;sayTop()};
-        $('sayman').onclick=function(){tap();fOpen();$('fc').focus()};
+        /* fill it in yourself: the sentence box goes away, the form opens; it reacts on touch down, before the keyboard closes and moves the button */
+        var manOpen=function(e){if(e){e.preventDefault();e.stopPropagation()}if(!$('fbody').hidden)return;tap();var sw=$('sayw');if(sw)sw.hidden=true;var sr=$('sayres');if(sr)sr.hidden=true;fOpen();var h=document.querySelector('#sheet .shd .hd');if(h)h.textContent='New trip';setTimeout(function(){try{$('fc').focus()}catch(x){}},30)};
+        $('sayman').addEventListener('pointerdown',manOpen);$('sayman').addEventListener('touchstart',manOpen,{passive:false});$('sayman').onclick=function(e){manOpen(e)};
         setTimeout(function(){try{$('say').focus()}catch(e){}},250);
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayPlus(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
           if(!sayR){box.innerHTML=v.length>3?'<p class="sayl sayno">Add where and when, like \u201cVenice 12 to 15 Dec\u201d</p>':'';return}
