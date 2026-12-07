@@ -1582,3 +1582,9 @@ html[data-theme="dark"] .ctip,html[data-theme="dark"] .mline,html[data-theme="da
 .nrow .ntx>span{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow{padding:7px 0}
 .rqbig .tx i:empty{display:none}
+/* night: Overlaps date tile light text on graphite */
+html[data-theme="dark"] #v-ov .ovtl,html[data-theme="dark"] .ovrw .ovtl{background:#434348!important;color:#F2F2F4!important}
+html[data-theme="dark"] .ovrw .ovtl i{color:#B4B4BA!important}
+/* night: friend request card stays light yellow, so its text stays dark */
+html[data-theme="dark"] .rqbig,html[data-theme="dark"] .rqbig .tx b,html[data-theme="dark"] .rqbig .tx i{color:#2B1A1F!important}
+html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
