@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
           .replace('<title>Overlap</title>', '<title>Overlap Lab</title>')
           .replace('content="Overlap">', 'content="Overlap Lab">')
           .replace('href="/manifest.webmanifest"', 'href="/preview/manifest.webmanifest"')
-          .replace('</head>', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></head>');
+          .replace('</head>', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></head>');
       } },
       // lab.css right after style.css, so its rules win
       transform(code, id) { return id.endsWith('/src/main.js') ? code.replace("import './style.css';", "import './style.css';\nimport './lab.css';") : null; },

@@ -1,5 +1,5 @@
 /* Overlap Lab: the test version's look, only in /preview/.
-   An editorial, magazine feel: white pages, black ink, serif titles, one colour (the overlap yellow). */
+   An editorial, magazine feel: white pages, black ink, bold tight titles, one colour (the overlap yellow). */
 :root:root:root:not([data-theme="dark"]){
   --bg:#FFFFFF; --card:#FFFFFF; --ink:#121212; --soft:#6E6A67; --pill:#F4F2EF;
   --pink:#CFC8C1; --butter:#FFE45C; --mint:#FFE14D; --mintink:#3D3200; --on:#121212; --face:#121212;
@@ -8,11 +8,11 @@
 }
 html,body,button,input,textarea,select{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important;letter-spacing:-.005em}
 
-/* serif titles */
-.hd,#mlabel,.mhd,.fbc,.fhero b,#splash .spt,.sheet h2,.sheet .shd,.icard .hd{font-family:"Instrument Serif",Georgia,serif!important;font-weight:400!important;letter-spacing:-.01em!important}
-.brand.hd{font-size:34px!important}
-.calcard .mbar #mlabel{font-size:30px!important;line-height:1!important;color:var(--ink)!important}
-.mhd{font-size:28px!important;padding:22px 6px 8px!important;color:var(--ink)!important}
+/* titles: the same Plus Jakarta Sans, heavy and tight */
+.hd,#mlabel,.mhd,.fbc,.fhero b,#splash .spt,.sheet h2,.sheet .shd,.icard .hd{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.03em!important}
+.brand.hd{font-size:30px!important}
+.calcard .mbar #mlabel{font-size:24px!important;line-height:1.1!important;color:var(--ink)!important}
+.mhd{font-size:22px!important;padding:20px 6px 8px!important;color:var(--ink)!important}
 .dows,.calcard .dows{font-size:11px!important;font-weight:600!important;color:#9A9590!important;letter-spacing:.06em}
 
 /* white everywhere, hairlines instead of tinted panels */
