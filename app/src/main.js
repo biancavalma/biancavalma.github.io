@@ -974,7 +974,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       guests.filter(function(g){return g.status==='pending'}).forEach(function(g){var k=pidx(g.to_user),ti=-1;me.stays.forEach(function(s,i){if(s.id===g.trip_id)ti=i});if(k<1||ti<0||me.stays[ti].b<T)return;var s=me.stays[ti];
         sent+='<button type="button" class="row" data-stinv="'+ti+'">'+face(k,36,false)+'<span class="tx"><b>'+esc(people[k].n)+' \u00b7 '+esc(s.city)+'</b><i>'+range(s.a,s.b)+' \u00b7 Trip invite, waiting</i></span><span class="edt">Edit \u203a</span></button>'});
       var nh=newsHtml();
-      h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||(sent||nh?'':'<p class="empty">Nothing new. Friend requests, trip invites and overlaps show up here.</p>'))
+      h+=head('Activity')+'<div class="actl" id="actl">'+(reqHtml||(sent||nh?'':'<p class="empty">Nothing new</p>'))
         +nh+(sent?'<p class="fsl">Sent by you</p>'+sent:'')+'</div>';
     }else if(sheet==='year'){
       h+=yearView();
@@ -1984,7 +1984,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderReqs(){
     reqHtml=requests.map(function(r){
       var fn0=String(r.from_name||'A friend').split(' ')[0];
-      return '<div class="req rqbig"><div class="rqh"><span class="rqav">'+esc(fn0.charAt(0).toUpperCase())+'</span><span class="tx"><b>'+esc(fn0)+' wants to be friends</b><i>Accept and you\u2019ll both know when you\u2019re in the same city.</i></span></div>'
+      return '<div class="req rqbig"><div class="rqh"><span class="rqav">'+esc(fn0.charAt(0).toUpperCase())+'</span><span class="tx"><b>'+esc(fn0)+' wants to be friends</b></span></div>'
         +'<div class="rqbt"><button type="button" class="yes" data-yes="'+r.id+'">Accept</button><button type="button" class="no" data-no="'+r.id+'">Not now</button></div>'+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</div>';
     }).join('')+tripInv.map(function(r){var fi=-1;for(var k=1;k<people.length;k++)if(people[k].id===r.from_user)fi=k;
       return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
@@ -2015,24 +2015,26 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function pOf(nm){if(/^#\d+$/.test(nm))return +nm.slice(1);nm=String(nm||'').toLowerCase();for(var k=1;k<people.length;k++)if(String(people[k].n||'').split(' ')[0].toLowerCase()===nm)return k;return -1}
   /* Activity: one short line per piece of news, no repeats; new ones on top, the ones already seen folded under "Earlier" */
   var newsOpenSeen=null, newsOld=false;
+  /* short time: 5m, 3h, 2d, then the date */
+  function agoS(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'now':m+'m';var h=Math.round(m/60);if(h<24)return h+'h';var dd=Math.round(h/24);if(dd<7)return dd+'d';return day(String(iso).slice(0,10))}
   function newsItems(){var out=[],keys={};
     var who=function(x){if(x.from_user)for(var k=1;k<people.length;k++)if(people[k].id===x.from_user)return k;return -1};
     /* overlaps and new trips from the same friend within a day become one line: "overlaps with you in Florence, Venice +2" */
     var push=function(k,nm,txt,x,ov,place){var key=(k>0?k:nm)+'|'+txt;if(keys[key])return;keys[key]=1;
       if(place){var g=out.filter(function(o){return o.pl&&o.ov===ov&&(o.k>0?o.k===k:o.nm===nm)&&Math.abs(new Date(o.at)-new Date(x.created_at))<864e5})[0];
         if(g){if(g.pl.indexOf(place)<0)g.pl.push(place);if(x.id>g.id)g.id=x.id;return}}
-      out.push({k:k,nm:nm,t:txt,id:x.id,at:x.created_at,ov:ov,pl:place?[place]:null,v:place?txt.replace(/ in .*$/,' in '):''})};
+      out.push({k:k,nm:nm,t:txt,id:x.id,at:x.created_at,ov:ov,pl:place?[place]:null,v:''})};
     news.forEach(function(x){var t=x.title,b=String(x.body||''),m,mm,k=who(x);
       var P=function(n){var j=k>0?k:pOf(n);return j};
       if(/ wants to share plans$/.test(t))return;
-      if(/^Your friends this week/.test(t)){b.replace(/^You overlap with[^.]*\.\s*/,'').replace(/\.$/,'').split(', ').forEach(function(it){var q=it.match(/^(\S+) in (.+)$/);if(q)push(pOf(q[1]),q[1],'is in '+q[2]+' this week',x,false)});return}
-      if(m=t.match(/^You overlap with (.+)$/)){mm=b.match(/ in (.+?)\.?$/);var pc=mm?mm[1].replace(/,.*$/,''):'';push(P(m[1]),m[1],'overlaps with you'+(mm?' in '+mm[1]:''),x,true,pc)}
-      else if(m=t.match(/^(\S+) will be in (.+)$/)){push(P(m[1]),m[1],'will be in '+m[2]+', '+b.replace(/,.*$/,''),x,true,m[2])}
-      else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'wants to meet in '+m[2],x,false)}
+      if(/^Your friends this week/.test(t)){b.replace(/^You overlap with[^.]*\.\s*/,'').replace(/\.$/,'').split(', ').forEach(function(it){var q=it.match(/^(\S+) in (.+)$/);if(q)push(pOf(q[1]),q[1],q[2]+' this week',x,false)});return}
+      if(m=t.match(/^You overlap with (.+)$/)){mm=b.match(/ in (.+?)\.?$/);var pc=mm?mm[1].replace(/,.*$/,''):'';push(P(m[1]),m[1],(mm?mm[1]:''),x,true,pc)}
+      else if(m=t.match(/^(\S+) will be in (.+)$/)){push(P(m[1]),m[1],m[2]+', '+b.replace(/,.*$/,''),x,true,m[2])}
+      else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'Meet in '+m[2]+'?',x,false)}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){push(P(m[1]),m[1],m[2],x,false)}
-      else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2],x,false)}
-      else if(m=t.match(/^Now friends with (.+)$/)){push(P(m[1]),m[1],'is now your friend',x,false)}
-      else if(m=t.match(/^(.+) accepted$/)){if(m[1]==='Your friend'&&k<1)return;push(P(m[1]),m[1],'is now your friend',x,false)}
+      else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2].replace(/^invites you to /,'Trip invite: ').replace(/^joined your (.+?) trip$/,'Joined $1').replace(/^is in$/,'Joined'),x,false)}
+      else if(m=t.match(/^Now friends with (.+)$/)){push(P(m[1]),m[1],'New friend',x,false)}
+      else if(m=t.match(/^(.+) accepted$/)){if(m[1]==='Your friend'&&k<1)return;push(P(m[1]),m[1],'New friend',x,false)}
       else push(-1,'',t,x,false)});
     out.sort(function(a,b){return a.at<b.at?1:-1});
     out.forEach(function(o){if(o.pl&&o.pl.length>1)o.t=o.v+o.pl.slice(0,2).join(', ')+(o.pl.length>2?' +'+(o.pl.length-2):'')});
@@ -2041,7 +2043,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fresh=all.filter(function(o){return o.id>seen}),old=all.filter(function(o){return o.id<=seen}).slice(0,30);
     var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,act=o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
       return '<button type="button" class="nrow"'+act+'>'+(o.k>0?face(o.k,30,false):'<span class="nini">'+(nm?esc(nm.charAt(0)):'•')+'</span>')
-        +'<span class="ntx">'+(nm?'<b>'+esc(nm)+'</b> ':'')+(o.ov?TOGS:'')+esc(o.t)+'</span><i class="nag">'+ago(o.at)+'</i></button>'};
+        +'<span class="ntx">'+(nm?'<b>'+esc(nm)+'</b>':'')+'<span>'+(o.ov?TOGS:'')+esc(o.t)+'</span></span><i class="nag">'+agoS(o.at)+'</i></button>'};
     if(!all.length)return '';
     return '<div class="nfs">'+(fresh.length?fresh.map(row).join(''):'<p class="nnone">Nothing new</p>')+'</div>'
       +(old.length?'<button type="button" class="nold'+(newsOld?' on':'')+'" id="newsold">Earlier <span>'+old.length+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'

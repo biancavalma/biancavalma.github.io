@@ -1577,3 +1577,8 @@ html[data-theme="dark"] .cell.past .n{color:#8E8E94}
 html[data-theme="dark"] .cell.hit.soft,html[data-theme="dark"] [data-look~="a"] .cell.hit.soft{background:#5A4E22!important;color:#FFE9A3!important}
 html[data-theme="dark"] .cell.hit.soft .n,html[data-theme="dark"] .cell.hit.soft .blab{color:#FFE9A3!important}
 html[data-theme="dark"] .ctip,html[data-theme="dark"] .mline,html[data-theme="dark"] .clash,html[data-theme="dark"] .oc2,html[data-theme="dark"] .ovtl,html[data-theme="dark"] .meetb,html[data-theme="dark"] .wfb.on,html[data-theme="dark"] .ftr.y{color:#2B1A1F}
+/* Activity rows: name on top, the news in one short grey line */
+.nrow .ntx{display:flex;flex-direction:column;gap:1px}
+.nrow .ntx>span{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow{padding:7px 0}
+.rqbig .tx i:empty{display:none}
