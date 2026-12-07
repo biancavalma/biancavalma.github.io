@@ -690,7 +690,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* People you may know also under the Overlaps view, so new users see them without switching to Friends */
   /* People you may know sits right under the two counters: always on Friends, on Overlaps only when there is someone to suggest */
   function renderPy(){var el=$('frpy');if(!el)return;var any=pymkLive().some(function(x){return x.status!=='sent'}),q=$('q')&&$('q').value.trim();
-    var on=!q&&(frView==='fr'||(frView==='ov'&&any));el.hidden=!on;if(!on){el.innerHTML='';return}
+    var on=false;el.hidden=!on;if(!on){el.innerHTML='';return}
     el.innerHTML=pymkHtml();if(!pymkLive().length&&lsGet('ov-pymk')==='1'){var d=el.querySelector('.pymk');if(d)d.outerHTML='<p class="pyem">'+(pymk===null?'Looking\u2026':'Friends of your friends show up here once they join Overlap.')+'</p>'}}
   $('frpy').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderPy();return}
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&!fa.classList.contains('done')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
@@ -1077,7 +1077,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(api.canShare?'<button type="button" id="ishare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div>'
         +'<button type="button" class="iemt" id="iemt">Add by email instead</button></div>'
         +'<div id="iembox" hidden><div class="sep"></div><div class="f"><label for="iem">Add by email</label><input id="iem" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="friend@email.com" enterkeyhint="send"></div>'
-        +'<p class="err" id="err"></p><button type="button" class="ghost" id="isend">Send request</button></div>';
+        +'<p class="err" id="err"></p><button type="button" class="ghost" id="isend">Send request</button></div>'
+        /* people you may know live here, inside the + window */
+        +(function(){var L=pymkLive().slice(0,12);return '<div class="ipy"><b class="ipyh">People you may know</b>'+(L.length?'<div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>':'<p class="pyem">'+(pymk===null?'Looking\u2026':'Friends of your friends show up here once they join Overlap.')+'</p>')+'</div>'})();
     }else if(sheet==='friend'&&fMore){
       /* settings of one friend, kept out of the main card */
       var fr=people[selF];
@@ -1306,8 +1308,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         $('fof').innerHTML='<p class="flbl">'+esc(fnm)+'\u2019s friends you may know</p><div class="fofg">'+list.slice(0,4).map(fofTile).join('')+'</div>'
           +(list.length>4?'<button type="button" class="fofall" id="fofall">See all '+list.length+'</button>':'');
         if($('fofall'))$('fofall').onclick=function(){tap();sheet='fof';renderSheet()}},function(){})}
-    if((sheet==='friend'||sheet==='fof')&&$('sheet'))$('sheet').onclick=function(e){var b=e.target.closest('[data-fadd]');if(!b||b.disabled)return;tap();var id=b.getAttribute('data-fadd');b.disabled=true;
-      api.requestUser(id).then(function(st){fofList.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('fof_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send, try again.')})};
+    if((sheet==='friend'||sheet==='fof'||sheet==='invite')&&$('sheet'))$('sheet').onclick=function(e){var b=e.target.closest('[data-fadd]');if(!b||b.disabled||b.classList.contains('done'))return;tap();var id=b.getAttribute('data-fadd');b.disabled=true;
+      api.requestUser(id).then(function(st){[fofList,pymk].forEach(function(l){(l||[]).forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'})});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('fof_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send, try again.')})};
     if(sheet==='friend'&&$('fgrp'))$('fgrp').onclick=function(){tap();gPick=people[selF].id;sheet='grp';renderSheet()};
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});

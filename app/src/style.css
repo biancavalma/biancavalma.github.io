@@ -1723,3 +1723,5 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 /* no edge at all around the month and weekday block in the header, whatever the look or palette */
 #app .top .calstick,#app .top .calstick.calcard,html [data-look] #app .top .calstick,#app .top .calstick .stick,#app .top .calstick .dows{border:0!important;box-shadow:none!important;outline:0!important}
 #app .top .calstick::before,#app .top .calstick::after,#app .top .calstick .stick::before,#app .top .calstick .stick::after{display:none!important}
+.ipy{margin:14px 0 4px}
+.ipyh{display:block;margin:0 4px 8px;font-size:15px;font-weight:800;color:var(--ink)}
