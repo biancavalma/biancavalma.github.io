@@ -1594,3 +1594,8 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 .morerow .chev{font-size:26px;line-height:1;color:var(--soft);padding:0 4px}
 .pals .nighttile .moon{height:auto;display:flex;align-items:center;justify-content:center}.pals .nighttile .moon svg{width:16px;height:16px;display:block}
 .frow.finfo{padding:5px 0}
+
+/* overlaps at the top of Friends; the Overlaps tab is gone */
+#t-ov{display:none!important}
+.ovall{display:block;margin:6px auto 0;padding:6px 14px;border-radius:999px;background:transparent;border:1px solid var(--t1);color:var(--ink);font:800 13px Nunito,sans-serif}
+#frov:empty{display:none}

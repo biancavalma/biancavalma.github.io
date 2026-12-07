@@ -215,11 +215,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   })();
   var TI={"ov": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"12\" r=\"6.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><circle cx=\"15\" cy=\"12\" r=\"6.5\" style=\"fill:#FFE36E\"/><path d=\"M12 6.23a6.5 6.5 0 0 1 0 11.54a6.5 6.5 0 0 1 0-11.54z\" style=\"fill:var(--brand)\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"4.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"5.5\" rx=\"2.7\" style=\"fill:var(--brand)\"/><circle cx=\"8\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"16\" cy=\"15.2\" r=\"1.4\" style=\"fill:var(--brand3)\"/></svg>", "fr": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" style=\"fill:#FFE36E\"/><circle cx=\"8.7\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><circle cx=\"15.3\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><path d=\"M8 14c1.2 1.8 2.8 2.5 4 2.5s2.8-.7 4-2.5\" fill=\"none\" style=\"stroke:var(--face)\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"};
   function renderTabs(){
+    if(tab==='ov')tab='fr';
     ['ov','cal','fr','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     var nov=overlaps().length;
-    $('t-ov').innerHTML='<span class="ti">'+TI.ov+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Overlaps</span>';
+    
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
-    $('t-fr').innerHTML='<span class="ti">'+TI.fr+'</span><span class="tl">Friends</span>';
+    $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
     $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+'</span><span class="tl">You</span>';
   }
   $('t-ov').onclick=function(){tab='ov';renderAll();window.scrollTo(0,0)};
@@ -376,6 +377,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return r.home?'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.city+' '+range(r.a,r.b)+'. I\u2019m home then, let\u2019s meet?'
       :'Hi '+who+'! I\u2019ll be in '+r.city+' too, '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
   }
+  /* overlaps live at the top of Friends now, not in a tab of their own */
+  var ovAll=false;try{$('frov').appendChild($('ovlist'))}catch(e){}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -404,12 +407,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var now=away.filter(function(r){return r.a<=T}), later=away.filter(function(r){return r.a>T});
       var gh=groups(home), BX='<div class="ovfs">';
       h='';if(now.length){h+='<p class="ovh ovtd">Today in '+esc(where(0,T)||'your city')+'</p><div class="ovls">';bunch(now).forEach(rowA);h+='</div>'}
-      if(later.length){h+='<p class="ovh">Coming up</p><div class="ovls">';bunch(later).forEach(rowA);h+='</div>'}
+      /* on Friends: the next three overlaps, See all for the rest */
+      if(later.length){var bl=bunch(later);h+='<p class="ovh">Coming up</p><div class="ovls">';(ovAll?bl:bl.slice(0,3)).forEach(rowA);h+='</div>'+(bl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all '+bl.length)+'</button>':'')}
       else if(!now.length)h+='<p class="ovh">Coming up</p>'+soloHome();
       if(home.length){h+='<button type="button" class="ovhome" id="ovhome"><span>Friends who live in '+esc(people[0].home||'your city')+' '+(showH?'\u25b4':'\u25be')+'</span><i>'+gh.length+'</i></button>';
         if(showH){h+=BX;gh.forEach(card);h+='</div>'}}
     }
     $('ovlist').innerHTML=h;
+    if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();lsSet('ov-showhome',lsGet('ov-showhome')==='1'?'':'1');renderOverlaps()};
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
