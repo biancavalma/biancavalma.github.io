@@ -1411,6 +1411,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
+    if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(){addSent[id]=1;toast('Request sent');renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
     if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
     if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();top0()}});
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
@@ -2056,7 +2057,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
   var news=[], alertsOff=null;
-  var ALK=[['friends','Friend requests','When someone asks to be friends, or accepts'],['overlaps','Overlaps','When a friend will be where you are'],['invites','Trip invites and plans','Invites to trips and group plans, and who joins'],['meetups','Meet-ups','Coffee, dinner and other meet-up proposals'],['digest','Sunday summary','Who is going where in the week ahead']];
+  var ALK=[['friends','Friend requests','When someone asks to be friends, or accepts'],['overlaps','Overlaps','When a friend will be where you are'],['invites','Trip invites and plans','Invites to trips and group plans, and who joins'],['meetups','Meet-ups','Coffee, dinner and other meet-up proposals'],['joined','New people','When someone in your contacts joins Overlap'],['digest','Sunday summary','Who is going where in the week ahead']];
   function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){news=l||[];renderBell();if(sheet==='activity')renderSheet()},function(){})}
   function newsSeen(){return +(lsGet('ov-news-seen')||0)}
   function renderBell(){var b=$('bell');if(!b)return;var t=b.querySelector('.tbi');if(!t)return;
@@ -2069,7 +2070,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* Activity, like Friends: one row per friend, their news stacked under the name (yellow line with the overlap symbol for overlaps) */
   function pOf(nm){if(/^#\d+$/.test(nm))return +nm.slice(1);nm=String(nm||'').toLowerCase();for(var k=1;k<people.length;k++)if(String(people[k].n||'').split(' ')[0].toLowerCase()===nm)return k;return -1}
   /* Activity: one short line per piece of news, no repeats; new ones on top, the ones already seen folded under "Earlier" */
-  var newsOpenSeen=null, newsOld=false;
+  var newsOpenSeen=null, newsOld=false; var addSent={};
   /* short time: 5m, 3h, 2d, then the date */
   function agoS(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'now':m+'m';var h=Math.round(m/60);if(h<24)return h+'h';var dd=Math.round(h/24);if(dd<7)return dd+'d';return day(String(iso).slice(0,10))}
   function newsItems(){var out=[],keys={};
@@ -2088,6 +2089,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'Meet in '+m[2]+'?',x,false)}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){push(P(m[1]),m[1],m[2],x,false)}
       else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2].replace(/^invites you to /,'Trip invite: ').replace(/^joined your (.+?) trip$/,'Joined $1').replace(/^is in$/,'Joined'),x,false)}
+      else if(m=t.match(/^(.+) joined Overlap$/)){var jk=P(m[1]);if(jk>0)push(jk,m[1],'Joined Overlap',x,false);else{push(-1,m[1],'Joined Overlap',x,false);var lj=out[out.length-1];if(lj&&lj.id===x.id&&x.from_user)lj.add=x.from_user}}
       else if(m=t.match(/^Now friends with (.+)$/)){push(P(m[1]),m[1],'New friend',x,false)}
       else if(m=t.match(/^(.+) accepted$/)){if(m[1]==='Your friend'&&k<1)return;push(P(m[1]),m[1],'New friend',x,false)}
       else push(-1,'',t,x,false)});
@@ -2097,6 +2099,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function newsFS(){var seen=newsOpenSeen==null?newsSeen():newsOpenSeen,all=newsItems();
     var fresh=all.filter(function(o){return o.id>seen}),old=all.filter(function(o){return o.id<=seen}).slice(0,30);
     var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,act=o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
+      if(o.add)return '<div class="nrow"><span class="nini">'+(nm?esc(nm.charAt(0)):'\u2022')+'</span><span class="ntx">'+(nm?'<b>'+esc(nm)+'</b>':'')+'<span>'+esc(o.t)+'</span></span>'+(addSent[o.add]?'<i class="nag">Sent</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
       return '<button type="button" class="nrow"'+act+'>'+(o.k>0?face(o.k,30,false):'<span class="nini">'+(nm?esc(nm.charAt(0)):'•')+'</span>')
         +'<span class="ntx">'+(nm?'<b>'+esc(nm)+'</b>':'')+'<span>'+(o.ov?TOGS:'')+esc(o.t)+'</span></span><i class="nag">'+agoS(o.at)+'</i></button>'};
     if(!all.length)return '';
