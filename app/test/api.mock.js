@@ -18,6 +18,18 @@ const db = {
   meetups: P.has('noreq') ? [] : [{ id: 'm1', from_user: 'f1', to_user: 'me', day: d(4), city: 'Florence', note: 'Aperitivo?', status: 'pending' }],
   requests: P.has('noreq') ? [] : [{ id: 'r1', from_name: 'Giulia' }],
 };
+// App Store screenshots (?shots): generic names and plenty of overlaps
+if (P.has('shots')) {
+  db.me.stays = [{ id: 't1', city: 'Florence', a: d(3), b: d(6) }, { id: 't2', city: 'Paris', a: d(11), b: d(13) }, { id: 't3', city: 'Milan', a: d(18), b: d(20) }, { id: 't4', city: 'London', a: d(29), b: d(32) }];
+  db.friends = [
+    { id: 'f1', name: 'Anna', home: 'Florence', stays: [{ id: 'x1', city: 'Zurich', a: d(8), b: d(9) }] },
+    { id: 'f2', name: 'Giulia', home: 'Milan', stays: [] },
+    { id: 'f3', name: 'Luca', home: 'London', stays: [{ id: 'x3', city: 'Paris', a: d(12), b: d(14) }] },
+    { id: 'f4', name: 'Marco', home: 'Rome', stays: [{ id: 'x4', city: 'Florence', a: d(4), b: d(6) }, { id: 'x5', city: 'Zurich', a: d(23), b: d(24) }] },
+    { id: 'f5', name: 'Sofia', home: 'Zurich', stays: [{ id: 'x6', city: 'Milan', a: d(19), b: d(21) }] },
+  ];
+  db.close = ['f2', 'f5']; db.work = [];
+}
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);
 export const sendCode = async () => {};
 export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };
