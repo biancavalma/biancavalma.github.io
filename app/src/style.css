@@ -1599,3 +1599,19 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 #t-ov{display:none!important}
 .ovall{display:block;margin:6px auto 0;padding:6px 14px;border-radius:999px;background:transparent;border:1px solid var(--t1);color:var(--ink);font:800 13px Nunito,sans-serif}
 #frov:empty{display:none}
+
+/* Friends: overlaps as one compact line each */
+#frov .ovls{gap:5px}
+#frov .ovrw{padding:6px 8px 6px 6px;gap:8px;border-radius:14px}
+#frov .ovtl{width:46px;padding:3px 0;border-radius:10px}
+#frov .ovtl b{font-size:13px}#frov .ovtl i{font-size:10.5px}
+#frov .ovmid{flex-direction:row;align-items:center;gap:8px;min-width:0;overflow:hidden}
+#frov .ovrw .tog{padding:2px 9px;font-size:13.5px;flex:none}
+#frov .ovppl{flex-wrap:nowrap;overflow:hidden;min-width:0}
+#frov .ovp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frov .ovnt{display:none}
+#frov .ovrw .oc1{width:32px;height:32px}#frov .ovrw .oc1 svg{width:17px;height:17px}
+#frov .ovh{margin:2px 4px 6px}
+/* people you may know: a row that opens */
+.pymkt{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;margin:4px 0;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 6%,transparent);font:800 14px Nunito,sans-serif;color:var(--ink);text-align:left}
+.pymkt span{flex:1}.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;border-radius:999px;background:var(--pill);display:inline-flex;align-items:center;justify-content:center}.pymkt b{color:var(--soft);font-weight:800}

@@ -675,6 +675,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   try{fOrder=JSON.parse(lsGet('ov-forder')||'[]')||[]}catch(e){fOrder=[]}
   function saveOrder(l){fOrder=l;lsSet('ov-forder',JSON.stringify(l));if(api.setFriendOrder)api.setFriendOrder(people[0].id,l).then(function(){},function(){})}
   function loadOrder(){if(!api.getFriendOrder)return;api.getFriendOrder(people[0].id).then(function(l){if(l&&l.length&&JSON.stringify(l)!==JSON.stringify(fOrder)){fOrder=l;lsSet('ov-forder',JSON.stringify(l));renderFriends()}},function(){})}
+  $('friends').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderFriends()}});
   function renderFriends(){
     var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='', rows=[];
     /* friends in the order you will see them: the next overlap first, then friends with trips, then the rest */
@@ -741,7 +742,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* people you may know: friends of your friends, the ones with most friends in common first */
   var pymk=null,pymkBusy=false,pymkN=0;
   function pymkLive(){var ids={};people.forEach(function(p){if(p.id)ids[p.id]=1});return (pymk||[]).filter(function(x){return !ids[x.id]&&x.status!=='friend'})}
-  function pymkHtml(){return '<p class="fsub">People you may know</p><div class="pymk">'+pymkLive().slice(0,12).map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>'}
+  /* people you may know: one row that opens and closes, closed at first */
+  function pymkHtml(){var n=pymkLive().filter(function(x){return x.status!=='sent'}).length,op=lsGet('ov-pymk')==='1';if(!op)return '<button type="button" class="pymkt" data-pymkt="1"><span>People you may know</span><i>'+n+'</i><b>\u25be</b></button>';return '<button type="button" class="pymkt on" data-pymkt="1"><span>People you may know</span><i>'+n+'</i><b>\u25b4</b></button><div class="pymk">'+pymkLive().slice(0,12).map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div>'}
   /* tap Requested once: it asks "Cancel request", tap again to take the request back */
   document.addEventListener('click',function(e){var b=e.target.closest('.padd.done');if(!b||!/Requested|Cancel request/.test(b.textContent))return;
     var id=b.getAttribute('data-fadd')||b.getAttribute('data-req')||b.getAttribute('data-creq');if(!id)return;e.stopImmediatePropagation();e.preventDefault();tap();
