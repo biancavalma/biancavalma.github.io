@@ -187,7 +187,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(people[0].avCol===false){toast('Not available yet. Try again later.');return}
     var f0=e.target.files[0];e.target.value='';
     cropPhoto(f0).then(function(b){if(!b)return;toast('Uploading photo…');
-    return Promise.resolve(b).then(function(b){return api.uploadAvatar(people[0].id,b)}).then(function(url){people[0].av=url;renderAll();toast('Photo saved')},function(err){var m=String(err&&(err.message||err.error||err.statusCode)||'').slice(0,90);toast('Could not save the photo'+(m?': '+m:'. Try again.'));try{console.error(err)}catch(e){}})});
+    return Promise.resolve(b).then(function(b){return api.uploadAvatar(people[0].id,b)}).then(function(url){people[0].av=url;var wa=sheet==='hello'&&document.querySelector('#sheet .welav');if(wa){var t=document.querySelector('#sheet .welavt');wa.outerHTML=welAv().replace(/<span class="welavt">.*<\/span>$/,'');if(t)t.textContent='Looking good'}else renderAll();toast('Photo saved')},function(err){var m=String(err&&(err.message||err.error||err.statusCode)||'').slice(0,90);toast('Could not save the photo'+(m?': '+m:'. Try again.'));try{console.error(err)}catch(e){}})});
   });
   document.addEventListener('click',function(e){
     if(!e.target.closest('#avrm'))return;
@@ -866,8 +866,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var errSeen={};
   (function(){try{new MutationObserver(function(){var e=document.querySelector('#sheet #err'),t=e?e.textContent.trim():'';if(t===errSeen.t)return;errSeen.t=t;if(t&&t!=='Checking the city\u2026')setTimeout(function(){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}},30)}).observe(document.getElementById('sheet'),{childList:true,subtree:true,characterData:true})}catch(e){}})();
   /* keep the open sheet above the iPhone keyboard, wherever the page is scrolled */
-  function sheetFit(){var vv=window.visualViewport,sh=$('sheet');if(!vv||!sh)return;var off=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop)));sh.style.bottom=off?off+'px':'';sh.style.maxHeight=off?Math.round(vv.height-24)+'px':''}
-  if(window.visualViewport){window.visualViewport.addEventListener('resize',sheetFit);window.visualViewport.addEventListener('scroll',sheetFit)}
+  /* measure first, then raise it only by the part the keyboard really covers (the iPhone app may already make room itself) */
+  function sheetFit(){var vv=window.visualViewport,sh=$('sheet');if(!vv||!sh)return;sh.style.bottom='';sh.style.maxHeight='';
+    var vis=vv.offsetTop+vv.height,cover=Math.round(sh.getBoundingClientRect().bottom-vis);
+    if(cover>4){sh.style.bottom=cover+'px';sh.style.maxHeight=Math.round(vv.height-24)+'px'}}
+  var sfT=null;function sheetFitSoon(){sheetFit();clearTimeout(sfT);sfT=setTimeout(sheetFit,350)}
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',sheetFitSoon);window.visualViewport.addEventListener('scroll',sheetFitSoon)}
   function renderSheet(){
     var el=$('sheet');
     $('veil').hidden=!sheet;el.hidden=!sheet;
@@ -976,7 +980,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         ;
     }else if(sheet==='hello'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
-        +'<div class="wel">'+document.querySelector('.brand svg').outerHTML+'<div class="hd">Welcome to Overlap</div><p class="hint">Tell friends who you are and which city you live in. You show up there every day, and any trip you add takes over while you travel.</p>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<p class="wem">New account for <b>'+esc(myEmail)+'</b><br><button type="button" class="link" id="wout">Used Overlap before with another email?</button></p>':'')+'</div>'
+        +'<div class="wel">'+welAv()+'<div class="hd">Welcome to Overlap</div><p class="hint">Tell friends who you are and which city you live in. You show up there every day, and any trip you add takes over while you travel.</p>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<p class="wem">New account for <b>'+esc(myEmail)+'</b><br><button type="button" class="link" id="wout">Used Overlap before with another email?</button></p>':'')+'</div>'
         +'<div class="f"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol?'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(people[0].phone||'')+'"><label for="fw">Your city</label><input id="fw" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div>'
         +'<div class="helpal">'+palPicker(true)+'</div><p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
@@ -1895,6 +1899,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* after the welcome: check the WhatsApp number opens your own chat, then say hi to Bianca, then Friends */
   var waStep=1, waOpened=false;
+  /* the welcome window asks for a photo: tap the face to add one */
+  function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo so friends know it\u2019s you')+'</span>'}
   function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();if(!showReqs())setTimeout(function(){try{$('q').focus()}catch(e){}},150)}
   function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}
   /* friend requests in a window of their own, so nobody misses the friend who invited them */
@@ -2152,7 +2158,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var el=$('onb');if(!el)return;
     var st=[[!!people[0].home,'Set where you live','onbhome'],[people[0].stays.length>0,'Add your first trip','onbtrip'],[people.length>1,'Invite a friend','onbinv'],[!!people[0].av,'Add your photo','onbpic']];
     var done=st.filter(function(x){return x[0]}).length;
-    if(done===st.length||(st[0][0]&&st[1][0]&&st[2][0])||lsGet('ov-onb-x')){el.hidden=true;el.innerHTML='';}else{
+    /* the Get started checklist is off: new people are asked for a photo when they create the account instead */
+    if(true){el.hidden=true;el.innerHTML='';}else{
       el.hidden=false;
       el.innerHTML='<div class="onbh"><b>Get started</b><span>'+done+' of '+st.length+'</span><button type="button" class="x" id="onbx" aria-label="Close">\u00d7</button></div><div class="onbbar"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'
         +st.map(function(x){return '<button type="button" class="onbs'+(x[0]?' ok':'')+'" id="'+x[2]+'"'+(x[0]?' disabled':'')+'><span class="ck">'+(x[0]?'\u2713':'')+'</span>'+x[1]+(x[0]?'':'<span class="go">\u203a</span>')+'</button>'}).join('');

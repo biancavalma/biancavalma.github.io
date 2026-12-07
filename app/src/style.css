@@ -1725,3 +1725,10 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 #app .top .calstick::before,#app .top .calstick::after,#app .top .calstick .stick::before,#app .top .calstick .stick::after{display:none!important}
 .ipy{margin:14px 0 4px}
 .ipyh{display:block;margin:0 4px 8px;font-size:15px;font-weight:800;color:var(--ink)}
+/* the date picker's Today is a pill, not one of the round arrow buttons */
+.pkh .pktd,.sheet.trip .pkh .pktd{width:auto!important;height:28px!important;padding:0 12px!important;border-radius:999px!important;flex:none}
+/* text fields: the focus shows on their own border, nothing sticks out at the sides */
+input[type="text"]:focus-visible,input[type="email"]:focus-visible,input:not([type]):focus-visible,textarea:focus-visible,input[type="search"]:focus-visible{outline:none!important}
+.sheet input:focus,.sheet textarea:focus{outline:none!important}
+.wel .welav{margin:2px 0 0}
+.welavt{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:2px}
