@@ -1687,3 +1687,7 @@ html[data-theme="dark"] .frcnt button.on{color:#3D3000}
 /* small grey button above the first month that opens earlier months */
 .prevb{display:flex;align-items:center;gap:4px;margin:0 auto 2px;padding:5px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft);font-family:inherit;font-size:12.5px;font-weight:800}
 html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
+/* legend on the left, Earlier months on the right, one line above the calendar */
+.clrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 6px}
+.clrow .clg{margin:0;min-width:0}
+.clrow .prevb{margin:0 0 0 auto;flex:none;padding:4px 10px;font-size:12px}

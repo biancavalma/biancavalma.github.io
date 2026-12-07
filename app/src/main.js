@@ -510,8 +510,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     calcOften();var s0=startYM(), h='', k;
     for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
       h+='<section class="mon" data-y="'+y+'" data-m="'+m+'"><div class="mhd">'+MN[m]+(y!==n0.getFullYear()?' '+y:'')+'</div><div class="grid">'+monthCells(y,m)+'</div></section>'}
-    /* the calendar starts at this month; a small grey button on top opens earlier months */
-    $('grid').innerHTML='<button type="button" class="prevb" id="prevb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Earlier months</button>'+h;
+    $('grid').innerHTML=h;
     var key=vy+'-'+vm;
     if(key!==lastKey){lastKey=key;var sec=$('grid').querySelector('.mon[data-y="'+vy+'"][data-m="'+vm+'"]');
       if(sec&&!(vy===n0.getFullYear()&&vm===n0.getMonth()))requestAnimationFrame(function(){scrolling=true;toSec(sec);setTimeout(function(){scrolling=false},100)})}
@@ -599,7 +598,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   $('grid').addEventListener('click',function(e){
     /* show 6 more months before, and keep the month you were looking at in place */
-    if(e.target.closest('#prevb')){tap();var f=$('grid').querySelector('.mon'),y0=f?f.getBoundingClientRect().top:0;NB+=6;NM+=6;renderGrid();var f2=f&&$('grid').querySelector('.mon[data-y="'+f.getAttribute('data-y')+'"][data-m="'+f.getAttribute('data-m')+'"]');if(f2)window.scrollTo(0,f2.getBoundingClientRect().top+window.scrollY-y0-Math.min(window.innerHeight*.45,320));return}
     var pr=e.target.closest('.lprev .row[data-p]');if(pr){pickRow(pr);return}
     if(Date.now()-swiped<400)return;
     var c=e.target.closest('.cell');if(!c)return;
@@ -610,6 +608,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the calendar opens on this month; past months stay above in grey, scroll up to see them */
   function top0(sm){if(tab==='cal')toToday(sm);else window.scrollTo(0,0)}
   function toToday(smooth){if(NB>0){NB=0;NM=12;vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;renderGrid();window.scrollTo(0,0);return}var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon'),gd=m&&m.querySelector('.grid');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}if(gd){window.scrollTo({top:Math.max(0,gd.getBoundingClientRect().top+window.scrollY-stickH()+2),behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
+  /* the calendar starts at this month; the small grey button next to the legend opens earlier months */
+  $('prevb').onclick=function(){tap();var f=$('grid').querySelector('.mon'),y0=f?f.getBoundingClientRect().top:0;NB+=6;NM+=6;renderGrid();var f2=f&&$('grid').querySelector('.mon[data-y="'+f.getAttribute('data-y')+'"][data-m="'+f.getAttribute('data-m')+'"]');if(f2)window.scrollTo(0,f2.getBoundingClientRect().top+window.scrollY-y0-Math.min(window.innerHeight*.45,320))}
   $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
   var swiped=0;
 
