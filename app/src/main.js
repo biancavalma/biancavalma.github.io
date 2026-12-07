@@ -1055,6 +1055,24 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Add Overlap to your Home Screen')+installSteps()
         +'<p class="hint" style="margin-top:8px">Then open Overlap from its icon. Alerts only work from there.</p>'
         +'<button type="button" class="add hd" id="ok">Got it</button>';
+    }else if(sheet==='more'){
+      var ps=api.pushState();
+      h+=head('More settings')+'<div class="f">'+holPicker()
+        +'<div class="sep"></div>'
+        +'<div class="frow" id="alrow"><span class="tx">Alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
+        +(ps==='granted'?'<button type="button" id="pchoose">Choose</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
+        +'<div class="sep"></div><p class="fsl">Privacy</p>'
+        +(suggestOn!==null?'<div class="frow"><span class="tx">Show me to friends of friends<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your name, photo and city, never your trips</i></span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
+        +'<div class="frow finfo"><span class="tx">Your photo<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your friends see it</i></span></div>'
+        +'<div class="frow finfo"><span class="tx">Your trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only friends you accept, or fewer on any trip</i></span></div>'
+        +'<div class="frow finfo"><span class="tx">Friend requests<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">You approve every new friend</i></span></div>'
+        +'<div id="blkbox"></div>'
+        +'</div><button type="button" class="ghost" id="moreback">Back to settings</button>';
+    }else if(sheet==='pinv'){
+      var me2=people[0],pl=[];guests.forEach(function(g){var k=pidx(g.to_user),st=null;me2.stays.forEach(function(x){if(x.id===g.trip_id)st=x});if(k<1||!st)return;pl.push({k:k,s:st,t:g.status})});
+      pl.sort(function(a,b){return a.s.a<b.s.a?1:-1});
+      h+=head('Past invitations')+(pl.length?'<p class="hint">Friends you invited to your trips, newest first.</p>'+pl.map(function(x){return '<div class="row">'+face(x.k,36,false)+'<span class="tx"><b>'+esc(people[x.k].n)+' \u00b7 '+esc(x.s.city)+'</b><i>'+range(x.s.a,x.s.b)+' \u00b7 '+(x.t==='accepted'?'Joined':x.t==='declined'?'Not now':x.s.b<T?'No answer':'Waiting')+'</i></span></div>'}).join(''):'<p class="empty">No invitations yet. Invite friends when you add a trip.</p>')
+        +'<button type="button" class="ghost" id="pinvback">Back to settings</button>';
     }else if(sheet==='home'){
       var ps=api.pushState();
       h+=head('Your settings')
@@ -1062,19 +1080,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           /* at a glance: photo, name with @username, city and number; one small Edit */
           ?'<div class="pcard"><label class="avbig avpick avtap" aria-label="'+(people[0].av?'Change photo':'Add a photo')+'">'+face(0,64,false)+(people[0].av?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><div class="pinfo"><b>'+esc(me.full||'Your name')+'</b>'+(me.user?'<span class="pun">@'+esc(me.user)+'</span>':'')
             +'<i>\ud83d\udccd '+esc(me.home||'Where you live')+'</i>'+(me.phone?'<i>WhatsApp '+esc(me.phone)+'</i>':'')+'</div><button type="button" class="pedit" id="edith">Edit</button></div>'
-            +palPicker()+holPicker()
+            +palPicker()
           :'<div class="avrow"><label class="avbig avpick avtap" aria-label="Change photo">'+face(0,72,false)+'<input class="avin" type="file" accept="image/*" hidden></label><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
           +'<div class="f" id="setf"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(me.full||'')+'">'
         +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div><p class="ust" id="fus"></p>'
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
         +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
-        +(setEdit?'':'<div class="sep"></div><label class="palsl setsl">Settings</label>'
-        +'<div class="frow" id="alrow"><span class="tx">Alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
-        +(ps==='granted'?'<button type="button" id="pchoose">Choose</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
-        +(suggestOn!==null?'<div class="frow"><span class="tx">Show me to friends of friends<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your name, photo and city, never your trips</i></span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
+        +(setEdit?'':'<div class="sep"></div>'
         +'<div class="frow"><span class="tx">Deleted trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(binList().length?binList().length+' you can restore':'None')+'</i></span><button type="button" id="binb">See</button></div>'
-        +'<div id="blkbox"></div>'
+        +'<div class="frow"><span class="tx">Past invitations<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Trips you invited friends to</i></span><button type="button" id="pinvb">See</button></div>'
+        +'<button type="button" class="frow morerow" id="moreb"><span class="tx">More settings<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Holidays, alerts, privacy</i></span><span class="chev" aria-hidden="true">\u203a</span></button>'
         +'<button type="button" class="ghost" id="aboutb">About Overlap</button>'
         +'<button type="button" class="ghost" id="out">Sign out</button>'
         +'<button type="button" class="link delsm" id="delme">Delete my account</button>'
@@ -1171,7 +1187,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTrip()}});
     }
-    if(sheet==='home'){
+    if(sheet==='home'||sheet==='more'){
+      if($('moreb'))$('moreb').onclick=function(){tap();sheet='more';renderSheet()};
+      if($('moreback'))$('moreback').onclick=function(){sheet='home';renderSheet()};
+      if($('pinvb'))$('pinvb').onclick=function(){tap();sheet='pinv';renderSheet()};
       /* people you blocked: listed only when there are some, each with Unblock */
       api.myBlocks().then(function(list){var bx=$('blkbox');if(!bx||!list.length)return;
         bx.innerHTML='<div class="sep"></div><p class="fsub2">Blocked</p>'+list.map(function(b){return '<div class="frow"><span class="tx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'<p class="hint">After unblocking, add each other again from Friends.</p>';
@@ -1245,6 +1264,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(MT())};
     }
     if(sheet==='home'&&$('binb'))$('binb').onclick=function(){tap();sheet='bin';renderSheet()};
+    if(sheet==='pinv'){$('pinvback').onclick=function(){sheet='home';renderSheet()}}
     if(sheet==='bin'){$('binback').onclick=function(){sheet='home';renderSheet()};
       document.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-rs'),bl=binList(),t=bl[k];if(!t)return;
         addMine({city:t.city,a:t.a,b:t.b,e:t.e,note:t.note,priv:t.priv,close:t.close,nowork:t.nowork});bl.splice(k,1);binSave(bl);index();renderAll();tap();toast('Trip restored');sheet='bin';renderSheet()}})}
@@ -1679,13 +1699,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function holAdd(cc,l){(l||[]).forEach(function(x){var a=HOL[x[0]]||(HOL[x[0]]=[]),f=a.filter(function(o){return o.n===x[1]})[0];if(f){if(f.c.indexOf(cc)<0)f.c.push(cc)}else a.push({n:x[1],c:[cc]})})}
   function holHtml(d){var a=HOL[d];if(!a||!a.length)return '';return '<p class="hday">'+a.map(function(o){return esc(o.n)+' <i>'+o.c.join(', ')+'</i>'}).join(' · ')+'</p>'}
   /* public holidays: only the countries chosen, plus Other to open the full list */
-  function holBtns(){var sel=holSel();return HOLC.filter(function(x){return holAll||sel.indexOf(x[0])>=0}).sort(function(a,b){return (sel.indexOf(b[0])>=0)-(sel.indexOf(a[0])>=0)}).map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+(holAll?'':'<button type="button" class="holx" data-holx="1">Other\u2026</button>')}
+  function holBtns(){var sel=holSel();return HOLC.filter(function(x){return holAll||sel.indexOf(x[0])>=0}).sort(function(a,b){return (sel.indexOf(b[0])>=0)-(sel.indexOf(a[0])>=0)}).map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+(holAll?'':'<button type="button" class="holx" data-holx="1">'+(sel.length?'Other\u2026':'Choose countries')+'</button>')}
   function holPicker(){holAll=false;return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+holBtns()+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
-    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'+(first?'':thmTile())}
+    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
   /* night mode is the last tile of the colour grid: black, on or off over any palette */
+  /* night mode is the last tile of the colour row */
   function thmTile(){var on=document.documentElement.getAttribute('data-theme')==='dark';
-    return '<button type="button" class="nightrow'+(on?' on':'')+'" id="nightb" role="switch" aria-checked="'+on+'"><span class="moon"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFE14D" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></span><span class="nl">Night mode</span><span class="sw"></span></button>'}
+    return '<button type="button" class="nighttile'+(on?' on':'')+'" id="nightb" role="switch" aria-checked="'+on+'"><i class="moon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFE14D" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></i>Night</button>'}
   /* city from the phone's time zone (Europe/Zurich -> Zurich), no location needed */
   function tzCity(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=z.split('/').pop().replace(/_/g,' ');return /^[A-Z]/.test(c)&&z.indexOf('/')>0&&!/^Etc/.test(z)?c:''}catch(e){return ''}}
   function homeList(){var t=tzCity();return (t?[t]:[]).concat(COMMON.filter(function(c){return c!==t}))}

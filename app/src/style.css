@@ -1588,3 +1588,9 @@ html[data-theme="dark"] .ovrw .ovtl i{color:#B4B4BA!important}
 /* night: friend request card stays light yellow, so its text stays dark */
 html[data-theme="dark"] .rqbig,html[data-theme="dark"] .rqbig .tx b,html[data-theme="dark"] .rqbig .tx i{color:#2B1A1F!important}
 html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
+
+/* More settings: a tappable row with a chevron */
+.frow.morerow{width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:var(--ink);height:auto}
+.morerow .chev{font-size:26px;line-height:1;color:var(--soft);padding:0 4px}
+.pals .nighttile .moon{height:auto;display:flex;align-items:center;justify-content:center}.pals .nighttile .moon svg{width:16px;height:16px;display:block}
+.frow.finfo{padding:5px 0}
