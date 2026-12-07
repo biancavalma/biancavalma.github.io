@@ -1701,3 +1701,7 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 #friends.slim .fcard:not(.open) .tx>i{margin:0;overflow:hidden;text-overflow:ellipsis}
 #friends.slim .fcard:not(.open) .tx>i::before{content:'\00b7  '}
 #friends.slim .frl .gpill{margin:0;height:22px;padding:0 9px;font-size:11px}
+
+/* Overlaps | Friends: the chosen half underlined, not yellow (yellow means an overlap) */
+.frcnt button.on,html[data-theme="dark"] .frcnt button.on{background:transparent;color:var(--ink)}
+.frcnt button.on span{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:6px}
