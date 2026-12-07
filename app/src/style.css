@@ -1648,3 +1648,15 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 [data-look~="a"] .tabs{left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);justify-content:center;gap:2px;padding:6px 6px 6px 10px}
 [data-look~="a"] .tab{flex:none;width:70px}
 [data-look~="a"] .tadd{margin-left:8px}
+/* Friends counters: white, the chosen one with a soft edge and dark text */
+.frcnt button{background:var(--card);box-shadow:0 1px 3px rgba(42,20,32,.06)}
+.frcnt button b{color:var(--soft)}
+.frcnt button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 8px rgba(42,20,32,.08)}
+.frcnt button.on b{color:var(--ink)}
+/* overlaps on Friends: "City, dates" line, then the friends; no date tile */
+#frov .ovrw{padding:8px 8px 8px 10px}
+#frov .ovmid{flex-direction:column;align-items:flex-start;gap:4px}
+#frov .ovrw .tog{font-size:14px;padding:3px 11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frov .ovppl{flex-wrap:wrap;gap:4px 10px;padding-left:4px}
+/* night: the search field has no grey box */
+html[data-theme="dark"] .search input{background:transparent}

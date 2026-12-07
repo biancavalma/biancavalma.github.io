@@ -400,7 +400,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         return '<span class="ovtl"><b>'+top+'</b><i>'+bot+'</i></span>'};
       var rowA=function(list){var r0=list[0],k0=ovRs.length;list.forEach(function(r){ovRs.push(r)});
         var note=r0.ctry?'also in '+esc(CTRYN[r0.ctry]||r0.fc):r0.km?r0.km+' km from you':'';
-        h+='<div class="ovrw">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
+        /* the same look as everywhere: one yellow line "City, dates", then who is there */
+        h+='<div class="ovrw"><span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+', '+range(r0.a<T?T:r0.a,r0.b)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
           +'<span class="ovppl">'+list.map(function(r,j){return '<button type="button" class="ovp" data-oi="'+(k0+j)+'">'+face(r.p,24,false)+'<span>'+esc(people[r.p].n)+'</span></button>'}).join('')+'</span></span>'
           +(list.length===1?'<button type="button" class="oc oc1" data-owa="'+k0+'" aria-label="WhatsApp">'+WA+'</button>':'')+'</div>'};
       var bunch=function(rs){var by={},out=[];rs.forEach(function(r){var k=fold(r.fc)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]=[];out.push(by[k])}by[k].push(r)});return out};
