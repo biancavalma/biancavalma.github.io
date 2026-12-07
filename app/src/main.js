@@ -217,8 +217,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var TI={"ov": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"12\" r=\"6.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><circle cx=\"15\" cy=\"12\" r=\"6.5\" style=\"fill:#FFE36E\"/><path d=\"M12 6.23a6.5 6.5 0 0 1 0 11.54a6.5 6.5 0 0 1 0-11.54z\" style=\"fill:var(--brand)\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"4.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"5.5\" rx=\"2.7\" style=\"fill:var(--brand)\"/><circle cx=\"8\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"16\" cy=\"15.2\" r=\"1.4\" style=\"fill:var(--brand3)\"/></svg>", "fr": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" style=\"fill:#FFE36E\"/><circle cx=\"8.7\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><circle cx=\"15.3\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><path d=\"M8 14c1.2 1.8 2.8 2.5 4 2.5s2.8-.7 4-2.5\" fill=\"none\" style=\"stroke:var(--face)\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"};
   function renderTabs(){
     if(tab==='ov')tab='fr';
-    /* the page's name at the top left, like other social apps; the smiling pins only on the Calendar */
-    var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':'Friends';bt.parentNode.classList.toggle('nologo',tab!=='cal')}
+    /* the page's name at the top left, like other social apps, with the smiling pins before it */
+    var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':'Friends'}
     ['ov','cal','fr','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     var nov=overlaps().length;
     
