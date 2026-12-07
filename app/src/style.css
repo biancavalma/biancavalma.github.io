@@ -1670,3 +1670,17 @@ html[data-theme="dark"] .oc2{background:color-mix(in srgb,var(--ink) 10%,var(--c
 /* the same two circles in every sheet: soft-green WhatsApp, soft More */
 .fa1{background:#DDF5E6;color:#1E6B3D}.fa2{background:var(--t1);color:var(--ink)}
 html[data-theme="dark"] .fa1,html[data-theme="dark"] .ibw{background:#1F3A2A;color:#5BD68C}
+/* past: your old trips stay visible in a quiet grey, so it reads as time gone by */
+.cell.past.mine,[data-look~="a"] .cell.past.mine{background:#EEEDEF!important;color:#8E8A90!important}
+.cell.past.mine .blab,.cell.past.mine .n{color:#8E8A90!important;opacity:1}
+.pkg button.pst{color:var(--soft);opacity:.55}
+.pkg button.pst.a,.pkg button.pst.b,.pkg button.pst.in{opacity:1}
+html[data-theme="dark"] .cell.past.mine,html[data-theme="dark"] [data-look~="a"] .cell.past.mine{background:#38383C!important}
+html[data-theme="dark"] .cell.past.mine .blab,html[data-theme="dark"] .cell.past.mine .n{color:#8E8E94!important}
+/* Friends page: Overlaps and Friends as one switch bar, the chosen half in yellow */
+.frcnt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:2px 0 6px;background:var(--card);border-radius:999px;box-shadow:0 1px 3px rgba(42,20,32,.06)}
+.frcnt button,.frcnt button.on{flex-direction:row;justify-content:center;align-items:center;gap:5px;padding:9px 6px;border-radius:999px;background:transparent;box-shadow:none;color:var(--soft)}
+.frcnt button b,.frcnt button span{font-size:15px;font-weight:800;line-height:1.2;color:inherit}
+.frcnt button.on{background:var(--ovy,#FFE680);color:#4A3A00}
+.frcnt button.on b{color:inherit}
+html[data-theme="dark"] .frcnt button.on{color:#3D3000}

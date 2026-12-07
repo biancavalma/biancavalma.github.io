@@ -179,7 +179,7 @@ export async function loadAll(uid) {
   const [p, t, r, ti, tg, mu, cf, hf, dg, wf] = await Promise.all([
     /* every database update has been run, so ask for all columns; one retry if the network hiccups */
     sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url').then((r) => (r.error ? sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url') : r)),
-    tripsQuery(),
+    tripsQuery(uid),
     sb.rpc('my_requests'),
     sb.rpc('my_trip_invites'),
     sb.rpc('my_trip_guests'),
@@ -238,8 +238,9 @@ function tripRow(s) {
   if (tripExtras && closeCol && noworkCol) r.nowork = !!s.nowork;
   return r;
 }
-async function tripsQuery() {
-  const q = (cols) => sb.from('trips').select(cols).gte('end_date', back(62)).order('start_date');
+async function tripsQuery(uid) {
+  /* friends' trips from the last two months, all of your own, so you can look back at where you were */
+  const q = (cols) => sb.from('trips').select(cols).or('end_date.gte.' + back(62) + (uid ? ',user_id.eq.' + uid : '')).order('start_date');
   let r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close, nowork');
   if (r.error && missingCol(r.error)) { noworkCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close'); }
   if (r.error && missingCol(r.error)) { closeCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private'); }

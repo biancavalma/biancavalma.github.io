@@ -193,7 +193,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     api.removeAvatar(people[0].id).then(function(){people[0].av='';renderAll();toast('Photo removed')},function(){toast('Could not remove it, try again.')});
   });
   /* the logo always takes you home: the calendar, at today */
-  document.querySelector('#app .brand').onclick=function(){sheet=null;selD=null;renderSheet();if(tab!=='cal')$('t-cal').click();vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;window.scrollTo({top:0,behavior:'smooth'})};
+  document.querySelector('#app .brand').onclick=function(){sheet=null;selD=null;renderSheet();if(tab!=='cal')$('t-cal').click();vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;top0(true)};
   $('yearb').onclick=function(){yv=vy;sheet='year';selD=null;renderSheet()};
   document.addEventListener('click',function(e){if(e.target.closest('#aboutb')){sheet='about';selD=null;renderSheet()}});
   function renderTop(){
@@ -223,8 +223,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
     $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+'</span><span class="tl">You</span>';
   }
-  $('t-ov').onclick=function(){tab='ov';renderAll();window.scrollTo(0,0)};
-  $('t-me').onclick=function(){tab='me';renderAll();window.scrollTo(0,0)};
+  $('t-ov').onclick=function(){tab='ov';renderAll();top0()};
+  $('t-me').onclick=function(){tab='me';renderAll();top0()};
   /* your own page: who you are and your plans in words, like a friend's card */
   /* one small line: this year's trips, countries and overlaps */
   /* no overlaps yet: your next trips and your year, so the app is useful on your own */
@@ -425,12 +425,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('ovlist').addEventListener('click',function(e){var b=e.target.closest('.soit[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'));return}if(e.target.closest('#soadd')){tap();$('add').click()}});;
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
-  function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();window.scrollTo(0,0)}
+  function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();top0()}
   $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var ow=e.target.closest('[data-owa]');if(ow){var rw=ovRs[+ow.getAttribute('data-owa')];if(!rw)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[rw.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(rw)));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
     var m=e.target.closest('[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
-  $('t-cal').onclick=function(){tab='cal';renderAll();window.scrollTo(0,0)};
-  $('t-fr').onclick=function(){tab='fr';renderAll();window.scrollTo(0,0)};
+  $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
+  $('t-fr').onclick=function(){tab='fr';renderAll();top0()};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
   /* the welcome card goes once someone is added or the page is left */
@@ -453,12 +453,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var b=e.target.closest('button.pillb');if(!b)return;var f=b.getAttribute('data-f');tap();
     if(f==='all'){onlyMe=false;selC=null;selP=null;selD=null;renderAll();return}
     /* one tap to your own calendar, easy to find for new people */
-    if(f==='me'){onlyMe=true;selC=null;selP=null;selD=null;renderAll();window.scrollTo(0,0);return}
+    if(f==='me'){onlyMe=true;selC=null;selP=null;selD=null;renderAll();top0();return}
     sheet='filter';selD=null;renderSheet();
   });
 
   /* the calendar is one long list of months: scroll down to go forward, no left and right */
-  var NM=12, lastKey='', scrolling=false;
+  var NB=12, NM=NB+12, lastKey='', scrolling=false;
   var TRASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   function monthCells(y,m){
     var lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(), h='', i, p, D=[];
@@ -471,7 +471,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(selP===null&&!selC){if(L0&&(tripAt(0,d)||tripAt(p,d))&&meets(L0,where(p,d),true))who.push(p)}
         else if(shows(p,d))who.push(p);
       }
-      var hk=d>=T&&hitKind(d), st=d>=T&&shows(0,d)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
+      var hk=d>=T&&hitKind(d), st=(d>=T?shows(0,d):selP===null&&!selC)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
       var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
       D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,soft:isH&&who.length>0&&who.every(function(x){return oftenSet[x]})});
     }
@@ -504,7 +504,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* friends you share many days with (a partner, a flatmate) get a soft yellow; meeting someone new stays bright */
   var oftenSet={};
   function calcOften(){oftenSet={};var cnt={},lim=addDays(T,90);overlaps().forEach(function(r){if(r.a>lim)return;var a=r.a<T?T:r.a,b=r.b>lim?lim:r.b;var n=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;cnt[r.p]=(cnt[r.p]||0)+n});for(var k in cnt)if(cnt[k]>=20)oftenSet[k]=true}
-  function startYM(){var y=n0.getFullYear(),m=n0.getMonth();if(vy<y||(vy===y&&vm<m)){y=vy;m=vm}return [y,m]}
+  function startYM(){var y=n0.getFullYear(),m=n0.getMonth()-NB;while(m<0){m+=12;y--}if(vy<y||(vy===y&&vm<m)){y=vy;m=vm}return [y,m]}
   function renderGrid(){
     calcOften();var s0=startYM(), h='', k;
     for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
@@ -603,8 +603,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* tapping a day only shows who is where; trips are added with the + button */
     gs=null;showBar();selD=d;sheet='day';renderGrid();renderSheet();
   });
-  /* the calendar opens on this week; past days stay above in grey, scroll up to see them */
-  function toToday(smooth){var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
+  /* the calendar opens on this month; past months stay above in grey, scroll up to see them */
+  function top0(sm){if(tab==='cal')toToday(sm);else window.scrollTo(0,0)}
+  function toToday(smooth){var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon'),gd=m&&m.querySelector('.grid');if(gd){window.scrollTo({top:Math.max(0,gd.getBoundingClientRect().top+window.scrollY-stickH()+2),behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
   $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
   var swiped=0;
 
@@ -654,7 +655,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     sheet=null;
     if(selP!==p){selP=p;selD=null;jump()}
-    renderAll();window.scrollTo(0,0);
+    renderAll();top0();
   }
   $('sheet').addEventListener('click',function(e){
     if(sheet!=='list')return;
@@ -684,7 +685,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var up=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     var nov=overlaps().length,nfr=people.length-1;
     if(frView!=='ov'&&frView!=='fr')frView='ov';
-    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'><b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
+    /* one bar with two halves, the chosen one in yellow, like a switch */
+    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
     $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;
     /* few friends: an invite instead of an empty feeling */
     $('frinv').innerHTML=nfr<10?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
@@ -694,7 +696,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       up.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});
         h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+(who.length?' hit':'')+'" data-ed="'+o.i+'">'+(who.length?TOGS:'')+esc(s.city)+', '+range(s.a,s.b)+(who.length?' \u00b7 +'+who.length:'')+'</button></span></div>'});
       $('frtr').innerHTML=h+'</div>'}}
-  $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);renderFrCnt();if(frView==='fr')renderFriends();window.scrollTo(0,0)});
+  $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);renderFrCnt();if(frView==='fr')renderFriends();top0()});
   $('frinv').addEventListener('click',function(e){if(e.target.closest('#frinvb')){tap();sheet='invite';selD=null;renderSheet()}});
   $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
   function renderFriends(){
@@ -1244,7 +1246,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='year'){
       $('ypr').onclick=function(){yv--;renderSheet()};$('ynx').onclick=function(){yv++;renderSheet()};
-      document.querySelectorAll('[data-ym]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-ym').split('-');var y=+a[0],m=+a[1];goMonth(y,m);if(y===n0.getFullYear()&&m===n0.getMonth())window.scrollTo(0,0)}});
+      document.querySelectorAll('[data-ym]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-ym').split('-');var y=+a[0],m=+a[1];goMonth(y,m);if(y===n0.getFullYear()&&m===n0.getMonth())top0()}});
     }
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
@@ -1356,7 +1358,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('fmsg').onclick=function(){tap();var ph=(fp.phone||'').replace(/\D/g,'');api.openExternal('https://wa.me/'+ph+'?text='+encodeURIComponent('Hi '+fp.n.split(' ')[0]+'!'));log('fr_msg')};
       if($('fmeet'))$('fmeet').onclick=function(){tap();var t=UP.filter(function(u){return u.p===selF&&u.b>=T&&shared(u)})[0]||UP.filter(function(u){return u.p===selF&&u.b>=T})[0];
         meetF=selF;meetC=t?t.city:(fp.home||people[0].home||'');meetA=t?(t.a<T?T:t.a):T;meetB=t?t.b:addDays(T,6);meetD=meetA;meetW=-1;sheet='meet';renderSheet()};
-      $('fsee').onclick=function(){var i=selF;sheet=null;selP=i;selC=null;selD=null;tab='cal';jump();renderAll();window.scrollTo(0,0)};
+      $('fsee').onclick=function(){var i=selF;sheet=null;selP=i;selC=null;selD=null;tab='cal';jump();renderAll();top0()};
     }
     if(sheet==='friend'&&fMore){
       $('unf').onclick=function(){
@@ -1403,7 +1405,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
     if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
-    if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();window.scrollTo(0,0)}});
+    if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();top0()}});
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
     if(sheet==='activity')$('actl').addEventListener('click',function(e){var m=e.target.closest('[data-smtg]'),t=e.target.closest('[data-stinv]');
       if(m){selM=m.getAttribute('data-smtg');justSent=false;sheet='mtg';renderSheet()}else if(t){openEdit(+t.getAttribute('data-stinv'))}});
@@ -1514,11 +1516,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function openEdit(i){
     var s=people[0].stays[i];if(!s)return;
     edit=i;trip=null;ra=s.a;rb=s.b;
-    var p=parts(s.a<T?T:s.a);ry=p.y;rm=p.m;
+    var p=parts(s.a);ry=p.y;rm=p.m;
     wfSel=[];sheet='add';renderSheet();
   }
   function openAdd(d){calOn=false;
-    edit=null;trip=null;wfSel=[];ra=d&&d>=T?d:null;rb=null;
+    edit=null;trip=null;wfSel=[];ra=d||null;rb=null;
     var p=parts(ra||T);ry=p.y;rm=p.m;
     sheet='add';renderSheet();
   }
@@ -1533,13 +1535,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(ra&&rb&&d>ra&&d<rb)cls.push('in');
       if(ra&&rb&&ra!==rb&&(d===ra||d===rb))cls.push('has');
       var bz=people[0].stays.filter(function(x,j){return j!==edit&&x.a<=d&&d<=x.b})[0];
-      if(bz&&d>=T)cls.push('busy');
-      h+='<button type="button" data-d="'+d+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(d<T?' disabled':'')+(bz&&d>=T?' title="'+esc(bz.city)+'"':'')+'>'+i+(bz&&d>=T?'<i class="bz">'+(bz.e||emoFor(0,bz.city))+'</i>':'')+'</button>';
+      if(bz)cls.push('busy');if(d<T)cls.push('pst');
+      h+='<button type="button" data-d="'+d+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(bz?' title="'+esc(bz.city)+'"':'')+'>'+i+(bz?'<i class="bz">'+(bz.e||emoFor(0,bz.city))+'</i>':'')+'</button>';
     }
     $('pkg').innerHTML=h;$('pkl').textContent=MN[rm]+' '+ry;
     $('pktd').hidden=ry===n0.getFullYear()&&rm===n0.getMonth();
-    $('pkp').disabled=ry===n0.getFullYear()&&rm===n0.getMonth();
-    $('when').textContent=!ra?(edit===null?'Or tap your first and last day':'Pick your first and last day'):!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
+        $('when').textContent=!ra?(edit===null?'Or tap your first and last day':'Pick your first and last day'):!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
   }
 
   /* ---------- one name per city ----------
@@ -1804,7 +1805,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     
     edit=null;index();
     selC=null;selP=null;sheet=null;selD=null;var p=parts(a);vy=p.y;vm=p.m;tab='cal';renderAll();
-    requestAnimationFrame(function(){var c=document.querySelector('#grid .cell[data-d="'+a+'"]');if(c)window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-60),behavior:'smooth'});else window.scrollTo(0,0)});
+    requestAnimationFrame(function(){var c=document.querySelector('#grid .cell[data-d="'+a+'"]');if(c)window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-60),behavior:'smooth'});else top0()});
     });
   }
   /* username is required once the database has the column; returns true when nothing is left to save */
@@ -1849,7 +1850,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* straight to the first trip: with one trip in, the first overlap can show up at once */
       askAlertsOnce(true);
       /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
-      setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;window.scrollTo(0,0);setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
+      setTimeout(function(){if(!showReqs()){tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();setTimeout(function(){try{$('q').focus()}catch(e){}},150)}},350);
     
     });
   }
@@ -1992,7 +1993,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
     });
   }
-  $('add').onclick=function(){calOn=false;sheet='add';edit=null;wfSel=[];selD=null;ra=rb=null;ry=vy;rm=vm;if(iso(ry,rm,28)<T){ry=n0.getFullYear();rm=n0.getMonth()}renderSheet()};
+  $('add').onclick=function(){calOn=false;sheet='add';edit=null;wfSel=[];selD=null;ra=rb=null;ry=vy;rm=vm;renderSheet()};
 
   /* ---------- real data ---------- */
 
