@@ -1,5 +1,6 @@
 // Overlap for iPhone: the live Overlap web app inside a native shell,
 // with Apple notifications and notification taps that open the right day.
+import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -35,11 +36,11 @@ Notifications.setNotificationHandler({
 
 // tells the page it runs inside the iPhone app, before any of its code runs
 const BRIDGE = `
-  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, contacts: true, share: true, safe: true, photo: true, haptic: true };
+  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, contacts: true, share: true, safe: true, photo: true, haptic: true, speech: true };
   true;
 `;
 
-type Msg = { type: 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic'; url?: string; text?: string; id?: number; k?: string };
+type Msg = { type: 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
 
 // Next 6 months of events from the phone's calendars, read only when the person taps "From my calendar".
 async function calendarEvents() {
@@ -152,6 +153,20 @@ export default function App() {
     return () => sub.remove();
   }, [openLink]);
 
+  // the mic in "New trip": the phone listens and the words go straight into the box, as they are said
+  const speech = useCallback((d: object) => {
+    web.current?.injectJavaScript(`window.__ovSpeech && window.__ovSpeech(${JSON.stringify(d)}); true;`);
+  }, []);
+  useEffect(() => {
+    const subs = [
+      ExpoSpeechRecognitionModule.addListener('start', () => speech({ kind: 'start' })),
+      ExpoSpeechRecognitionModule.addListener('end', () => speech({ kind: 'end' })),
+      ExpoSpeechRecognitionModule.addListener('result', (ev: any) => speech({ kind: 'result', text: String(ev?.results?.[0]?.transcript || ''), final: !!ev?.isFinal })),
+      ExpoSpeechRecognitionModule.addListener('error', (ev: any) => speech({ kind: 'error', error: String(ev?.error || ''), msg: String(ev?.message || '').slice(0, 160) })),
+    ];
+    return () => subs.forEach((x) => x.remove());
+  }, [speech]);
+
   const onMessage = useCallback(
     async (e: WebViewMessageEvent) => {
       let m: Msg;
@@ -170,6 +185,25 @@ export default function App() {
           ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
           : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
         ).catch(() => {});
+        return;
+      }
+      if (m.type === 'listen-start') {
+        try {
+          const p = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+          if (!p.granted) {
+            speech({ kind: 'error', error: 'not-allowed' });
+            return;
+          }
+          ExpoSpeechRecognitionModule.start({ lang: m.lang || 'en-US', interimResults: true, continuous: false, addsPunctuation: true });
+        } catch (e: any) {
+          speech({ kind: 'error', error: 'failed', msg: String((e && e.message) || e).slice(0, 160) });
+        }
+        return;
+      }
+      if (m.type === 'listen-stop') {
+        try {
+          ExpoSpeechRecognitionModule.stop();
+        } catch {}
         return;
       }
       if (m.type === 'share' && m.text) {
@@ -200,7 +234,7 @@ export default function App() {
         }
       }
     },
-    [reply]
+    [reply, speech]
   );
 
   // Overlap pages stay inside the app; anything else opens in Safari

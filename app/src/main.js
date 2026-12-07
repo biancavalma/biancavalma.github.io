@@ -1247,8 +1247,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           if($('sayok'))$('sayok').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;saveTrip()};
           if($('saychg'))$('saychg').onclick=function(){tap();$('fc').value=sayR.city;if(sayR.note&&$('fnote'))$('fnote').value=sayR.note;ra=sayR.a;rb=sayR.b;var p0=parts(ra);ry=p0.y;rm=p0.m;pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true;renderPick();$('err').textContent='';setTimeout(function(){document.querySelector('.pk').scrollIntoView({behavior:'smooth',block:'center'})},50)};
         };
-        /* the real mic comes with the next App Store update; for now it opens the keyboard, whose mic does the listening */
-        $('saymic').onclick=function(){$('say').focus();toast('Tap the mic on your keyboard. No mic there? iPhone Settings, General, Keyboard, turn on Dictation.')};
+        /* the mic: in the new iPhone app the phone listens itself; in older versions and the website, the keyboard's mic does it */
+        var micOn=false,micBase='';
+        var micStop=function(){micOn=false;var b=$('saymic');if(b)b.classList.remove('rec');var x=$('say');if(x&&x.value.trim()){sayShow();sayTop()}};
+        window.__ovSpeech=function(d){if(!d||sheet!=='add')return;var x=$('say');if(!x)return;
+          if(d.kind==='result'){x.value=(micBase?micBase+' ':'')+d.text;x.dispatchEvent(new Event('input'));if(d.final)micStop();else $('sayres').innerHTML='<p class="sayl sayno">Listening\u2026</p>'}
+          else if(d.kind==='end'){if(micOn)micStop()}
+          else if(d.kind==='error'){micOn=false;var b=$('saymic');if(b)b.classList.remove('rec');if(d.error==='not-allowed')toast('Allow the microphone for Overlap in iPhone Settings, Overlap.');else if(d.error!=='no-speech'&&d.error!=='aborted')toast('Could not hear you. Try again.')}};
+        $('saymic').onclick=function(e){e.preventDefault();
+          if(!(window.OverlapNative&&window.OverlapNative.speech&&window.ReactNativeWebView)){$('say').focus();toast('Tap the mic on your keyboard. No mic there? iPhone Settings, General, Keyboard, turn on Dictation.');return}
+          tap();if(micOn){window.ReactNativeWebView.postMessage(JSON.stringify({type:'listen-stop'}));micStop();return}
+          micOn=true;micBase=$('say').value.trim();$('say').blur();this.classList.add('rec');$('sayres').innerHTML='<p class="sayl sayno">Listening\u2026 say where and when</p>';
+          var lg=(navigator.language||'en-US');window.ReactNativeWebView.postMessage(JSON.stringify({type:'listen-start',lang:lg}))};
         $('saytop').onclick=function(){tap();var w=$('sayw');w.hidden=!w.hidden;if(!w.hidden){$('say').focus();toast('Tap the mic on your keyboard and say it')}};
         $('say').addEventListener('input',function(){clearTimeout(sayT);$('sayres').innerHTML=this.value.trim()?'<p class="sayl sayno">Tap \u2713 on the keyboard when you\u2019re done</p>':'';try{sessionStorage.setItem('ov-say',JSON.stringify({v:this.value,t:Date.now()}))}catch(e){}});
         try{var dr=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr&&dr.v&&Date.now()-dr.t<6e5){$('say').value=dr.v;setTimeout(sayShow,50)}}catch(e){}

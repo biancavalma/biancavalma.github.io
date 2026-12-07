@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: 'Overlap',
   slug: 'overlap',
   owner: process.env.EXPO_OWNER || settings.owner || undefined,
-  version: '1.2.0',
+  version: '1.3.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -42,6 +42,7 @@ const config: ExpoConfig = {
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, resizeMode: 'contain', backgroundColor: '#FFF6F9' }],
     ['expo-notifications', { color: '#FF8FB8' }],
     ['expo-contacts', { contactsPermission: 'Overlap looks at the phone numbers in your contacts only when you tap "Find friends in contacts", to show who is already on Overlap.' }],
+    ['expo-speech-recognition', { microphonePermission: 'Overlap uses the microphone only while you tap the mic to say a trip, like "Florence 12 to 15 March".', speechRecognitionPermission: 'Overlap turns what you say into a trip only while you tap the mic.' }],
     ['expo-calendar', { calendarPermission: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.' }],
   ],
   extra: {
