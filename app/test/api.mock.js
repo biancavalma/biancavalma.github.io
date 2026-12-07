@@ -7,7 +7,7 @@ export const pushSupported = true, native = false, APPSTORE = P.has('tf') ? 'htt
 export const openExternal = () => {}, deleteAccount = async () => { signedIn = false; };
 let signedIn = !P.has('out');
 const db = {
-  me: { avatar_url: '', id: 'me', username: P.has('new') ? '' : 'bianca', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: P.has('new') ? [] : [
+  me: { avatar_url: '', id: 'me', username: P.has('new') ? '' : 'bianca', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: (P.has('new') || P.has('notrips')) ? [] : [
     { id: 't0', city: 'Bali', a: d(-40), b: d(-20) }, { id: 't1', city: 'Florence', a: d(3), b: d(7), e: '🌻' }, { id: 't2', city: 'London', a: d(18), b: d(20) } ] },
   friends: P.has('new') ? [] : [
     { id: 'f1', name: 'Mariechen', home: 'Florence', stays: [{ id: 'x1', city: 'Zurich', a: d(11), b: d(13) }] },
@@ -109,3 +109,7 @@ export const setAlertsOff = async (u, l) => { alOff = l; };
 let fo = [];
 export const getFriendOrder = async () => fo;
 export const setFriendOrder = async (u, l) => { fo = l; };
+
+export const contactNamesSupported = P.has('ios');
+export const contactPeople = async () => ({ state: 'granted', numbers: [], people: [{ n: 'Anna Rossi', p: ['+39 333 111 2222'] }, { n: 'Luca Marini', p: ['079 555 12 34'] }, { n: 'Paola Neri', p: ['+41 79 000 00 00'] }, { n: 'Sophie Keller', p: ['+41 78 222 33 44'] }, { n: 'Tom Becker', p: ['+49 151 2345678'] }] });
+export const numbersOnOverlap = async () => ['+41 79 000 00 00'];

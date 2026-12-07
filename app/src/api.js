@@ -329,11 +329,11 @@ if (native) {
     if (f) { delete waiting[id]; f(data); }
   };
 }
-function ask(type, wait = 20000) {
+function ask(type, wait = 20000, k) {
   return new Promise((resolve) => {
     const id = ++seq;
     waiting[id] = resolve;
-    window.ReactNativeWebView.postMessage(JSON.stringify({ type, id }));
+    window.ReactNativeWebView.postMessage(JSON.stringify(k ? { type, id, k } : { type, id }));
     setTimeout(() => { if (waiting[id]) { delete waiting[id]; resolve({ state: 'error' }); } }, wait);
   });
 }
@@ -344,6 +344,9 @@ export function calendarEvents() { return calendarSupported ? ask('calendar-even
 // the phone's contacts (iPhone app, contacts 1): only the numbers, sent once to find who is on Overlap
 export const contactsSupported = native && !!(window.OverlapNative && window.OverlapNative.contacts);
 export function contactNumbers() { return contactsSupported ? ask('contacts', 60000) : Promise.resolve({ state: 'unsupported' }); }
+// contacts 2 (iPhone app from 1.3.0): names too, for the Invite sheet; asks for permission only when that sheet opens
+export const contactNamesSupported = contactsSupported && !!(window.OverlapNative && window.OverlapNative.contactsv >= 2);
+export function contactPeople() { return contactNamesSupported ? ask('contacts', 60000, 'names') : Promise.resolve({ state: 'unsupported' }); }
 let nativeState = 'default', nativeToken = '';
 async function saveToken(token) {
   const { error } = await sb.from('push_subscriptions').upsert({ endpoint: token, p256dh: '-', auth: '-' }, { onConflict: 'endpoint' });
@@ -510,6 +513,12 @@ export async function findByPhones(nums) {
   const { data, error } = await sb.rpc('find_by_phones', { nums });
   if (error) throw error;
   return data || [];
+}
+
+/* which of these numbers belong to someone on Overlap (needs update 36); null if the database can't tell yet */
+export async function numbersOnOverlap(nums) {
+  const { data, error } = await sb.rpc('numbers_on_overlap', { nums });
+  return error ? null : (data || []);
 }
 
 /* group plans: a link anyone can open and say "I'm in" (needs update 19) */

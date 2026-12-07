@@ -1802,3 +1802,58 @@ html.native #splash .spin{display:none}
 html.native #splash .sppins{display:block}
 #splash .spsh{fill:#E9D3D7}
 html[data-theme="dark"] #splash .spsh{fill:#1C1C1F}
+
+/* ---- smiling pins used inside the app (Invite, empty state, Activity) ---- */
+.pinsh{fill:#E9D3D7}
+html[data-theme="dark"] .pinsh{fill:#1C1C1F}
+.pinsm{display:block;width:96px;height:86px}
+/* Invite friends (design 1) */
+.ivtop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 10px}
+.ivtop p{margin:0;font-size:15px;color:var(--soft);text-align:center}
+.ivsrch{display:flex;align-items:center;gap:10px;height:44px;border-radius:22px;background:var(--t0);padding:0 16px;color:var(--soft)}
+.ivsrch input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:40px;color:var(--ink);outline:none}
+.ivlbl{margin:14px 0 2px;font-size:12px;font-weight:800;color:var(--soft)}
+.ivlist{display:flex;flex-direction:column}
+.ivr{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--t0)}
+.ivr:last-child{border-bottom:0}
+.ivav,.acav{width:42px;height:42px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--brand) 25%,var(--card));color:var(--ink)}
+.ivav.ivc1{background:color-mix(in srgb,var(--brand3) 35%,var(--card))}
+.ivav.ivc2{background:var(--t1)}
+.ivav.ivc3{background:color-mix(in srgb,var(--brand) 12%,var(--t0))}
+.ivn{flex:1;min-width:0;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivsend{height:34px;padding:0 18px;border-radius:17px;background:color-mix(in srgb,var(--brand) 30%,var(--card));color:var(--ink);font-size:14px;font-weight:800}
+.ivdone{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--t1);color:var(--soft);display:flex;align-items:center;font-size:14px;font-weight:800;box-sizing:border-box}
+.ivhint{margin:8px 0;color:var(--soft);font-size:14px}
+.ivon{display:block;margin:10px 0 0;background:none;color:var(--ink);font-weight:800;font-size:14px;padding:6px 0}
+.ivbar{position:sticky;bottom:0;display:flex;justify-content:center;gap:28px;padding:14px 0 4px;margin-top:12px;background:var(--card)}
+.ivbar button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;color:var(--ink);font-size:12px;font-weight:800}
+.ivb{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--t0)}
+.ivb svg{width:24px;height:24px}
+.ivb.ivw{background:#25D366;color:#fff}.ivb.ivw svg{fill:#fff}
+.ivb.ivm{background:#DCEBFB;color:#3B7BD4}
+html[data-theme="dark"] .ivb.ivm{background:#2D3A4C;color:#9CC3F2}
+/* empty state: no trips yet (design 3) */
+.emt{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 4px 6px}
+.emt .pinsm{width:150px;height:135px}
+.emt>.hd{font-size:24px;line-height:1.2;margin-top:10px;color:var(--ink)}
+.emt p{margin:8px 0 16px;color:var(--soft);font-size:15px;line-height:1.4}
+.emt .add,.emt .ghost{width:100%;margin:0}
+.emt .ghost{margin-top:10px}
+/* Activity (design 4) */
+.acrq{display:flex;align-items:center;gap:12px;background:var(--t0);border-radius:22px;padding:12px 14px;margin-bottom:10px}
+.actx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.actx b{font-size:15px;font-weight:800;color:var(--ink)}
+.actx i{font-style:normal;font-size:13px;color:var(--soft)}
+.acyes{height:36px;padding:0 18px;border-radius:18px;background:var(--ink);color:var(--onink);font-size:14px;font-weight:800;flex:none}
+.acno{width:32px;height:32px;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;flex:none}
+.acsec{margin:14px 0 2px;font-size:13px;font-weight:800;color:var(--soft)}
+.acgrp{display:flex;flex-direction:column}
+.acrow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--t0);background:none;width:100%;color:var(--ink)}
+.acgrp .acrow:last-child{border-bottom:0}
+.acrow>.acav,.acrow>span:first-child{flex:none}
+.acchip{font-style:normal;align-self:flex-start;padding:3px 10px;border-radius:10px;background:#FFE27A;font-size:13px;font-weight:700;color:#4D3B00}
+.actm{font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap;padding-top:2px}
+.acrow .pedit{flex:none}
+.welc .pinsh{fill:#E9D3D7!important}
+.emt .add{color:var(--onink)}
+.emtcal{padding:16px}

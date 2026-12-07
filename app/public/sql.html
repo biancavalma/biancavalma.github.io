@@ -6,25 +6,13 @@ button{width:100%;height:60px;border:0;border-radius:999px;background:#FF8FB8;co
 a{display:block;text-align:center;margin-top:14px;font-size:17px;font-weight:700;color:#2A1420}
 pre{white-space:pre-wrap;font-size:11px;background:#fff;border-radius:14px;padding:12px;margin-top:18px;max-height:40vh;overflow:auto}
 </style></head><body>
-<h1>Overlap update 35</h1>
+<h1>Overlap updates 35 and 36</h1>
 <p>1. Tap the pink button to copy.<br>2. Open the Supabase editor with the link below.<br>3. Delete what is in the box, paste, press Run.</p>
 <button id="b">Copy the update</button>
 <a href="https://supabase.com/dashboard/project/ngsvrqecszehmskkunku/sql/new" target="_blank" rel="noopener">Open the Supabase editor &rarr;</a>
 <pre id="t"></pre>
 <script>
-var S="-- 0035: the welcome screen on an invite link shows the inviter's initials and how many friends they have on Overlap.
--- Only the inviter's initials and a number: no friend's name or plans. Safe to run more than once.
-create or replace function public.invite_card(code text) returns json
-language sql stable security definer set search_path = public as $$
-  select json_build_object(
-    'initials', upper(left(split_part(trim(p.name), ' ', 1), 1) || left(nullif(split_part(trim(p.name), ' ', 2), ''), 1)),
-    'friends', (select count(*) from friendships f where p.id in (f.user_a, f.user_b))
-  )
-  from profiles p where p.invite_code = code;
-$$;
-grant execute on function public.invite_card(text) to anon, authenticated;
-select 'Update 35 done' as result;
-";
+var S="-- 0035: the welcome screen on an invite link shows the inviter's initials and how many friends they have on Overlap.\n-- Only the inviter's initials and a number: no friend's name or plans. Safe to run more than once.\ncreate or replace function public.invite_card(code text) returns json\nlanguage sql stable security definer set search_path = public as $$\n  select json_build_object(\n    'initials', upper(left(split_part(trim(p.name), ' ', 1), 1) || left(nullif(split_part(trim(p.name), ' ', 2), ''), 1)),\n    'friends', (select count(*) from friendships f where p.id in (f.user_a, f.user_b))\n  )\n  from profiles p where p.invite_code = code;\n$$;\ngrant execute on function public.invite_card(text) to anon, authenticated;\nselect 'Update 35 done' as result;\n\n-- 0036: the Invite sheet lists phone contacts who are NOT on Overlap yet, each with a Send button.\n-- The app sends the contacts' numbers once; this answers which of them already have an account.\n-- Same rules as \"Find friends from contacts\": signed in only, at most 10 lookups an hour, numbers never stored\n-- (only the scrambled codes used for \"joined Overlap\" alerts, as in update 33). Safe to run more than once.\ncreate or replace function public.numbers_on_overlap(nums text[]) returns setof text\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  if auth.uid() is null then return; end if;\n  if (select count(*) from lookup_log l where l.user_id = auth.uid() and l.at > now() - interval '1 hour') >= 10 then return; end if;\n  insert into lookup_log(user_id) values (auth.uid());\n  insert into contact_keys(owner, k)\n    select distinct auth.uid(), phone_key(n) from unnest(nums[1:1500]) n where phone_key(n) is not null\n    on conflict do nothing;\n  return query\n  select distinct n from unnest(nums[1:1500]) n\n  where char_length(regexp_replace(n, '\\D', '', 'g')) >= 8\n    and exists (select 1 from profiles p\n                where char_length(regexp_replace(p.phone, '\\D', '', 'g')) >= 8\n                  and right(regexp_replace(p.phone, '\\D', '', 'g'), 9) = right(regexp_replace(n, '\\D', '', 'g'), 9));\nend;\n$$;\nrevoke execute on function public.numbers_on_overlap(text[]) from public, anon;\ngrant execute on function public.numbers_on_overlap(text[]) to authenticated;\nselect 'Update 36 done' as result;\n";
 document.getElementById('t').textContent=S;
 document.getElementById('b').onclick=function(){var b=this;
  function done(){b.textContent='Copied \u2713 Now open the editor';}

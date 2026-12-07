@@ -42,7 +42,7 @@ Notifications.setNotificationHandler({
 
 // tells the page it runs inside the iPhone app, before any of its code runs
 const BRIDGE = `
-  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, contacts: true, share: true, safe: true, photo: true, haptic: true, speech: true };
+  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, contacts: true, contactsv: 2, share: true, safe: true, photo: true, haptic: true, speech: true };
   true;
 `;
 
@@ -81,13 +81,20 @@ async function calendarEvents() {
 
 // Phone numbers from the contacts, only when the person taps "Find friends in contacts".
 // Names stay on the phone: only the numbers go to Overlap, to find who is already on it.
-async function contactNumbers() {
+async function contactNumbers(names = false) {
   const p = await contactsPermission();
   if (p.status !== 'granted') return { state: 'denied' };
-  const all = await Contact.getAllDetails([ContactField.PHONES], { limit: 3000 });
+  const all = await Contact.getAllDetails(names ? [ContactField.PHONES, ContactField.FULL_NAME] : [ContactField.PHONES], { limit: 3000 });
   const numbers: string[] = [];
-  for (const c of all) for (const ph of c.phones || []) if (ph && ph.number) numbers.push(String(ph.number).slice(0, 30));
-  return { state: 'granted', numbers: Array.from(new Set(numbers)).slice(0, 1500) };
+  // with names (the Invite sheet): each contact's name and numbers, so friends not on Overlap can be invited one by one
+  const people: { n: string; p: string[] }[] = [];
+  for (const c of all as any[]) {
+    const ps: string[] = [];
+    for (const ph of c.phones || []) if (ph && ph.number) ps.push(String(ph.number).slice(0, 30));
+    numbers.push(...ps);
+    if (names && ps.length && c.fullName) people.push({ n: String(c.fullName).slice(0, 60), p: ps.slice(0, 4) });
+  }
+  return { state: 'granted', numbers: Array.from(new Set(numbers)).slice(0, 1500), ...(names ? { people: people.slice(0, 1500) } : {}) };
 }
 
 async function permission(): Promise<'granted' | 'denied' | 'default'> {
@@ -237,7 +244,7 @@ export default function App() {
       }
       if (m.type === 'contacts') {
         try {
-          reply(m.id, await contactNumbers());
+          reply(m.id, await contactNumbers(m.k === 'names'));
         } catch (e: any) {
           reply(m.id, { state: 'error', msg: String((e && e.message) || e).slice(0, 160) });
         }
