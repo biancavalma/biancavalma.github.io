@@ -905,7 +905,7 @@ html[data-pal="neutro"] body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
 /* night: one neutral graphite for everyone, like Instagram and iMessage; set in Settings (on, off, or like the phone); html[data-theme] is set by the script in index.html; overlaps stay yellow */
-html:root[data-theme="dark"]{color-scheme:dark;--bg:#1C1C1E;--card:#2C2C2E;--ink:#EDEDED;--soft:#98989D;--pill:#3A3A3C;--on:#EDEDED;--face:#EDEDED;--onink:#1C1C1E;--t0:#242426;--t1:#3A3A3C;--t2:#48484A;--t3:#C7C7CC;--tink:#EDEDED;--trip:#3A3A3C;--tripink:#EDEDED;--ring:#2C2C2E;--shadow:none;--ovy:#F5C84C}
+html:root[data-theme="dark"]{color-scheme:dark;--bg:#26262A;--card:#323236;--ink:#F2F2F4;--soft:#B4B4BA;--pill:#434348;--on:#F2F2F4;--face:#F2F2F4;--onink:#26262A;--t0:#2C2C30;--t1:#434348;--t2:#8E8E94;--t3:#D1D1D6;--tink:#F2F2F4;--trip:#48484E;--tripink:#F2F2F4;--ring:#323236;--shadow:none;--ovy:#F5C84C}
 html[data-theme="dark"] body{background:var(--bg)!important}
 html[data-theme="dark"] .cell.hit,html[data-theme="dark"] .cell.hit .n,html[data-theme="dark"] .cell.hit .blab{color:#3D3000!important}
 html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--t1);color:var(--ink)}
@@ -934,7 +934,7 @@ html:root[data-theme="light"]{color-scheme:light}
 .sayw[hidden]{display:none}
 .sayi .saymic{display:none}.sayi input{padding-right:16px!important}
 /* the Night mode tile is always black */
-.pals .nighttile{background:#1C1C1E;color:#EDEDED}
+.pals .nighttile{background:#26262A;color:#F2F2F4}
 .pals .nighttile.on{box-shadow:inset 0 0 0 2.5px #EDEDED}
 .pals .nighttile .moon{height:22px;display:flex;align-items:center}
 .whos{display:flex;gap:6px;margin:2px 0 10px}
@@ -1568,3 +1568,12 @@ html[data-theme="dark"] .hdot{background:#E07A95}
 /* Other in the holidays list: an outlined chip; Settings heading above Alerts */
 .holcs button.holx{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
 .setsl{display:block;margin:6px 0 2px}
+
+/* night: everything readable, nothing glaring white; light-yellow cards keep dark text */
+html[data-theme="dark"] .pillb.fme{background:transparent;color:var(--ink);border-color:var(--t1)}
+html[data-theme="dark"] .pillb{color:var(--ink)}
+html[data-theme="dark"] .dows,html[data-theme="dark"] .calcard .dows{color:var(--soft)}
+html[data-theme="dark"] .cell.past .n{color:#8E8E94}
+html[data-theme="dark"] .cell.hit.soft,html[data-theme="dark"] [data-look~="a"] .cell.hit.soft{background:#5A4E22!important;color:#FFE9A3!important}
+html[data-theme="dark"] .cell.hit.soft .n,html[data-theme="dark"] .cell.hit.soft .blab{color:#FFE9A3!important}
+html[data-theme="dark"] .ctip,html[data-theme="dark"] .mline,html[data-theme="dark"] .clash,html[data-theme="dark"] .oc2,html[data-theme="dark"] .ovtl,html[data-theme="dark"] .meetb,html[data-theme="dark"] .wfb.on,html[data-theme="dark"] .ftr.y{color:#2B1A1F}
