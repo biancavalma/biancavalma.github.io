@@ -1255,7 +1255,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           else if(d.kind==='end'){if(micOn)micStop()}
           else if(d.kind==='error'){micOn=false;var b=$('saymic');if(b)b.classList.remove('rec');if(d.error==='not-allowed')toast('Allow the microphone for Overlap in iPhone Settings, Overlap.');else if(d.error!=='no-speech'&&d.error!=='aborted')toast('Could not hear you. Try again.')}};
         $('saymic').onclick=function(e){e.preventDefault();
-          if(!(window.OverlapNative&&window.OverlapNative.speech&&window.ReactNativeWebView)){$('say').focus();toast('Tap the mic on your keyboard. No mic there? iPhone Settings, General, Keyboard, turn on Dictation.');return}
+          if(!(window.OverlapNative&&window.OverlapNative.speech&&window.ReactNativeWebView)){$('say').focus();toast('Use the mic on your keyboard \u2193');return}
           tap();if(micOn){window.ReactNativeWebView.postMessage(JSON.stringify({type:'listen-stop'}));micStop();return}
           micOn=true;micBase=$('say').value.trim();$('say').blur();this.classList.add('rec');$('sayres').innerHTML='<p class="sayl sayno">Listening\u2026 say where and when</p>';
           var lg=(navigator.language||'en-US');window.ReactNativeWebView.postMessage(JSON.stringify({type:'listen-start',lang:lg}))};
