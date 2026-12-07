@@ -1661,3 +1661,7 @@ html[data-theme="dark"] .search input{background:transparent}
 #frov .ovhd .ovhome.on{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent)}
 #frov .ovtl{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 10%,transparent)}
 html[data-theme="dark"] #frov .ovtl{background:var(--card)!important;color:var(--ink)!important}
+/* Friends overlaps: smaller WhatsApp circles, so the yellow leads */
+#frov .ovrw .oc1{width:30px;height:30px;opacity:.9}#frov .ovrw .oc1 svg{width:15px;height:15px}
+#frov .ovrw .oc1{width:28px;height:28px;opacity:1;background:#DFF6E7;color:#1F9D55}#frov .ovrw .oc1 svg{width:15px;height:15px}
+html[data-theme="dark"] #frov .ovrw .oc1{background:#1F3A2A;color:#5BD68C}
