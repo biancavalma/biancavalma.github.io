@@ -1720,3 +1720,6 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 .pyem{margin:2px 6px 6px;font-size:13px;color:var(--soft)}
 /* no line under the weekday letters */
 #app .top .calcard,#app .top .calcard .stick,#app .top .calstick{box-shadow:none!important;border-bottom:0!important}
+/* no edge at all around the month and weekday block in the header, whatever the look or palette */
+#app .top .calstick,#app .top .calstick.calcard,html [data-look] #app .top .calstick,#app .top .calstick .stick,#app .top .calstick .dows{border:0!important;box-shadow:none!important;outline:0!important}
+#app .top .calstick::before,#app .top .calstick::after,#app .top .calstick .stick::before,#app .top .calstick .stick::after{display:none!important}
