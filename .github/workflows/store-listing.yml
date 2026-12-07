@@ -8,6 +8,10 @@ on:
         description: Send to Apple for review after filling the page
         type: boolean
         default: false
+      cancel:
+        description: First take the version back from Apple's review (to change build or screenshots)
+        type: boolean
+        default: false
       check:
         description: Only show where the review stands, change nothing
         type: boolean
@@ -36,3 +40,4 @@ jobs:
         env:
           SUBMIT: ${{ inputs.submit && '1' || '0' }}
           CHECK_ONLY: ${{ inputs.check && 'true' || 'false' }}
+          CANCEL: ${{ inputs.cancel && '1' || '0' }}

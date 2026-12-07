@@ -55,6 +55,17 @@ let ver = v.json && v.json.data.find((x) => ['PREPARE_FOR_SUBMISSION', 'DEVELOPE
 if (!ver) { const c = must('create version ' + VERSION, await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: VERSION }, relationships: { app: { data: { type: 'apps', id: APP } } } } })); ver = c.json && c.json.data; }
 if (!ver) process.exit(1);
 console.log('Version', ver.attributes.versionString, ver.attributes.appStoreState || ver.attributes.appVersionState);
+// CANCEL=1: take the version back from Apple's review queue (so build and screenshots can change), then carry on
+if (process.env.CANCEL === '1' && ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(ver.attributes.appStoreState || ver.attributes.appVersionState)) {
+  const w = await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&limit=10`);
+  for (const x of (w.json && w.json.data) || []) if (['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.state))
+    must('taken back from review', await api('PATCH', `/v1/reviewSubmissions/${x.id}`, { data: { type: 'reviewSubmissions', id: x.id, attributes: { canceled: true } } }));
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 15000));
+    const vv = await api('GET', `/v1/appStoreVersions/${ver.id}`); const st = vv.json && (vv.json.data.attributes.appStoreState || vv.json.data.attributes.appVersionState);
+    console.log('Version now', st); if (!['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(st)) break;
+  }
+}
 // check only: say where the review stands and change nothing
 if (process.env.CHECK_ONLY === 'true') {
   const subs = await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&limit=5`);
