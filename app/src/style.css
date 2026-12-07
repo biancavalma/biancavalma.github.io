@@ -420,7 +420,7 @@ html{background:var(--bg)}body{min-height:100vh;background:var(--bg)}
 .months{display:flex;flex-direction:column;gap:6px}
 .mon{scroll-margin-top:90px}
 .mhd{font-size:17px;font-weight:800;padding:14px 6px 6px;color:var(--ink)}
-.mon:first-child .mhd{display:none}
+.mon:first-of-type .mhd{display:none}
 .calcard .mbar .hd{font-size:20px}
 
 
@@ -456,7 +456,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .calcard .mbar #mlabel{display:none}
 .calcard .mbar{justify-content:flex-end;min-height:0;margin:0}
 .calcard .stick{padding-top:6px}
-.mon:first-child .mhd{display:block;padding-top:4px}
+.mon:first-of-type .mhd{display:block;padding-top:4px}
 /* days that are gone: very light */
 .cell.past .n{color:var(--t2)!important}
 
@@ -504,7 +504,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .calcard .mbar{display:flex!important;justify-content:flex-start;padding:0 6px}
 .calcard .mbar #mlabel{display:block!important;font-size:13px!important;font-weight:800;color:var(--soft);letter-spacing:.02em}
 .calcard .stick{padding-top:6px}
-.mon:first-child .mhd{display:none}
+.mon:first-of-type .mhd{display:none}
 /* share at the end of the filters row */
 .prow{display:flex;align-items:center;gap:4px;min-width:0}
 .prow .pills{flex:1;min-width:0}
@@ -549,7 +549,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 /* block and report */
 .brow{display:flex;justify-content:center;gap:18px;margin-top:6px}
 .repbox{margin-top:8px}
-.repbox label{font-size:13px;font-weight:800}
+.repbox label{font-size:12.5px;font-weight:800}
 .repbox textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--t1);padding:10px;font:inherit;font-size:16px;margin-top:4px}
 
 /* WhatsApp in the day sheet: a small round green button */
@@ -873,7 +873,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .meshr{display:none!important}
 .ftc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:2px 6px 4px}
 .ftc>*:first-child{border-radius:50%;margin-bottom:6px}.ftc b{font-size:20px}.ftc i{font-style:normal;color:var(--soft);font-size:14.5px}
-.fty{display:inline-flex;align-items:center;gap:4px;margin-top:8px;background:var(--ovy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.fty{display:inline-flex;align-items:center;gap:4px;margin-top:8px;background:var(--ovy);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800}
 .fty.ok{background:#E6F5EC;color:#1E6B3D}.fty.wait{background:var(--t0);color:var(--soft)}
 .ftn{margin-top:6px;font-style:italic;color:var(--soft);font-size:13.5px}
 .ibx{background:#FCEBEB;color:#A32D2D;font-size:26px;font-weight:700}
@@ -1684,3 +1684,6 @@ html[data-theme="dark"] .cell.past.mine .blab,html[data-theme="dark"] .cell.past
 .frcnt button.on{background:var(--ovy,#FFE680);color:#4A3A00}
 .frcnt button.on b{color:inherit}
 html[data-theme="dark"] .frcnt button.on{color:#3D3000}
+/* small grey button above the first month that opens earlier months */
+.prevb{display:flex;align-items:center;gap:4px;margin:0 auto 2px;padding:5px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft);font-family:inherit;font-size:12.5px;font-weight:800}
+html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
