@@ -26,6 +26,8 @@ jobs:
       - name: Run the updates that have not run yet
         run: |
           psql "$DB" -v ON_ERROR_STOP=1 -q -c "create table if not exists public.applied_updates (name text primary key, applied_at timestamptz not null default now()); alter table public.applied_updates enable row level security;"
+          # first run: updates 0023 to 0034 were already run by hand, so they are only recorded, not run again
+          psql "$DB" -v ON_ERROR_STOP=1 -q -c "insert into public.applied_updates(name) select n from unnest(array['0023-error-log.sql','0024-three-groups.sql','0025-friends-of-friends.sql','0026-suggestable-switch.sql','0027-request-alert-always.sql','0028-alert-choices.sql','0029-friend-order.sql','0030-notice-from-whom.sql','0031-cancel-request.sql','0032-now-friends-both.sql','0033-someone-joined.sql','0034-lookup-log.sql']) n where not exists (select 1 from public.applied_updates) on conflict do nothing"
           for f in $(ls supabase/migrations/*.sql | sort); do
             n=$(basename "$f")
             done=$(echo "select 1 from public.applied_updates where name = :'n'" | psql "$DB" -tA -v n="$n")
