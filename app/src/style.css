@@ -1637,3 +1637,5 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 .frcnt button.on{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
 .frtrl{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:2px 2px 8px}
 .frtrl .mechip{display:inline-flex;align-items:center;gap:6px}.frtrl .mechip svg{width:16px;height:16px;flex:none}
+/* the order button on Friends is gone */
+#reord{display:none!important}
