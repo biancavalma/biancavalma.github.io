@@ -1284,8 +1284,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='invite'){
       var link=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');
-      /* the App Store link comes first (new friends don't have the app yet, and WhatsApp previews the first link), then the @name to add; the Overlap link stays for Android and computers */
-      var invMsgOf=function(){var w=IM[plang]||IM.en,u=people[0].user;return w[0]+'\n'+api.APPSTORE+'\n\n'+w[3]+link}, invMsg=invMsgOf();
+      /* just the App Store link: almost everyone has an iPhone, so no Android link */
+      var invMsgOf=function(){var w=IM[plang]||IM.en,u=people[0].user;return w[0]+'\n'+api.APPSTORE}, invMsg=invMsgOf();
       if($('ilg'))$('ilg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);invMsg=invMsgOf()};
       $('icopy').onclick=function(){copyText(invMsg,$('icopyl'),'Copy link')};
       $('iemt').onclick=function(){$('iembox').hidden=false;this.hidden=true;$('iem').focus()};
