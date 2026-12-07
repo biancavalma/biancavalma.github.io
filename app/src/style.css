@@ -905,7 +905,7 @@ html[data-pal="neutro"] body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
 /* night: one neutral graphite for everyone, like Instagram and iMessage; set in Settings (on, off, or like the phone); html[data-theme] is set by the script in index.html; overlaps stay yellow */
-html:root[data-theme="dark"]{color-scheme:dark;--bg:#26262A;--card:#323236;--ink:#F2F2F4;--soft:#B4B4BA;--pill:#434348;--on:#F2F2F4;--face:#F2F2F4;--onink:#26262A;--t0:#2C2C30;--t1:#434348;--t2:#8E8E94;--t3:#D1D1D6;--tink:#F2F2F4;--trip:#48484E;--tripink:#F2F2F4;--ring:#323236;--shadow:none;--ovy:#F5C84C}
+html:root[data-theme="dark"]{color-scheme:dark;--bg:#26262A;--card:#323236;--ink:#F2F2F4;--soft:#B4B4BA;--pill:#434348;--on:#F2F2F4;--face:#3D3000;--onink:#26262A;--t0:#2C2C30;--t1:#434348;--t2:#8E8E94;--t3:#D1D1D6;--tink:#F2F2F4;--trip:#48484E;--tripink:#F2F2F4;--ring:#323236;--shadow:none;--ovy:#F5C84C}
 html[data-theme="dark"] body{background:var(--bg)!important}
 html[data-theme="dark"] .cell.hit,html[data-theme="dark"] .cell.hit .n,html[data-theme="dark"] .cell.hit .blab{color:#3D3000!important}
 html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--t1);color:var(--ink)}
