@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const APP = '6836661604';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const SUBMIT = process.env.SUBMIT === '1';
 const key = fs.readFileSync(process.env.EXPO_ASC_API_KEY_PATH, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -42,7 +42,7 @@ Add the city you live in and the trips you plan. Your friends do the same. When 
 • An alert when a friend will be in your city
 
 Only friends you accept see your plans. You can block or report anyone, and delete your account at any time from Settings.`,
-  whatsNew: 'Invite links now open straight in the app. Messages to friends in English, Italian, German, French or Spanish, overlaps grouped by friend, and tap a photo to see that friend\'s calendar.',
+  whatsNew: 'Say your trip: tap the mic and talk, like "Florence 12 to 15 March". Plus a simpler sign-up, past trips on your calendar, friends in alphabetical order and many small fixes.',
   support: 'https://biancavalma.github.io/support.html',
   marketing: 'https://biancavalma.github.io/',
   privacy: 'https://biancavalma.github.io/privacy.html',
