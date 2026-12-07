@@ -59,6 +59,13 @@ console.log('Version', ver.attributes.versionString, ver.attributes.appStoreStat
 if (process.env.CHECK_ONLY === 'true') {
   const subs = await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&limit=5`);
   for (const x of (subs.json && subs.json.data) || []) console.log('Submission', x.attributes.state, x.attributes.submittedDate || '');
+  const vb = await api('GET', `/v1/appStoreVersions/${ver.id}/build`);
+  console.log('Build attached', vb.json && vb.json.data ? vb.json.data.attributes.version + ' uploaded ' + vb.json.data.attributes.uploadedDate : 'none');
+  const bl2 = await api('GET', `/v1/builds?filter[app]=${APP}&sort=-uploadedDate&limit=6`);
+  for (const b of (bl2.json && bl2.json.data) || []) console.log('Build', b.attributes.version, b.attributes.processingState, b.attributes.uploadedDate);
+  const ls = await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`);
+  for (const l of (ls.json && ls.json.data) || []) { const ss = await api('GET', `/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets`);
+    for (const st of (ss.json && ss.json.data) || []) { const sc = await api('GET', `/v1/appScreenshotSets/${st.id}/appScreenshots`); console.log('Screenshots', l.attributes.locale, st.attributes.screenshotDisplayType, ((sc.json && sc.json.data) || []).length); } }
   process.exit(0);
 }
 must('copyright and release', await api('PATCH', `/v1/appStoreVersions/${ver.id}`, { data: { type: 'appStoreVersions', id: ver.id, attributes: { copyright: TEXT.copyright, releaseType: 'AFTER_APPROVAL' } } }));
