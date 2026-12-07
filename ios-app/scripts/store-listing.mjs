@@ -174,10 +174,19 @@ if (loc) {
   }
 }
 
-// newest finished build
-const bl = await api('GET', `/v1/builds?filter[app]=${APP}&filter[processingState]=VALID&sort=-uploadedDate&limit=1`);
-const build = bl.json && bl.json.data[0];
+// the newest build uploaded for this version: wait (up to 45 minutes) until Apple has finished processing it
+let build = null;
+for (let i = 0; i < 45; i++) {
+  const bl = await api('GET', `/v1/builds?filter[app]=${APP}&filter[preReleaseVersion.version]=${VERSION}&sort=-uploadedDate&limit=1`);
+  const b = bl.json && bl.json.data[0];
+  const st = b && b.attributes.processingState;
+  if (st === 'VALID') { build = b; break; }
+  if (!b || st === 'FAILED' || st === 'INVALID') { console.log('FAIL newest build for ' + VERSION + ': ' + (st || 'none')); break; }
+  console.log('Waiting for build ' + b.attributes.version + ' (' + st + ')');
+  await new Promise((r) => setTimeout(r, 60000));
+}
 if (build) must('build ' + build.attributes.version, await api('PATCH', `/v1/appStoreVersions/${ver.id}/relationships/build`, { data: { type: 'builds', id: build.id } }));
+else problems++;
 
 // information for Apple's reviewer (the demo password is typed in App Store Connect by Bianca)
 const rd = await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreReviewDetail`);
