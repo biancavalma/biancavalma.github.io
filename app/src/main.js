@@ -483,8 +483,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(selP!==null&&(k.charAt(0)==='f'||k.charAt(0)==='h'))return where(selP,D[s].d)||'';
       var cnt={};for(var j=s;j<=e;j++)D[j].who.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
       var ids=Object.keys(cnt).map(Number);if(!ids.length)return '';
-      /* close friends first, then the one there the most days, then the one you see most often */
-      ids.sort(function(x,y){var cx=closeIds.indexOf(people[x].id)>=0,cy=closeIds.indexOf(people[y].id)>=0;if(cx!==cy)return cx?-1:1;if(cnt[y]!==cnt[x])return cnt[y]-cnt[x];return (oftenSet[y]?1:0)-(oftenSet[x]?1:0)});
+      /* the name matches where the band starts: friends there on its first day first, then close friends, then the most days */
+      var f0=D[s].who;
+      ids.sort(function(x,y){var px=f0.indexOf(x)>=0,py=f0.indexOf(y)>=0;if(px!==py)return px?-1:1;var cx=closeIds.indexOf(people[x].id)>=0,cy=closeIds.indexOf(people[y].id)>=0;if(cx!==cy)return cx?-1:1;if(cnt[y]!==cnt[x])return cnt[y]-cnt[x];return (oftenSet[y]?1:0)-(oftenSet[x]?1:0)});
       return people[ids[0]].n.split(' ')[0]+(ids.length>1?' +'+(ids.length-1):'');
     }
     var lab=[];for(i=0;i<n;i++){if(!D[i].key||(i>0&&D[i-1].key===D[i].key&&(i+lead)%7!==0))continue;var e=i;while(e+1<n&&D[e+1].key===D[i].key&&(e+1+lead)%7!==0)e++;/* one label per week row, counting only the friends in that row */var t=label(i,e);for(var j=i;j<=e;j++)lab[j]=t}
