@@ -687,7 +687,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function loadOrder(){if(!api.getFriendOrder)return;api.getFriendOrder(people[0].id).then(function(l){if(l&&l.length&&JSON.stringify(l)!==JSON.stringify(fOrder)){fOrder=l;lsSet('ov-forder',JSON.stringify(l));renderFriends()}},function(){})}
   $('friends').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderFriends()}});
   /* People you may know also under the Overlaps view, so new users see them without switching to Friends */
-  function renderPy(){var el=$('frpy');if(!el)return;var on=frView==='ov'&&pymkLive().some(function(x){return x.status!=='sent'});el.hidden=!on;el.innerHTML=on?pymkHtml():''}
+  /* People you may know sits right under the two counters: always on Friends, on Overlaps only when there is someone to suggest */
+  function renderPy(){var el=$('frpy');if(!el)return;var any=pymkLive().some(function(x){return x.status!=='sent'}),q=$('q')&&$('q').value.trim();
+    var on=!q&&(frView==='fr'||(frView==='ov'&&any));el.hidden=!on;if(!on){el.innerHTML='';return}
+    el.innerHTML=pymkHtml();if(!pymkLive().length&&lsGet('ov-pymk')==='1'){var d=el.querySelector('.pymk');if(d)d.outerHTML='<p class="pyem">'+(pymk===null?'Looking\u2026':'Friends of your friends show up here once they join Overlap.')+'</p>'}}
   $('frpy').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderPy();return}
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&!fa.classList.contains('done')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
       api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})}});
@@ -768,7 +771,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var grp=tabsOn?'<div class="gtabs">'+[['all','Everyone',people.length-1],['best','Besties',nB]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
     var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Everyone next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
     /* suggestions go away once you asked them all */
-    h=(!v&&pymkLive().some(function(x){return x.status!=='sent'})?pymkHtml():'')+grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
+    h=grp+(FRB&&body.indexOf('fcb')>=0?'<div class="fgrid">'+body+'</div>':body)+OFFR;
     /* friends switched off: one small row, the list opens in its own window */
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
