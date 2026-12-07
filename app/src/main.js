@@ -682,9 +682,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderFrCnt(){var me=people[0];if(!me||!$('frcnt'))return;
     var up=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     var nov=overlaps().length,nfr=people.length-1;
-    if(frView!=='ov'&&frView!=='fr'&&frView!=='tr')frView='ov';
-    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr],['tr','My trips',up.length]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'><b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
-    $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=frView!=='tr';
+    if(frView!=='ov'&&frView!=='fr')frView='ov';
+    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'><b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
+    $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;
+    /* few friends: an invite instead of an empty feeling */
+    $('frinv').innerHTML=nfr<10?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
     var nb=$('newbie');if(nb&&frView!=='fr')nb.hidden=true;
     if(frView==='tr'){var ovs=overlaps(),h='<div class="mechips frtrl">';
       if(!up.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
@@ -692,6 +694,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+(who.length?' hit':'')+'" data-ed="'+o.i+'">'+(who.length?TOGS:'')+esc(s.city)+', '+range(s.a,s.b)+(who.length?' \u00b7 +'+who.length:'')+'</button></span></div>'});
       $('frtr').innerHTML=h+'</div>'}}
   $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);renderFrCnt();if(frView==='fr')renderFriends();window.scrollTo(0,0)});
+  $('frinv').addEventListener('click',function(e){if(e.target.closest('#frinvb')){tap();sheet='invite';selD=null;renderSheet()}});
   $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
   function renderFriends(){
     var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='', rows=[];

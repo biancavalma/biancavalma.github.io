@@ -1639,3 +1639,8 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 .frtrl .mechip{display:inline-flex;align-items:center;gap:6px}.frtrl .mechip svg{width:16px;height:16px;flex:none}
 /* the order button on Friends is gone */
 #reord{display:none!important}
+
+/* Friends counters: two now */
+.frcnt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.frinvb{color:var(--ink)}.frinvb b{font-size:18px;color:var(--ink)}
+#frinv:empty{display:none}
