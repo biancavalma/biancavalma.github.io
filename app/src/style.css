@@ -1628,3 +1628,12 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 #frov .ovhd .ovhome.on{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
 #frov .ovhd .ovhome i{min-width:18px;height:18px;font-size:11px;padding:0 5px}
 #frov .ovfs{margin-bottom:8px}
+
+/* Friends counters: grey chips like the rest of the app, the chosen one a shade darker; no underline */
+.frcnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 4px}
+.frcnt button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;border-radius:14px;border:0;background:color-mix(in srgb,var(--ink) 4%,var(--card));color:var(--soft);font-family:inherit}
+.frcnt button b{font-size:18px;font-weight:800;color:var(--ink);line-height:1.1}
+.frcnt button span{font-size:12px;font-weight:800}
+.frcnt button.on{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
+.frtrl{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:2px 2px 8px}
+.frtrl .mechip{display:inline-flex;align-items:center;gap:6px}.frtrl .mechip svg{width:16px;height:16px;flex:none}

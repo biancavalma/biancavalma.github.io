@@ -677,6 +677,22 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function saveOrder(l){fOrder=l;lsSet('ov-forder',JSON.stringify(l));if(api.setFriendOrder)api.setFriendOrder(people[0].id,l).then(function(){},function(){})}
   function loadOrder(){if(!api.getFriendOrder)return;api.getFriendOrder(people[0].id).then(function(l){if(l&&l.length&&JSON.stringify(l)!==JSON.stringify(fOrder)){fOrder=l;lsSet('ov-forder',JSON.stringify(l));renderFriends()}},function(){})}
   $('friends').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderFriends()}});
+  /* three counters at the top of Friends, like a profile: tap one and the list below changes */
+  var frView=lsGet('ov-frview')||'ov';
+  function renderFrCnt(){var me=people[0];if(!me||!$('frcnt'))return;
+    var up=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
+    var nov=overlaps().length,nfr=people.length-1;
+    if(frView!=='ov'&&frView!=='fr'&&frView!=='tr')frView='ov';
+    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr],['tr','My trips',up.length]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'><b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
+    $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=frView!=='tr';
+    var nb=$('newbie');if(nb&&frView!=='fr')nb.hidden=true;
+    if(frView==='tr'){var ovs=overlaps(),h='<div class="mechips frtrl">';
+      if(!up.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
+      up.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});
+        h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+(who.length?' hit':'')+'" data-ed="'+o.i+'">'+(who.length?TOGS:'')+esc(s.city)+', '+range(s.a,s.b)+(who.length?' \u00b7 +'+who.length:'')+'</button></span></div>'});
+      $('frtr').innerHTML=h+'</div>'}}
+  $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);renderFrCnt();if(frView==='fr')renderFriends();window.scrollTo(0,0)});
+  $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
   function renderFriends(){
     var h='', v=q.toLowerCase(), hBest='', hWork='', hFr='', rows=[];
     /* friends in the order you will see them: the next overlap first, then friends with trips, then the rest */
@@ -2445,7 +2461,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
 
-  function renderAll(){renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderSheet()}
+  function renderAll(){renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
   $('keyh').innerHTML=HEART;
   /* check for a newer version first (the splash covers this), then start */
   if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();
