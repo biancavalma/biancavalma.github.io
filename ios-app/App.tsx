@@ -4,6 +4,7 @@ import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import * as Notifications from 'expo-notifications';
@@ -24,6 +25,10 @@ const BG = '#FFF6F9';
 const INK = '#2A1420';
 const PINK = '#FF8FB8';
 const NIGHT = '#26262A';
+
+// the launch screen (the two pins) stays about a second, then fades into the app
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ fade: true, duration: 300 });
 
 // show alerts even while the app is open
 Notifications.setNotificationHandler({
@@ -114,6 +119,17 @@ export default function App() {
   // night or light: the phone's setting until the page says which one it shows (Settings > Night mode: Automatic, Light or Night)
   const scheme = useColorScheme();
   const [dark, setDark] = useState(scheme === 'dark');
+  // hide the pins after about a second, or after up to 3 seconds if the page is still loading
+  const [loaded, setLoaded] = useState(false);
+  const [minDone, setMinDone] = useState(false);
+  useEffect(() => {
+    const a = setTimeout(() => setMinDone(true), 1000);
+    const b = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 3000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  useEffect(() => {
+    if (minDone && (loaded || failed)) SplashScreen.hideAsync().catch(() => {});
+  }, [minDone, loaded, failed]);
   const last = Notifications.useLastNotificationResponse();
   const handled = useRef<string | null>(null);
 
@@ -288,10 +304,11 @@ export default function App() {
         onMessage={onMessage}
         onShouldStartLoadWithRequest={onNav}
         onError={() => setFailed(true)}
+        onLoadEnd={() => setLoaded(true)}
         onContentProcessDidTerminate={() => web.current?.reload()}
         startInLoadingState
         renderLoading={() => (
-          <View style={[s.center, dark && s.night, StyleSheet.absoluteFill]}>
+          <View style={[s.center, s.launch, dark && s.night, StyleSheet.absoluteFill]}>
             <ActivityIndicator color={PINK} size="large" />
           </View>
         )}
@@ -316,6 +333,7 @@ export default function App() {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
   night: { backgroundColor: NIGHT },
+  launch: { backgroundColor: '#FBEDEF' },
   center: { flex: 1, backgroundColor: BG, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
   title: { fontSize: 22, fontWeight: '700', color: INK },
   hint: { fontSize: 15, color: '#665b7d', textAlign: 'center' },

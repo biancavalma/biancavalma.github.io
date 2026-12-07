@@ -42,7 +42,7 @@ Add the city you live in and the trips you plan. Your friends do the same. When 
 • An alert when a friend will be in your city
 
 Only friends you accept see your plans. You can block or report anyone, and delete your account at any time from Settings.`,
-  whatsNew: 'Say your trip: tap the mic and talk, like "Florence 12 to 15 March". Night mode now follows your iPhone by itself (Automatic), or choose Light or Night in Settings. Plus a new welcome screen, a simpler sign-up, past trips on your calendar, friends in alphabetical order and many small fixes.',
+  whatsNew: 'Say your trip: tap the mic and talk, like "Florence 12 to 15 March". Night mode now follows your iPhone by itself (Automatic), or choose Light or Night in Settings. Plus a new launch and welcome screen with two smiling pins, a simpler sign-up, past trips on your calendar, friends in alphabetical order and many small fixes.',
   support: 'https://biancavalma.github.io/support.html',
   marketing: 'https://biancavalma.github.io/',
   privacy: 'https://biancavalma.github.io/privacy.html',
