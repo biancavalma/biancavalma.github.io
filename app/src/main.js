@@ -317,7 +317,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* Messages (iMessage) gets the same text as WhatsApp */
   function viaSms(u){var m=String(u).match(/^https:\/\/wa\.me\/(\d*)\?text=([\s\S]*)$/);api.openExternal(m?'sms:'+(m[1]?'+'+m[1]:'')+'&body='+m[2]:u)}
   function openMsg(r){if(!r)return;msgR=r;meetF=r.p;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;sheet='meet';renderSheet();log('ov_open')}
-  var dayOth=false,meetK='',mEdited=false,mBoth=true,meetAsked=false;
+  var dayOth=false,meetK='',mEdited=false;
   function langSel(id){return '<label class="mlang"><span>Language</span><select id="'+id+'" aria-label="Language">'+PLO.map(function(o){return '<option value="'+o+'"'+(o===plang?' selected':'')+'>'+PL[o].n+'</option>'}).join('')+'</select></label>'}
   function meetR(){return overlaps(true).filter(function(r){return r.p===meetF&&r.a<=meetB&&r.b>=meetA})[0]||null}
   function dayLong(d,lg){var p=parts(d);try{return new Date(p.y,p.m,p.d).toLocaleDateString({en:'en-GB',it:'it-IT',de:'de-DE',fr:'fr-FR',es:'es-ES'}[lg]||'en-GB',{weekday:'long',day:'numeric',month:'long'})}catch(e){return DW[(new Date(p.y,p.m,p.d).getDay()+6)%7]+' '+day(d)}}
@@ -1011,7 +1011,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=yearView();
     }else if(sheet==='meet'){
       var fm=people[meetF], days=[], dd=meetA<T?T:meetA, mr=meetR(), mk=meetF+'|'+meetC+'|'+meetA+'|'+meetB;
-      if(mk!==meetK){meetK=mk;mEdited=false;mBoth=true;meetAsked=false}
+      if(mk!==meetK){meetK=mk;mEdited=false}
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
       /* one sheet: the overlap, a day and what (both optional), the text that follows them, then where to send it */
       h+=head('Meet '+esc(fm.n.split(' ')[0]))
@@ -1020,7 +1020,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>'
         +'<div class="mbubw"><textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea><button type="button" class="mclr" id="mclr" aria-label="Clear the text">\u00d7</button></div>'
         +'<div class="mbar2"><span class="mhint">Tap the text to change it</span>'+langSel('mlg')+'</div>'
-        +'<div class="mboth" id="mbothr"'+(meetD?'':' hidden')+'><button type="button" role="checkbox" class="mchk'+(mBoth?' on':'')+'" id="mboth" aria-checked="'+mBoth+'"><span class="bx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b>Also invite '+esc(fm.n.split(' ')[0])+' in Overlap</b><i>If '+esc(fm.n.split(' ')[0])+' says yes, it goes in both your calendars</i></span></button></div>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
@@ -1339,21 +1338,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
       else if(f==='me'){onlyMe=true;selC=null;selP=null;close();renderAll()}}});
     if(sheet==='meet'){
-      var upd=function(){if(!mEdited)$('mbub').value=meetText();$('mbothr').hidden=!meetD};
+      var upd=function(){if(!mEdited)$('mbub').value=meetText()};
       $('mbub').oninput=function(){mEdited=true};
       $('mclr').onclick=function(){tap();var t=$('mbub');t.value='';mEdited=true;t.focus()};
       $('mdays').onclick=function(e){var b=e.target.closest('[data-md]');if(!b)return;tap();var v=b.getAttribute('data-md');meetD=meetD===v?null:v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x.getAttribute('data-md')===meetD)});upd()};
       $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;tap();var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)});upd()};
       $('mlg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);mEdited=false;upd()};
-      $('mboth').onclick=function(){tap();mBoth=!mBoth;this.classList.toggle('on',mBoth);this.setAttribute('aria-checked',mBoth)};
       var mph=(people[meetF].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||meetText()};
-      /* with a day picked (and the switch on) the friend also gets it in Overlap, to say yes: it then sits in both calendars */
-      var ask=function(){if(!meetD||!mBoth||meetAsked)return;meetAsked=true;var f=meetF,d=meetD,c=meetC,note=meetW>=0?MWHAT[meetW][1]:'';
-        api.proposeMeetup(people[f].id,d,c,note).then(function(id){log('meet');meetups.push({id:id||('tmp'+Date.now()),from_user:people[0].id,to_user:people[f].id,day:d,city:c,note:note,status:'pending'});renderGrid()},function(){meetAsked=false;toast('Could not add it to Overlap. Check your connection.')})};
-      $('mwa').onclick=function(){ask();log('ov_msg');api.openExternal('https://wa.me/'+mph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
-      $('msms').onclick=function(){ask();log('ov_msg');api.openExternal('sms:'+mph+'&body='+encodeURIComponent(MT()));close()};
-      $('mcopy').onclick=function(){ask();var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
-      if($('mmore'))$('mmore').onclick=function(){ask();log('ov_msg');api.shareText(MT())};
+      $('mwa').onclick=function(){log('ov_msg');api.openExternal('https://wa.me/'+mph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
+      $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+mph+'&body='+encodeURIComponent(MT()));close()};
+      $('mcopy').onclick=function(){var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
+      if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(MT())};
     }
     if(sheet==='friend'&&!fMore){
       var fp=people[selF];

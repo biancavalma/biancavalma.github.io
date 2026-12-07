@@ -1403,20 +1403,12 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .mbar2 .mhint{margin:0;text-align:left}
 .mlang{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;border-radius:999px;background:var(--t1);font-size:12.5px;font-weight:800;color:var(--soft)}
 .mlang select{-webkit-appearance:none;appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center;padding:0 20px 0 0;font:800 13px Nunito,sans-serif;color:var(--ink);height:30px}
-.mboth{margin:0 0 10px}
-.mboth .tx i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)}
 .sheet .mt{margin-top:4px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
 /* Meet sheet: clear button on the text, iMessage blue, a fine checkbox for the Overlap invite */
 .mbubw{position:relative}
 .mbubw .mbub{padding-right:40px;display:block}
 .mclr{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(31,58,40,.14);color:#1f3a28;font:800 17px/26px Nunito,sans-serif;padding:0;display:grid;place-items:center}
 .msgr i.msms{background:#0A84FF!important;color:#fff!important}
-.mboth{margin:0 0 12px}
-.mchk{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:none;padding:4px 2px;font-family:inherit;color:var(--ink)}
-.mchk .bx{flex:none;width:20px;height:20px;margin-top:1px;border-radius:6px;box-shadow:inset 0 0 0 1.6px var(--t3);display:grid;place-items:center;color:transparent}
-.mchk.on .bx{background:var(--pink);box-shadow:none;color:#fff}
-.mchk .tx b{display:block;font-size:14px;font-weight:800}
-.mchk .tx i{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft);margin-top:1px}
 /* message apps, the same soft look everywhere: WhatsApp soft green, Messages soft blue */
 .ibm{background:#DDEBFF;color:#2A64C6}
 .msgr i.mwa{background:#DDF5E6!important;color:#1E6B3D!important}.msgr i.mwa svg{fill:currentColor}
