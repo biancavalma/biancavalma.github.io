@@ -1069,7 +1069,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
         +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
-        +(setEdit?'':'<div class="sep"></div>'
+        +(setEdit?'':'<div class="sep"></div><label class="palsl setsl">Settings</label>'
         +'<div class="frow" id="alrow"><span class="tx">Alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
         +(ps==='granted'?'<button type="button" id="pchoose">Choose</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
         +(suggestOn!==null?'<div class="frow"><span class="tx">Show me to friends of friends<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your name, photo and city, never your trips</i></span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
@@ -1179,7 +1179,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-checked',String(!on))};
-      if($('holcs'))$('holcs').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
+      if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
@@ -1666,7 +1666,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
   /* public holidays: a small dark dot on the day, the name in the day sheet; which countries is chosen in Settings (kept on this phone) */
-  var HOLC=[['IT','Italy'],['CH','Switzerland'],['DE','Germany'],['AT','Austria'],['FR','France'],['ES','Spain'],['PT','Portugal'],['GB','UK'],['NL','Netherlands'],['US','USA']], HOL={};
+  var HOLC=[['IT','Italy'],['CH','Switzerland'],['DE','Germany'],['AT','Austria'],['FR','France'],['ES','Spain'],['PT','Portugal'],['GB','UK'],['NL','Netherlands'],['BE','Belgium'],['IE','Ireland'],['LU','Luxembourg'],['LI','Liechtenstein'],['DK','Denmark'],['SE','Sweden'],['NO','Norway'],['FI','Finland'],['IS','Iceland'],['PL','Poland'],['CZ','Czechia'],['SK','Slovakia'],['HU','Hungary'],['SI','Slovenia'],['HR','Croatia'],['GR','Greece'],['MT','Malta'],['RO','Romania'],['BG','Bulgaria'],['EE','Estonia'],['LV','Latvia'],['LT','Lithuania'],['US','USA'],['CA','Canada'],['MX','Mexico'],['BR','Brazil'],['AR','Argentina'],['AU','Australia'],['NZ','New Zealand'],['JP','Japan'],['ZA','South Africa']], HOL={}, holAll=false;
   function holSel(){try{var v=JSON.parse(localStorage.getItem('ov-hol')||'null');if(Array.isArray(v))return v}catch(e){}
     var h=people[0]&&people[0].home,g=h&&GEO[fold(h)],cc=g&&g[2]?String(g[2]).toUpperCase():(h&&ctryOf(h));return cc&&HOLC.some(function(x){return x[0]===cc})?[cc]:[]}
   function holSave(l){try{localStorage.setItem('ov-hol',JSON.stringify(l))}catch(e){}}
@@ -1678,7 +1678,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(jobs.length)Promise.all(jobs).then(function(){try{renderAll()}catch(e){}})}
   function holAdd(cc,l){(l||[]).forEach(function(x){var a=HOL[x[0]]||(HOL[x[0]]=[]),f=a.filter(function(o){return o.n===x[1]})[0];if(f){if(f.c.indexOf(cc)<0)f.c.push(cc)}else a.push({n:x[1],c:[cc]})})}
   function holHtml(d){var a=HOL[d];if(!a||!a.length)return '';return '<p class="hday">'+a.map(function(o){return esc(o.n)+' <i>'+o.c.join(', ')+'</i>'}).join(' · ')+'</p>'}
-  function holPicker(){var sel=holSel();return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+HOLC.map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+'</div>'}
+  /* public holidays: only the countries chosen, plus Other to open the full list */
+  function holBtns(){var sel=holSel();return HOLC.filter(function(x){return holAll||sel.indexOf(x[0])>=0}).sort(function(a,b){return (sel.indexOf(b[0])>=0)-(sel.indexOf(a[0])>=0)}).map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+(holAll?'':'<button type="button" class="holx" data-holx="1">Other\u2026</button>')}
+  function holPicker(){holAll=false;return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+holBtns()+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
     return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'+(first?'':thmTile())}
   /* night mode is the last tile of the colour grid: black, on or off over any palette */
