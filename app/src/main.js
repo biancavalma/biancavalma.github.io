@@ -306,6 +306,17 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(!plus&&v.indexOf('00')===0)v=v.slice(2);
     else if(!plus){var cc=ccGuess();if(!cc)return v.length>=7?'?'+v:'';if(cc!=='39'&&v.charAt(0)==='0')v=v.slice(1);v=cc+v}
     return '+'+v.slice(0,15)}
+  function bestPhone(raw){var r=String(raw||'').trim(),d=r.replace(/\D/g,''),c=[];if(!d)return null;
+    var ok=function(x){try{var pn=parsePhoneNumberFromString(x);return pn&&pn.isValid()?pn.number:null}catch(e){return null}};
+    if(r.charAt(0)==='+')c.push('+'+d);
+    if(d.indexOf('00')===0)c.push('+'+d.slice(2));
+    var cc=ccGuess();if(cc)c.push('+'+cc+(cc!=='39'&&d.charAt(0)==='0'?d.slice(1):d));
+    if(d.charAt(0)==='0'&&d.charAt(1)!=='0')c.push('+'+d.slice(1));
+    ['41','39','44','49','33','34','43','1'].forEach(function(k){if(!k)return;c.push('+'+k+(k!=='39'&&d.charAt(0)==='0'?d.slice(1):d))});
+    if(d.length>=10)c.push('+'+d);
+    for(var i=0;i<c.length;i++){var v=ok(c[i]);if(v)return v}return null}
+  /* an error the person can't miss: red under the field, the field scrolled into view, and a short message on top */
+  function fieldErr(id,msg){var e=$('err');if(e)e.textContent=msg;var f=$(id);if(f){f.classList.add('bad');try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}f.addEventListener('input',function o(){f.classList.remove('bad');if(e)e.textContent='';f.removeEventListener('input',o)})}else if(e){try{e.scrollIntoView({block:'center'})}catch(x){}}toast(msg)}
   function prev(s){var p=parts(s),x=new Date(p.y,p.m,p.d-1,12);return iso(x.getFullYear(),x.getMonth(),x.getDate())}
 var CLINK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>';
 var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>';
@@ -1883,12 +1894,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function saveWelcome(){
     var n=String($('fn').value||'').trim().slice(0,40), c=cap($('fw').value);
-    if(!n){$('err').textContent='Add your name, so friends know who you are.';return}
-    if(!c){$('err').textContent='Type your city or tap one above.';return}
-    var ph=cleanPhone($('fp')&&$('fp').value);
-    if(ph&&ph.charAt(0)==='?'){$('err').textContent='Add your country code at the start, like +39 or +41.';return}
-    if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
-    var pn=parsePhoneNumberFromString(ph);if(!pn||!pn.isValid()){$('err').textContent='This number looks wrong. Check it, starting with your country code, like +39 or +41.';return}ph=pn.number;
+    if(!n){fieldErr('fn','Add your name, so friends know who you are.');return}
+    if(!c){fieldErr('fw','Type your city or tap one above.');return}
+    var raw=$('fp')&&$('fp').value;
+    if(String(raw||'').replace(/\D/g,'').length<7){fieldErr('fp','Add your WhatsApp number, so friends can message you.');return}
+    var ph=bestPhone(raw);if(!ph){fieldErr('fp','We can\u2019t read this number. Write it with your country code, like +41 79 123 45 67.');return}
+    if($('fp'))$('fp').value=phoneNice(ph);
     if(!userOk(saveWelcome))return;
     checkCity($('fw'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
@@ -2034,12 +2045,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('share').onclick=function(){sheet='share';selD=null;renderSheet()};
   function saveHome(){
     var n=String($('fn').value||'').trim().slice(0,40), c=cap($('fh').value);
-    if(!n){$('err').textContent='Add your name.';return}
-    if(!c){$('err').textContent='Add the city where you live.';return}
-    var ph=cleanPhone($('fp')&&$('fp').value);
-    if(ph&&ph.charAt(0)==='?'){$('err').textContent='Add your country code at the start, like +39 or +41.';return}
-    if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
-    var pn=parsePhoneNumberFromString(ph);if(!pn||!pn.isValid()){$('err').textContent='This number looks wrong. Check it, starting with your country code, like +39 or +41.';return}ph=pn.number;
+    if(!n){fieldErr('fn','Add your name.');return}
+    if(!c){fieldErr('fh','Add the city where you live.');return}
+    var raw=$('fp')&&$('fp').value;
+    if(String(raw||'').replace(/\D/g,'').length<7){fieldErr('fp','Add your WhatsApp number, so friends can message you.');return}
+    var ph=bestPhone(raw);if(!ph){fieldErr('fp','We can\u2019t read this number. Write it with your country code, like +41 79 123 45 67.');return}
+    if($('fp'))$('fp').value=phoneNice(ph);
     if(!userOk(saveHome))return;
     checkCity($('fh'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
