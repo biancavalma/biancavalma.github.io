@@ -15,6 +15,8 @@ function sayParse(text,today){
   t=t.replace(/(\d+)\s*(st|nd|rd|th|°|º|ª|er|ère|eme|ème)(?![a-z])/g,'$1').replace(/(\d+)\.(?=\s|$)/g,'$1');
   t=t.replace(/[a-zà-ÿ]+/g,function(w){return SAY_NUMW[w]!=null&&!SAY_MON.hasOwnProperty(w)?String(SAY_NUMW[w]):w}).replace(/\s+/g,' ');
   var T0=new Date(today+'T12:00:00'), spans=[], D=[];
+  /* told in the past tense (sono stata, I was, ich war...): the trip already happened, so the dates stay in the past */
+  var past=/(?<![a-zà-ÿ])(?:sono\s+stat[aoie]|siamo\s+stat[ie]|sono\s+andat[aoie]|siamo\s+andat[ie]|ero|eravamo|stata|stato|scors[oa]|i\s+was|we\s+were|i\s+went|we\s+went|was|were|went|last|ich\s+war|wir\s+waren|war|waren|gewesen|letzten?|j'étais|j'etais|j'ai\s+été|j'ai\s+ete|étais|été|dernier|dernière|estuve|estuvimos|estaba|fui|fuimos|pasado)(?![a-zà-ÿ])/.test(t);
   function take(re,fn){var r=new RegExp(re,'g'),m;while((m=r.exec(t))){var a=m.index,b=a+m[0].length;if(spans.some(function(s){return a<s[1]&&b>s[0]}))continue;spans.push([a,b]);fn(m,a)}}
   // dates: 6/1, 6.1.2027 (day/month)
   take('(?<![\\d/.])(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{2,4}))?(?![\\d/.])',function(m,a){var mo=+m[2];if(mo>=1&&mo<=12)D.push({i:a,d:+m[1],m:mo-1})});
@@ -48,18 +50,18 @@ function sayParse(text,today){
   var A=null,B=null,ask=false,y=T0.getFullYear();
   var withM=D.filter(function(x){return x.m!=null});
   /* days without a month (dal 2 al 5): this month if still to come, otherwise next month */
-  if(D.length>=2&&!withM.length&&(spans.length>D.length||/(?:dal|from|du|del|vom|desde|tra|between|entre)\s+\d/.test(t))){var mm=D[0].d>=T0.getDate()?T0.getMonth():T0.getMonth()+1;D[0].m=mm%12;if(mm>11)y++;withM=[D[0]]}
+  if(D.length>=2&&!withM.length&&(spans.length>D.length||/(?:dal|from|du|del|vom|desde|tra|between|entre)\s+\d/.test(t))){var mm=past?(D[0].d<=T0.getDate()?T0.getMonth():T0.getMonth()-1):D[0].d>=T0.getDate()?T0.getMonth():T0.getMonth()+1;if(mm<0){mm=11;y--}D[0].m=mm%12;if(mm>11)y++;withM=[D[0]]}
   if(D.length>=2&&withM.length){
     var s0=D[0],e0=D[1],sm=s0.m,em=e0.m,inferred=false;
     if(sm==null){sm=em!=null?em:withM[0].m;inferred=true}
     if(em==null)em=sm;
     A=mk(y,sm,s0.d);B=A?mk(y,em,e0.d):null;if(!A||!B)return null;
     if(B<A&&!inferred)B=mk(y+1,em,e0.d);
-    if(B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=mk(A.getFullYear()+1,sm,s0.d);B=mk(B.getFullYear()+1,em,e0.d)}
+    if(!past&&B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=mk(A.getFullYear()+1,sm,s0.d);B=mk(B.getFullYear()+1,em,e0.d)}
     if(B<A){if(inferred){A=mk(A.getFullYear(),sm-1,s0.d);ask=true;if(!A||B<A)return null}else B=mk(B.getFullYear()+1,em,e0.d)}
   }else if(withM.length===1&&D.length===1){
     A=mk(y,withM[0].m,withM[0].d);if(!A)return null;
-    if(A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0))A=mk(++y,withM[0].m,withM[0].d);
+    if(!past&&A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0))A=mk(++y,withM[0].m,withM[0].d);
     B=dur?addd(A,dur-1):A;
   }else if(whole!=null&&!D.length){A=mk(y,whole,1);B=new Date(y,whole+1,0,12);if(B<T0){A=mk(++y,whole,1);B=new Date(y,whole+1,0,12)}else if(A<T0)A=addd(T0,0);
   }else if(WDS.length>=2||(WDS.length===1&&rel!=null)){
@@ -73,7 +75,8 @@ function sayParse(text,today){
     else{if(wk==='next'&&k<2)k+=7;A=addd(T0,k);B=addd(A,1)}
     if(dur&&wk!=='nextweek')B=addd(A,dur-1)}
   else return null;
-  if(dur&&D.length>=2){}
+  /* a past trip that came out in the future: the same dates one year (or, with no month said, one month) earlier */
+  if(past&&A&&B&&A>T0){var back=function(x){return withM.length?mk(x.getFullYear()-1,x.getMonth(),x.getDate()):mk(x.getFullYear(),x.getMonth()-1,x.getDate())};var A2=back(A),B2=back(B);if(A2&&B2){A=A2;B=B2}}
   // what is left: the place, and the reason for the trip
   var left='';spans.sort(function(a,b){return a[0]-b[0]});var pos=0;spans.forEach(function(s){left+=t.slice(pos,s[0])+' ';pos=s[1]});left+=t.slice(pos);
   var w=left.replace(/[.]/g,' ').split(/\s+/).filter(Boolean), note='', cut=-1;
@@ -84,10 +87,13 @@ function sayParse(text,today){
   if(cut<0){var ci=w.indexOf(',');if(ci>0)cut=ci;else for(i=1;i<w.length;i++)if(/^(per|for|für|pour|para|zum|zur)$/.test(w[i])){cut=i;break}}
   if(cut>0){var nw=w.slice(cut).filter(function(x){return x!==','});while(nw.length&&ART.test(nw[0])&&!/^(con|with|mit|avec)$/.test(nw[0]))nw.shift();while(nw.length&&/^(dal|al|fino|from|to|until|du|au|del|vom|bis)$/.test(nw[nw.length-1]))nw.pop();note=nw.join(' ');w=w.slice(0,cut)}
   w=w.filter(function(x){return x!==','&&!/^[-–—\/.]+$/.test(x)});
-  var FILL=/^(sarò|saro|sono|vado|andrò|andro|torno|io|i'll|i|will|i'm|im|am|be|going|go|ich|bin|werde|sein|fahre|fliege|gehe|je|serai|vais|suis|j'irai|estaré|estare|voy|estoy|iré|ire|in|a|ad|at|to|nach|e|and|poi|then|da|from|dal|dall'|dalle|al|all'|alle|il|lo|la|le|the|ok|okay|allora|so|um|ehm|tra|fra|between|per|for|ci|of|di|on|vom|von|bis|zum|zur|zu|du|au|aux|jusqu'au|jusqu'à|jusqu'a|jusque|entre|et|les|à|en|del|desde|hasta|el|y|de|fino|sino|until|till|through|thru|up|nel|nella|ne|im|am|starting|starts|da|e|sera|will|be|there|là|la|lì|li|hier|ici|aquí|aqui|qui)$/;
+  var FILL=/^(stata|stato|state|stati|ero|eravamo|siamo|andata|andato|andate|andati|was|were|went|war|waren|gewesen|été|ete|étais|etais|estuve|estuvimos|estaba|fui|fuimos|sarò|saro|sono|vado|andrò|andro|torno|io|i'll|i|will|i'm|im|am|be|going|go|ich|bin|werde|sein|fahre|fliege|gehe|je|serai|vais|suis|j'irai|estaré|estare|voy|estoy|iré|ire|in|a|ad|at|to|nach|e|and|poi|then|da|from|dal|dall'|dalle|al|all'|alle|il|lo|la|le|the|ok|okay|allora|so|um|ehm|tra|fra|between|per|for|ci|of|di|on|vom|von|bis|zum|zur|zu|du|au|aux|jusqu'au|jusqu'à|jusqu'a|jusque|entre|et|les|à|en|del|desde|hasta|el|y|de|fino|sino|until|till|through|thru|up|nel|nella|ne|im|am|starting|starts|da|e|sera|will|be|there|là|la|lì|li|hier|ici|aquí|aqui|qui)$/;
   var ARTC=/^(il|lo|la|le|les|el|los|las|the|l')$/;
   while(w.length&&FILL.test(w[0])&&!(ARTC.test(w[0])&&w.length>1&&!FILL.test(w[1])))w.shift();
   while(w.length&&(FILL.test(w[w.length-1])||ARTC.test(w[w.length-1])))w.pop();
+  if(!w.length&&note){w=note.toLowerCase().split(/\s+/).filter(function(x){return x!==','});note='';
+    while(w.length&&FILL.test(w[0])&&!(ARTC.test(w[0])&&w.length>1&&!FILL.test(w[1])))w.shift();
+    while(w.length&&(FILL.test(w[w.length-1])||ARTC.test(w[w.length-1])))w.pop()}
   var c=w.join(' ');if(!c||/\d/.test(c))return null;
   if(note&&note.split(/\s+/).every(function(x){return FILL.test(x)||ART.test(x)||/^(e|and|und|et|y|poi|then|torno|back)$/.test(x)}))note='';
   if(note){var oi=raw.toLowerCase().lastIndexOf(note);if(oi>=0)note=raw.slice(oi,oi+note.length);note=note.charAt(0).toUpperCase()+note.slice(1)}

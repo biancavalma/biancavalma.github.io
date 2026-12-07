@@ -574,7 +574,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(y<40||y<lastY-6)tb.classList.remove('mini');else if(y>lastY+6)tb.classList.add('mini');
     if(Math.abs(y-lastY)>6)lastY=y},{passive:true});
   document.addEventListener('click',function(e){if(e.target.closest('.tabs'))document.querySelector('.tabs').classList.remove('mini')},true);
-  var tlT=0;document.addEventListener('scroll',function(){cancelAnimationFrame(tlT);tlT=requestAnimationFrame(function(){if($('v-cal').hidden||sheet)return;topLabel();
+  var tlT=0;document.addEventListener('scroll',function(){cancelAnimationFrame(tlT);tlT=requestAnimationFrame(function(){if($('v-cal').hidden)return;topLabel();if(sheet)return;
 
     var last=$('grid').lastElementChild;if(NM-NB<24&&last&&last.getBoundingClientRect().top<window.innerHeight*3){NM+=6;renderGrid()}})},{passive:true,capture:true});
   /* like booking a flight: tap the first day, then the last day, and the trip form opens with both */
