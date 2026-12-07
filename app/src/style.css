@@ -1704,3 +1704,9 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 
 /* Overlaps | Friends: Overlaps chosen stays yellow, Friends chosen takes the palette's soft tint */
 .frcnt button[data-fv="fr"].on,html[data-theme="dark"] .frcnt button[data-fv="fr"].on{background:var(--t1);color:var(--t3)}
+
+/* Today sits in the month bar, next to Full calendar, so it never covers a date */
+.calcard .mbar .hd{flex:1 1 auto;min-width:0;white-space:nowrap}
+.calcard .mbar .nav{order:1;flex:none;display:flex}
+.calcard .mbar .yearb{order:2;flex:none}
+.calcard .nav #tod,.nav #tod{position:static!important;transform:none!important;top:auto!important;left:auto!important;height:28px;padding:0 11px;margin:0;box-shadow:none;font-size:12.5px}
