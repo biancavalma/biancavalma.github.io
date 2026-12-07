@@ -306,7 +306,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     else if(!plus){var cc=ccGuess();if(!cc)return v.length>=7?'?'+v:'';if(cc!=='39'&&v.charAt(0)==='0')v=v.slice(1);v=cc+v}
     return '+'+v.slice(0,15)}
   function prev(s){var p=parts(s),x=new Date(p.y,p.m,p.d-1,12);return iso(x.getFullYear(),x.getMonth(),x.getDate())}
-var CLINK='\ud83e\udd42';
+var CLINK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>';
 var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>';
   var COPYI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
   var MOREI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
@@ -316,7 +316,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* Message and Let's meet are one sheet: pick a day and what if you like, the text follows, send it where you want */
   /* Messages (iMessage) gets the same text as WhatsApp */
   function viaSms(u){var m=String(u).match(/^https:\/\/wa\.me\/(\d*)\?text=([\s\S]*)$/);api.openExternal(m?'sms:'+(m[1]?'+'+m[1]:'')+'&body='+m[2]:u)}
-  function openMsg(r){if(!r)return;msgR=r;meetF=r.p;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=null;meetW=-1;sheet='meet';renderSheet();log('ov_open')}
+  function openMsg(r){if(!r)return;msgR=r;meetF=r.p;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;sheet='meet';renderSheet();log('ov_open')}
   var dayOth=false,meetK='',mEdited=false,mBoth=true,meetAsked=false;
   function langSel(id){return '<label class="mlang"><span>Language</span><select id="'+id+'" aria-label="Language">'+PLO.map(function(o){return '<option value="'+o+'"'+(o===plang?' selected':'')+'>'+PL[o].n+'</option>'}).join('')+'</select></label>'}
   function meetR(){return overlaps(true).filter(function(r){return r.p===meetF&&r.a<=meetB&&r.b>=meetA})[0]||null}
@@ -390,7 +390,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* one row per friend, like Friends: face, name, where they live, each overlap as a yellow line (tap it to message about it) */
       var card=function(g){var r0=g[0],p=r0.p,i0=ovRs.length;
         /* three small circles, like on a friend's page: message, let's meet, their calendar */
-        var act='<span class="ovact"><button type="button" class="oc oc1" data-owa="'+i0+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-om="'+i0+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'</span>';
+        var act='<span class="ovact"><button type="button" class="oc oc1" data-owa="'+i0+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-om="'+i0+'" aria-label="More">'+CLINK+'</button>':'')+'</span>';
         h+='<div class="frl"><div class="fcard"><span class="fpic" data-cal="'+p+'" role="button">'+face(p,52,false)+'</span><span class="tx"><b class="fn">'+esc(people[p].n)+'</b><i>'+esc(status(p,true))+'</i>'
           +g.map(function(r){var k=ovRs.length;ovRs.push(r);return '<button type="button" class="tog" data-oi="'+k+'">'+TOGS+esc(r.fc)+', '+range(r.a,r.b)+(r.ctry?' \u00b7 also in '+esc(CTRYN[r.ctry]||r.fc):r.km?' \u00b7 '+r.km+' km from you':'')+'</button>'}).join('')
           +'</span></div>'+act+'</div>'};
@@ -403,7 +403,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* the same look as everywhere: one yellow line "City, dates", then who is there */
         h+='<div class="ovrw">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
           +'<span class="ovppl">'+list.map(function(r,j){return '<button type="button" class="ovp" data-oi="'+(k0+j)+'">'+face(r.p,24,false)+'<span>'+esc(people[r.p].n)+'</span></button>'}).join('')+'</span></span>'
-          +(list.length===1?'<button type="button" class="oc oc1" data-owa="'+k0+'" aria-label="WhatsApp">'+WA+'</button>':'')+'</div>'};
+          +(list.length===1?'<span class="ovact"><button type="button" class="oc oc1" data-owa="'+k0+'" aria-label="WhatsApp">'+WA+'</button><button type="button" class="oc oc2" data-om="'+k0+'" aria-label="More">'+CLINK+'</button></span>':'')+'</div>'};
       var bunch=function(rs){var by={},out=[];rs.forEach(function(r){var k=fold(r.fc)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]=[];out.push(by[k])}by[k].push(r)});return out};
       var now=away.filter(function(r){return r.a<=T}), later=away.filter(function(r){return r.a>T});
       var gh=groups(home), BX='<div class="ovfs">';
@@ -818,6 +818,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var ft=e.target.closest('[data-ft]');if(ft){e.stopPropagation();selT=UP[+ft.getAttribute('data-ft')];if(selT){sheet='ftrip';selD=null;renderSheet()}return}
     /* the photo opens that friend's calendar */
     var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
+    /* the photo opens the friend's next trip (the overlap first), with WhatsApp and More, like everywhere else */
+    var ph=e.target.closest('.fpic[data-fsheet]');if(ph){var pi=+ph.getAttribute('data-fsheet'),nx=UP.filter(function(u){return u.p===pi&&u.b>=T}).sort(function(x,y){return x.a<y.a?-1:1}),pick=nx.filter(function(u){return shared(u)})[0]||nx[0];
+      if(pick){e.stopPropagation();tap();selT=pick;sheet='ftrip';selD=null;renderSheet();return}}
     var fs=e.target.closest('[data-fsheet]');if(fs){e.stopPropagation();tap();selF=+fs.getAttribute('data-fsheet');sheet='friend';selD=null;renderSheet();return}
     var c=e.target.closest('button.fcard,button.fcb');if(!c)return;
     var k=+c.getAttribute('data-p'),pid=people[k]&&people[k].id;if(c.classList.contains('fcb')){selF=k;sheet='friend';selD=null;renderSheet();return}
@@ -861,7 +864,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var ov=overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
         var st=away?'In '+ec(i,c,stayAt(i,selD)):'At home in '+esc(c);
         /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
-        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="Let\u2019s meet">'+CLINK+'</button>':'')+'</span></div>';
+        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>';
         else{nOth++;othH+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+'</i></span></div>'}
       });
       h+=ovH;
@@ -965,8 +968,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var tp=people[selT.p], sh=shared(selT), em=selT.e||emoFor(selT.p,selT.city);
       h+=head(esc(tp.n))
         +'<div class="shc"><div class="ftc">'+face(selT.p,64,false)+'<b class="hd">'+esc(selT.city)+'</b><i>'+range(selT.a,selT.b)+'</i>'+(sh?'<span class="fty">'+HEART+'You are there too</span>':'')+(selT.note?'<span class="ftn">'+esc(selT.note)+'</span>':'')+'</div>'
-        +'<div class="iic"><button type="button" id="ftwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="ftwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
-        +(v10?'<button type="button" id="ftmeet"><span class="ib ibp">'+CHAT+'</span>Let\u2019s meet</button>':'')+'</div></div>';
+        +'<div class="iic"><button type="button" id="ftwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button>'
+        +'<button type="button" id="ftmeet"><span class="ib ibp">'+CLINK+'</span>More</button>'+'</div></div>';
     }else if(sheet==='mtg'){
       var mg=meetups.filter(function(m){return m.id===selM})[0], mo=mg?(mg.from_user===people[0].id?mg.to_user:mg.from_user):null, mk=mo?pidx(mo):-1;
       if(!mg||mk<1){h+=head('Meeting')+'<p class="empty">This meeting is no longer there.</p>'}
@@ -1063,7 +1066,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+='<div class="shd"><div class="hd"></div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
         +'<div class="fhero">'+face(selF,84,false)+'<b>'+esc(fr.n.split(' ')[0])+'</b><i>'+esc(status(selF,true))+'</i></div>'
         +'<div class="facts"><button type="button" id="fmsg"><span class="ib fa1">'+WA+'</span>WhatsApp</button>'
-        +(v10?'<button type="button" id="fmeet"><span class="ib fa2">'+CLINK+'</span>Let’s meet</button>':'')
+        +(v10?'<button type="button" id="fmeet"><span class="ib fa2">'+CLINK+'</span>More</button>':'')
         +'<button type="button" id="fsee"><span class="ib fa3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>Calendar</button></div>'
         +'<div id="fof"></div>'
         +'<button type="button" class="fset" id="fmore"><span>Group, privacy and more</span><i>›</i></button>';

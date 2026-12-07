@@ -1665,3 +1665,16 @@ html[data-theme="dark"] #frov .ovtl{background:var(--card)!important;color:var(-
 #frov .ovrw .oc1{width:30px;height:30px;opacity:.9}#frov .ovrw .oc1 svg{width:15px;height:15px}
 #frov .ovrw .oc1{width:28px;height:28px;opacity:1;background:#DFF6E7;color:#1F9D55}#frov .ovrw .oc1 svg{width:15px;height:15px}
 html[data-theme="dark"] #frov .ovrw .oc1{background:#1F3A2A;color:#5BD68C}
+
+/* one call to action everywhere: a small soft-green WhatsApp circle and a small grey More circle */
+.ovact{display:flex;gap:6px;align-items:center;flex:none}
+.ovact .oc,.ovrw .oc{width:32px!important;height:32px!important;opacity:1}
+.ovact .oc1,.ovrw .oc1,#frov .ovrw .oc1{background:#DFF6E7;color:#1F9D55}
+.ovact .oc1 svg,.ovrw .oc1 svg{width:16px;height:16px}
+.oc2,#frov .ovrw .oc2{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
+.iic .ibp{color:var(--ink)}
+html[data-theme="dark"] .ovact .oc1,html[data-theme="dark"] .ovrw .oc1{background:#1F3A2A;color:#5BD68C}
+html[data-theme="dark"] .oc2{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
+/* the same two circles in every sheet: soft-green WhatsApp, soft More */
+.fa1{background:#DDF5E6;color:#1E6B3D}.fa2{background:var(--t1);color:var(--ink)}
+html[data-theme="dark"] .fa1,html[data-theme="dark"] .ibw{background:#1F3A2A;color:#5BD68C}
