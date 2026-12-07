@@ -398,7 +398,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else{
       /* overlaps in your own city are hidden behind one row: you already know you live in the same place */
       var away=rs.filter(function(r){return !r.both}), home=rs.filter(function(r){return r.both}), showH=homeOpen;
-      var groups=function(list){var by={},order=[];list.forEach(function(r){if(!by[r.p]){by[r.p]=[];order.push(r.p)}by[r.p].push(r)});return order.map(function(k){return by[k]})};
+      var groups=function(list){var by={},order=[];list.forEach(function(r){if(!by[r.p]){by[r.p]=[];order.push(r.p)}by[r.p].push(r)});return order.sort(function(x,y){return String(people[x].n).localeCompare(String(people[y].n))}).map(function(k){return by[k]})};
       /* one row per friend, like Friends: face, name, where they live, each overlap as a yellow line (tap it to message about it) */
       var card=function(g){var r0=g[0],p=r0.p,i0=ovRs.length;
         /* three small circles, like on a friend's page: message, let's meet, their calendar */
@@ -774,9 +774,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(open)h+=tg?pl(B)+'<span class="tog"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>'+esc(tg.ctry&&tg.city===tg.fc?(CTRYN[tg.ctry]||tg.city):tg.city)+', '+range(tg.a,tg.b)+'</span>'+pl(A,more):pl(B,more);
       h+=(open?'<span class="fmorel" data-fsheet="'+i+'" role="button">Message, meet and more \u203a</span>':'')+'</span></button>'+(v10?'<button type="button" class="gpill g-'+gp+'" data-gpick="'+esc(p.id)+'">'+GRPN[gp]+'</button>':'')+'</div>';
       var oi=fOrder.indexOf(p.id);
-      rows.push({id:p.id,g:gp,h:h,k:(oi>=0?'!'+('000'+oi).slice(-4):(tg?'0'+tg.a:st.length?'1'+st[0].a:'2'))+'|'+p.n.toLowerCase()});
+      rows.push({id:p.id,g:gp,h:h,k:p.n.toLowerCase()});/* friends in alphabetical order */
     });
-    rows.sort(function(x,y){return x.k<y.k?-1:x.k>y.k?1:0});
+    rows.sort(function(x,y){return x.k.localeCompare(y.k)});
     if(!v)shownOrder=rows.map(function(r){return r.id});
     rows.forEach(function(r){if(r.g==='best')hBest+=r.h;else if(r.g==='work')hWork+=r.h;else hFr+=r.h});
     var hAll=rows.map(function(r){return r.h}).join('');
