@@ -411,7 +411,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(hd1&&home.length){h+='<button type="button" class="ovhome'+(showH?' on':'')+'" id="ovhome" aria-label="Friends who live in '+esc(people[0].home||'your city')+'">In '+esc(people[0].home||'your city')+' <i>'+gh.length+'</i></button></div>';if(showH){h+=BX;gh.forEach(card);h+='</div>'}}else h+='</div>';hd1=false};
       h='';if(now.length){hdr(' ovtd','Today in '+esc(where(0,T)||'your city'));h+='<div class="ovls">';bunch(now).forEach(rowA);h+='</div>'}
       /* on Friends: the next three overlaps, See all for the rest */
-      if(later.length){var bl=bunch(later);hdr('','Coming up');h+='<div class="ovls">';(ovAll?bl:bl.slice(0,3)).forEach(rowA);h+='</div>'+(bl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all '+bl.length)+'</button>':'')}
+      if(later.length){var bl=bunch(later);hdr('','Coming up');h+='<div class="ovls">';(ovAll?bl:bl.slice(0,3)).forEach(rowA);h+='</div>'+(bl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')}
       else if(!now.length){hdr('','Coming up');h+=soloHome()}
     }
     $('ovlist').innerHTML=h;

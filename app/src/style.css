@@ -1644,3 +1644,7 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 .frcnt{grid-template-columns:repeat(2,minmax(0,1fr))}
 .frinvb{color:var(--ink)}.frinvb b{font-size:18px;color:var(--ink)}
 #frinv:empty{display:none}
+/* bottom bar: compact and centred, the tabs close together */
+[data-look~="a"] .tabs{left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 32px);justify-content:center;gap:2px;padding:6px 6px 6px 10px}
+[data-look~="a"] .tab{flex:none;width:70px}
+[data-look~="a"] .tadd{margin-left:8px}
