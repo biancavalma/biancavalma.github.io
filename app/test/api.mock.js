@@ -23,6 +23,7 @@ export const sendCode = async () => {};
 export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };
 export const signOut = async () => { signedIn = false; };
 export const inviteName = async () => 'Bianca';
+export const inviteCard = async () => ({ initials: 'BV', friends: 4 });
 export const requestByCode = async () => {}, requestByEmail = async () => {}, acceptCode = async () => {};
 export const acceptRequest = async () => { db.requests = []; }, ignoreRequest = async () => {}, unfriend = async () => {};
 export const loadAll = async () => JSON.parse(JSON.stringify(db));

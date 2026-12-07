@@ -80,6 +80,12 @@ export async function inviteName(code) {
   return data;
 }
 
+/* the inviter's initials and how many friends they have on Overlap, for the iPhone welcome screen (needs update 35) */
+export async function inviteCard(code) {
+  const { data, error } = await sb.rpc('invite_card', { code });
+  return error || !data ? null : data;
+}
+
 /* the next plans of whoever sent the invite link: city and dates only (needs update 18) */
 export async function invitePlans(code) {
   const { data, error } = await sb.rpc('invite_plans', { code });

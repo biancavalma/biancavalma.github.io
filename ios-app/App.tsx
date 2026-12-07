@@ -2,7 +2,7 @@
 // with Apple notifications and notification taps that open the right day.
 import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -23,6 +23,7 @@ const WebView = RNWebView as unknown as React.ComponentType<Record<string, unkno
 const BG = '#FFF6F9';
 const INK = '#2A1420';
 const PINK = '#FF8FB8';
+const NIGHT = '#26262A';
 
 // show alerts even while the app is open
 Notifications.setNotificationHandler({
@@ -40,7 +41,7 @@ const BRIDGE = `
   true;
 `;
 
-type Msg = { type: 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
+type Msg = { dark?: boolean; type: 'theme' | 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
 
 // Next 6 months of events from the phone's calendars, read only when the person taps "From my calendar".
 async function calendarEvents() {
@@ -110,6 +111,9 @@ export default function App() {
   const [uri, setUri] = useState(APP_URL);
   const [failed, setFailed] = useState(false);
   const [key, setKey] = useState(0);
+  // night or light: the phone's setting until the page says which one it shows (Settings > Night mode: Automatic, Light or Night)
+  const scheme = useColorScheme();
+  const [dark, setDark] = useState(scheme === 'dark');
   const last = Notifications.useLastNotificationResponse();
   const handled = useRef<string | null>(null);
 
@@ -173,6 +177,11 @@ export default function App() {
       try {
         m = JSON.parse(e.nativeEvent.data);
       } catch {
+        return;
+      }
+      // the page says whether it shows light or night, so the strip under the clock matches it
+      if (m.type === 'theme') {
+        setDark(!!m.dark);
         return;
       }
       if (m.type === 'open-external' && m.url && /^(https?|mailto|tel|sms):/i.test(m.url)) {
@@ -267,13 +276,13 @@ export default function App() {
   return (
     // the page always starts below the status bar, on every iPhone
     <SafeAreaProvider>
-    <SafeAreaView style={s.root} edges={['top']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={[s.root, dark && s.night]} edges={['top']}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <WebView
         key={key}
         ref={web}
         source={{ uri }}
-        style={s.root}
+        style={[s.root, dark && s.night]}
         originWhitelist={['*']}
         injectedJavaScriptBeforeContentLoaded={BRIDGE}
         onMessage={onMessage}
@@ -282,7 +291,7 @@ export default function App() {
         onContentProcessDidTerminate={() => web.current?.reload()}
         startInLoadingState
         renderLoading={() => (
-          <View style={[s.center, StyleSheet.absoluteFill]}>
+          <View style={[s.center, dark && s.night, StyleSheet.absoluteFill]}>
             <ActivityIndicator color={PINK} size="large" />
           </View>
         )}
@@ -306,6 +315,7 @@ export default function App() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
+  night: { backgroundColor: NIGHT },
   center: { flex: 1, backgroundColor: BG, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
   title: { fontSize: 22, fontWeight: '700', color: INK },
   hint: { fontSize: 15, color: '#665b7d', textAlign: 'center' },

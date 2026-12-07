@@ -1297,9 +1297,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
-      if($('nightb'))$('nightb').onclick=function(e){e.stopPropagation();var on=document.documentElement.getAttribute('data-theme')==='dark';try{localStorage.setItem('ovtheme',on?'light':'dark')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',!on);this.setAttribute('aria-checked',String(!on))};
+      if($('thmb'))$('thmb').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var t=b.getAttribute('data-t');try{if(t==='auto')localStorage.removeItem('ovtheme');else localStorage.setItem('ovtheme',t)}catch(x){}if(window.ovTheme)window.ovTheme();tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
-      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b||b.id==='nightb')return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){if(x.id!=='nightb')x.classList.toggle('on',x===b)})};
+      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
       if($('pchoose'))$('pchoose').onclick=function(){tap();sheet='alerts';renderSheet()};
@@ -1806,10 +1806,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function holPicker(){holAll=false;return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+holBtns()+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
     return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
-  /* night mode is the last tile of the colour grid: black, on or off over any palette */
-  /* night mode is the last tile of the colour row */
-  function thmTile(){var on=document.documentElement.getAttribute('data-theme')==='dark';
-    return '<button type="button" class="nighttile'+(on?' on':'')+'" id="nightb" role="switch" aria-checked="'+on+'"><i class="moon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFE14D" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></i>Night</button>'}
+  /* night mode: Automatic (the default, follows the iPhone's light or dark setting), Light or Night; kept on this phone */
+  function thmTile(){var t='auto';try{t=localStorage.getItem('ovtheme')||'auto'}catch(e){}
+    return '</div><label class="palsl">Night mode</label><div class="whos" id="thmb">'+[['auto','Automatic'],['light','Light'],['dark','Night']].map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(t===x[0]?' class="on"':'')+' aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>'}).join('')}
   /* city from the phone's time zone (Europe/Zurich -> Zurich), no location needed */
   function tzCity(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=z.split('/').pop().replace(/_/g,' ');return /^[A-Z]/.test(c)&&z.indexOf('/')>0&&!/^Etc/.test(z)?c:''}catch(e){return ''}}
   function homeList(){var t=tzCity();return (t?[t]:[]).concat(COMMON.filter(function(c){return c!==t}))}
@@ -2478,6 +2477,24 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     };
   }
 
+  /* iPhone visitors and new people: one still screen, two smiling pins meeting, the inviter and how many friends are on Overlap, one App Store button */
+  var PIN='<path d="M50 0C22 0 0 22 0 50c0 35 50 80 50 80s50-45 50-80C100 22 78 0 50 0z"';
+  function pinFace(fill,cheek){return '<g>'+PIN+' fill="'+fill+'"/><circle cx="36" cy="48" r="5" fill="#2A2426"/><circle cx="64" cy="48" r="5" fill="#2A2426"/><circle cx="26" cy="62" r="7" fill="'+cheek+'"/><circle cx="74" cy="62" r="7" fill="'+cheek+'"/><path d="M41 60q9 9 18 0" stroke="#2A2426" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>'}
+  function pinsSvg(){return '<svg class="wpins" viewBox="0 0 320 300" role="img" aria-label="Two map pins with smiling faces leaning in to meet"><ellipse cx="160" cy="262" rx="70" ry="10" fill="#E9D3D7"/>'
+    +'<g transform="translate(110,120) rotate(-35 50 130)">'+pinFace('#EE6F98','#F7A9C0')+'</g><g transform="translate(110,120) rotate(35 50 130)">'+pinFace('#FFD54A','#FFB27A')+'</g></svg>'}
+  function showWelcome(name,card){
+    splashOff();$('gate').hidden=true;$('app').hidden=true;
+    var n=card&&card.friends>0?Math.round(card.friends):0;
+    var ini=String(card&&card.initials||(name&&name!=='A friend'?name.charAt(0):'')).toUpperCase().slice(0,2);
+    var who=name&&name!=='A friend'?'<div class="wwho"><span class="wav">'+(ini?'<span class="wci c1">'+esc(ini)+'</span>':'')+(n?'<span class="wci c2">+'+(n>99?'99':n)+'</span>':'')+'</span>'
+      +'<p><b>'+esc(name)+'</b> '+(n?'and '+n+(n===1?' friend are':' friends are'):'is')+' on Overlap</p></div>':'';
+    var w=$('welc');
+    w.innerHTML='<div class="wtop">'+pinsSvg()+'</div><div class="wpanel"><h1>See who’s there when you are.</h1>'+who
+      +'<div class="wapp"><span class="wicon"><svg viewBox="0 0 320 300" aria-hidden="true"><g transform="translate(110,120) rotate(-35 50 130)">'+PIN+' fill="#EE6F98"/></g><g transform="translate(110,120) rotate(35 50 130)">'+PIN+' fill="#FFD54A"/></g></svg></span><span class="wtx"><b>Overlap Friends</b><i>App Store · Free</i></span></div>'
+      +'<a class="wget" href="'+esc(api.APPSTORE)+'" target="_blank" rel="noopener">Get on App Store</a></div>';
+    w.hidden=false;document.documentElement.classList.add('welcome');
+  }
+
   /* ---------- start ---------- */
 
   function start(s){
@@ -2522,14 +2539,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!api.native&&import.meta.env.BASE_URL==='/'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
     /* on an iPhone the website pushes hard for the app: one screen, a big App Store button; on iPhone and iPad Overlap is only the app */
     if(api.isIOS&&!api.native&&api.APPSTORE){
-      (invite?api.inviteName(invite).catch(function(){return null}):Promise.resolve(null)).then(function(name){
-        var iu=String(qs.get('u')||'').toLowerCase(), hasU=/^[a-z0-9._]{3,20}$/.test(iu), who=hasU?'@'+esc(iu):esc(name||'');
-        gate('<div class="hd">'+(name?esc(name)+' invited you to Overlap':'Overlap is an app')+'</div>'
-          +'<p class="hint">See when you and your friends are in the same city. It\u2019s free on the App Store.</p>'
-          +'<a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="'+esc(api.APPSTORE)+'" target="_blank" rel="noopener">Get the app</a>'
-          +'<a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;color:var(--ink)" href="overlap://'+esc(location.search)+'">I have it: open Overlap</a>'
-          +(name?'<p class="hint" style="margin-top:12px">Then go to Friends and add '+who+'.</p>':''));
-      });
+      var nmP=invite?api.inviteName(invite).catch(function(){return null}):Promise.resolve(null);
+      var cdP=invite&&api.inviteCard?api.inviteCard(invite).catch(function(){return null}):Promise.resolve(null);
+      Promise.all([nmP,cdP]).then(function(r){showWelcome(r[0],r[1])});
       return;
     }
     api.session().then(function(s){
