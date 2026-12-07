@@ -937,7 +937,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="add hd" id="cinv">Invite a friend</button>';
     }else if(sheet==='muted'){
       var offL=allF.filter(function(f){return MUTE[f.id]});
-      h+=head('Switched off')+'<p class="hint">They are not on your calendar. Turn one on to see their plans again.</p>'+(offL.length?offL.map(function(f){
+      h+=head('Switched off')+'<p class="hint">You don\u2019t see each other\u2019s plans. Turn one on to see each other again.</p>'+(offL.length?offL.map(function(f){
         return '<div class="frow"><span class="tx">'+esc(f.n)+'</span><button type="button" role="switch" class="sw" data-unm="'+esc(f.id)+'" aria-checked="false" aria-label="Show '+esc(f.n)+' again"></button></div>'}).join(''):'<p class="empty">Nobody is switched off.</p>');
     }else if(sheet==='wacheck'){
       if(waStep===1)h+=head('Is this your WhatsApp?')+'<p class="hint">Friends will message you here. Tap below: WhatsApp should open a chat with yourself.</p><p class="wanum">'+esc(phoneNice(people[0].phone||''))+'</p>'
@@ -1100,7 +1100,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='grp'){
       var gi=pidx(gPick),gc=grpOf(gPick);
       h+=head(gi>0?esc(people[gi].n.split(' ')[0]):'Group')+'<div class="gpk">'
-        +[['friends','Sees your trips for Everyone'],['best','Sees every trip, also the ones for Only Besties']].map(function(o){return '<button type="button" data-gset="'+o[0]+'"'+(gc===o[0]?' class="on"':'')+'><b>'+GRPN[o[0]]+'</b><i>'+o[1]+'</i></button>'}).join('')+'<button type="button" class="goff" data-goff="1"><b>Switch off</b><i>Off your calendar and overlaps, still friends</i></button></div>';
+        +[['friends','Sees your trips for Everyone'],['best','Sees every trip, also the ones for Only Besties']].map(function(o){return '<button type="button" data-gset="'+o[0]+'"'+(gc===o[0]?' class="on"':'')+'><b>'+GRPN[o[0]]+'</b><i>'+o[1]+'</i></button>'}).join('')+'<button type="button" class="goff" data-goff="1"><b>Switch off</b><i>You don\u2019t see each other, still friends</i></button></div>';
     }else if(sheet==='install'){
       h+=head('Add Overlap to your Home Screen')+installSteps()
         +'<p class="hint" style="margin-top:8px">Then open Overlap from its icon. Alerts only work from there.</p>'
@@ -1282,7 +1282,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.requestByEmail(em).then(function(){$('iem').value='';b.disabled=false;toast('Request sent. They see it when they sign in.')},function(){b.disabled=false;$('err').textContent='Could not send that request.'});
       };
     }
-    if(sheet==='friend'&&$('fmute'))$('fmute').onclick=function(){var id=people[selF].id;tap();close();setMute(id,true);toast('Off your calendar. Find them in Friends, Switched off')};
+    if(sheet==='friend'&&$('fmute'))$('fmute').onclick=function(){var id=people[selF].id;tap();close();setMute(id,true);toast('Switched off. You don\u2019t see each other now')};
     if(sheet==='friend'&&$('fhide'))$('fhide').onclick=function(){var b=this,id=people[selF].id,n=people[selF].n.split(' ')[0],on=hidIds.indexOf(id)<0;tap();b.classList.toggle('on',!on);
       if(on)hidIds.push(id);else hidIds=hidIds.filter(function(x){return x!==id});renderFriends();
       api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){b.classList.toggle('on',on);if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save')})};
@@ -1290,7 +1290,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(k==='cal'){if(api.calendarSupported)calScan(true);else setTimeout(firstTrip,200)}else if(k==='con')findContacts();else{sheet='invite';renderSheet()}}});
       $('stlater').onclick=function(){close()}}
     if(sheet==='grp')document.querySelectorAll('[data-gset]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-gset');setGrp(gPick,g);close()}});
-    if(sheet==='grp')document.querySelectorAll('[data-goff]').forEach(function(b){b.onclick=function(){var id=gPick;tap();close();setMute(id,true);toast('Off your calendar. Find them in Friends, Switched off')}});
+    if(sheet==='grp')document.querySelectorAll('[data-goff]').forEach(function(b){b.onclick=function(){var id=gPick;tap();close();setMute(id,true);toast('Switched off. You don\u2019t see each other now')}});
     if(sheet==='friend'&&$('fof')&&api.friendsOfFriend){var fid=people[selF].id,fnm=people[selF].n.split(' ')[0];
       api.friendsOfFriend(fid).then(function(list){if(!$('fof')||sheet!=='friend'||people[selF].id!==fid)return;fofList=list;fofName=fnm;if(!list.length)return;
         $('fof').innerHTML='<p class="flbl">'+esc(fnm)+'\u2019s friends you may know</p><div class="fofg">'+list.slice(0,4).map(fofTile).join('')+'</div>'
@@ -2198,7 +2198,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* friends switched off stay friends, but leave your calendar and overlaps (kept on this phone) */
   var allF=[], lastD=null, MUTE={}, hidIds=[], gTab='all';
   try{MUTE=JSON.parse(localStorage.getItem('ovmute')||'{}')||{}}catch(e){MUTE={}}
-  function setMute(id,off){if(off)MUTE[id]=1;else delete MUTE[id];try{localStorage.setItem('ovmute',JSON.stringify(MUTE))}catch(e){}if(lastD)apply(lastD);renderAll()}
+  function setMute(id,off){if(off)MUTE[id]=1;else delete MUTE[id];
+    /* switched off works both ways: they stop seeing you too */
+    var had=hidIds.indexOf(id)>=0;if(off&&!had)hidIds.push(id);if(!off&&had)hidIds=hidIds.filter(function(x){return x!==id});
+    if(off!==had&&people[0].id)api.setHidden(people[0].id,id,off).catch(function(){toast('Could not save. Check your connection and try again.')});try{localStorage.setItem('ovmute',JSON.stringify(MUTE))}catch(e){}if(lastD)apply(lastD);renderAll()}
   /* @username: made from the first name once, changeable in settings */
   var userTried=false;
   function slug(t){return fold(t).replace(/\s+/g,'').replace(/[^a-z0-9._]/g,'').slice(0,16)}
@@ -2217,7 +2220,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(kE){var nE=refind(kE);if(nE>=0)edit=nE;else if(sheet==='add'){edit=null;sheet=null;setTimeout(renderSheet,0);toast('That trip changed on another device. Open it again.')}}
     if(kT){var nT=refind(kT);trip=nT>=0?nT:null;if(nT<0&&sheet==='trip'){sheet=null;setTimeout(renderSheet,0)}}
     people[0].user=me.username||'';people[0].userCol=me.username!==undefined;autoUser(me);
-    myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];workIds=d.work||[];if(workIds.length){workIds.forEach(function(w){api.setGroup(me.id,w,'friends').catch(function(){})});workIds=[]}if(api.getSuggestable&&suggestOn===null)api.getSuggestable(people[0].id).then(function(v){suggestOn=v},function(){});v24=!!d.v24;hidIds=d.hidden||[];v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
+    myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];workIds=d.work||[];if(workIds.length){workIds.forEach(function(w){api.setGroup(me.id,w,'friends').catch(function(){})});workIds=[]}if(api.getSuggestable&&suggestOn===null)api.getSuggestable(people[0].id).then(function(v){suggestOn=v},function(){});v24=!!d.v24;hidIds=d.hidden||[];Object.keys(MUTE).forEach(function(id){if(hidIds.indexOf(id)<0&&me.id){hidIds.push(id);api.setHidden(me.id,id,true).catch(function(){})}});v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
     allF=d.friends.map(function(f){
       return {id:f.id,n:String(f.name||'Friend').trim().split(' ')[0].slice(0,20)||'Friend',full:f.name||'',home:f.home||'',phone:f.phone||'',av:f.avatar_url||'',stays:f.stays};
     });
