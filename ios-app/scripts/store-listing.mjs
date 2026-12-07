@@ -195,8 +195,10 @@ if (loc) {
 // the newest build uploaded for this version: wait (up to 45 minutes) until Apple has finished processing it
 let build = null;
 for (let i = 0; i < 45; i++) {
-  const bl = await api('GET', `/v1/builds?filter[app]=${APP}&filter[preReleaseVersion.version]=${VERSION}&sort=-uploadedDate&limit=1`);
-  const b = bl.json && bl.json.data[0];
+  // Apple's version filter can lag behind a fresh upload, so read the newest uploads and match the version on each
+  const bl = await api('GET', `/v1/builds?filter[app]=${APP}&sort=-uploadedDate&limit=10&include=preReleaseVersion`);
+  const pv = {}; for (const x of (bl.json && bl.json.included) || []) if (x.type === 'preReleaseVersions') pv[x.id] = x.attributes.version;
+  const b = ((bl.json && bl.json.data) || []).find((x) => { const r = x.relationships && x.relationships.preReleaseVersion && x.relationships.preReleaseVersion.data; return r && pv[r.id] === VERSION; });
   const st = b && b.attributes.processingState;
   if (st === 'VALID') { build = b; break; }
   if (!b || st === 'FAILED' || st === 'INVALID') { console.log('FAIL newest build for ' + VERSION + ': ' + (st || 'none')); break; }
