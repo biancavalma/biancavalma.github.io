@@ -1702,7 +1702,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
     api.contactNumbers().then(function(r){
       if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}
-      contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(){done();toast('Could not check. Check your connection and try again.')});
+      contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(e){done();var m=String(e&&(e.message||e.code)||'').slice(0,90);try{if(api.logError)api.logError('contacts: '+m,'contacts',__BUILD__)}catch(x){}toast('Could not check'+(m?' ('+m+')':'')+'. Try again.')});
     },function(){done();toast('Could not read your contacts')});
   }
   function plansMap(){try{return JSON.parse(localStorage.getItem('ov-plans')||'{}')}catch(e){return {}}}
