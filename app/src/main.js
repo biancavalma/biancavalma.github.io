@@ -2,6 +2,7 @@
 document.documentElement.setAttribute('data-look','a');
 import './style.css';
 import * as api from './api.js';
+import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { norm, guess } from './places.js';
 import { sayParse } from './say.js';
 /* updates arrive at once: phones keep the old page for a few minutes, so compare with the newest build number and reload when it changed */
@@ -1852,6 +1853,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var ph=cleanPhone($('fp')&&$('fp').value);
     if(ph&&ph.charAt(0)==='?'){$('err').textContent='Add your country code at the start, like +39 or +41.';return}
     if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
+    var pn=parsePhoneNumberFromString(ph);if(!pn||!pn.isValid()){$('err').textContent='This number looks wrong. Check it, starting with your country code, like +39 or +41.';return}ph=pn.number;
     if(!userOk(saveWelcome))return;
     checkCity($('fw'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
@@ -1996,6 +1998,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var ph=cleanPhone($('fp')&&$('fp').value);
     if(ph&&ph.charAt(0)==='?'){$('err').textContent='Add your country code at the start, like +39 or +41.';return}
     if(!ph||ph.replace(/\D/g,'').length<7){$('err').textContent='Add your WhatsApp number, so friends can message you.';return}
+    var pn=parsePhoneNumberFromString(ph);if(!pn||!pn.isValid()){$('err').textContent='This number looks wrong. Check it, starting with your country code, like +39 or +41.';return}ph=pn.number;
     if(!userOk(saveHome))return;
     checkCity($('fh'),c,function(r){
     people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
