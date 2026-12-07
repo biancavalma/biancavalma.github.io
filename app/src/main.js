@@ -788,6 +788,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
     var OFFC='', OFFR=off.length&&!v?'<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>':'';
     var tabsOn=v10&&!v&&people.length>8;if(!tabsOn)gTab='all';
+    /* with the Everyone / Besties tabs, Switched off sits next to them */
+    if(tabsOn&&off.length){OFFC='<button type="button" class="gtoff" id="offb">Switched off <i>'+off.length+'</i></button>';OFFR=''}
     var grp=tabsOn?'<div class="gtabs">'+[['all','Everyone',people.length-1],['best','Besties',nB]].map(function(o){return '<button type="button" data-gtab="'+o[0]+'"'+(gTab===o[0]?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+OFFC+'</div>':OFFC;
     var body=(!v10||v||gTab==='all'?(FRB?hBest+hFr+hWork:hAll):gTab==='best'?(hBest||'<p class="empty">No Besties yet. Tap Everyone next to someone to move them here.</p>'):gTab==='work'?(hWork||'<p class="empty">Nobody in Work.</p>'):(hFr||'<p class="empty">Nobody in Friends.</p>'));
     /* suggestions go away once you asked them all */
