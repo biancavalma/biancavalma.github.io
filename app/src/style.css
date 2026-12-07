@@ -1545,3 +1545,6 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 .holcs button.on{background:var(--t1);color:var(--ink)}
 .holcs button.on .hck{display:inline}
 .palsl{margin-top:12px}
+/* holiday dot: centred under the day number, bordeaux */
+.hdot{top:24px;left:50%;right:auto;width:5px;height:5px;margin-left:-2.5px;background:#8E1B3A;opacity:1}
+html[data-theme="dark"] .hdot{background:#E07A95}
