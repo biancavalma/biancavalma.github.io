@@ -686,6 +686,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function saveOrder(l){fOrder=l;lsSet('ov-forder',JSON.stringify(l));if(api.setFriendOrder)api.setFriendOrder(people[0].id,l).then(function(){},function(){})}
   function loadOrder(){if(!api.getFriendOrder)return;api.getFriendOrder(people[0].id).then(function(l){if(l&&l.length&&JSON.stringify(l)!==JSON.stringify(fOrder)){fOrder=l;lsSet('ov-forder',JSON.stringify(l));renderFriends()}},function(){})}
   $('friends').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderFriends()}});
+  /* People you may know also under the Overlaps view, so new users see them without switching to Friends */
+  function renderPy(){var el=$('frpy');if(!el)return;var on=frView==='ov'&&pymkLive().some(function(x){return x.status!=='sent'});el.hidden=!on;el.innerHTML=on?pymkHtml():''}
+  $('frpy').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderPy();return}
+    var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&!fa.classList.contains('done')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
+      api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})}});
   /* three counters at the top of Friends, like a profile: tap one and the list below changes */
   var frView=lsGet('ov-frview')||'ov';
   function renderFrCnt(){var me=people[0];if(!me||!$('frcnt'))return;
@@ -694,7 +699,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(frView!=='ov'&&frView!=='fr')frView='ov';
     /* one bar with two halves, the chosen one in yellow, like a switch */
     $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
-    $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;
+    $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;renderPy();
     /* few friends: an invite instead of an empty feeling */
     $('frinv').innerHTML=nfr<10?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
     var nb=$('newbie');if(nb&&frView!=='fr')nb.hidden=true;
@@ -772,6 +777,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(v.length>=2)findPeople(q);
     /* suggestions reload when your friends change, so someone you just accepted leaves the list */
     if((pymk===null||pymkN!==people.length)&&people.length>1)loadPymk();
+    renderPy();
   }
   /* people you may know: friends of your friends, the ones with most friends in common first */
   var pymk=null,pymkBusy=false,pymkN=0;
@@ -789,7 +795,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fr=people.slice(1,13),all={};
     Promise.all(fr.map(function(f){return api.friendsOfFriend(f.id).then(function(l){l.forEach(function(x){if(x.status==='friend')return;var o=all[x.id];if(!o){o=all[x.id]=x;o.common=0;o.via='Friend of '+f.n.split(' ')[0]}o.common++})},function(){})})).then(function(){
       pymk=Object.keys(all).map(function(k){return all[k]}).sort(function(a,b){return b.common-a.common||String(a.name).localeCompare(String(b.name))});pymkBusy=false;
-      if(tab==='fr')renderFriends()})}
+      renderPy();if(tab==='fr')renderFriends()})}
   var pt=null, pn=0;
   function findPeople(t){
     clearTimeout(pt);var my=++pn;
