@@ -494,14 +494,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         else if(shows(p,d))who.push(p);
       }
       var hk=d>=T&&hitKind(d), st=(d>=T?shows(0,d):selP===null&&!selC)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
-      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
-      D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,soft:isH&&who.length>0&&who.every(function(x){return oftenSet[x]})});
+      /* yellow gets stronger with more friends: 1, 2 to 3, 4 or more; a new band starts when the level changes */
+      var lv=isH?(who.length>=4?3:who.length>=2?2:1):0;
+      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'+lv):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
+      D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,lv:lv});
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
       var k=D[s].key;if(k.charAt(0)==='m'){var st0=D[s].st;return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
       /* with one friend selected, every band says the city, never their name */
       if(selP!==null&&(k.charAt(0)==='f'||k.charAt(0)==='h'))return where(selP,D[s].d)||'';
+      /* overlaps carry no names in the grid: the colour says how many, tapping the day says who */
+      if(k.charAt(0)==='h'&&selP===null)return '';
       var cnt={};for(var j=s;j<=e;j++)D[j].who.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
       var ids=Object.keys(cnt).map(Number);if(!ids.length)return '';
       /* the name matches where the band starts: friends there on its first day first, then close friends, then the most days */
@@ -514,7 +518,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     for(i=1;i<=n;i++){
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
       var bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
-      var band=k?(x.isH?' hit'+(x.soft?' soft':''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
+      var band=k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls='cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs?' sel':'');
       if(k&&!bp&&lab[i-1])cls+=' haslab';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
@@ -923,7 +927,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var ov=overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
         var st=away?'In '+ec(i,c,stayAt(i,selD)):'At home in '+esc(c);
         /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
-        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>';
+        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+(where(i,addDays(selD,-1))!==c?' \u00b7 arrives today':where(i,addDays(selD,1))!==c?' \u00b7 leaves today':'')+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>';
         else{nOth++;othH+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+'</i></span></div>'}
       });
       h+=ovH;

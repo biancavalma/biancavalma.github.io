@@ -1875,3 +1875,15 @@ html[data-theme="dark"] .ivb.ivm{background:#2D3A4C;color:#9CC3F2}
 .updbar .x{flex:none;background:none;border:0;color:var(--soft);font-size:22px;line-height:1;padding:4px 6px}
 .updbar button.x{background:none!important;color:var(--soft)!important;box-shadow:none!important;width:auto;height:auto;min-width:0;min-height:0;font-size:24px;font-weight:400;padding:4px 8px}
 .updbar button.go{width:auto;height:auto;min-height:0}
+
+/* overlap days: three yellows, stronger with more friends with you that day */
+.cell.hit.lv1,[data-look~="a"] .cell.hit.lv1{background:#FFF7DB!important}
+.cell.hit.lv2,[data-look~="a"] .cell.hit.lv2{background:#FEEDA6!important}
+.cell.hit.lv3,[data-look~="a"] .cell.hit.lv3{background:#FDE272!important}
+.clgy.l1{background:#FFF7DB;border:1px solid #F3E2A6}.clgy.l2{background:#FEEDA6}.clgy.l3{background:#FDE272}
+.clg .clgy+.clgy{margin-left:-3px}
+html[data-theme="dark"] .cell.hit.lv1{background:#4A4228!important}
+html[data-theme="dark"] .cell.hit.lv2{background:#7A6624!important}
+html[data-theme="dark"] .cell.hit.lv3{background:#B8952A!important}
+html[data-theme="dark"] .cell.hit.lv1,html[data-theme="dark"] .cell.hit.lv1 .n,html[data-theme="dark"] .cell.hit.lv2,html[data-theme="dark"] .cell.hit.lv2 .n{color:#FFE9A3!important}
+html[data-theme="dark"] .clgy.l1{background:#4A4228;border:0}html[data-theme="dark"] .clgy.l2{background:#7A6624}html[data-theme="dark"] .clgy.l3{background:#B8952A}
