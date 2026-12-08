@@ -284,8 +284,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
 
   /* the overlap feed: every run of days in the next 6 months where a friend and you are in the same city and one of you travels */
   var WA='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>';
-  function overlaps(all){
-    var runs=[], open={}, d=T, e6=new Date(n0.getFullYear(),n0.getMonth()+6,n0.getDate(),12), end=iso(e6.getFullYear(),e6.getMonth(),e6.getDate());
+  /* looks 6 months ahead; a day sheet further out passes its day so it finds the same friends the calendar shows */
+  var ovDay=null;
+  function overlaps(all,upto){
+    var runs=[], open={}, d=T, e6=new Date(n0.getFullYear(),n0.getMonth()+6,n0.getDate(),12), end=iso(e6.getFullYear(),e6.getMonth(),e6.getDate());if(upto&&upto>end)end=upto;
     while(d<=end){
       var L=where(0,d);
       for(var f=1;f<people.length;f++){
@@ -915,7 +917,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day'&&!selD){sheet=null;$('veil').hidden=true;el.hidden=true;return}
     if(!sheet)return;
     var h='<div class="in">', me=people[0];
-    if(sheet==='day'){
+    if(sheet==='day'){ovDay=null;
       var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0;
       h+=head(wd+' '+day(selD))+holHtml(selD);dayOv={};
       people.forEach(function(x,i){
@@ -925,7 +927,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><span class="dacts"><button type="button" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><i></i><button type="button" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></span></div>':'</div>');
           return;
         }
-        var ov=overlaps(true).filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
+        if(!ovDay||ovDay.d!==selD)ovDay={d:selD,l:overlaps(true,selD)};var ov=ovDay.l.filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
         var st=away?'In '+ec(i,c,stayAt(i,selD)):'At home in '+esc(c);
         /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
         if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+(where(i,addDays(selD,-1))!==c?' \u00b7 arrives today':where(i,addDays(selD,1))!==c?' \u00b7 leaves today':'')+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>';
@@ -1376,7 +1378,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Besties':'Moved to Everyone')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
-    if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
+    if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true,selD).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day'&&$('dothb'))$('dothb').onclick=function(){tap();var d=$('doth');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
     if(sheet==='day')document.querySelectorAll('[data-dwa]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-dwa'),r=dayOv[k];if(!r)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[k].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r)))}});
