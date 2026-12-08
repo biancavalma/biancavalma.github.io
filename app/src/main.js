@@ -1101,7 +1101,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p>Add where you\u2019ll be: your home city, and the trips you plan. Your friends do the same.</p>'
         +'<p>When two of you are in the same city on the same days, or close by, Overlap tells you. Then you can send a message and meet.</p>'
         +'<p>Only friends you accept see your plans. Trips marked Private are only for you.</p>'
-        +'<p class="hint">Made with love by Bianca.</p><p class="hint"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a></p></div>';
+        +'<p class="hint">Made with love by Bianca.</p><p class="hint"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/terms.html" data-ext="1" target="_blank" rel="noopener">Terms</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a></p></div>';
     }else if(sheet==='invite'){
       /* Invite friends (design 1): the pins, contacts not on Overlap yet each with Send, then WhatsApp, Messages and Share */
       h+=head('Invite friends')
@@ -1156,9 +1156,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(ps==='granted'?'<button type="button" id="pchoose">Choose</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
         +'<div class="sep"></div><p class="fsl">Privacy</p>'
         +(suggestOn!==null?'<div class="frow"><span class="tx">Show me to friends of friends<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your name, photo and city, never your trips</i></span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
-        +'<div class="frow finfo"><span class="tx">Your photo<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your friends see it</i></span></div>'
+        +'<div class="frow finfo"><span class="tx">Your photo<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Friends, and people who find you to add you</i></span></div>'
         +'<div class="frow finfo"><span class="tx">Your trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only friends you accept, or fewer on any trip</i></span></div>'
         +'<div class="frow finfo"><span class="tx">Friend requests<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">You approve every new friend</i></span></div>'
+        +'<div class="frow"><span class="tx">Invite link<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">A new one stops old links working</i></span><button type="button" id="newinv">New link</button></div>'
         +'<div id="blkbox"></div>'
         +'</div><button type="button" class="ghost" id="moreback">Back to settings</button>';
     }else if(sheet==='pinv'){
@@ -1187,7 +1188,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="ghost" id="aboutb">About Overlap</button>'
         +'<button type="button" class="ghost" id="out">Sign out</button>'
         +'<button type="button" class="link delsm" id="delme">Delete my account</button>'
-        +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>');
+        +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/terms.html" data-ext="1" target="_blank" rel="noopener">Terms</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>');
     }else{
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
@@ -1296,6 +1297,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('moreb'))$('moreb').onclick=function(){tap();sheet='more';renderSheet()};
       if($('moreback'))$('moreback').onclick=function(){sheet='home';renderSheet()};
       if($('pinvb'))$('pinvb').onclick=function(){tap();sheet='pinv';renderSheet()};
+      if($('newinv'))$('newinv').onclick=function(){var b=this;
+        if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure?';return}
+        b.disabled=true;api.newInviteCode().then(function(c){if(c)myCode=c;b.textContent='Done';tap('success');toast('New invite link ready. Old links no longer work.')},function(){b.disabled=false;b.textContent='New link';delete b.dataset.sure;toast('Could not change it, try again.')})};
       /* people you blocked: listed only when there are some, each with Unblock */
       api.myBlocks().then(function(list){var bx=$('blkbox');if(!bx||!list.length)return;
         bx.innerHTML='<div class="sep"></div><p class="fsub2">Blocked</p>'+list.map(function(b){return '<div class="frow"><span class="tx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'<p class="hint">After unblocking, add each other again from Friends.</p>';
@@ -1600,6 +1604,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return '<div class="cal2"><a href="'+g+'" target="_blank" rel="noopener" data-ext="1">Add to Google Calendar</a><a href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'" download="overlap-trip.ics">Add to Apple Calendar</a></div>';
   }
   $('sheet').addEventListener('click',function(e){var a=e.target.closest('a[data-ext]');if(a&&api.native){e.preventDefault();api.openExternal(a.href)}});
+  /* Terms and Privacy on the sign-in screen open in Safari, so the sign-in stays where it was */
+  if($('gate'))$('gate').addEventListener('click',function(e){var a=e.target.closest('a[data-ext]');if(a&&api.native){e.preventDefault();api.openExternal(a.href)}});
   function openEdit(i){
     var s=people[0].stays[i];if(!s)return;
     edit=i;trip=null;ra=s.a;rb=s.b;
@@ -2453,7 +2459,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       +'<div class="hd">Log in or sign up</div>'
       +'<div class="f"><label for="gem">Your email</label><input id="gem" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@email.com" enterkeyhint="go" value="'+esc(gEmail)+'"></div>'
       +'<p class="err" id="err"></p><button type="button" class="add hd" id="gsend">Send me a code</button>'
-      +'<p class="hint" style="margin-top:8px">No password. We email you a code.<br>Sorry for the extra step: we just need to check it\u2019s really your email, to keep your plans private.</p>');
+      +'<p class="hint" style="margin-top:8px">No password. We email you a code.<br>Sorry for the extra step: we just need to check it\u2019s really your email, to keep your plans private.<br>By continuing you confirm you\u2019re 16 or older and accept the <a href="/terms.html" data-ext="1" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a>.</p>');
     var go=function(){
       var em=String($('gem').value||'').trim().toLowerCase();
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('err').textContent='Check your email address.';return}

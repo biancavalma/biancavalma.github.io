@@ -161,6 +161,12 @@ export async function claimInvites() {
   const { data, error } = await sb.rpc('claim_link_invites');
   return error ? 0 : data || 0;
 }
+/* a new invite link; the old one stops working (needs update 37) */
+export async function newInviteCode() {
+  const { data, error } = await sb.rpc('new_invite_code');
+  if (error) throw error;
+  return data;
+}
 export async function acceptCode(code) {
   const { error } = await sb.rpc('accept_code', { code });
   if (error) throw error;

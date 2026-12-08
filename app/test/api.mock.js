@@ -36,7 +36,7 @@ export const verifyCode = async () => { signedIn = true; return { user: { id: 'm
 export const signOut = async () => { signedIn = false; };
 export const inviteName = async () => 'Bianca';
 export const inviteCard = async () => ({ initials: 'BV', friends: 4 });
-export const requestByCode = async () => {}, requestByEmail = async () => {}, acceptCode = async () => {};
+export const requestByCode = async () => {}, requestByEmail = async () => {}, acceptCode = async () => {}, newInviteCode = async () => "newcode12345";
 export const acceptRequest = async () => { db.requests = []; }, ignoreRequest = async () => {}, unfriend = async () => {};
 export const loadAll = async () => JSON.parse(JSON.stringify(db));
 export const saveProfile = async (u, f) => { db.me.name = f.name; db.me.home = f.home; if (typeof window !== 'undefined') window.__prof = f; };

@@ -10,6 +10,7 @@
 -- 5. Nobody can ask the database who blocked whom.
 -- 6. The admin alerts (new accounts, reports) go to Bianca's account itself, not to whoever has the username "bianca".
 -- 7. Emails typed on invite links and the contact lookup log are cleaned up after a while.
+-- 8. "New invite link" in More settings: the old link stops working.
 
 -- ---------- private settings, readable only by the database itself ----------
 create table if not exists public.app_private (key text primary key, value text not null);
@@ -227,3 +228,17 @@ select cron.schedule('overlap-cleanup', '23 3 * * *', $$
   delete from public.friend_requests where via_link and created_at < now() - interval '30 days';
   delete from public.lookup_log where at < now() - interval '2 days';
 $$);
+
+-- ---------- 8. a new invite link: the old one stops working (it shows your next plans to whoever has it) ----------
+create or replace function public.new_invite_code() returns text
+language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  update profiles set invite_code = substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)
+   where id = auth.uid() returning invite_code into c;
+  return c;
+end;
+$$;
+revoke execute on function public.new_invite_code() from public, anon;
+grant execute on function public.new_invite_code() to authenticated;
