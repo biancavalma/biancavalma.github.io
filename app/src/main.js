@@ -2597,6 +2597,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       Promise.all([nmP,cdP]).then(function(r){showWelcome(r[0],r[1])});
       return;
     }
+    /* iPhone app older than 1.3.0 (no mic): a small banner asks to update from the App Store, once per day after Later */
+    if(api.native&&!window.OverlapNative.speech)setTimeout(showUpdate,1500);
     api.session().then(function(s){
       if(s)return start(s);
       var pg=planOpen?api.planInfo(planOpen).then(function(d){planGate=d}).catch(function(){}):Promise.resolve();
@@ -2606,6 +2608,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(api.isIOS&&!api.standalone)showInstall(name);else showEmail(name);
       });
     });
+  }
+
+  function showUpdate(){
+    try{if(localStorage.getItem('ov-upd-later')===new Date().toDateString())return}catch(e){}
+    if($('updbar'))return;
+    var d=document.createElement('div');d.id='updbar';d.className='updbar';
+    d.innerHTML='<span class="tx"><b>New Overlap is here</b>Update to get the new icon and the mic</span><button type="button" class="go">Update</button><button type="button" class="x" aria-label="Later">\u00d7</button>';
+    document.body.appendChild(d);
+    d.querySelector('.go').onclick=function(){api.openExternal(api.APPSTORE)};
+    d.querySelector('.x').onclick=function(){try{localStorage.setItem('ov-upd-later',new Date().toDateString())}catch(e){}d.remove()};
   }
 
   /* Safari zooms into any field whose text renders under 16px on screen. Scale field text so it never does. */

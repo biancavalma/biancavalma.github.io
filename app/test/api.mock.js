@@ -3,8 +3,8 @@ const d = (n) => { const x = new Date(Date.now() + n * 864e5); return x.toISOStr
 const P = new URLSearchParams(location.search);
 export const configured = true, VAPID = 'x';
 export const isIOS = P.has('ios'), standalone = !P.has('browser');
-export const pushSupported = true, native = false, APPSTORE = P.has('tf') ? 'https://apps.apple.com/app/id6836661604' : '';
-export const openExternal = () => {}, deleteAccount = async () => { signedIn = false; };
+export const pushSupported = true, native = typeof window !== 'undefined' && !!window.OverlapNative && !!window.ReactNativeWebView, APPSTORE = P.has('tf') ? 'https://apps.apple.com/app/id6836661604' : '';
+export const openExternal = (url) => { if (native) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'open-external', url })); }, deleteAccount = async () => { signedIn = false; };
 let signedIn = !P.has('out');
 const db = {
   me: { avatar_url: '', id: 'me', username: P.has('new') ? '' : 'bianca', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: (P.has('new') || P.has('notrips')) ? [] : [
