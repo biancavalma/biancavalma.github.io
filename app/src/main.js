@@ -1112,7 +1112,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Invite friends')
         +'<div class="ivtop">'+pinsSvg(true)+'<p>Overlap is better with friends.</p></div>'
         +(api.contactNamesSupported?'<label class="ivsrch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'
-          +'<p class="ivlbl">From your contacts</p><div class="ivlist" id="ivlist">'+ivRows()+'</div>'
+          +'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>'
           +'<button type="button" class="ivon" id="ivon">Friends already on Overlap ›</button>':'')
         +(function(){var L=pymkLive().slice(0,12);return L.length?'<div class="ipy"><b class="ipyh">People you may know</b><div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>':''})()
         +'<div class="ivbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button></div>';
@@ -1336,7 +1336,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('ishare'))$('ishare').onclick=function(){tap();if(api.canShare)api.shareText(invMsg);else{try{navigator.clipboard.writeText(invMsg).then(function(){toast('Invite copied. Paste it in any chat')})}catch(x){}}};
       var iwaU=function(){return 'https://wa.me/?text='+encodeURIComponent(invMsg)};$('iwa').onclick=function(){api.openExternal(iwaU())};$('iwas').onclick=function(){viaSms(iwaU())};
       if($('ivon'))$('ivon').onclick=function(){tap();close();findContacts()};
-      if($('ivq'))$('ivq').oninput=function(){ivQ=this.value;$('ivlist').innerHTML=ivRows()};
+      /* the contacts list stays folded until you open it or search */
+      function ivSet(o){ivOpen=o;var l=$('ivlist'),t=$('ivtog');if(l)l.hidden=!o;if(t){t.classList.toggle('on',o);t.setAttribute('aria-expanded',o)}}
+      if($('ivtog'))$('ivtog').onclick=function(){tap();ivSet(!ivOpen)};
+      if($('ivq'))$('ivq').oninput=function(){ivQ=this.value;$('ivlist').innerHTML=ivRows();if(ivQ.trim())ivSet(true)};
       if($('ivlist'))$('ivlist').onclick=function(e){var b=e.target.closest('[data-ivs]');if(!b)return;var c=ivList[+b.getAttribute('data-ivs')];if(!c)return;tap();
         var ph=bestPhone(c.p[0]),d=ph?ph.replace(/\D/g,''):'';api.openExternal('https://wa.me/'+d+'?text='+encodeURIComponent(invMsg));log('invite_contact');
         var m=ivSent();m[c.n]=Date.now();try{localStorage.setItem('ov-ivsent',JSON.stringify(m))}catch(x){}
@@ -1776,6 +1779,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var ivList=null, ivQ='', ivMsg='';
   function ivSent(){try{return JSON.parse(localStorage.getItem('ov-ivsent')||'{}')}catch(e){return {}}}
   function ivIni(n){var w=String(n||'').trim().split(/\s+/);return ((w[0]||'').charAt(0)+(w.length>1?w[w.length-1].charAt(0):'')).toUpperCase()}
+  var ivOpen=false;
   function ivRows(){if(ivList===null||(!ivList.length&&!ivMsg))return '<p class="ivhint">Looking at your contacts\u2026</p>';if(ivMsg&&!ivList.length)return '<p class="ivhint">'+esc(ivMsg)+'</p>';
     var q=fold(ivQ.trim()),sent=ivSent(),out=[];
     ivList.forEach(function(c,i){if(out.length>=80||(q&&fold(c.n).indexOf(q)<0))return;
