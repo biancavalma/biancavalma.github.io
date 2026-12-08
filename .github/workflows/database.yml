@@ -29,10 +29,12 @@ jobs:
             echo "::add-mask::$enc"
             echo "DB=postgresql://postgres.ngsvrqecszehmskkunku:$enc@aws-1-eu-west-1.pooler.supabase.com:5432/postgres" >> "$GITHUB_ENV"
           fi
-      - name: Stop if the database address is missing
+      # without the secret, updates are run by hand from sql.html: skip quietly instead of failing every push
+      - name: Skip if the database address is missing
         run: |
-          if [ -z "$DB" ]; then echo "::error::Add the SUPABASE_DB_PASSWORD secret first (see the top of this file)."; exit 1; fi
+          if [ -z "$DB" ]; then echo "::warning::No SUPABASE_DB_PASSWORD secret: run the update by hand from https://biancavalma.github.io/sql.html"; echo "SKIP=1" >> "$GITHUB_ENV"; fi
       - name: Run the updates that have not run yet
+        if: env.SKIP != '1'
         run: |
           psql "$DB" -v ON_ERROR_STOP=1 -q -c "create table if not exists public.applied_updates (name text primary key, applied_at timestamptz not null default now()); alter table public.applied_updates enable row level security;"
           # first run: updates 0023 to 0034 were already run by hand, so they are only recorded, not run again
