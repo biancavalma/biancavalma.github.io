@@ -86,6 +86,12 @@ export async function inviteCard(code) {
   return error || !data ? null : data;
 }
 
+/* how many trips whoever sent the invite link has coming up; cities and dates only once you are friends */
+export async function invitePlanCount(code) {
+  const { data, error } = await sb.rpc('invite_plan_count', { code });
+  return error ? 0 : (+data || 0);
+}
+
 /* the next plans of whoever sent the invite link: city and dates only (needs update 18) */
 export async function invitePlans(code) {
   const { data, error } = await sb.rpc('invite_plans', { code });

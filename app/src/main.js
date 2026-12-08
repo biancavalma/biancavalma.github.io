@@ -2433,14 +2433,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   setTimeout(splashOff,6000);
   function gate(h){splashOff();$('gate').hidden=false;$('app').hidden=true;$('gbody').innerHTML=h}
   /* the invite link can carry a trip (c, a, b), and shows the inviter's next plans: tap "Me too" and it is added after signing in */
-  var invTrip=(function(){var c=String(qs.get('c')||'').trim().slice(0,40),a=qs.get('a')||'',b=qs.get('b')||a;return c&&ISO.test(a)&&ISO.test(b)&&b>=a?{city:c,a:a,b:b}:null})(), invPlans=[];
+  var invTrip=(function(){var c=String(qs.get('c')||'').trim().slice(0,40),a=qs.get('a')||'',b=qs.get('b')||a;return c&&ISO.test(a)&&ISO.test(b)&&b>=a?{city:c,a:a,b:b}:null})(), invPlans=[], invCount=0;
   function joinList(){try{return JSON.parse(localStorage.getItem('ov-join')||'[]')}catch(e){return []}}
   function joinSave(l){try{localStorage.setItem('ov-join',JSON.stringify(l.slice(0,8)))}catch(e){}}
   function joinKey(o){return fold(o.city)+'|'+o.a}
   function planRows(name){
     var l=invPlans.slice();if(invTrip&&!l.some(function(o){return joinKey(o)===joinKey(invTrip)}))l.unshift(invTrip);
     else if(invTrip)l.sort(function(x,y){return joinKey(x)===joinKey(invTrip)?-1:joinKey(y)===joinKey(invTrip)?1:0});
-    l=l.filter(function(o){return o.b>=T});if(!l.length)return '';invPlans=l;
+    /* trips only show when shared on purpose (a trip link); otherwise just how many are coming up */
+    var more=invCount>0?'<p class="invt">'+esc(name)+' has '+invCount+' trip'+(invCount>1?'s':'')+' coming up. Become friends to see where.</p>':'';
+    l=l.filter(function(o){return o.b>=T});if(!l.length)return more;invPlans=l;
     var on={};joinList().forEach(function(o){on[joinKey(o)]=1});
     return '<p class="invt">Where '+esc(name)+' will be</p><div class="invpl">'+l.map(function(o,k){var me=on[joinKey(o)];
       return '<div class="invr'+(invTrip&&k===0?' hl':'')+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+'</i></span><button type="button" class="metoo'+(me?' on':'')+'" data-jn="'+k+'" aria-pressed="'+!!me+'">'+(me?'Going \u2713':'Me too')+'</button></div>'}).join('')+'</div>';
@@ -2606,8 +2608,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     api.session().then(function(s){
       if(s)return start(s);
       var pg=planOpen?api.planInfo(planOpen).then(function(d){planGate=d}).catch(function(){}):Promise.resolve();
-      var nm=pg.then(function(){return invite?Promise.all([api.inviteName(invite),api.invitePlans?api.invitePlans(invite).catch(function(){return []}):[]]).then(function(r){
-        invPlans=(r[1]||[]).map(function(o){return {city:o.city,a:o.a,b:o.b}});return r[0]}):null});
+      var nm=pg.then(function(){return invite?Promise.all([api.inviteName(invite),api.invitePlanCount?api.invitePlanCount(invite).catch(function(){return 0}):0]).then(function(r){
+        invPlans=[];invCount=+r[1]||0;return r[0]}):null});
       nm.then(function(name){
         if(api.isIOS&&!api.standalone)showInstall(name);else showEmail(name);
       });
