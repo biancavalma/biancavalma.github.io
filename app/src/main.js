@@ -517,7 +517,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     for(i=0;i<lead;i++)h+='<span></span>';
     for(i=1;i<=n;i++){
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
-      var bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
+      /* overlap days are single squares, one per day, so each day reads on its own */
+      var sq=x.isH&&selP===null, bp=!sq&&k&&col>0&&i>1&&D[i-2].key===k, bn=!sq&&k&&col<6&&i<n&&D[i].key===k;
       var band=k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls='cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs?' sel':'');
       if(k&&!bp&&lab[i-1])cls+=' haslab';

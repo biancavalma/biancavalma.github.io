@@ -1887,3 +1887,6 @@ html[data-theme="dark"] .cell.hit.lv2{background:#7A6624!important}
 html[data-theme="dark"] .cell.hit.lv3{background:#B8952A!important}
 html[data-theme="dark"] .cell.hit.lv1,html[data-theme="dark"] .cell.hit.lv1 .n,html[data-theme="dark"] .cell.hit.lv2,html[data-theme="dark"] .cell.hit.lv2 .n{color:#FFE9A3!important}
 html[data-theme="dark"] .clgy.l1{background:#4A4228;border:0}html[data-theme="dark"] .clgy.l2{background:#7A6624}html[data-theme="dark"] .clgy.l3{background:#B8952A}
+
+/* overlap days as separate rounded squares with a little air between them */
+.grid .cell.hit.lv1,.grid .cell.hit.lv2,.grid .cell.hit.lv3{border-radius:12px!important;box-shadow:0 0 0 2px var(--card,#fff) inset}
