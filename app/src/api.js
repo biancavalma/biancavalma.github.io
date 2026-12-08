@@ -423,6 +423,12 @@ export async function disablePush() {
 
 export async function deleteAccount() {
   await disablePush().catch(() => {});
+  /* the photo file goes too, not only the link to it */
+  try {
+    const { data } = await sb.auth.getSession();
+    const id = data && data.session && data.session.user.id;
+    if (id) await sb.storage.from('avatars').remove([id + '/avatar.jpg']);
+  } catch (e) {}
   const { error } = await sb.rpc('delete_me');
   if (error) throw error;
   await sb.auth.signOut();
@@ -496,11 +502,13 @@ export async function setGroup(uid, friend, g) {
   if (g === 'work') throw error; // Work needs update 24
   await setClose(uid, friend, g === 'best');
 }
+/* returns 'friend', or 'sent' when it was an invite link: then the inviter still has to accept (update 37) */
 export async function acceptInto(id, g) {
-  const { error } = await sb.rpc('accept_into', { req: id, g: g || 'friends' });
-  if (!error) return;
+  const { data, error } = await sb.rpc('accept_into', { req: id, g: g || 'friends' });
+  if (!error) return data || 'friend';
   if (g && g !== 'friends') throw error;
   await acceptRequest(id);
+  return 'friend';
 }
 
 export async function setClose(uid, friend, on) {

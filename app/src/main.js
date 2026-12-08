@@ -2265,7 +2265,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(ty||tn){var tid=(ty||tn).getAttribute(ty?'data-tyes':'data-tno');(ty||tn).disabled=true;tripInv=tripInv.filter(function(r){return r.id!==tid});renderReqs();api.answerTripInvite(tid,!!ty).then(function(){if(ty){toast('Added to your calendar');reload()}},function(){toast('Could not answer, try again.')});return}
     var rg=e.target.closest('[data-rg]');if(rg){tap();var rid=rg.getAttribute('data-gid2');reqGrp[rid]=rg.getAttribute('data-rg');[].forEach.call(rg.parentNode.children,function(x){x.classList.toggle('on',x===rg)});return}
     var y=e.target.closest('[data-yes]'), n=e.target.closest('[data-no]');
-    if(y){y.disabled=true;var yg=reqGrp[y.getAttribute('data-yes')]||'friends';api.acceptInto(y.getAttribute('data-yes'),yg).then(function(){toast(yg==='friends'?'Friend added':'Added to '+GRPN[yg]);reload()},function(){y.disabled=false;toast('Could not accept, try again.')})}
+    if(y){y.disabled=true;var yg=reqGrp[y.getAttribute('data-yes')]||'friends';api.acceptInto(y.getAttribute('data-yes'),yg).then(function(r){toast(r==='sent'?'Request sent. You\u2019ll see each other\u2019s plans once it\u2019s accepted.':yg==='friends'?'Friend added':'Added to '+GRPN[yg]);reload()},function(){y.disabled=false;toast('Could not accept, try again.')})}
     if(n){var id=n.getAttribute('data-no');requests=requests.filter(function(r){return r.id!==id});renderReqs();api.ignoreRequest(id)}
   }
   $('reqs').addEventListener('click',reqClick);

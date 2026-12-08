@@ -196,6 +196,9 @@ export default function App() {
 
   const onMessage = useCallback(
     async (e: WebViewMessageEvent) => {
+      // only Overlap's own pages may use the phone (contacts, calendar, alerts)
+      const from = e.nativeEvent.url || '';
+      if (from !== ORIGIN && !from.startsWith(ORIGIN + '/')) return;
       let m: Msg;
       try {
         m = JSON.parse(e.nativeEvent.data);
@@ -271,7 +274,7 @@ export default function App() {
 
   // Overlap pages stay inside the app; anything else opens in Safari
   const onNav = useCallback((r: ShouldStartLoadRequest) => {
-    if (r.url.startsWith(ORIGIN) || r.url.startsWith('about:') || r.url.startsWith('blob:') || r.url.startsWith('data:')) return true;
+    if (r.url === ORIGIN || r.url.startsWith(ORIGIN + '/') || r.url.startsWith('about:') || r.url.startsWith('blob:') || r.url.startsWith('data:')) return true;
     if (r.isTopFrame === false) return true;
     Linking.openURL(r.url).catch(() => {});
     return false;
