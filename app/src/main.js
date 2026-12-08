@@ -496,7 +496,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var hk=d>=T&&hitKind(d), st=(d>=T?shows(0,d):selP===null&&!selC)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
       /* yellow gets stronger with more friends: 1, 2 to 3, 4 or more; a new band starts when the level changes */
       var lv=isH?(who.length>=4?3:who.length>=2?2:1):0;
-      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'+lv):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
+      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
       D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,lv:lv});
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
@@ -517,15 +517,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     for(i=0;i<lead;i++)h+='<span></span>';
     for(i=1;i<=n;i++){
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
-      /* overlap days are single squares, one per day, so each day reads on its own */
-      var sq=x.isH&&selP===null, bp=!sq&&k&&col>0&&i>1&&D[i-2].key===k, bn=!sq&&k&&col<6&&i<n&&D[i].key===k;
+      /* one continuous band; each day keeps its own yellow and its own count */
+      var sq=x.isH&&selP===null, bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
       var band=k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls='cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs?' sel':'');
       if(k&&!bp&&lab[i-1])cls+=' haslab';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       var lb='';if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?'<span class="ovk"><svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6.5 11.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"/><circle cx="7.3" cy="7.8" r=".6" fill="currentColor"/><circle cx="12.7" cy="7.8" r=".6" fill="currentColor"/></svg>'+x.who.length+'</span>':'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?'<span class="ovk"><svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.3" fill="#FFD23F"/><circle cx="7" cy="8" r="1.1" fill="#2B1A1F"/><circle cx="13" cy="8" r="1.1" fill="#2B1A1F"/><path d="M6.3 11.6c1 1.7 2.3 2.5 3.7 2.5s2.7-.8 3.7-2.5" stroke="#2B1A1F" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="4.8" cy="11" r="1" fill="#FF9FB8"/><circle cx="15.2" cy="11" r="1" fill="#FF9FB8"/></svg>'+x.who.length+'</span>':'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
     }
     return h;
   }
