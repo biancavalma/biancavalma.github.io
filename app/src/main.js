@@ -525,7 +525,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       var lb='';if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?'<span class="ovk"><svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6.5 11.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"/><circle cx="7.3" cy="7.8" r=".6" fill="currentColor"/><circle cx="12.7" cy="7.8" r=".6" fill="currentColor"/></svg>'+x.who.length+'</span>':'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
     }
     return h;
   }
