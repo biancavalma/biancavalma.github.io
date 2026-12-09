@@ -1904,6 +1904,6 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .cell.past .dav{opacity:.5}
 
 /* plans as text: the message can be edited before sharing */
-.shc textarea.ptxe{display:block;box-sizing:border-box;width:auto;min-height:72px;resize:none;border:1.5px solid transparent;font:600 16px/1.45 Nunito,sans-serif;color:var(--ink);overflow:hidden;outline:none}
+.shc textarea.ptxe{display:block;box-sizing:border-box;width:92%;max-width:none;margin:0 4% 10px;min-height:72px;resize:none;border:1.5px solid transparent;font-family:inherit;font-weight:600;font-size:16px;line-height:1.4;color:color-mix(in srgb,var(--ink) 62%,var(--card));overflow:hidden;outline:none;-webkit-appearance:none;appearance:none}
 .shc textarea.ptxe:focus{border-color:color-mix(in srgb,var(--ink) 25%,transparent);text-align:left}
 .ptxh{margin:-4px 0 10px;text-align:center;font-size:12px;font-weight:600;color:var(--soft)}
