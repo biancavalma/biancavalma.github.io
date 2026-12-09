@@ -286,6 +286,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var WA='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>';
   /* looks 6 months ahead; a day sheet further out passes its day so it finds the same friends the calendar shows */
   var ovDay=null;
+  /* birthdays: day and month only, written as MM-DD; who has a birthday on a date */
+  function bdOn(d){var md=d.slice(5);var r=[];people.forEach(function(x,i){if(x.bd&&x.bd===md)r.push(i)});return r}
+  var MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function bdNice(md){if(!md)return '';var m=+md.slice(0,2),d=+md.slice(3);return d+' '+MONS[m-1]}
   function overlaps(all,upto){
     var runs=[], open={}, d=T, e6=new Date(n0.getFullYear(),n0.getMonth()+6,n0.getDate(),12), end=iso(e6.getFullYear(),e6.getMonth(),e6.getDate());if(upto&&upto>end)end=upto;
     while(d<=end){
@@ -921,9 +925,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day'&&!selD){sheet=null;$('veil').hidden=true;el.hidden=true;return}
     if(!sheet)return;
     var h='<div class="in">', me=people[0];
+    if(sheet==='day')document.querySelectorAll('[data-bdwa]').forEach(function(b){b.onclick=function(){var x=people[+b.getAttribute('data-bdwa')];tap();log('bd_wa');api.openExternal('https://wa.me/'+String(x.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Happy birthday '+x.n+'! \ud83c\udf82'))}});
     if(sheet==='day'){ovDay=null;
       var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0, liveH='', nLive=0, liveC='';
       h+=head(wd+' '+day(selD))+holHtml(selD);dayOv={};
+      bdOn(selD).forEach(function(bi){var bx=people[bi],me0=bi===0,here=!me0&&where(bi,selD)&&where(bi,selD)===where(0,selD);
+        h+='<div class="bdcard"><span class="fpic">'+face(bi,40,false)+'</span><span class="tx"><b>'+(me0?'Your birthday':esc(bx.n)+'\u2019s birthday')+'</b>'+(here?'<i>You\u2019re both in '+esc(where(0,selD))+'</i>':me0?'<i>Happy birthday!</i>':'')+'</span>'+(!me0&&bx.phone?'<button type="button" class="bdwa" data-bdwa="'+bi+'" aria-label="Say happy birthday on WhatsApp">'+WA+'</button>':'')+'</div>'});
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
@@ -1201,13 +1208,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(!setEdit
           /* at a glance: photo, name with @username, city and number; one small Edit */
           ?'<div class="pcard"><label class="avbig avpick avtap" aria-label="'+(people[0].av?'Change photo':'Add a photo')+'">'+face(0,64,false)+(people[0].av?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><div class="pinfo"><b>'+esc(me.full||'Your name')+'</b>'+(me.user?'<span class="pun">@'+esc(me.user)+'</span>':'')
-            +'<i>\ud83d\udccd '+esc(me.home||'Where you live')+'</i>'+(me.phone?'<i>WhatsApp '+esc(me.phone)+'</i>':'')+'</div><button type="button" class="pedit" id="edith">Edit</button></div>'
+            +'<i>\ud83d\udccd '+esc(me.home||'Where you live')+'</i>'+(me.phone?'<i>WhatsApp '+esc(me.phone)+'</i>':'')+(me.bdCol?'<i>\ud83c\udf82 '+(me.bd?bdNice(me.bd):'Add your birthday')+'</i>':'')+'</div><button type="button" class="pedit" id="edith">Edit</button></div>'
             +palPicker()
           :'<div class="avrow"><label class="avbig avpick avtap" aria-label="Change photo">'+face(0,72,false)+'<input class="avin" type="file" accept="image/*" hidden></label><div class="avbtns"><label class="ghost avpick">'+(people[0].av?'Change photo':'Add a photo')+'<input id="avin" type="file" accept="image/*" hidden></label>'+'<span class="avnote">Only your friends see it</span>'+(people[0].av?'<button type="button" class="linkb" id="avrm">Remove photo</button>':'')+'</div></div>'
           +'<div class="f" id="setf"><label for="fn">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Bianca" autocomplete="given-name" autocapitalize="words" value="'+esc(me.full||'')+'">'
         +'<label for="fu">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="bianca" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(me.user||'')+'"></div><p class="ust" id="fus"></p>'
         +'<label for="fp">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="+41 79 123 45 67" autocomplete="tel" value="'+esc(me.phone||'')+'"><label for="fh">Where you live</label><input id="fh" type="text" maxlength="30" placeholder="Zurich" autocomplete="off" autocapitalize="words" value="'+esc(me.home)+'"><div class="sug" id="hsug"></div>'
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
+        +(me.bdCol?'<label for="fbm">Birthday</label><div class="bdsel"><select id="fbd" aria-label="Day"><option value="">Day</option>'+Array.from({length:31},function(_,k){var v=('0'+(k+1)).slice(-2);return '<option value="'+v+'"'+(me.bd&&me.bd.slice(3)===v?' selected':'')+'>'+(k+1)+'</option>'}).join('')+'</select><select id="fbm" aria-label="Month"><option value="">Month</option>'+MONS.map(function(mn,k){var v=('0'+(k+1)).slice(-2);return '<option value="'+v+'"'+(me.bd&&me.bd.slice(0,2)===v?' selected':'')+'>'+mn+'</option>'}).join('')+'</select></div><p class="hint">Day and month only. Your friends see it.</p>':'')
         +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
         +(setEdit?'':'<div class="sep"></div>'
         +'<div class="frow"><span class="tx">Deleted trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(binList().length?binList().length+' you can restore':'None')+'</i></span><button type="button" id="binb">See</button></div>'
@@ -2153,8 +2161,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var ph=bestPhone(raw);if(!ph){fieldErr('fp','We can\u2019t read this number. Write it with your country code, like +41 79 123 45 67.');return}
     if($('fp'))$('fp').value=phoneNice(ph);
     if(!userOk(saveHome))return;
+    /* birthday: both day and month, or neither */
+    var bdd=$('fbd')&&$('fbd').value, bdm=$('fbm')&&$('fbm').value;
+    if(!!bdd!==!!bdm){fieldErr(bdd?'fbm':'fbd','Pick both the day and the month.');return}
+    var bd=bdd?bdm+'-'+bdd:'';
     checkCity($('fh'),c,function(r){
-    people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,{name:n,home:people[0].home,phone:people[0].phone}).then(homePlace));index();sheet=null;renderAll();
+    var pf={name:n,home:r,phone:ph};if(people[0].bdCol){pf.birthday=bd||null;people[0].bd=bd}
+    people[0].home=r;people[0].full=n;people[0].phone=ph;keep(api.saveProfile(uid,pf).then(homePlace));index();sheet=null;renderAll();
     });
   }
   $('add').onclick=function(){calOn=false;sheet='add';edit=null;wfSel=[];selD=null;ra=rb=null;ry=vy;rm=vm;renderSheet()};
@@ -2384,13 +2397,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* a refresh can arrive while a trip is open: remember which trip it was, not just its place in the list, so Save or Delete never hits a different trip */
     var keyOf=function(x){return x?(x.id||'')+'|'+x.city+'|'+x.a+'|'+x.b:null}, kE=edit!==null?keyOf(people[0].stays[edit]):null, kT=typeof trip==='number'?keyOf(people[0].stays[trip]):null;
     var refind=function(k){if(!k)return -1;var id=k.split('|')[0],rest=k.slice(id.length+1);for(var i=0;i<me.stays.length;i++){var x=me.stays[i];if(id?x.id===id:keyOf(x).slice((x.id||'').length+1)===rest)return i}return -1};
-    people[0].id=me.id;people[0].home=me.home||'';people[0].full=me.name||'';people[0].phone=me.phone||'';people[0].phoneCol=me.phone!==undefined;people[0].av=me.avatar_url||'';people[0].avCol=me.avatar_url!==undefined;people[0].stays=me.stays;
+    people[0].id=me.id;people[0].home=me.home||'';people[0].full=me.name||'';people[0].phone=me.phone||'';people[0].phoneCol=me.phone!==undefined;people[0].av=me.avatar_url||'';people[0].bd=me.birthday||'';people[0].bdCol=me.birthday!==undefined;people[0].avCol=me.avatar_url!==undefined;people[0].stays=me.stays;
     if(kE){var nE=refind(kE);if(nE>=0)edit=nE;else if(sheet==='add'){edit=null;sheet=null;setTimeout(renderSheet,0);toast('That trip changed on another device. Open it again.')}}
     if(kT){var nT=refind(kT);trip=nT>=0?nT:null;if(nT<0&&sheet==='trip'){sheet=null;setTimeout(renderSheet,0)}}
     people[0].user=me.username||'';people[0].userCol=me.username!==undefined;autoUser(me);
     myCode=me.invite_code||'';requests=d.requests;tripInv=d.tripInvites||[];guests=d.guests||[];invOk=!!d.invitesReady;meetups=d.meetups||[];closeIds=d.close||[];workIds=d.work||[];if(workIds.length){workIds.forEach(function(w){api.setGroup(me.id,w,'friends').catch(function(){})});workIds=[]}if(api.getSuggestable&&suggestOn===null)api.getSuggestable(people[0].id).then(function(v){suggestOn=v},function(){});v24=!!d.v24;hidIds=d.hidden||[];Object.keys(MUTE).forEach(function(id){if(hidIds.indexOf(id)<0&&me.id){hidIds.push(id);api.setHidden(me.id,id,true).catch(function(){})}});v10=!!d.v10;digestOn=d.digest===undefined?null:d.digest;
     allF=d.friends.map(function(f){
-      return {id:f.id,n:String(f.name||'Friend').trim().split(' ')[0].slice(0,20)||'Friend',full:f.name||'',home:f.home||'',phone:f.phone||'',av:f.avatar_url||'',stays:f.stays};
+      return {id:f.id,n:String(f.name||'Friend').trim().split(' ')[0].slice(0,20)||'Friend',full:f.name||'',home:f.home||'',phone:f.phone||'',av:f.avatar_url||'',bd:f.birthday||'',stays:f.stays};
     });
     lastD=d;
     people=[people[0]].concat(allF.filter(function(f){return !MUTE[f.id]&&!CALH[f.id]}));
