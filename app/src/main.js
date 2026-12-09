@@ -527,10 +527,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       var lb='';if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?'<span class="ovk"><svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.3" fill="#FFD23F"/><circle cx="7" cy="8" r="1.1" fill="#2B1A1F"/><circle cx="13" cy="8" r="1.1" fill="#2B1A1F"/><path d="M6.3 11.6c1 1.7 2.3 2.5 3.7 2.5s2.7-.8 3.7-2.5" stroke="#2B1A1F" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="4.8" cy="11" r="1" fill="#FF9FB8"/><circle cx="15.2" cy="11" r="1" fill="#FF9FB8"/></svg>'+x.who.length+'</span>':'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?dayAvs(x.who,d):'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
     }
     return h;
   }
+  /* who is there that day: up to two tiny circles (photo, or initials in the friend's colour) and +N;
+     friends arriving that day first, then close friends */
+  function dayAvs(w,d){var pd=addDays(d,-1),o=w.slice().sort(function(x,y){var ax=where(x,pd)!==where(x,d),ay=where(y,pd)!==where(y,d);if(ax!==ay)return ax?-1:1;var cx=closeIds.indexOf(people[x].id)>=0,cy=closeIds.indexOf(people[y].id)>=0;return cx===cy?0:cx?-1:1});
+    return '<span class="dav">'+o.slice(0,2).map(function(i){var av=people[i].av;return av?'<img src="'+esc(av)+'" alt="">':'<b style="background:'+COL[i%COL.length]+'">'+esc(lab(i))+'</b>'}).join('')+(o.length>2?'<em>+'+(o.length-2)+'</em>':'')+'</span>'}
   /* friends you share many days with (a partner, a flatmate) get a soft yellow; meeting someone new stays bright */
   var oftenSet={};
   function calcOften(){oftenSet={};var cnt={},lim=addDays(T,90);overlaps().forEach(function(r){if(r.a>lim)return;var a=r.a<T?T:r.a,b=r.b>lim?lim:r.b;var n=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;cnt[r.p]=(cnt[r.p]||0)+n});for(var k in cnt)if(cnt[k]>=20)oftenSet[k]=true}
