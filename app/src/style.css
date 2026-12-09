@@ -1977,3 +1977,8 @@ html[data-theme="dark"] .prevb{background:transparent!important}
 #friends.slim .fcard:not(.open) .tx b.fn{font-size:15px}
 #friends .frl .gpill{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
 #friends.slim .frl .gpill{height:20px!important;padding:0 7px!important;font-size:10.5px!important}
+/* the same everywhere: Share as a small grey icon, Besties / Everyone / Only Besties / Only me labels thin and light */
+.meshr2{width:34px!important;height:34px!important;padding:0!important;justify-content:center;background:transparent!important;box-shadow:none!important;color:var(--soft)!important;border-radius:50%!important}
+.meshr2 svg{width:19px!important;height:19px!important}
+.gpill,.gpill.g-best,.mevis,.mevis.me{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
+.mevis,.mevis.me{height:20px!important;line-height:19px!important;padding:0 8px!important;font-size:10.5px!important}
