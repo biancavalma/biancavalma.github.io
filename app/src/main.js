@@ -782,7 +782,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(tg)st=st.filter(function(s){return !(fold(s.city)===fold(tg.fc)&&s.a<=tg.b&&s.b>=tg.a)});
       var open=!!expF[p.id];
       var nowC=tripAt(i,T), sl=SLIM&&!open;
-      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-fsheet="'+i+'">'+face(i,sl?34:52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(sl?(nowC?'In '+nowC:(p.home||'')):status(i,true))+'</i>'
+      h+='<div class="frl"><button type="button" class="fcard'+(open?' open':'')+'" data-p="'+i+'"><span class="fpic" data-fsheet="'+i+'">'+face(i,sl?26:52,false)+'</span><span class="tx"><b class="fn">'+esc(p.n)+(tg&&!open?'<span class="fnov">'+TOGS+'</span>':'')+'</b><i>'+esc(sl?(nowC?'In '+nowC:(p.home||'')):status(i,true))+'</i>'
         +(!tg&&!st.length&&!sl?'<span class="askp" data-ask="'+i+'">Ask for plans</span>':'');
       /* trips in date order; the overlap keeps its yellow line in its own place; the next two show, the rest behind "+N" */
       var bef=tg?st.filter(function(s){return s.a<tg.a}):st, aft=tg?st.filter(function(s){return s.a>=tg.a}):[];

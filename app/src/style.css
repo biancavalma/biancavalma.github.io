@@ -1971,3 +1971,9 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .prow .yrico{margin-left:2px}
 .prevb,.clrow .prevb{background:transparent!important;padding:2px 0!important;font-size:12px!important;font-weight:600!important;color:var(--soft)!important}
 html[data-theme="dark"] .prevb{background:transparent!important}
+/* Friends list: lower rows and smaller photos; no dot when there is no city; Besties and Everyone labels finer */
+#friends.slim .frl{padding:3px 2px!important}
+#friends.slim .fcard:not(.open) .tx>i:empty{display:none}
+#friends.slim .fcard:not(.open) .tx b.fn{font-size:15px}
+#friends .frl .gpill{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
+#friends.slim .frl .gpill{height:20px!important;padding:0 7px!important;font-size:10.5px!important}
