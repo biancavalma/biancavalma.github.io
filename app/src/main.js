@@ -1339,9 +1339,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
-      if($('thmb'))$('thmb').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var t=b.getAttribute('data-t');try{if(t==='auto')localStorage.removeItem('ovtheme');else localStorage.setItem('ovtheme',t)}catch(x){}if(window.ovTheme)window.ovTheme();tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})};
+      if($('thmb'))$('thmb').onclick=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';try{localStorage.setItem('ovtheme',d?'dark':'light')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',d);this.setAttribute('aria-checked',String(d));this.firstChild.innerHTML=d?NMOON:NSUN};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
-      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
+      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
       if($('pon'))$('pon').onclick=function(){turnOnAlerts().then(function(){renderSheet()})};
       if($('pchoose'))$('pchoose').onclick=function(){tap();sheet='alerts';renderSheet()};
@@ -1602,7 +1602,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('fu')&&$('fn')){var uTouched=false;$('fu').addEventListener('input',function(e){if(e.isTrusted)uTouched=true});
         $('fn').addEventListener('input',function(){if(uTouched)return;var sl=slug(String(this.value||'').trim().split(' ')[0]);if(sl.length>=3){$('fu').value=sl;$('fu').dispatchEvent(new Event('input'))}})}
       if($('wout'))$('wout').onclick=function(){var go=function(){try{localStorage.removeItem('ov-cache');localStorage.removeItem('ov-email')}catch(e){}location.replace('/')};api.signOut().then(go,go)};
-      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button');if(!b)return;tap();setPal(b.getAttribute('data-p'));[].forEach.call($('pals').children,function(x){x.classList.toggle('on',x===b)})};
+      if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;tap();setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
     }
     if(sheet==='add'&&$('del'))$('del').onclick=function(){var s=people[0].stays.splice(edit,1)[0];if(s)binAdd(s);if(s&&s.id)keep(api.deleteTrip(s.id));edit=null;index();close();renderAll();
       if(s)undoToast('Trip removed',function(){binUndo(s);var cp={city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close,nowork:s.nowork};addMine(cp);index();renderAll()})};
@@ -1902,9 +1902,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function holPicker(){holAll=false;return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+holBtns()+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
     return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
-  /* night mode: Automatic (the default, follows the iPhone's light or dark setting), Light or Night; kept on this phone */
-  function thmTile(){var t='auto';try{t=localStorage.getItem('ovtheme')||'auto'}catch(e){}
-    return '</div><label class="palsl">Night mode</label><div class="whos" id="thmb">'+[['auto','Automatic'],['light','Light'],['dark','Night']].map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(t===x[0]?' class="on"':'')+' aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>'}).join('')}
+  /* night mode: a sun and moon switch on the Colours row; until it is touched Overlap follows the iPhone's light or dark setting, then it keeps the choice on this phone */
+  function thmTile(){var d=document.documentElement.getAttribute('data-theme')==='dark';
+    return '<span class="nswc"><button type="button" class="nsw'+(d?' on':'')+'" id="thmb" role="switch" aria-checked="'+d+'" aria-label="Night mode"><span class="nk">'+(d?NMOON:NSUN)+'</span></button></span>'}
+  var NSUN='<svg viewBox="0 0 24 24" fill="none" stroke="#E0A400" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+      NMOON='<svg viewBox="0 0 24 24" fill="none" stroke="#3A3A42" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
   /* city from the phone's time zone (Europe/Zurich -> Zurich), no location needed */
   function tzCity(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var c=z.split('/').pop().replace(/_/g,' ');return /^[A-Z]/.test(c)&&z.indexOf('/')>0&&!/^Etc/.test(z)?c:''}catch(e){return ''}}
   function homeList(){var t=tzCity();return (t?[t]:[]).concat(COMMON.filter(function(c){return c!==t}))}
