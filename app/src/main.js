@@ -1184,17 +1184,22 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var alv=ps==='granted'?'On':ps==='denied'?'Blocked in phone settings':ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
       var LK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       h+=head('More settings')+'<div class="f mset">'
-        +'<p class="sgl">Public holidays</p><div class="sgrp sgpad"><div class="holcs" id="holcs">'+holBtns()+'</div></div>'
+        +'<p class="sgl">Calendar</p><div class="sgrp"><button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
         +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
         +'<p class="sgl">Privacy</p><div class="sgrp">'
         +(suggestOn!==null?'<div class="srow"><span class="stx">Show me to friends of friends</span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
         +'<div class="srow sfix"><span class="stx">Your trips</span><i>'+LK+' Friends only</i></div>'
         +'<div class="srow sfix"><span class="stx">New friends</span><i>'+LK+' You approve</i></div>'
         +'<div class="srow sfix"><span class="stx">Your photo</span><i>'+LK+' Friends</i></div>'
-        +'</div><p class="snote">Only friends you accept see your trips, and you approve every new friend. Friends of friends see just your name, photo and city.</p>'
+        +'</div>'
         +'<div class="sgrp"><button type="button" class="srow" id="newinv"><span class="stx">New invite link</span><i>Old links stop working</i></button></div>'
         +'<div id="blkbox"></div>'
         +'</div>';
+    }else if(sheet==='hol'){
+      /* public holidays: every country as a row, tap to tick; the chosen ones on top */
+      var hs=holSel(),CK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+      h+=head('Public holidays')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Shown in the weekend colour on your calendar. Tap a day to see the name.</p><div class="sgrp" id="holl">'
+        +HOLC.slice().sort(function(a,b){return (hs.indexOf(b[0])>=0)-(hs.indexOf(a[0])>=0)}).map(function(x){var on=hs.indexOf(x[0])>=0;return '<button type="button" class="srow hrow'+(on?' on':'')+'" data-hol="'+x[0]+'"><span class="stx">'+x[1]+'</span><span class="hck2">'+CK+'</span></button>'}).join('')+'</div></div>';
     }else if(sheet==='pinv'){
       var me2=people[0],pl=[];guests.forEach(function(g){var k=pidx(g.to_user),st=null;me2.stays.forEach(function(x){if(x.id===g.trip_id)st=x});if(k<1||!st)return;pl.push({k:k,s:st,t:g.status})});
       pl.sort(function(a,b){return a.s.a<b.s.a?1:-1});
@@ -1344,6 +1349,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('thmb'))$('thmb').onclick=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';try{localStorage.setItem('ovtheme',d?'dark':'light')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',d);this.setAttribute('aria-checked',String(d));this.firstChild.innerHTML=d?NMOON:NSUN};
+      if($('holrow'))$('holrow').onclick=function(){tap();sheet='hol';renderSheet()};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
       if($('saveh')){$('saveh').onclick=saveHome;userLive();citySug($('fh'),$('hsug'),homeList,null,true)}
@@ -1553,6 +1559,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
+    if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
     if(sheet==='activity')addCheck();
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
     if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});

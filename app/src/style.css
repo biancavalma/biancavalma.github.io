@@ -2007,9 +2007,14 @@ html.sgB .srow.sout{justify-content:flex-start}
 .mset .sgpad{padding:10px 12px}.mset .sgpad .holcs{margin:0}
 .mset .srow .sw{flex:none;margin-left:8px}
 .mset .srow>i{display:inline-flex;align-items:center;gap:4px}
-.mset .sfix{display:none}
+.mset .sfix{display:flex}
 html.mB .mset .sfix{display:flex}
 html.mB .mset .snote:not(.snb){display:none}
 .mset .snote{font-size:12.5px;font-weight:600;color:var(--soft);margin:8px 6px 16px;line-height:1.45}
 html.mB .mset .sgrp+.sgrp,html.mB .mset .sgrp+#blkbox{margin-top:16px}
 html.mB .mset .snote+.sgrp{margin-top:16px}
+
+.hrow .hck2{display:none;color:#D4537E}.hrow.on .hck2{display:flex}
+.hrow.on .stx{font-weight:800}
+.mset .sgrp+.sgrp{margin-top:16px!important}
+.mset #blkbox .sgl{margin-top:16px}
