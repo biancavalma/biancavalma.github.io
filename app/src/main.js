@@ -1549,7 +1549,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
-    if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(){addSent[id]=1;toast('Request sent');renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
+    if(sheet==='activity')addCheck();
+    if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
     if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
     if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();top0()}});
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
@@ -2257,7 +2258,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* Activity, like Friends: one row per friend, their news stacked under the name (yellow line with the overlap symbol for overlaps) */
   function pOf(nm){if(/^#\d+$/.test(nm))return +nm.slice(1);nm=String(nm||'').toLowerCase();for(var k=1;k<people.length;k++)if(String(people[k].n||'').split(' ')[0].toLowerCase()===nm)return k;return -1}
   /* Activity: one short line per piece of news, no repeats; new ones on top, the ones already seen folded under "Earlier" */
-  var newsOpenSeen=null, newsOld=false; var addSent={};
+  var newsOpenSeen=null, newsOld=false; var addSent={};try{addSent=JSON.parse(localStorage.getItem('ov-addsent')||'{}')||{}}catch(e){addSent={}}
+  function addSentSave(){try{localStorage.setItem('ov-addsent',JSON.stringify(addSent))}catch(e){}}
+  /* people you already asked, or who are already friends, show Sent instead of Add, however the Activity page was opened */
+  var addChk={};function addCheck(){if(!api.requestedIds)return;var ids=[].map.call(document.querySelectorAll('[data-nadd]'),function(b){return b.getAttribute('data-nadd')}).filter(function(id){return !addSent[id]&&!addChk[id]});if(!ids.length)return;ids.forEach(function(id){addChk[id]=1});api.requestedIds(ids).then(function(l){if(!l.length)return;l.forEach(function(id){addSent[id]=1});addSentSave();if(sheet==='activity')renderSheet()})}
   /* short time: 5m, 3h, 2d, then the date */
   function agoS(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'now':m+'m';var h=Math.round(m/60);if(h<24)return h+'h';var dd=Math.round(h/24);if(dd<7)return dd+'d';return day(String(iso).slice(0,10))}
   function newsItems(){var out=[],keys={};
@@ -2286,7 +2290,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function newsFS(){var seen=newsOpenSeen==null?newsSeen():newsOpenSeen,all=newsItems();
     var fresh=all.filter(function(o){return o.id>seen}),old=all.filter(function(o){return o.id<=seen}).slice(0,30);
     var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,act=o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
-      if(o.add)return '<div class="nrow"><span class="nini">'+(nm?esc(nm.charAt(0)):'\u2022')+'</span><span class="ntx">'+(nm?'<b>'+esc(nm)+'</b>':'')+'<span>'+esc(o.t)+'</span></span>'+(addSent[o.add]?'<i class="nag">Sent</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
+      if(o.add)return '<div class="nrow"><span class="nini">'+(nm?esc(nm.charAt(0)):'\u2022')+'</span><span class="ntx">'+(nm?'<b>'+esc(nm)+'</b>':'')+'<span>'+esc(o.t)+'</span></span>'+(addSent[o.add]?'<i class="nag">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
       return '<button type="button" class="nrow"'+act+'>'+(o.k>0?face(o.k,30,false):'<span class="nini">'+(nm?esc(nm.charAt(0)):'•')+'</span>')
         +'<span class="ntx">'+(nm?'<b>'+esc(nm)+'</b>':'')+'<span>'+(o.ov?TOGS:'')+esc(o.t)+'</span></span><i class="nag">'+agoS(o.at)+'</i></button>'};
     if(!all.length)return '';
@@ -2310,15 +2314,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=actVerb(o),act=o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
       var av=o.k>0?face(o.k,42,false):'<span class="acav">'+(nm?esc(ivIni(nm)):'•')+'</span>';
       var tx='<span class="actx"><b>'+(nm?esc(nm)+' ':'')+esc(nm?v[0]:o.t)+'</b>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+'</span>';
-      if(o.add)return '<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Sent</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
+      if(o.add)return '<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
       return '<button type="button" class="acrow"'+act+'>'+av+tx+'<i class="actm">'+actTime(o.at)+'</i></button>'};
     var sec=function(l,name){return l.length?'<p class="acsec">'+name+'</p><div class="acgrp">'+l.slice(0,30).map(row).join('')+'</div>':''};
     return sec(g.t,'Today')+sec(g.w,'This week')+sec(g.e,'Earlier')}
   function newsHtml(){return news.length?newsFS():''}
   $('bell').onclick=function(){newsOpenSeen=newsSeen();newsOld=false;sheet='activity';selD=null;renderSheet();
     /* people you already asked show Sent, not Add */
-    var ids=[].map.call(document.querySelectorAll('[data-nadd]'),function(b){return b.getAttribute('data-nadd')}).filter(function(id){return !addSent[id]});
-    if(ids.length&&api.requestedIds)api.requestedIds(ids).then(function(l){if(!l.length)return;l.forEach(function(id){addSent[id]=1});if(sheet==='activity')renderSheet()});
     setTimeout(function(){if(news.length)lsSet('ov-news-seen',String(news[0].id));renderBell()},1500)};
   /* first steps for new people: where you live, a first trip, a friend */
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
