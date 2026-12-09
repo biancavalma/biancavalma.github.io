@@ -922,7 +922,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!sheet)return;
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){ovDay=null;
-      var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0;
+      var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0, liveH='', nLive=0, liveC='';
       h+=head(wd+' '+day(selD))+holHtml(selD);dayOv={};
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
@@ -934,11 +934,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(!ovDay||ovDay.d!==selD)ovDay={d:selD,l:overlaps(true,selD)};var ov=ovDay.l.filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
         var st=away?'In '+ec(i,c,stayAt(i,selD)):'At home in '+esc(c);
         /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
-        if(ov)ovH+='<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>';
+        /* friends who simply live where you are that day go in their own folded group: no news there */
+        var liveHere=ov&&!tripAt(0,selD)&&!away;if(liveHere){nLive++;liveC=c}
+        if(ov)(liveHere?function(x){liveH+=x}:function(x){ovH+=x})('<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>');
         else{nOth++;othH+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+'</i></span></div>'}
       });
       h+=ovH;
-      if(!ovH&&people.length>1&&any)h+='<p class="dnone">No overlaps this day</p>';
+      if(!ovH&&!liveH&&people.length>1&&any)h+='<p class="dnone">No overlaps this day</p>';
+      if(nLive)h+='<button type="button" class="dothb" id="livb" aria-expanded="false"><span>Live in '+esc(liveC)+'</span><i>'+nLive+'</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="doth" id="livd" hidden>'+liveH+'</div>';
       meetups.filter(function(m){return m.day===selD}).forEach(function(m){var o=m.from_user===people[0].id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<div class="mline">'+(m.status==='yes'?'Meeting '+esc(people[k].n)+' in '+esc(m.city):(m.from_user===people[0].id?'Waiting for '+esc(people[k].n)+' to answer':esc(people[k].n)+' asked to meet in '+esc(m.city)))+(m.note?'<i>'+esc(m.note)+'</i>':'')+'</div>'});
       /* everyone else stays folded under one line; tap it and they drop down */
@@ -1384,6 +1387,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Besties':'Moved to Everyone')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true,selD).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
+    if(sheet==='day'&&$('livb'))$('livb').onclick=function(){tap();var d=$('livd');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
     if(sheet==='day'&&$('dothb'))$('dothb').onclick=function(){tap();var d=$('doth');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
     if(sheet==='day')document.querySelectorAll('[data-dwa]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-dwa'),r=dayOv[k];if(!r)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[k].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r)))}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
