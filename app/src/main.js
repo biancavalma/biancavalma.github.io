@@ -1362,7 +1362,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the contacts list stays folded until you open it or search */
       function ivSet(o){ivOpen=o;var l=$('ivlist'),t=$('ivtog');if(l)l.hidden=!o;if(t){t.classList.toggle('on',o);t.setAttribute('aria-expanded',o)}}
       if($('ivtog'))$('ivtog').onclick=function(){tap();ivSet(!ivOpen)};
-      if($('ivq'))$('ivq').oninput=function(){ivQ=this.value;$('ivlist').innerHTML=ivRows();if(ivQ.trim())ivSet(true)};
+      if($('ivq'))$('ivq').oninput=function(){ivQ=this.value;$('ivlist').innerHTML=ivRows();if(ivQ.trim())ivSet(true);var q=this;setTimeout(function(){try{q.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},50)};
+      /* while typing, the WhatsApp/Messages/Share bar steps aside so the keyboard does not hide the results */
+      if($('ivq')){$('ivq').onfocus=function(){$('sheet').classList.add('ivkb')};$('ivq').onblur=function(){setTimeout(function(){var s=$('sheet');if(s)s.classList.remove('ivkb')},150)}}
       if($('ivlist'))$('ivlist').onclick=function(e){var b=e.target.closest('[data-ivs]');if(!b)return;var c=ivList[+b.getAttribute('data-ivs')];if(!c)return;tap();
         var ph=bestPhone(c.p[0]),d=ph?ph.replace(/\D/g,''):'';api.openExternal('https://wa.me/'+d+'?text='+encodeURIComponent(invMsg));log('invite_contact');
         var m=ivSent();m[c.n]=Date.now();try{localStorage.setItem('ov-ivsent',JSON.stringify(m))}catch(x){}
