@@ -895,7 +895,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
-  function close(){meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  function close(){var sh0=$('sheet');if(sh0){sh0.style.minHeight='';sh0.classList.remove('ivq','ivkb')}meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   $('veil').onclick=function(){var ae=document.activeElement;if(sheet&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('sheet').contains(ae)){ae.blur();return}close()};
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   /* windows opened from another window remember where they came from, so a back arrow can return there */
@@ -1133,10 +1133,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='invite'){
       /* Invite friends (design 1): the pins, contacts not on Overlap yet each with Send, then WhatsApp, Messages and Share */
       h+=head('Invite friends')
+        +(api.contactNamesSupported?'<label class="ivsrch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'+'<div class="ivres" id="ivres" hidden></div>':'')
         +'<div class="ivtop">'+pinsSvg(true)+'<p>Overlap is better with friends.</p></div>'
         +(api.contactNamesSupported?'<div class="ivonl" id="ivonl">'+onovRows()+'</div>':'')
-        +(api.contactNamesSupported?'<label class="ivsrch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'
-          +'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>':'')
+        +(api.contactNamesSupported?'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>':'')
         +(function(){var L=pymkLive().slice(0,12);return L.length?'<div class="ipy"><b class="ipyh">People you may know</b><div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>':''})()
         +'<div class="ivbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button></div>';
     }else if(sheet==='friend'&&fMore){
@@ -1362,11 +1362,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the contacts list stays folded until you open it or search */
       function ivSet(o){ivOpen=o;var l=$('ivlist'),t=$('ivtog');if(l)l.hidden=!o;if(t){t.classList.toggle('on',o);t.setAttribute('aria-expanded',o)}}
       if($('ivtog'))$('ivtog').onclick=function(){tap();ivSet(!ivOpen)};
-      if($('ivq'))$('ivq').oninput=function(){ivQ=this.value;$('ivlist').innerHTML=ivRows();if(ivQ.trim())ivSet(true);$('sheet').classList.toggle('ivkb',!!ivQ.trim()||document.activeElement===this)};
-      /* while searching, everything above the search box steps aside and the bottom bar hides,
-         so the box stays at the top with the results right under it and nothing jumps */
-      if($('ivq')){$('ivq').onfocus=function(){var s=$('sheet');s.classList.add('ivkb');s.scrollTop=0};
-        $('ivq').onblur=function(){var q=this;setTimeout(function(){var s=$('sheet');if(s&&!q.value.trim())s.classList.remove('ivkb')},150)}}
+      if($('ivq'))$('ivq').oninput=function(){ivQ=this.value;$('ivlist').innerHTML=ivRows();var on=!!ivQ.trim(),r=$('ivres');if(r){r.innerHTML=on?ivRows():'';r.hidden=!on}$('sheet').classList.toggle('ivq',on)};
+      /* the search box sits right under the title and never moves: results appear just below it,
+         everything else below steps aside while you search; the bottom bar hides while typing */
+      /* the window keeps its height while you search, so the box does not slide down when the list gets shorter */
+      if($('ivq')){$('ivq').onfocus=function(){var s=$('sheet');s.style.minHeight=s.offsetHeight+'px';s.classList.add('ivkb')};
+        $('ivq').onblur=function(){var q=this;setTimeout(function(){var s=$('sheet');if(!s)return;s.classList.remove('ivkb');if(!q.value.trim())s.style.minHeight=''},150)}}
+      if($('ivres')&&$('ivlist'))$('ivres').onclick=function(e){$('ivlist').onclick.call(this,e)};
       if($('ivlist'))$('ivlist').onclick=function(e){var b=e.target.closest('[data-ivs]');if(!b)return;var c=ivList[+b.getAttribute('data-ivs')];if(!c)return;tap();
         var ph=bestPhone(c.p[0]),d=ph?ph.replace(/\D/g,''):'';api.openExternal('https://wa.me/'+d+'?text='+encodeURIComponent(invMsg));log('invite_contact');
         var m=ivSent();m[c.n]=Date.now();try{localStorage.setItem('ov-ivsent',JSON.stringify(m))}catch(x){}
