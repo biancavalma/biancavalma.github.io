@@ -1107,12 +1107,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
       /* one switch for Everyone or Just me, then friends and cities as small chips */
       h+=head('Filters')+'<div class="fchips fall">'+[['all','Everyone'],['me','Just me']].map(function(o){return '<button type="button" class="fchip'+(o[0]===cur&&!selC&&selP===null?' on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
-      /* design A: search, friends as small faces (next overlaps first, yellow dot), your next cities, then All cities */
+      /* design A: search, friends as small faces in alphabetical order (yellow dot: you overlap soon), your next cities, then All cities */
       h+='<label class="ivsrch fsrch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="fq" type="search" placeholder="Search a friend or a city" autocomplete="off" aria-label="Search a friend or a city"></label>';
       if(people.length>1){
         var nx={};overlaps(true).forEach(function(r){if(r.b>=T&&(!nx[r.p]||r.a<nx[r.p]))nx[r.p]=r.a});
         var fo=[];for(var pf=1;pf<people.length;pf++)fo.push(pf);
-        fo.sort(function(x,y){var a1=nx[x]||'9',b1=nx[y]||'9';return a1<b1?-1:a1>b1?1:people[x].n.localeCompare(people[y].n)});
+        /* alphabetical, so a friend is always in the same place */
+        fo.sort(function(x,y){return people[x].n.localeCompare(people[y].n,undefined,{sensitivity:'base'})});
         var FMAX=11;
         h+='<p class="fsl">Friends</p><div class="fchips favs" id="favs">'+fo.map(function(pf,k){return '<button type="button" class="fchip fav'+(pf===selP?' on':'')+(k>=FMAX&&fo.length>FMAX+1?' fmore':'')+'" data-p="'+pf+'" data-n="'+esc(people[pf].n.toLowerCase())+'"><span class="fava'+(nx[pf]?' ov':'')+'">'+face(pf,38,false)+'</span><b>'+esc(people[pf].n.split(' ')[0])+'</b></button>'}).join('')
           +(fo.length>FMAX+1?'<button type="button" class="fav fallb" id="fallf"><span class="fava">+'+(fo.length-FMAX)+'</span><b>All</b></button>':'')+'</div>';
