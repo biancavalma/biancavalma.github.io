@@ -1982,3 +1982,20 @@ html[data-theme="dark"] .prevb{background:transparent!important}
 .meshr2 svg{width:19px!important;height:19px!important}
 .gpill,.gpill.g-best,.mevis,.mevis.me{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
 .mevis,.mevis.me{height:20px!important;line-height:19px!important;padding:0 8px!important;font-size:10.5px!important}
+
+/* Settings: one list for Deleted trips, Past invitations, More settings and About Overlap; Sign out on its own below */
+.sgrp{background:color-mix(in srgb,var(--pink) 7%,var(--card));border-radius:18px;overflow:hidden;margin-top:12px}
+html[data-theme="dark"] .sgrp{background:color-mix(in srgb,var(--ink) 7%,var(--card))}
+.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;background:transparent;border:0;border-bottom:0.5px solid color-mix(in srgb,var(--pink) 18%,var(--card));font:700 15px Nunito,sans-serif;color:var(--ink);text-align:left}
+html[data-theme="dark"] .srow{border-bottom-color:color-mix(in srgb,var(--ink) 12%,var(--card))}
+.srow:last-child{border-bottom:0}
+.srow .stx{flex:1;min-width:0}
+.srow>i{font-style:normal;font-weight:600;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow>b{color:var(--soft);font-size:18px;font-weight:600}
+.srow.sout{justify-content:center;color:#D4537E}.srow.sout .stx{flex:none}
+.srow .sic{display:none}
+html.sgB .srow .sic{display:flex;width:28px;height:28px;border-radius:8px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pink) 20%,var(--card));color:#D4537E;flex:none}
+html.sgB .srow.sout{justify-content:flex-start}
+.sgrp+.delsm{margin-top:12px}
+.sgrp .srow,#aboutb.srow,#out.srow{height:48px!important;min-height:48px!important;margin:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;font:700 15px Nunito,sans-serif!important}
+#out.srow{color:#D4537E!important}

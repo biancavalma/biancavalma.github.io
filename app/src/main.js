@@ -1213,11 +1213,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="hint" style="margin-top:8px">You show up here every day. Add a trip whenever you travel and it takes over for those days.</p>'
         +'<p class="err" id="err"></p>'+'<button type="button" class="add hd" id="saveh">Save</button>'+'</div>')
         +(setEdit?'':'<div class="sep"></div>'
-        +'<div class="frow"><span class="tx">Deleted trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(binList().length?binList().length+' you can restore':'None')+'</i></span><button type="button" id="binb">See</button></div>'
-        +'<div class="frow"><span class="tx">Past invitations<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Trips you invited friends to</i></span><button type="button" id="pinvb">See</button></div>'
-        +'<button type="button" class="frow morerow" id="moreb"><span class="tx">More settings<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Holidays, alerts, privacy</i></span><span class="chev" aria-hidden="true">\u203a</span></button>'
-        +'<button type="button" class="ghost" id="aboutb">About Overlap</button>'
-        +'<button type="button" class="ghost" id="out">Sign out</button>'
+        +'<div class="sgrp">'
+        +'<button type="button" class="srow" id="binb"><span class="sic">'+SIC.trash+'</span><span class="stx">Deleted trips</span>'+(binList().length?'<i>'+binList().length+'</i>':'')+'<b>\u203a</b></button>'
+        +'<button type="button" class="srow" id="pinvb"><span class="sic">'+SIC.send+'</span><span class="stx">Past invitations</span><b>\u203a</b></button>'
+        +'<button type="button" class="srow" id="moreb"><span class="sic">'+SIC.more+'</span><span class="stx">More settings</span><i>Holidays, alerts, privacy</i><b>\u203a</b></button>'
+        +'<button type="button" class="srow" id="aboutb"><span class="sic">'+SIC.info+'</span><span class="stx">About Overlap</span><b>\u203a</b></button>'
+        +'</div>'
+        +'<div class="sgrp"><button type="button" class="srow sout" id="out"><span class="sic">'+SIC.out+'</span><span class="stx">Sign out</span></button></div>'
         +'<button type="button" class="link delsm" id="delme">Delete my account</button>'
         +'<p class="hint" style="text-align:center"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/terms.html" data-ext="1" target="_blank" rel="noopener">Terms</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a>'+'</p>'+'<p class="ver">Version '+(function(){var b=Number(__BUILD__);if(!b)return 'dev';var t=new Date(b);return t.getDate()+' '+MN[t.getMonth()].slice(0,3)+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)})()+(api.native?' \u00b7 iPhone app':' \u00b7 web')+'</p>');
     }else{
@@ -1904,6 +1906,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
     return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
   /* night mode: a sun and moon switch on the Colours row; until it is touched Overlap follows the iPhone's light or dark setting, then it keeps the choice on this phone */
+  /* small icons for the Settings list (shown only in the icon version) */
+  var SIC={trash:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',send:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>',more:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',info:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',out:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>'};
   function thmTile(){var d=document.documentElement.getAttribute('data-theme')==='dark';
     return '<span class="nswc"><button type="button" class="nsw'+(d?' on':'')+'" id="thmb" role="switch" aria-checked="'+d+'" aria-label="Night mode"><span class="nk">'+(d?NMOON:NSUN)+'</span></button></span>'}
   var NSUN='<svg viewBox="0 0 24 24" fill="none" stroke="#E0A400" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
