@@ -2227,7 +2227,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'Meet in '+m[2]+'?',x,false)}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){push(P(m[1]),m[1],m[2],x,false)}
       else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2].replace(/^invites you to /,'Trip invite: ').replace(/^joined your (.+?) trip$/,'Joined $1').replace(/^is in$/,'Joined'),x,false)}
-      else if(m=t.match(/^(.+) joined Overlap$/)){var jk=P(m[1]);if(jk>0)push(jk,m[1],'Joined Overlap',x,false);else{push(-1,m[1],'Joined Overlap',x,false);var lj=out[out.length-1];if(lj&&lj.id===x.id&&x.from_user)lj.add=x.from_user}}
+      else if(m=t.match(/^(.+) joined Overlap$/)){var jk=P(m[1]);if(jk<=0&&x.from_user)jk=pidx(x.from_user);if(jk>0)push(jk,m[1],'Joined Overlap',x,false);else{push(-1,m[1],'Joined Overlap',x,false);var lj=out[out.length-1];if(lj&&lj.id===x.id&&x.from_user)lj.add=x.from_user}}
       else if(m=t.match(/^Now friends with (.+)$/)){push(P(m[1]),m[1],'New friend',x,false)}
       else if(m=t.match(/^(.+) accepted$/)){if(m[1]==='Your friend'&&k<1)return;push(P(m[1]),m[1],'New friend',x,false)}
       else push(-1,'',t,x,false)});
@@ -2246,7 +2246,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(newsOld?'<div class="nfs nfso">'+old.map(row).join('')+'</div>':''):'')}
   /* Activity: Today, This week, Earlier; each line starts with the person's name, overlaps as a yellow chip, the time on the right */
   function actVerb(o){var t=o.t,m;
-    if(o.ov)return ['will be in '+(o.pl&&o.pl.length?o.pl.join(', '):t.replace(/,.*$/,'')),'You overlap'+((m=t.match(/,\s*(.+)$/))&&!(o.pl&&o.pl.length>1)?' '+m[1]:'')];
+    if(o.ov)return ['will be in '+(o.pl&&o.pl.length?(o.pl.length===2?o.pl.join(' and '):o.pl.join(', ')):t.replace(/,.*$/,'')),'You overlap'+((m=t.match(/,\s*(.+)$/))&&!(o.pl&&o.pl.length>1)?' '+m[1]:'')];
     if(t==='Joined Overlap')return ['joined Overlap',''];
     if(t==='New friend')return ['is now your friend',''];
     if(m=t.match(/^Meet in (.+)\?$/))return ['wants to meet in '+m[1],''];
@@ -2267,6 +2267,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return sec(g.t,'Today')+sec(g.w,'This week')+sec(g.e,'Earlier')}
   function newsHtml(){return news.length?newsFS():''}
   $('bell').onclick=function(){newsOpenSeen=newsSeen();newsOld=false;sheet='activity';selD=null;renderSheet();
+    /* people you already asked show Sent, not Add */
+    var ids=[].map.call(document.querySelectorAll('[data-nadd]'),function(b){return b.getAttribute('data-nadd')}).filter(function(id){return !addSent[id]});
+    if(ids.length&&api.requestedIds)api.requestedIds(ids).then(function(l){if(!l.length)return;l.forEach(function(id){addSent[id]=1});if(sheet==='activity')renderSheet()});
     setTimeout(function(){if(news.length)lsSet('ov-news-seen',String(news[0].id));renderBell()},1500)};
   /* first steps for new people: where you live, a first trip, a friend */
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

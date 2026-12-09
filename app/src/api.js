@@ -148,6 +148,12 @@ export async function requestUser(id) {
   return data;
 }
 // take back a friend request I sent (needs database update 31)
+/* of these people, the ones you have already sent a friend request to */
+export async function requestedIds(ids) {
+  const { data, error } = await sb.rpc('requested_ids', { ids });
+  return error ? [] : (data || []).map((x) => (typeof x === 'string' ? x : x.requested_ids));
+}
+
 export async function cancelRequest(id) {
   const { error } = await sb.rpc('cancel_request', { other: id });
   if (error) throw error;
