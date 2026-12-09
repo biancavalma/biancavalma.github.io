@@ -1902,8 +1902,3 @@ html[data-theme="dark"] .clgy.l1{background:#4A4228;border:0}html[data-theme="da
 .cell .dav em{font-style:normal;font-size:9px;font-weight:800;color:#7A6200;margin-left:1px}
 html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .cell.past .dav{opacity:.5}
-
-/* plans as text: the message can be edited before sharing */
-.shc textarea.ptxe{display:block;box-sizing:border-box;width:auto;min-height:72px;resize:none;border:1.5px solid transparent;font:600 16px/1.45 Nunito,sans-serif;color:var(--ink);overflow:hidden;outline:none}
-.shc textarea.ptxe:focus{border-color:color-mix(in srgb,var(--ink) 25%,transparent);text-align:left}
-.ptxh{margin:-4px 0 10px;text-align:center;font-size:12px;font-weight:600;color:var(--soft)}

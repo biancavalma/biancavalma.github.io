@@ -1035,7 +1035,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head('Share your plans')
         +'<div class="shc">'
         +(v10?'<div class="whos pgw" id="pgw">'+[['all','Everyone'],['best','Only Besties']].map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')
-        +'<textarea class="ptxv ptxe" id="ptxv" rows="3" aria-label="Your message, tap to change it"></textarea><p class="ptxh">Tap the text to change it</p>'
+        +'<div class="ptxv" id="ptxv"></div>'
         +'<div class="shopt">'+langSel('plg')+'<button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
         +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
         +'<div class="iic five"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
@@ -1540,11 +1540,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='share'){
       $('plg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
-      var tx=plainPlans(plang),txL=tx.split('\n\n').filter(function(b){return b.indexOf('http')>=0}).join('\n\n');
-      /* the message can be changed before sending; the app link is always added at the end */
-      var ed=$('ptxv'),fit=function(){ed.style.height='auto';ed.style.height=ed.scrollHeight+'px'};
-      ed.value=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');$('ptx').value=tx;setTimeout(fit,0);
-      ed.oninput=function(){fit();tx=ed.value.trim()+(txL?'\n\n'+txL:'');$('ptx').value=tx};
+      var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
 
       /* the PDF is made as soon as the sheet opens, so the tap shares it at once (iPhone only allows sharing straight from a tap) */
