@@ -802,7 +802,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* two lists: Best friends see every trip, Work only trips for All */
     /* pick a group on top and see who is in it; each friend has a Best friend / Work switch */
     var nB=people.filter(function(x,k){return k>0&&grpOf(x.id)==='best'}).length, nW=people.filter(function(x,k){return k>0&&grpOf(x.id)==='work'}).length, nF=people.length-1-nB-nW;
-    var off=allF.filter(function(f){return MUTE[f.id]});
+    var off=allF.filter(function(f){return MUTE[f.id]||CALH[f.id]});
 
     /* switched off friends: a small button next to the tabs, the list opens in its own window */
     var OFFC='', OFFR=off.length&&!v?'<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>':'';
@@ -993,9 +993,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           +(contFound.length?'':'<p class="hint" style="margin-top:6px">We checked '+contN+(contN===1?' number':' numbers')+'.'+(contN<30?' Overlap may see only some of your contacts. To check all of them: iPhone Settings, Apps, Overlap, Contacts, Full Access.':'')+'</p>'))
         +'<button type="button" class="add hd" id="cinv">Invite a friend</button>';
     }else if(sheet==='muted'){
-      var offL=allF.filter(function(f){return MUTE[f.id]});
-      h+=head('Switched off')+'<p class="hint">You don\u2019t see each other\u2019s plans. Turn one on to see each other again.</p>'+(offL.length?offL.map(function(f){
-        return '<div class="frow"><span class="tx">'+esc(f.n)+'</span><button type="button" role="switch" class="sw" data-unm="'+esc(f.id)+'" aria-checked="false" aria-label="Show '+esc(f.n)+' again"></button></div>'}).join(''):'<p class="empty">Nobody is switched off.</p>');
+      var offL=allF.filter(function(f){return MUTE[f.id]}),calL=allF.filter(function(f){return CALH[f.id]&&!MUTE[f.id]});
+      var swR=function(f,attr,lbl){return '<div class="frow"><span class="tx">'+esc(f.n)+'</span><button type="button" role="switch" class="sw" '+attr+'="'+esc(f.id)+'" aria-checked="false" aria-label="'+lbl+' '+esc(f.n)+'"></button></div>'};
+      h+=head(calL.length&&!offL.length?'Hidden':'Switched off');
+      if(calL.length)h+='<p class="fsl">Hidden from your calendar</p><p class="hint">They still see your plans. Turn one on to see them again.</p>'+calL.map(function(f){return swR(f,'data-calshow','Show')}).join('');
+      if(offL.length||!calL.length)h+=(calL.length?'<p class="fsl">Switched off</p>':'')+'<p class="hint">You don\u2019t see each other\u2019s plans. Turn one on to see each other again.</p>'+(offL.length?offL.map(function(f){return swR(f,'data-unm','Show')}).join(''):'<p class="empty">Nobody is switched off.</p>');
     }else if(sheet==='wacheck'){
       if(waStep===1)h+=head('Is this your WhatsApp?')+'<p class="hint">Friends will message you here. Tap below: WhatsApp should open a chat with yourself.</p><p class="wanum">'+esc(phoneNice(people[0].phone||''))+'</p>'
         +(waOpened?'<button type="button" class="add hd" id="wayes">Yes, it opened my chat</button><button type="button" class="ghost" id="wafix">No, change my number</button>':'<button type="button" class="add hd" id="waopen">Open my WhatsApp</button>');
@@ -1118,6 +1120,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var cl=cities(),seenC={},nxc=(people[0].stays||[]).filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}).filter(function(x){var k=x.city.toLowerCase();if(seenC[k])return false;seenC[k]=1;return true}).slice(0,5);
       if(nxc.length)h+='<p class="fsl fslr"><span>Coming up</span>'+(cl.length?'<button type="button" id="fallc">All cities</button>':'')+'</p><div class="fchips fcl">'+nxc.map(function(x){return '<button type="button" class="fchip fcr'+(x.city===selC?' on':'')+'" data-c="'+esc(x.city)+'"><span>'+esc(x.city)+'</span><i>'+range(x.a,x.b)+'</i></button>'}).join('')+'</div>';
       if(cl.length)h+='<div id="fallcl"'+(nxc.length?' hidden':'')+'>'+(nxc.length?'':'<p class="fsl">Cities</p>')+'<div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'" data-n="'+esc(c.toLowerCase())+'">'+esc(c)+'</button>'}).join('')+'</div></div>';
+      var hidL=allF.filter(function(f){return CALH[f.id]&&!MUTE[f.id]});
+      if(hidL.length)h+='<button type="button" class="fhid" id="fhid"><span class="fhm">'+hidL.slice(0,3).map(function(f){return initials(f,18)}).join('')+'</span><span class="fht">'+hidL.length+' hidden from your calendar</span><b>Show</b></button>';
     }else if(sheet==='about'){
       h+=head('About Overlap')
         +'<div class="about"><div class="wel">'+document.querySelector('.brand svg').outerHTML+'</div>'
@@ -1140,7 +1144,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var fr=people[selF];
       h+=head(esc(fr.n.split(' ')[0]))
         +(v10?'<button type="button" class="fset" id="fgrp"><span>Group</span><i>'+GRPN[grpOf(fr.id)]+' \u203a</i></button>':'')
-        +'<button type="button" class="priv'+(MUTE[fr.id]?'':' on')+'" id="fmute"><span class="sw"></span><span class="pl"><b>On my calendar</b><i>Their plans show on your calendar</i></span></button>'
+        +'<button type="button" class="priv'+(MUTE[fr.id]?'':' on')+'" id="fmute"><span class="sw"></span><span class="pl"><b>Show on my calendar</b><i>Off: '+esc(fr.n.split(' ')[0])+' still sees your plans</i></span></button>'
         +'<button type="button" class="priv'+(hidIds.indexOf(fr.id)>=0?'':' on')+'" id="fhide"><span class="sw"></span><span class="pl"><b>Sees your plans</b><i>Turn off and they can’t see you</i></span></button>'
         +'<button type="button" class="link delsm" id="unf">Remove friend</button>'
         +'<div class="brow"><button type="button" class="linkb" id="fblock">Block</button><button type="button" class="linkb" id="frep">Report</button></div>'
@@ -1375,7 +1379,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           if($('ivlist'))$('ivlist').innerHTML=ivRows();
           if((on||[]).length)onovLoad(nums.slice(0,1500))})}).catch(function(){ivMsg='Could not read your contacts.';if($('ivlist'))$('ivlist').innerHTML=ivRows()})}
     }
-    if(sheet==='friend'&&$('fmute'))$('fmute').onclick=function(){var id=people[selF].id;tap();close();setMute(id,true);toast('Switched off. You don\u2019t see each other now')};
+    if(sheet==='friend'&&$('fmute'))$('fmute').onclick=function(){var id=people[selF].id,n=people[selF].n.split(' ')[0];tap();close();setCalH(id,true);toast(n+' is hidden from your calendar. They still see your plans')};
     if(sheet==='friend'&&$('fhide'))$('fhide').onclick=function(){var b=this,id=people[selF].id,n=people[selF].n.split(' ')[0],on=hidIds.indexOf(id)<0;tap();b.classList.toggle('on',!on);
       if(on)hidIds.push(id);else hidIds=hidIds.filter(function(x){return x!==id});renderFriends();
       api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){b.classList.toggle('on',on);if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save')})};
@@ -1440,6 +1444,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(!requests.length){close();setTimeout(firstTrip,400)}};
       $('invdone').onclick=function(){close();setTimeout(firstTrip,300)};
     }
+    if(sheet==='muted')document.querySelectorAll('[data-calshow]').forEach(function(b){b.onclick=function(){tap();setCalH(b.getAttribute('data-calshow'),false);toast('Back on your calendar');if(!Object.keys(CALH).length&&!allF.some(function(f){return MUTE[f.id]}))close();else renderSheet()}});
     if(sheet==='muted')document.querySelectorAll('[data-unm]').forEach(function(b){b.onclick=function(){tap();setMute(b.getAttribute('data-unm'),false);toast('Back on your calendar')}});
     if(sheet==='addfr'){$('afinv').onclick=function(){sheet='invite';renderSheet()};$('afcon').onclick=function(){close();findContacts()}}
     if(sheet==='contacts'){
@@ -1498,6 +1503,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='install')$('ok').onclick=close;
     if(sheet==='filter'){
+      if($('fhid'))$('fhid').onclick=function(){tap();sheet='muted';renderSheet()};
       if($('fallf'))$('fallf').onclick=function(){tap();[].forEach.call(document.querySelectorAll('.fav.fmore'),function(b){b.classList.remove('fmore')});this.remove()};
       if($('fallc'))$('fallc').onclick=function(){tap();var l=$('fallcl');l.hidden=!l.hidden;this.textContent=l.hidden?'All cities':'Fewer'};
       /* search looks through every friend and every city */
@@ -2354,6 +2360,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   /* friends switched off stay friends, but leave your calendar and overlaps (kept on this phone) */
   var allF=[], lastD=null, MUTE={}, hidIds=[], gTab='all';
+  /* hidden from my calendar only: one way, they still see me */
+  var CALH={};try{CALH=JSON.parse(localStorage.getItem('ov-calh')||'{}')||{}}catch(e){CALH={}}
+  function setCalH(id,hide){if(hide)CALH[id]=1;else delete CALH[id];try{localStorage.setItem('ov-calh',JSON.stringify(CALH))}catch(e){}
+    if(api.setCalHidden&&people[0].id)api.setCalHidden(people[0].id,id,hide).catch(function(){toast('Could not save. Check your connection and try again.')});if(lastD)apply(lastD);renderAll()}
+  function loadCalH(){if(!api.getCalHidden)return;api.getCalHidden().then(function(l){var n={};(l||[]).forEach(function(id){n[id]=1});if(JSON.stringify(n)!==JSON.stringify(CALH)){CALH=n;try{localStorage.setItem('ov-calh',JSON.stringify(CALH))}catch(e){}if(lastD)apply(lastD);renderAll()}},function(){})}
   try{MUTE=JSON.parse(localStorage.getItem('ovmute')||'{}')||{}}catch(e){MUTE={}}
   function setMute(id,off){if(off)MUTE[id]=1;else delete MUTE[id];
     /* switched off works both ways: they stop seeing you too */
@@ -2382,7 +2393,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       return {id:f.id,n:String(f.name||'Friend').trim().split(' ')[0].slice(0,20)||'Friend',full:f.name||'',home:f.home||'',phone:f.phone||'',av:f.avatar_url||'',stays:f.stays};
     });
     lastD=d;
-    people=[people[0]].concat(allF.filter(function(f){return !MUTE[f.id]}));
+    people=[people[0]].concat(allF.filter(function(f){return !MUTE[f.id]&&!CALH[f.id]}));
     index();
   }
   /* keep a copy of the last data on the phone, so the app opens instantly next time */
@@ -2404,7 +2415,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var open=sheet==='add'||sheet==='home'||sheet==='hello'||sheet==='invite';
       apply(d);
       if(open){renderTop();renderReqs();renderAlerts();renderPills();renderGrid();renderList();renderFriends()}else renderAll();
-      loadNews();loadOrder();
+      loadNews();loadOrder();loadCalH();
     },function(){loading=null;if(ready)offline(true)});
     return loading;
   }

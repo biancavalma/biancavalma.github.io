@@ -84,6 +84,8 @@ export const setGroup = async () => {};
 export const acceptInto = async () => { db.requests = []; };
 export const setHidden = async () => {};
 export const myPlaces = async () => null, setTripPlace = async () => {}, setHomePlace = async () => {};
+export const getCalHidden = async () => [];
+export const setCalHidden = async () => {};
 export const requestedIds = async () => [];
 export const invitePlanCount = async () => 2;
 export const invitePlans = async () => [{ city: 'Zurich', a: d(9), b: d(12) }, { city: 'Lisbon', a: d(30), b: d(35) }];

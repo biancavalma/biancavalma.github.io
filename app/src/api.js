@@ -587,6 +587,20 @@ export async function setAlertsOff(uid, list) {
   if (error) throw error;
 }
 
+// friends hidden from my own calendar only (they still see me)
+export async function getCalHidden() {
+  const { data, error } = await sb.from('calendar_hidden').select('friend');
+  if (error) throw error;
+  return (data || []).map((x) => x.friend);
+}
+export async function setCalHidden(uid, friend, hide) {
+  const q = hide
+    ? sb.from('calendar_hidden').upsert({ owner: uid, friend }, { onConflict: 'owner,friend', ignoreDuplicates: true })
+    : sb.from('calendar_hidden').delete().eq('owner', uid).eq('friend', friend);
+  const { error } = await q;
+  if (error) throw error;
+}
+
 // my own order of friends (ids, first = top)
 export async function getFriendOrder(uid) {
   const { data, error } = await sb.from('profiles').select('friend_order').eq('id', uid).maybeSingle();
