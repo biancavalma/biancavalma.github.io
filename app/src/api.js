@@ -489,6 +489,10 @@ export async function inviteToTrip(tripId, ids) {
   if (error) throw error;
   return data;
 }
+export async function cancelTripInvite(tripId, who) {
+  const { error } = await sb.rpc('cancel_trip_invite', { t: tripId, p: who });
+  if (error) throw error;
+}
 export async function answerTripInvite(id, yes) {
   const { error } = await sb.rpc('answer_trip_invite', { i: id, yes });
   if (error) throw error;

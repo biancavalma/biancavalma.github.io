@@ -929,6 +929,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var away=!!tripAt(i,selD);
         if(i===0){
           h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><span class="dacts"><button type="button" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><i></i><button type="button" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></span></div>':'</div>');
+          /* friends you invited on this trip who have not answered yet: in grey, waiting */
+          var my=away&&stayAt(0,selD);if(my&&my.id)guests.filter(function(x){return x.trip_id===my.id&&x.status==='pending'}).forEach(function(x){var k=pidx(x.to_user),f=k>0?people[k]:allF.filter(function(y){return y.id===x.to_user})[0];if(!f)return;
+            h+='<div class="row dinv">'+(k>0?face(k,36,false):initials(f,36))+'<span class="tx"><b>'+esc(f.n)+'</b><i>Invited, waiting for an answer</i></span><span class="dinvp">Requested</span></div>'});
           return;
         }
         if(!ovDay||ovDay.d!==selD)ovDay={d:selD,l:overlaps(true,selD)};var ov=ovDay.l.filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
@@ -1085,7 +1088,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       guests.filter(function(g){return g.status==='pending'}).forEach(function(g){var k=pidx(g.to_user),ti=-1;me.stays.forEach(function(s,i){if(s.id===g.trip_id)ti=i});if(k<1||ti<0||me.stays[ti].b<T)return;var s=me.stays[ti];
         sent+='<button type="button" class="row" data-stinv="'+ti+'">'+face(k,36,false)+'<span class="tx"><b>'+esc(people[k].n)+' \u00b7 '+esc(s.city)+'</b><i>'+range(s.a,s.b)+' \u00b7 Trip invite, waiting</i></span><span class="edt">Edit \u203a</span></button>'});
       var feed=actFeed();
-      h+=head('Activity')+'<div class="actl" id="actl"><div id="actreq">'+actReqs()+'</div>'+feed
+      h+=head('Activity')+'<div class="actl" id="actl"><div id="actreq">'+actReqs()+actSent()+'</div>'+feed
         +(!feed&&!requests.length&&!reqOther&&!sent?'<p class="empty">Nothing new. Friend requests, overlaps and invites show up here.</p>':'')
         +(sent?'<p class="fsl">Sent by you</p>'+sent:'')+'</div>';
     }else if(sheet==='year'){
@@ -1300,6 +1303,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         $('say').addEventListener('blur',function(){clearTimeout(sayT);if(this.value.trim()){sayShow();sayTop()}});
         $('say').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(sayT);sayShow();this.blur()}});
       }
+      if($('wfs'))$('wfs').onclick=function(){tap();var l=$('wfql');l.hidden=!l.hidden;this.classList.toggle('on',!l.hidden);if(!l.hidden)$('wfq').focus();else{$('wfq').value='';$('wfq').oninput()}};
+      if($('wfq'))$('wfq').oninput=function(){var q=fold(this.value);[].forEach.call(document.querySelectorAll('.wfl [data-wn]'),function(b){b.hidden=!!q&&b.getAttribute('data-wn').indexOf(q)<0})};
       if($('wfnew'))$('wfnew').onclick=function(){var t=tripInviteText();if(api.canShare)api.shareText(t);else api.openExternal('https://wa.me/?text='+encodeURIComponent(t))};
       document.querySelectorAll('[data-wf]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-wf'),k=wfSel.indexOf(id);if(k>=0)wfSel.splice(k,1);else wfSel.push(id);b.classList.toggle('on',k<0)}});
       if($('grp1'))$('grp1').onclick=function(){tap();planTrip=me.stays[edit];planCode=plansMap()[planTrip.id]||'';planData=null;sheet='plan';renderSheet()};
@@ -1802,10 +1807,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var st=edit!==null?people[0].stays[edit]:null, g={};
     if(st&&st.id)guests.forEach(function(x){if(x.trip_id===st.id)g[x.to_user]=x.status});
     /* friends you can bring along: not the ones switched off, unless already invited to this trip */
-    var h='<div class="wf"><div class="tlb">With</div><div class="wfl">';
+    var h='<div class="wf"><div class="tlb">With</div><label class="ivsrch wfq" id="wfql" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="wfq" type="search" placeholder="Type a name" autocomplete="off" aria-label="Type a friend\u2019s name"></label><div class="wfl">';
     var list=(allF.length?allF:people.slice(1)).filter(function(f){return !MUTE[f.id]||g[f.id]});
+    /* already invited first (on the left), then everyone else; a search circle opens a box to type a name */
+    list=list.filter(function(f){return g[f.id]}).concat(list.filter(function(f){return !g[f.id]}));
+    h+='<button type="button" class="wfb wfs" id="wfs" aria-label="Search friends"><span class="wfplus"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Search</b></button>';
     list.forEach(function(f){var id=f.id,stt=g[id],k=pidx(id);
-      h+='<button type="button" class="wfb'+(stt?' done':wfSel.indexOf(id)>=0?' on':'')+'" data-wf="'+id+'"'+(stt?' disabled':'')+'>'+(k>0?face(k,34,false):initials(f,34))+'<b>'+esc(f.n)+'</b>'+(stt?'<i>'+(stt==='accepted'?'joined':stt==='declined'?'not now':'invited')+'</i>':'')+'</button>'});
+      h+='<button type="button" class="wfb'+(stt?' done':wfSel.indexOf(id)>=0?' on':'')+'" data-wf="'+id+'" data-wn="'+esc(fold(f.n))+'"'+(stt?' disabled':'')+'>'+(k>0?face(k,34,false):initials(f,34))+'<b>'+esc(f.n)+'</b>'+(stt?'<i>'+(stt==='accepted'?'joined':stt==='declined'?'not now':'invited')+'</i>':'')+'</button>'});
     return h+'<button type="button" class="wfb wfnew" id="wfnew" aria-label="Invite a new friend"><span class="wfplus">+</span><b>Invite</b></button></div></div>';
   }
   function sendInvites(tripId,ids,city){
@@ -2201,7 +2209,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function setGrp(id,g,after){var was=grpOf(id);if(was===g)return;tap();grpPut(id,g);var k=pidx(id),n=k>0?people[k].n.split(' ')[0]:'';renderFriends();if(after)after();
     api.setGroup(people[0].id,id,g).then(function(){toast(n+' is in '+GRPN[g])},function(){grpPut(id,was);renderFriends();if(after)after();toast('Could not save')})}
   var reqOther='';
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-cinv]');if(!b)return;tap();
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Take back';setTimeout(function(){if(b.isConnected&&!b.disabled){b.classList.remove('sure');b.textContent='Requested'}},3500);return}
+    var v=b.getAttribute('data-cinv').split('|');b.disabled=true;
+    api.cancelTripInvite(v[0],v[1]).then(function(){guests=guests.filter(function(x){return !(x.trip_id===v[0]&&x.to_user===v[1])});var r=b.closest('.acrq');if(r)r.remove();toast('Invite taken back');log('trip_inv_cancel')},function(){b.disabled=false;toast('Could not take it back. Try again.')})});
   /* Activity (design 4): friend requests on top, each with Accept */
+  /* trip invites you sent that are still waiting: Requested, tap twice to take it back */
+  function actSent(){return guests.filter(function(x){return x.status==='pending'}).map(function(x){var st=people[0].stays.filter(function(y){return y.id===x.trip_id})[0];if(!st||st.b<T)return '';
+    var k=pidx(x.to_user),f=k>0?people[k]:allF.filter(function(y){return y.id===x.to_user})[0];if(!f)return '';
+    return '<div class="acrq acsent">'+(k>0?'<span class="acavf">'+face(k,40,false)+'</span>':'<span class="acav">'+esc(ivIni(f.n))+'</span>')+'<span class="actx"><b>'+esc(f.n)+'</b><i>Invited to '+esc(st.city)+', '+range(st.a,st.b)+'</i></span><button type="button" class="acreq" data-cinv="'+esc(x.trip_id)+'|'+esc(x.to_user)+'">Requested</button></div>'}).join('')}
   function actReqs(){return requests.map(function(r){var nm=String(r.from_name||'A friend');
     return '<div class="acrq"><span class="acav">'+esc(ivIni(nm))+'</span><span class="actx"><b>'+esc(nm)+'</b><i>wants to be friends</i></span><button type="button" class="acno" data-no="'+r.id+'" aria-label="Not now">\u00d7</button><button type="button" class="acyes" data-yes="'+r.id+'">Accept</button></div>'}).join('')+reqOther}
   function renderReqs(){

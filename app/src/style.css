@@ -1932,3 +1932,25 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .ivsrch{margin:4px 0 12px}
 .ivsrch[hidden]{display:none}
 .ivsrch input{font-size:16px}
+
+/* trip With row: search circle and the box it opens */
+.wfq{margin:2px 0 10px}
+.wfl .wfb[hidden]{display:none}
+.wfs.on .wfplus{background:var(--ink);color:var(--card)}
+
+/* day sheet: invited and still waiting, in grey */
+.row.dinv{opacity:.62}
+.row.dinv .dinvp{margin-left:auto;font-size:13px;font-weight:800;color:var(--soft);background:var(--t1);border-radius:999px;padding:7px 12px;white-space:nowrap}
+
+/* Activity: trip invites you sent */
+.acsent .acavf{flex:none;display:flex}
+.acsent .acreq{margin-left:auto;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:999px;padding:8px 13px;background:var(--t1);color:var(--soft);white-space:nowrap}
+.acsent .acreq.sure{background:#FBE3EC;color:#9B2C55}
+.wfs .wfplus{border-style:solid}
+.wfs .wfplus svg{width:16px!important;height:16px!important}
+.wfq{display:flex!important;flex-direction:row;align-items:center}
+.wfq[hidden]{display:none!important}
+.wfq svg{flex:none;width:16px;height:16px}
+.wfq input{flex:1;width:auto!important;min-width:0;height:40px;margin:0!important;font-size:16px}
+.sheet.trip .wfb.wfs .wfplus svg{width:17px!important;height:17px!important}
+.wfs .wfplus{border:1.5px solid var(--t3);color:var(--soft)}
