@@ -1181,18 +1181,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="add hd" id="ok">Got it</button>';
     }else if(sheet==='more'){
       var ps=api.pushState();
-      h+=head('More settings')+'<div class="f">'+holPicker()
-        +'<div class="sep"></div>'
-        +'<div class="frow" id="alrow"><span class="tx">Alerts<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps==='granted'?'On for this phone':ps==='denied'?'Blocked in your phone settings':ps==='install'?'Add Overlap to your Home Screen first':ps==='unsupported'?'Get them in the Overlap iPhone app':'Off')+'</i></span>'
-        +(ps==='granted'?'<button type="button" id="pchoose">Choose</button>':ps==='default'?'<button type="button" id="pon">Turn on</button>':ps==='install'?'<button type="button" id="phow">How</button>':'')+'</div>'
-        +'<div class="sep"></div><p class="fsl">Privacy</p>'
-        +(suggestOn!==null?'<div class="frow"><span class="tx">Show me to friends of friends<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only your name, photo and city, never your trips</i></span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
-        +'<div class="frow finfo"><span class="tx">Your photo<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Friends, and people who find you to add you</i></span></div>'
-        +'<div class="frow finfo"><span class="tx">Your trips<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">Only friends you accept, or fewer on any trip</i></span></div>'
-        +'<div class="frow finfo"><span class="tx">Friend requests<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">You approve every new friend</i></span></div>'
-        +'<div class="frow"><span class="tx">Invite link<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">A new one stops old links working</i></span><button type="button" id="newinv">New link</button></div>'
+      var alv=ps==='granted'?'On':ps==='denied'?'Blocked in phone settings':ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
+      var LK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+      h+=head('More settings')+'<div class="f mset">'
+        +'<p class="sgl">Public holidays</p><div class="sgrp sgpad"><div class="holcs" id="holcs">'+holBtns()+'</div></div>'
+        +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
+        +'<p class="sgl">Privacy</p><div class="sgrp">'
+        +(suggestOn!==null?'<div class="srow"><span class="stx">Show me to friends of friends</span><button type="button" role="switch" class="sw'+(suggestOn?' on':'')+'" id="sugg" aria-checked="'+suggestOn+'" aria-label="Show me to friends of friends"></button></div>':'')
+        +'<div class="srow sfix"><span class="stx">Your trips</span><i>'+LK+' Friends only</i></div>'
+        +'<div class="srow sfix"><span class="stx">New friends</span><i>'+LK+' You approve</i></div>'
+        +'<div class="srow sfix"><span class="stx">Your photo</span><i>'+LK+' Friends</i></div>'
+        +'</div><p class="snote">Only friends you accept see your trips, and you approve every new friend. Friends of friends see just your name, photo and city.</p>'
+        +'<div class="sgrp"><button type="button" class="srow" id="newinv"><span class="stx">New invite link</span><i>Old links stop working</i></button></div>'
         +'<div id="blkbox"></div>'
-        +'</div><button type="button" class="ghost" id="moreback">Back to settings</button>';
+        +'</div>';
     }else if(sheet==='pinv'){
       var me2=people[0],pl=[];guests.forEach(function(g){var k=pidx(g.to_user),st=null;me2.stays.forEach(function(x){if(x.id===g.trip_id)st=x});if(k<1||!st)return;pl.push({k:k,s:st,t:g.status})});
       pl.sort(function(a,b){return a.s.a<b.s.a?1:-1});
@@ -1332,12 +1334,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('moreb'))$('moreb').onclick=function(){tap();sheet='more';renderSheet()};
       if($('moreback'))$('moreback').onclick=function(){sheet='home';renderSheet()};
       if($('pinvb'))$('pinvb').onclick=function(){tap();sheet='pinv';renderSheet()};
-      if($('newinv'))$('newinv').onclick=function(){var b=this;
-        if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Sure?';return}
-        b.disabled=true;api.newInviteCode().then(function(c){if(c)myCode=c;b.textContent='Done';tap('success');toast('New invite link ready. Old links no longer work.')},function(){b.disabled=false;b.textContent='New link';delete b.dataset.sure;toast('Could not change it, try again.')})};
+      if($('newinv'))$('newinv').onclick=function(){var b=this,L=b.querySelector('.stx')||b,R=b.querySelector('i');
+        if(!b.dataset.sure){b.dataset.sure='1';L.textContent='Tap again to confirm';if(R)R.textContent='Old links stop working';return}
+        b.disabled=true;api.newInviteCode().then(function(c){if(c)myCode=c;L.textContent='New invite link ready';if(R)R.textContent='';tap('success');toast('New invite link ready. Old links no longer work.')},function(){b.disabled=false;L.textContent='New invite link';delete b.dataset.sure;toast('Could not change it, try again.')})};
       /* people you blocked: listed only when there are some, each with Unblock */
       api.myBlocks().then(function(list){var bx=$('blkbox');if(!bx||!list.length)return;
-        bx.innerHTML='<div class="sep"></div><p class="fsub2">Blocked</p>'+list.map(function(b){return '<div class="frow"><span class="tx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'<p class="hint">After unblocking, add each other again from Friends.</p>';
+        bx.innerHTML='<p class="sgl">Blocked</p><div class="sgrp">'+list.map(function(b){return '<div class="srow"><span class="stx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'</div><p class="snote snb">After unblocking, add each other again from Friends.</p>';
         bx.onclick=function(e){var u=e.target.closest('[data-unb]');if(!u)return;u.disabled=true;
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};

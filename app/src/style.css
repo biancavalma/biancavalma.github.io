@@ -1999,3 +1999,17 @@ html.sgB .srow.sout{justify-content:flex-start}
 .sgrp+.delsm{margin-top:12px}
 .sgrp .srow,#aboutb.srow,#out.srow{height:48px!important;min-height:48px!important;margin:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;font:700 15px Nunito,sans-serif!important}
 #out.srow{color:#D4537E!important}
+
+/* More settings: the same grouped lists as Settings; fixed privacy rules marked with a lock (version B) or told in one note (version A) */
+.mset .sgl{font-size:13px;font-weight:800;color:var(--soft);margin:16px 4px 6px}
+.mset .sgl:first-child{margin-top:4px}
+.mset .sgrp{margin-top:0}
+.mset .sgpad{padding:10px 12px}.mset .sgpad .holcs{margin:0}
+.mset .srow .sw{flex:none;margin-left:8px}
+.mset .srow>i{display:inline-flex;align-items:center;gap:4px}
+.mset .sfix{display:none}
+html.mB .mset .sfix{display:flex}
+html.mB .mset .snote:not(.snb){display:none}
+.mset .snote{font-size:12.5px;font-weight:600;color:var(--soft);margin:8px 6px 16px;line-height:1.45}
+html.mB .mset .sgrp+.sgrp,html.mB .mset .sgrp+#blkbox{margin-top:16px}
+html.mB .mset .snote+.sgrp{margin-top:16px}
