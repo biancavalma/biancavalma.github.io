@@ -1928,8 +1928,7 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .fhm{display:flex}.fhm>*{margin-left:-5px;opacity:.65;border:1.5px solid var(--card);border-radius:50%}.fhm>*:first-child{margin-left:0}
 
 /* Invite friends: hide the bottom share bar while searching contacts */
-#sheet.ivkb .ivbar{display:none}
-#sheet.ivq .ivtop,#sheet.ivq .ivonl,#sheet.ivq .ipy,#sheet.ivq #ivtog,#sheet.ivq #ivlist{display:none!important}
-.ivres{margin:6px 0 10px}
-.ivsrch{margin-bottom:12px}
+#sheet.ivc .ivtop,#sheet.ivc .ivonl,#sheet.ivc .ipy,#sheet.ivc .ivbar{display:none!important}
+.ivsrch{margin:4px 0 12px}
+.ivsrch[hidden]{display:none}
 .ivsrch input{font-size:16px}
