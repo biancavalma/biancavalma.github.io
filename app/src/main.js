@@ -1105,9 +1105,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
       /* one switch for Everyone or Just me, then friends and cities as small chips */
       h+=head('Filters')+'<div class="fchips fall">'+[['all','Everyone'],['me','Just me']].map(function(o){return '<button type="button" class="fchip'+(o[0]===cur&&!selC&&selP===null?' on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
-      if(people.length>1){h+='<p class="fsl">Friends</p><div class="fchips">';for(var pf=1;pf<people.length;pf++)h+='<button type="button" class="fchip'+(pf===selP?' on':'')+'" data-p="'+pf+'">'+face(pf,20,false)+esc(people[pf].n)+'</button>';h+='</div>'}
-      var cl=cities();
-      if(cl.length)h+='<p class="fsl">Cities</p><div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
+      /* design A: search, friends as small faces (next overlaps first, yellow dot), your next cities, then All cities */
+      h+='<label class="ivsrch fsrch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="fq" type="search" placeholder="Search a friend or a city" autocomplete="off" aria-label="Search a friend or a city"></label>';
+      if(people.length>1){
+        var nx={};overlaps(true).forEach(function(r){if(r.b>=T&&(!nx[r.p]||r.a<nx[r.p]))nx[r.p]=r.a});
+        var fo=[];for(var pf=1;pf<people.length;pf++)fo.push(pf);
+        fo.sort(function(x,y){var a1=nx[x]||'9',b1=nx[y]||'9';return a1<b1?-1:a1>b1?1:people[x].n.localeCompare(people[y].n)});
+        var FMAX=11;
+        h+='<p class="fsl">Friends</p><div class="fchips favs" id="favs">'+fo.map(function(pf,k){return '<button type="button" class="fchip fav'+(pf===selP?' on':'')+(k>=FMAX&&fo.length>FMAX+1?' fmore':'')+'" data-p="'+pf+'" data-n="'+esc(people[pf].n.toLowerCase())+'"><span class="fava'+(nx[pf]?' ov':'')+'">'+face(pf,38,false)+'</span><b>'+esc(people[pf].n.split(' ')[0])+'</b></button>'}).join('')
+          +(fo.length>FMAX+1?'<button type="button" class="fav fallb" id="fallf"><span class="fava">+'+(fo.length-FMAX)+'</span><b>All</b></button>':'')+'</div>';
+      }
+      var cl=cities(),seenC={},nxc=(people[0].stays||[]).filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}).filter(function(x){var k=x.city.toLowerCase();if(seenC[k])return false;seenC[k]=1;return true}).slice(0,5);
+      if(nxc.length)h+='<p class="fsl fslr"><span>Coming up</span>'+(cl.length?'<button type="button" id="fallc">All cities</button>':'')+'</p><div class="fchips fcl">'+nxc.map(function(x){return '<button type="button" class="fchip fcr'+(x.city===selC?' on':'')+'" data-c="'+esc(x.city)+'"><span>'+esc(x.city)+'</span><i>'+range(x.a,x.b)+'</i></button>'}).join('')+'</div>';
+      if(cl.length)h+='<div id="fallcl"'+(nxc.length?' hidden':'')+'>'+(nxc.length?'':'<p class="fsl">Cities</p>')+'<div class="fchips">'+cl.map(function(c){return '<button type="button" class="fchip'+(c===selC?' on':'')+'" data-c="'+esc(c)+'" data-n="'+esc(c.toLowerCase())+'">'+esc(c)+'</button>'}).join('')+'</div></div>';
     }else if(sheet==='about'){
       h+=head('About Overlap')
         +'<div class="about"><div class="wel">'+document.querySelector('.brand svg').outerHTML+'</div>'
@@ -1488,6 +1498,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='install')$('ok').onclick=close;
     if(sheet==='filter'){
+      if($('fallf'))$('fallf').onclick=function(){tap();[].forEach.call(document.querySelectorAll('.fav.fmore'),function(b){b.classList.remove('fmore')});this.remove()};
+      if($('fallc'))$('fallc').onclick=function(){tap();var l=$('fallcl');l.hidden=!l.hidden;this.textContent=l.hidden?'All cities':'Fewer'};
+      /* search looks through every friend and every city */
+      if($('fq'))$('fq').oninput=function(){var q=this.value.trim().toLowerCase();
+        [].forEach.call(document.querySelectorAll('#favs .fav[data-n]'),function(b){b.hidden=!!q&&b.getAttribute('data-n').indexOf(q)<0;if(q)b.classList.remove('fmore')});
+        if($('fallf'))$('fallf').hidden=!!q;
+        [].forEach.call(document.querySelectorAll('#fallcl .fchip[data-n]'),function(b){b.hidden=!!q&&b.getAttribute('data-n').indexOf(q)<0});
+        if($('fallcl')&&q)$('fallcl').hidden=false;var fc=document.querySelector('.fcl'),fs=document.querySelector('.fslr');if(fc)fc.hidden=!!q;if(fs)fs.hidden=!!q};
       [].forEach.call(document.querySelectorAll('.fchips'),function(pk){pk.onclick=function(e){var b=e.target.closest('.fchip');if(!b||b.hasAttribute('data-fo'))return;tap();
         onlyMe=false;if(b.getAttribute('data-c')){selC=b.getAttribute('data-c');selP=null;sheet=null;jump()}else{selP=+b.getAttribute('data-p');selC=null;sheet=null}
         selD=null;renderAll()}});

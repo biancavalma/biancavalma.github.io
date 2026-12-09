@@ -1902,3 +1902,21 @@ html[data-theme="dark"] .clgy.l1{background:#4A4228;border:0}html[data-theme="da
 .cell .dav em{font-style:normal;font-size:9px;font-weight:800;color:#7A6200;margin-left:1px}
 html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .cell.past .dav{opacity:.5}
+
+/* Filters, design A */
+.fsrch{margin:0 0 14px}
+.fsrch input{font-size:16px}
+.favs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}
+.fav{display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;padding:0;background:none;border:0;min-width:0;color:var(--ink)}
+.fav b{font-size:11px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fava{position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.fava.ov:after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--ovy,#FDD94F);border:2px solid var(--card)}
+.fav.on .fava{box-shadow:0 0 0 2.5px var(--ink)}
+.fav.fmore,.fav[hidden],.fchip[hidden]{display:none}
+.fallb .fava{background:var(--t1);color:var(--soft);font-weight:800;font-size:12px}
+.fslr{display:flex;justify-content:space-between;align-items:center}
+.fslr button{font:inherit;color:var(--pink,#C2577F);background:none;border:0;padding:0}
+.fcl{flex-direction:column;flex-wrap:nowrap;gap:0}
+.fcl .fcr{display:flex;justify-content:space-between;height:auto;padding:10px 2px;border-radius:0;background:none;border-top:1px solid var(--t1);font-size:14px}
+.fcl .fcr i{font-style:normal;font-weight:600;font-size:12px;color:var(--soft)}
+.fcl .fcr.on span{text-decoration:underline}
