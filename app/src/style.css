@@ -1962,3 +1962,12 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .pals .nsw .nk svg{width:17px;height:17px}
 .pals .nsw.on{background:#5C5C66;box-shadow:none}
 .pals .nsw.on .nk{left:31px;background:#F2F2F4}
+
+/* calendar header: thin top icons with no white circle; Full calendar and Share as small grey icons next to the filter; Earlier months as a small grey link */
+.bell .tbi{background:transparent!important;box-shadow:none!important}
+.tbtns .tbi svg{stroke-width:1.7}
+.shtop,.prow .shtop{width:34px!important;height:34px!important;padding:0!important;background:transparent!important;box-shadow:none!important;color:var(--soft)!important;border-radius:50%!important}
+.shtop svg,.prow .shtop svg{width:19px;height:19px;stroke-width:2}
+.prow .yrico{margin-left:2px}
+.prevb,.clrow .prevb{background:transparent!important;padding:2px 0!important;font-size:12px!important;font-weight:600!important;color:var(--soft)!important}
+html[data-theme="dark"] .prevb{background:transparent!important}
