@@ -301,6 +301,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       }
       d=next(d);
     }
+    /* with more than 10, a friend who lives in your own city and is there with you is not an overlap: you both just live there */
+    var mh=people[0].home;if(mh&&runs.filter(function(r){return !r.both}).length>10)runs.forEach(function(r){var fh=people[r.p].home;if(!r.both&&fh&&area(mh,fh)&&area(r.city,mh)&&area(r.fc,fh))r.both=true});
     return runs.filter(function(r){return all||!r.both||selP==r.p}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
   }
   /* first guesses for the welcome screen: the name from the sign-in email, the city from the phone's time zone */
