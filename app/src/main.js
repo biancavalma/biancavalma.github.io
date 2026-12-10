@@ -220,7 +220,11 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
     var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':'Friends'}
     ['ov','cal','fr','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
-    var nov=overlaps().length;
+    /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
+    var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
+    try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
+    if(!seen||tab==='fr'||!people.length||people.length<2&&!ovk.length){if(people.length>1||ovk.length||tab==='fr'){seen=ovk.slice();try{localStorage.setItem('ov-ovseen',JSON.stringify(seen))}catch(e){}}else seen=seen||[]}
+    var nov=ovk.filter(function(k){return seen.indexOf(k)<0}).length;
     
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
