@@ -1691,6 +1691,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='activity')addCheck();
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
     if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
+    /* an overlap in Activity opens Meet with that friend: pick a day, send in Overlap or WhatsApp */
+    if(sheet==='activity')document.querySelectorAll('[data-nmeet]').forEach(function(b){b.onclick=function(){tap();var k=+b.getAttribute('data-nmeet'),pl=b.getAttribute('data-npl')||'';
+      var rs=overlaps(true).filter(function(r){return r.p===k&&r.b>=T}),r=rs.filter(function(x){return pl&&(area(x.fc||x.city,pl)||area(x.city,pl))})[0]||rs[0];
+      if(r){selD=null;openMsg(r)}else openFriendCal(k)}});
     if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();top0()}});
     if(sheet==='activity')$('actl').addEventListener('click',reqClick);
     if(sheet==='activity')$('actl').addEventListener('click',function(e){var m=e.target.closest('[data-smtg]'),t=e.target.closest('[data-stinv]');
@@ -2471,7 +2475,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(ds===T)return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);if(age<7)return DW[(d.getDay()+6)%7].slice(0,3);return day(ds)}
   function actFeed(){var all=newsItems();if(!all.length)return '';var g={t:[],w:[],e:[]};
     all.forEach(function(o){var d=new Date(o.at),ds=iso(d.getFullYear(),d.getMonth(),d.getDate());(ds===T?g.t:(Date.now()-d.getTime())<7*864e5?g.w:g.e).push(o)});
-    var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=actVerb(o),act=o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
+    var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=actVerb(o),act=o.ov&&o.k>0?' data-nmeet="'+o.k+'" data-npl="'+esc((o.pl&&o.pl[0])||'')+'"':o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
       var av=o.k>0?face(o.k,42,false):'<span class="acav">'+(nm?esc(ivIni(nm)):'•')+'</span>';
       var tx='<span class="actx"><b>'+(nm?esc(nm)+' ':'')+esc(nm?v[0]:o.t)+'</b>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+'</span>';
       if(o.add)return '<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
