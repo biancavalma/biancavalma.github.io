@@ -2085,3 +2085,6 @@ html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FF
 .stup{display:flex;align-items:center;gap:12px;margin-top:14px;padding:0 4px;color:var(--ink)}
 .stup svg{flex:none;color:var(--pink-d,#e0457b)}
 .stup span{display:flex;flex-direction:column}.stup b{font-size:16px}.stup i{font-style:normal;color:var(--soft);font-size:13px;line-height:1.35}
+
+.stw{margin:12px 4px 0;color:var(--soft);font-size:14px;line-height:1.35}
+.fpy{margin:0 0 14px}

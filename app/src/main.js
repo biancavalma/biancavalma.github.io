@@ -443,6 +443,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(t.hasAttribute('data-hqo')){if(w)openRange(w.a,w.b);return}
     if(t.hasAttribute('data-hq')){if(!w)return;var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderOverlaps();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added');return}
     if(t.hasAttribute('data-mt')){var r=mtList()[+t.getAttribute('data-mt')];if(!r)return;quickTrip(r.city,r.a,r.b,'Added '+r.city+', with '+people[r.ps[0]].n)}});
+  /* with only a few friends, their friends are shown open at the top, ready to add */
+  function fewPy(){if(people.length<2||people.length>6)return '';if(pymk===null||pymkN!==people.length){loadPymk();return ''}var L=pymkLive().slice(0,12);if(!L.length)return '';
+    return '<div class="ipy fpy"><b class="ipyh">People you may know</b><div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>'}
+  document.addEventListener('click',function(e){var fa=e.target.closest('#ovlist [data-fadd]');if(!fa||fa.disabled||fa.classList.contains('done'))return;tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
+    api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})});
   /* a new person with no friends yet: add Bianca in one tap, then an arrow up to the search box to find their friends */
   var bia=null,biaAsk=false;
   function startHtml(){if(!biaAsk&&api.searchPeople){biaAsk=true;api.searchPeople('bianca').then(function(l){bia=(l||[]).filter(function(x){return x.username==='bianca'})[0]||null;if(bia)renderOverlaps()},function(){})}
@@ -450,7 +455,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return '<div class="stc"><p class="stn">Start here</p>'
       +(b?'<div class="stb"><span class="pav">'+(b.avatar_url?'<img src="'+esc(b.avatar_url)+'" alt="">':'B')+'</span><span class="tx"><b>Bianca</b><i>@bianca</i></span>'
         +(st==='sent'||st==='friend'?'<span class="padd done">Requested</span>':'<button type="button" class="padd" id="addbia">Add</button>')+'</div>':'')
-      +'<div class="stup"><svg width="34" height="44" viewBox="0 0 34 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 42C17 28 6 22 17 4"/><path d="M9 11l8-8 8 8"/></svg><span><b>Find your friends</b><i>Type their name or @username in the search box at the top, then tap Add</i></span></div>'
+      +(b&&(st==='sent'||st==='friend')?'<p class="stw">When Bianca accepts, her friends show up here, ready to add.</p>':'')
       +'<button type="button" class="ghost" id="ovinv" style="margin:12px 0 0">Invite a friend on WhatsApp</button></div>'}
   document.addEventListener('click',function(e){var t=e.target.closest('#addbia');if(!t||!bia)return;tap();t.disabled=true;
     api.requestUser(bia.id).then(function(st){bia.status=st==='friend'?'friend':'sent';log('add_bianca');if(st==='friend')reload();else renderOverlaps()},function(){t.disabled=false;toast('Could not send. Try again.')})});
@@ -495,7 +500,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
-    $('ovlist').innerHTML=(people[0].home&&people.length>1?qkHtml():'')+h+(people[0].home?mtHtml():'');
+    $('ovlist').innerHTML=fewPy()+(people[0].home&&people.length>1?qkHtml():'')+h+(people[0].home?mtHtml():'');
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
     if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
@@ -903,7 +908,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fr=people.slice(1,13),all={};
     Promise.all(fr.map(function(f){return api.friendsOfFriend(f.id).then(function(l){l.forEach(function(x){if(x.status==='friend')return;var o=all[x.id];if(!o){o=all[x.id]=x;o.common=0;o.via='Friend of '+f.n.split(' ')[0]}o.common++})},function(){})})).then(function(){
       pymk=Object.keys(all).map(function(k){return all[k]}).sort(function(a,b){return b.common-a.common||String(a.name).localeCompare(String(b.name))});pymkBusy=false;
-      renderPy();if(tab==='fr')renderFriends()})}
+      renderPy();if(tab==='fr'){renderFriends();renderOverlaps()}})}
   var pt=null, pn=0;
   function findPeople(t){
     clearTimeout(pt);var my=++pn;
