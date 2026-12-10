@@ -8,7 +8,6 @@
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 
-
 *,*::before,*::after{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -194,7 +193,6 @@ input,textarea{font-size:var(--inp)}
 :root[data-pal="neutro"]{--bg:#F3F6FA;--ink:#1B2533;--soft:#66758A;--pill:#E2EAF4;--pink:#8FB0D8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1B2533;--brand:#9EBBE0;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1B2533}
 :root,:root[data-pal="lampone"]{--bg:#FFF6F9;--ink:#2A1420;--soft:#7E6272;--pill:#FDE3EC;--pink:#FF8FB8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#FF8FB8;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
 
-
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .pals button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:16px;background:var(--pill);font-size:11.5px;font-weight:800;color:var(--ink)}
 .pals button.on{box-shadow:inset 0 0 0 2.5px var(--ink)}
@@ -309,9 +307,6 @@ input,textarea{font-size:var(--inp)}
 #addf .lens{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center}
 /* settings: read-only until Edit */
 
-
-
-
 /* Private switch label */
 .priv .pl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
 .priv .pl i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--soft)}
@@ -340,10 +335,8 @@ input,textarea{font-size:var(--inp)}
 /* seasons: tint of the month at the top and falling emoji behind the cards */
 html{background:var(--bg)}body{min-height:100vh;background:var(--bg)}
 
-
 #app,.wrap,main{position:relative;z-index:1}
 .calcard,.list{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:none}
-
 
 /* coming up: trips as small colourful cards, two per row */
 .lprev{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:0;margin:4px 0 8px}
@@ -356,8 +349,6 @@ html{background:var(--bg)}body{min-height:100vh;background:var(--bg)}
 .lprev .empty{grid-column:1/-1}
 
 /* minimal: white page, no shadows, light grey lines, small grey arrows */
-:root:not([data-theme="dark"]){--card:#fff;--shadow:none}
-:root:not([data-theme="dark"]){--bg:#fff}
 
 .card,.calcard,.list{box-shadow:none}
 .calcard{padding:4px 2px 0}
@@ -423,7 +414,6 @@ html{background:var(--bg)}body{min-height:100vh;background:var(--bg)}
 .mon:first-of-type .mhd{display:none}
 .calcard .mbar .hd{font-size:20px}
 
-
 /* clip instead of hidden: still no sideways scroll, and the month bar can stay on top while scrolling */
 html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr:not([hidden]){overflow-x:clip}
 
@@ -447,8 +437,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 #app{position:relative}
 
 /* calendar tab: the top stays still, only the months scroll */
-
-
 
 /* ===== preview look C · Calmo: warm light grey, white cards with soft shadows ===== */
 
@@ -542,7 +530,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 
 /* top space in the app: the real safe area when the phone gives it, otherwise the guess from the screen size */
 
-
 /* the month bar sticks to the top of the screen while the page scrolls */
 .calcard .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 
@@ -558,7 +545,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 
 /* like other apps: a solid strip behind the clock and battery, so the page never shows through blurred when you scroll.
    In the iPhone app the strip has no height (the app already starts below the clock). */
-
 
 /* like Spotify and Instagram on the web: a solid header that stays on top and also covers the clock area,
    so iPhone never shows the page blurred under the status bar. The month bar sticks just under it. */
@@ -664,14 +650,6 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 
 /* settings, when not editing: one compact list, label on the left and value on the right (like iPhone Settings) */
-
-
-
-
-
-
-
-
 
 .avrow{margin:0 0 10px}
 .avbig .avimg,.avbig svg{width:60px!important;height:60px!important}
@@ -904,12 +882,7 @@ html[data-pal="neutro"]{--t1:#E4ECF6;--t0:#F8FAFD;--t2:#C7D6EA;--t3:#4F6E96;--ti
 html[data-pal="neutro"] body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
-/* night: one neutral graphite for everyone, like Instagram and iMessage; set in Settings (on, off, or like the phone); html[data-theme] is set by the script in index.html; overlaps stay yellow */
-html:root[data-theme="dark"]{color-scheme:dark;--bg:#26262A;--card:#323236;--ink:#F2F2F4;--soft:#B4B4BA;--pill:#434348;--on:#F2F2F4;--face:#3D3000;--onink:#26262A;--t0:#2C2C30;--t1:#434348;--t2:#8E8E94;--t3:#D1D1D6;--tink:#F2F2F4;--trip:#48484E;--tripink:#F2F2F4;--ring:#323236;--shadow:none;--ovy:#F5C84C}
-html[data-theme="dark"] body{background:var(--bg)!important}
-html[data-theme="dark"] .cell.hit,html[data-theme="dark"] .cell.hit .n,html[data-theme="dark"] .cell.hit .blab{color:#3D3000!important}
-html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:var(--t1);color:var(--ink)}
-html:root[data-theme="light"]{color-scheme:light}
+html{color-scheme:light}
 /* New trip: say or type where you'll be */
 .sayw{margin-bottom:6px}
 .sayw input{border:1.5px solid var(--pink)!important}
@@ -934,9 +907,6 @@ html:root[data-theme="light"]{color-scheme:light}
 .sayw[hidden]{display:none}
 .sayi .saymic{display:none}.sayi input{padding-right:16px!important}
 /* the Night mode tile is always black */
-.pals .nighttile{background:#26262A;color:#F2F2F4}
-.pals .nighttile.on{box-shadow:inset 0 0 0 2.5px #EDEDED}
-.pals .nighttile .moon{height:22px;display:flex;align-items:center}
 .whos{display:flex;gap:6px;margin:2px 0 10px}
 .whos button{flex:1;height:40px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:13px;padding:0 6px}
 .whos button.on{background:var(--ink);color:var(--onink)}
@@ -1120,7 +1090,7 @@ html:root[data-theme="light"]{color-scheme:light}
 .mwho{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .mwho b{display:block;font-weight:800;font-size:14.5px}.mwho i{display:block;font-style:normal;font-size:12.5px;color:var(--soft);font-weight:700}
 .mbub{width:100%;resize:none;border:0;border-radius:18px 18px 18px 6px;background:#E7F8EC;color:#1f3a28;padding:12px 14px;font:600 15px/1.35 Nunito,sans-serif;-webkit-appearance:none}
-html[data-theme="dark"] .mbub{background:#1f3a28;color:#E7F8EC}
+
 .mhint{font-size:11.5px;font-weight:800;color:var(--soft);text-align:right;margin:4px 2px 10px}
 .msgr i.mwa{background:#25D366!important;color:#fff!important}.msgr i.msms{background:#34C759!important;color:#fff!important}
 .mestat{margin:8px 2px 2px;font-size:13px;font-weight:800;color:var(--soft)}.mestat b{color:var(--ink)}
@@ -1430,10 +1400,7 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .dfs .tog{margin-top:5px}
 .rowmine .dtrip{flex:none;width:44px;height:44px;border-radius:50%;background:var(--pill);color:var(--soft);display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
 /* calendar page only: a deeper background, the calendar solid white on it (light colours; night stays as it is) */
-html:not([data-theme="dark"]) body.oncal{background:#F7D6E3!important}
-html[data-pal="neutro"]:not([data-theme="dark"]) body.oncal{background:#D9E4F2!important}
-html:not([data-theme="dark"]) .calcard,html:not([data-theme="dark"]) [data-look~="a"] .calcard{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 10px 28px rgba(120,40,80,.12)!important}
-html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
+
 .calcard .stick{-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 /* Overlaps: three small circles per friend (message, let's meet, calendar) */
 .ovact{display:flex;gap:6px;flex:none;margin-top:2px}
@@ -1484,7 +1451,7 @@ html:not([data-theme="dark"]) .calcard .stick{background:#fff!important}
 .nfs{padding:2px 12px}
 #friends:empty{display:none}
 .metabs{margin:12px 0 2px}
-html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme="dark"] .nfs{box-shadow:none!important}
+
 #friends>.frl:last-child,.nfs>.frl:last-child{border-bottom:0}
 /* less yellow: the date tile is soft and neutral, only the place stays yellow */
 .ovtl{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
@@ -1526,11 +1493,6 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 .pals button.on{background:var(--card);box-shadow:inset 0 0 0 2px var(--pink)}
 .pals i b{width:13px;height:13px}
 
-/* ---- night mode: a plain row with the same switch ---- */
-.nightrow{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:8px 2px;background:none;border:0;font:800 15px Nunito,sans-serif;color:var(--ink);text-align:left}
-.nightrow .moon{display:flex;width:22px;justify-content:center}.nightrow .moon svg{width:18px;height:18px}
-.nightrow .nl{flex:1}
-
 /* ---- public holidays: smaller chips, chosen = soft colour with a tick ---- */
 .holcs{gap:5px;margin:4px 0 8px}
 .holcs button{height:28px;padding:0 10px;font-size:12px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft);display:inline-flex;align-items:center;gap:4px}
@@ -1540,7 +1502,7 @@ html[data-theme="dark"] .mecard,html[data-theme="dark"] #friends,html[data-theme
 .palsl{margin-top:12px}
 /* holiday dot: centred under the day number, bordeaux */
 .hdot{top:24px;left:50%;right:auto;width:5px;height:5px;margin-left:-2.5px;background:#8E1B3A;opacity:1}
-html[data-theme="dark"] .hdot{background:#E07A95}
+
 /* Activity: compact one-line news */
 .nfs{padding:4px 12px!important}
 .nrow{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent);text-align:left;font:inherit;color:var(--ink)}
@@ -1562,30 +1524,15 @@ html[data-theme="dark"] .hdot{background:#E07A95}
 .holcs button.holx{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
 .setsl{display:block;margin:6px 0 2px}
 
-/* night: everything readable, nothing glaring white; light-yellow cards keep dark text */
-html[data-theme="dark"] .pillb.fme{background:transparent;color:var(--ink);border-color:var(--t1)}
-html[data-theme="dark"] .pillb{color:var(--ink)}
-html[data-theme="dark"] .dows,html[data-theme="dark"] .calcard .dows{color:var(--soft)}
-html[data-theme="dark"] .cell.past .n{color:#8E8E94}
-html[data-theme="dark"] .cell.hit.soft,html[data-theme="dark"] [data-look~="a"] .cell.hit.soft{background:#5A4E22!important;color:#FFE9A3!important}
-html[data-theme="dark"] .cell.hit.soft .n,html[data-theme="dark"] .cell.hit.soft .blab{color:#FFE9A3!important}
-html[data-theme="dark"] .ctip,html[data-theme="dark"] .mline,html[data-theme="dark"] .clash,html[data-theme="dark"] .oc2,html[data-theme="dark"] .ovtl,html[data-theme="dark"] .meetb,html[data-theme="dark"] .wfb.on,html[data-theme="dark"] .ftr.y{color:#2B1A1F}
 /* Activity rows: name on top, the news in one short grey line */
 .nrow .ntx{display:flex;flex-direction:column;gap:1px}
 .nrow .ntx>span{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrow{padding:7px 0}
 .rqbig .tx i:empty{display:none}
-/* night: Overlaps date tile light text on graphite */
-html[data-theme="dark"] #v-ov .ovtl,html[data-theme="dark"] .ovrw .ovtl{background:#434348!important;color:#F2F2F4!important}
-html[data-theme="dark"] .ovrw .ovtl i{color:#B4B4BA!important}
-/* night: friend request card stays light yellow, so its text stays dark */
-html[data-theme="dark"] .rqbig,html[data-theme="dark"] .rqbig .tx b,html[data-theme="dark"] .rqbig .tx i{color:#2B1A1F!important}
-html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 
 /* More settings: a tappable row with a chevron */
 .frow.morerow{width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:var(--ink);height:auto}
 .morerow .chev{font-size:26px;line-height:1;color:var(--soft);padding:0 4px}
-.pals .nighttile .moon{height:auto;display:flex;align-items:center;justify-content:center}.pals .nighttile .moon svg{width:16px;height:16px;display:block}
 .frow.finfo{padding:5px 0}
 
 /* overlaps at the top of Friends; the Overlaps tab is gone */
@@ -1646,18 +1593,15 @@ html[data-theme="dark"] .rqbig .no{color:#6B5A3A!important}
 .frcnt button b{color:var(--soft)}
 .frcnt button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent),0 2px 8px rgba(42,20,32,.08)}
 .frcnt button.on b{color:var(--ink)}
-/* night: the search field has no grey box */
-html[data-theme="dark"] .search input{background:transparent}
 
 /* quiet rows on Friends are white, not grey */
 #frov .ovhome,.pymkt,#frov .ovhd .ovhome{background:var(--card);box-shadow:0 1px 3px rgba(42,20,32,.06)}
 #frov .ovhd .ovhome.on{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent)}
 #frov .ovtl{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 10%,transparent)}
-html[data-theme="dark"] #frov .ovtl{background:var(--card)!important;color:var(--ink)!important}
+
 /* Friends overlaps: smaller WhatsApp circles, so the yellow leads */
 #frov .ovrw .oc1{width:30px;height:30px;opacity:.9}#frov .ovrw .oc1 svg{width:15px;height:15px}
 #frov .ovrw .oc1{width:28px;height:28px;opacity:1;background:#DFF6E7;color:#1F9D55}#frov .ovrw .oc1 svg{width:15px;height:15px}
-html[data-theme="dark"] #frov .ovrw .oc1{background:#1F3A2A;color:#5BD68C}
 
 /* one call to action everywhere: a small soft-green WhatsApp circle and a small grey More circle */
 .ovact{display:flex;gap:6px;align-items:center;flex:none}
@@ -1666,28 +1610,26 @@ html[data-theme="dark"] #frov .ovrw .oc1{background:#1F3A2A;color:#5BD68C}
 .ovact .oc1 svg,.ovrw .oc1 svg{width:16px;height:16px}
 .oc2,#frov .ovrw .oc2{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
 .iic .ibp{color:var(--ink)}
-html[data-theme="dark"] .ovact .oc1,html[data-theme="dark"] .ovrw .oc1{background:#1F3A2A;color:#5BD68C}
-html[data-theme="dark"] .oc2{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
+
 /* the same two circles in every sheet: soft-green WhatsApp, soft More */
 .fa1{background:#DDF5E6;color:#1E6B3D}.fa2{background:var(--t1);color:var(--ink)}
-html[data-theme="dark"] .fa1,html[data-theme="dark"] .ibw{background:#1F3A2A;color:#5BD68C}
+
 /* past: your old trips stay visible in a quiet grey, so it reads as time gone by */
 .cell.past.mine,[data-look~="a"] .cell.past.mine{background:#EEEDEF!important;color:#8E8A90!important}
 .cell.past.mine .blab,.cell.past.mine .n{color:#8E8A90!important;opacity:1}
 .pkg button.pst{color:var(--soft);opacity:.55}
 .pkg button.pst.a,.pkg button.pst.b,.pkg button.pst.in{opacity:1}
-html[data-theme="dark"] .cell.past.mine,html[data-theme="dark"] [data-look~="a"] .cell.past.mine{background:#38383C!important}
-html[data-theme="dark"] .cell.past.mine .blab,html[data-theme="dark"] .cell.past.mine .n{color:#8E8E94!important}
+
 /* Friends page: Overlaps and Friends as one switch bar, the chosen half in yellow */
 .frcnt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:2px 0 6px;background:var(--card);border-radius:999px;box-shadow:0 1px 3px rgba(42,20,32,.06)}
 .frcnt button,.frcnt button.on{flex-direction:row;justify-content:center;align-items:center;gap:5px;padding:9px 6px;border-radius:999px;background:transparent;box-shadow:none;color:var(--soft)}
 .frcnt button b,.frcnt button span{font-size:15px;font-weight:800;line-height:1.2;color:inherit}
 .frcnt button.on{background:var(--ovy,#FFE680);color:#4A3A00}
 .frcnt button.on b{color:inherit}
-html[data-theme="dark"] .frcnt button.on{color:#3D3000}
+
 /* small grey button above the first month that opens earlier months */
 .prevb{display:flex;align-items:center;gap:4px;margin:0 auto 2px;padding:5px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft);font-family:inherit;font-size:12.5px;font-weight:800}
-html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
+
 /* legend on the left, Earlier months on the right, one line above the calendar */
 .clrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 6px}
 .clrow .clg{margin:0;min-width:0}
@@ -1704,7 +1646,7 @@ html[data-theme="dark"] .prevb{background:#3A3A3E;color:#B4B4BA}
 #friends.slim .frl .gpill{margin:0;height:22px;padding:0 9px;font-size:11px}
 
 /* Overlaps | Friends: Overlaps chosen stays yellow, Friends chosen takes the palette's soft tint */
-.frcnt button[data-fv="fr"].on,html[data-theme="dark"] .frcnt button[data-fv="fr"].on{background:var(--t1);color:var(--t3)}
+.frcnt button[data-fv="fr"].on{background:var(--t1);color:var(--t3)}
 
 /* Today sits in the month bar, next to Full calendar, so it never covers a date */
 .calcard .mbar .hd{flex:1 1 auto;min-width:0;white-space:nowrap}
@@ -1797,15 +1739,14 @@ html.welcome,html.welcome body{height:100%;overflow:hidden;background:#FBEDEF!im
 /* iPhone app: the loading screen shows the launch screen's two pins (soft pink, graphite at night) instead of the logo */
 #splash .sppins{display:none}
 html.native #splash{background:#FBEDEF}
-html.native[data-theme="dark"] #splash{background:#26262A}
+
 html.native #splash .spin{display:none}
 html.native #splash .sppins{display:block}
 #splash .spsh{fill:#E9D3D7}
-html[data-theme="dark"] #splash .spsh{fill:#1C1C1F}
 
 /* ---- smiling pins used inside the app (Invite, empty state, Activity) ---- */
 .pinsh{fill:#E9D3D7}
-html[data-theme="dark"] .pinsh{fill:#1C1C1F}
+
 .pinsm{display:block;width:96px;height:86px}
 /* Invite friends (design 1) */
 .ivtop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 0 10px}
@@ -1831,7 +1772,7 @@ html[data-theme="dark"] .pinsh{fill:#1C1C1F}
 .ivb svg{width:24px;height:24px}
 .ivb.ivw{background:#25D366;color:#fff}.ivb.ivw svg{fill:#fff}
 .ivb.ivm{background:#DCEBFB;color:#3B7BD4}
-html[data-theme="dark"] .ivb.ivm{background:#2D3A4C;color:#9CC3F2}
+
 /* empty state: no trips yet (design 3) */
 .emt{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 4px 6px}
 .emt .pinsm{width:150px;height:135px}
@@ -1882,13 +1823,6 @@ html[data-theme="dark"] .ivb.ivm{background:#2D3A4C;color:#9CC3F2}
 .cell.hit.lv3,[data-look~="a"] .cell.hit.lv3{background:#FDE272!important}
 .clgy.l1{background:#FFF7DB;border:1px solid #F3E2A6}.clgy.l2{background:#FEEDA6}.clgy.l3{background:#FDE272}
 .clg .clgy+.clgy{margin-left:-3px}
-html[data-theme="dark"] .cell.hit.lv1{background:#4A4228!important}
-html[data-theme="dark"] .cell.hit.lv2{background:#7A6624!important}
-html[data-theme="dark"] .cell.hit.lv3{background:#B8952A!important}
-html[data-theme="dark"] .cell.hit.lv1,html[data-theme="dark"] .cell.hit.lv1 .n,html[data-theme="dark"] .cell.hit.lv2,html[data-theme="dark"] .cell.hit.lv2 .n{color:#FFE9A3!important}
-html[data-theme="dark"] .clgy.l1{background:#4A4228;border:0}html[data-theme="dark"] .clgy.l2{background:#7A6624}html[data-theme="dark"] .clgy.l3{background:#B8952A}
-
-
 
 /* contacts already on Overlap, at the top of Invite friends */
 .ivonl:empty{display:none}
@@ -1900,7 +1834,7 @@ html[data-theme="dark"] .clgy.l1{background:#4A4228;border:0}html[data-theme="da
 .cell .dav b{display:flex;align-items:center;justify-content:center;font-size:6.5px;font-weight:800;color:var(--face,#2B1A1F)}
 .cell .dav img{object-fit:cover}
 .cell .dav em{font-style:normal;font-size:9px;font-weight:800;color:#7A6200;margin-left:1px}
-html[data-theme="dark"] .cell .dav em{color:#3D3000}
+
 .cell.past .dav{opacity:.5}
 
 /* Filters, design A */
@@ -1955,14 +1889,6 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .sheet.trip .wfb.wfs .wfplus svg{width:17px!important;height:17px!important}
 .wfs .wfplus{border:1.5px solid var(--t3);color:var(--soft)}
 
-/* ---- night mode: a sun and moon switch at the end of the Colours row ---- */
-.pals .nswc{grid-column:4;display:flex;align-items:center;justify-content:flex-end}
-.pals .nsw{position:relative;width:62px;height:34px;padding:0;border-radius:17px;background:color-mix(in srgb,var(--pink) 22%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pink) 45%,var(--card));transition:background .2s}
-.pals .nsw .nk{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:left .2s}
-.pals .nsw .nk svg{width:17px;height:17px}
-.pals .nsw.on{background:#5C5C66;box-shadow:none}
-.pals .nsw.on .nk{left:31px;background:#F2F2F4}
-
 /* calendar header: thin top icons with no white circle; Full calendar and Share as small grey icons next to the filter; Earlier months as a small grey link */
 .bell .tbi{background:transparent!important;box-shadow:none!important}
 .tbtns .tbi svg{stroke-width:1.7}
@@ -1970,7 +1896,7 @@ html[data-theme="dark"] .cell .dav em{color:#3D3000}
 .shtop svg,.prow .shtop svg{width:19px;height:19px;stroke-width:2}
 .prow .yrico{margin-left:2px}
 .prevb,.clrow .prevb{background:transparent!important;padding:2px 0!important;font-size:12px!important;font-weight:600!important;color:var(--soft)!important}
-html[data-theme="dark"] .prevb{background:transparent!important}
+
 /* Friends list: lower rows and smaller photos; no dot when there is no city; Besties and Everyone labels finer */
 #friends.slim .frl{padding:3px 2px!important}
 #friends.slim .fcard:not(.open) .tx>i:empty{display:none}
@@ -1985,9 +1911,9 @@ html[data-theme="dark"] .prevb{background:transparent!important}
 
 /* Settings: one list for Deleted trips, Past invitations, More settings and About Overlap; Sign out on its own below */
 .sgrp{background:color-mix(in srgb,var(--pink) 7%,var(--card));border-radius:18px;overflow:hidden;margin-top:12px}
-html[data-theme="dark"] .sgrp{background:color-mix(in srgb,var(--ink) 7%,var(--card))}
+
 .srow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;background:transparent;border:0;border-bottom:0.5px solid color-mix(in srgb,var(--pink) 18%,var(--card));font:700 15px Nunito,sans-serif;color:var(--ink);text-align:left}
-html[data-theme="dark"] .srow{border-bottom-color:color-mix(in srgb,var(--ink) 12%,var(--card))}
+
 .srow:last-child{border-bottom:0}
 .srow .stx{flex:1;min-width:0}
 .srow>i{font-style:normal;font-weight:600;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2031,7 +1957,6 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #fallc{color:var(--soft)!important;font-size:13px!important;background:transparent!important}
 /* the chosen filter at the top of the calendar: soft tint, never black */
 #pills .fsel,#pills .fsel.on{background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
-html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:color-mix(in srgb,var(--ink) 12%,var(--card))!important}
 
 .urow{height:auto!important;min-height:52px;padding-top:6px;padding-bottom:6px}
 .urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
@@ -2049,7 +1974,6 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 #pills .fovd{position:relative;width:16px;height:11px;flex:none}
 #pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
 #pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
-html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FFE58A!important}
 
 .cali .cx{flex:none;width:26px;height:26px;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;line-height:24px;padding:0;border:0}
 .cali.chid .tx{opacity:.75}.cali.chid .pillb{height:30px;padding:0 12px;font-size:13px}
@@ -2101,3 +2025,7 @@ html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FF
 
 .msgr i.mov{background:var(--butter)}
 .msgr i.mov svg{width:30px;height:30px}
+/* city chips look the same everywhere: soft pill, the chosen one dark */
+#sheet #wsug button,#sheet #hsug button{background:var(--t0)}
+#sheet #wsug button.on,#sheet #hsug button.on{background:var(--ink);color:var(--onink)}
+#sheet #wsug button.loc,#sheet #hsug button.loc{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--pink)}
