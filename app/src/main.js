@@ -1189,7 +1189,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="mwhat" id="mwhat">'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>'
         +'<div class="mbubw"><textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea><button type="button" class="mclr" id="mclr" aria-label="Clear the text">\u00d7</button></div>'
         +'<div class="mbar2"><span class="mhint">Tap the text to change it</span>'+langSel('mlg')+'</div>'
-        +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
+        +'<div class="msgr">'+(v10&&fm.id?'<button type="button" id="mov"><i class="mov">'+TOGS+'</i>Overlap</button>':'')+'<button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
@@ -1608,6 +1608,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('mwhat').onclick=function(e){var b=e.target.closest('[data-mw]');if(!b)return;tap();var k=+b.getAttribute('data-mw');meetW=meetW===k?-1:k;[].forEach.call(this.children,function(x){x.classList.toggle('on',+x.getAttribute('data-mw')===meetW)});upd()};
       $('mlg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);mEdited=false;upd()};
       var mph=(people[meetF].phone||'').replace(/[^\d+]/g,''), MT=function(){return String($('mbub').value||'').trim()||meetText()};
+      /* ask inside Overlap: they get an alert and answer Yes or No in the app */
+      if($('mov'))$('mov').onclick=function(){var b=this;if(b.disabled)return;tap();b.disabled=true;var mr2=meetR(),d=meetD||(mr2?(mr2.a<T?T:mr2.a):(meetA<T?T:meetA)),w=meetW>=0&&MWHAT[meetW]?MWHAT[meetW][1]:'';
+        api.proposeMeetup(people[meetF].id,d,meetC,w).then(function(){log('meet_app');toast('Sent to '+people[meetF].n.split(' ')[0]+' in Overlap');close();reload()},function(){b.disabled=false;toast('Could not send. Try again.')})};
       $('mwa').onclick=function(){log('ov_msg');api.openExternal('https://wa.me/'+mph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
       $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+mph+'&body='+encodeURIComponent(MT()));close()};
       $('mcopy').onclick=function(){var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};

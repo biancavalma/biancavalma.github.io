@@ -2098,3 +2098,6 @@ html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FF
 .phn{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:var(--pill);color:var(--soft);font-size:16px;line-height:1;font-family:inherit}
 .phr .phl{background:none!important;padding:0!important;width:44px!important;height:44px!important;min-width:0;border:0;box-shadow:none}
 .phx i{line-height:1.3}
+
+.msgr i.mov{background:var(--butter)}
+.msgr i.mov svg{width:30px;height:30px}
