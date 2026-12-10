@@ -2037,3 +2037,4 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 .urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
 #fallcl{margin-top:-14px}#fallcl .fcl{margin-top:0}
 .mset .urow .sw{flex:none;margin-left:10px}
+.hday.hsnt{margin-top:-2px;font-size:12.5px;color:var(--soft);font-style:italic}

@@ -2,6 +2,7 @@
 document.documentElement.setAttribute('data-look','a');
 import './style.css';
 import * as api from './api.js';
+import { saintOf } from './saints.js';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { norm, guess } from './places.js';
 import { sayParse } from './say.js';
@@ -927,7 +928,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){ovDay=null;
       var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0, liveH='', nLive=0, liveC='';
-      h+=head(wd+' '+day(selD))+holHtml(selD);dayOv={};
+      h+=head(wd+' '+day(selD))+holHtml(selD)+saintHtml(selD);dayOv={};
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
@@ -1204,7 +1205,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='hol'){
       /* public holidays: every country as a row, tap to tick; the chosen ones on top */
       var hs=holSel(),CK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-      h+=head('Public holidays')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Shown in the weekend colour on your calendar. Tap a day to see the name.</p><div class="sgrp" id="holl">'
+      h+=head('Public holidays')+'<div class="f mset"><p class="sgl" style="margin-top:4px">Also show</p><div class="sgrp"><button type="button" class="srow urow hrow'+(saintsOn()?' on':'')+'" id="sntb"><span class="stx">Saint of the day<small>Under the date when you tap a day</small></span><span class="hck2">'+CK+'</span></button></div>'
+        +'<p class="sgl">Countries</p><p class="snote snb" style="margin-top:0">Shown in the weekend colour on your calendar. Tap a day to see the name.</p><div class="sgrp" id="holl">'
         +HOLC.slice().sort(function(a,b){return (hs.indexOf(b[0])>=0)-(hs.indexOf(a[0])>=0)}).map(function(x){var on=hs.indexOf(x[0])>=0;return '<button type="button" class="srow hrow'+(on?' on':'')+'" data-hol="'+x[0]+'"><span class="stx">'+x[1]+'</span><span class="hck2">'+CK+'</span></button>'}).join('')+'</div></div>';
     }else if(sheet==='pinv'){
       var me2=people[0],pl=[];guests.forEach(function(g){var k=pidx(g.to_user),st=null;me2.stays.forEach(function(x){if(x.id===g.trip_id)st=x});if(k<1||!st)return;pl.push({k:k,s:st,t:g.status})});
@@ -1574,6 +1576,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='pv'&&$('pvl'))$('pvl').onclick=function(e){var b=e.target.closest('[data-pvi]');if(!b)return;tap();var k=pvKey,v=PVDEF[k].o[+b.getAttribute('data-pvi')][0],old=pvVal(k);if(v===old)return;
       PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
       api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved')},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
+    if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
     if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
     if(sheet==='activity')addCheck();
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
@@ -1923,6 +1926,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         l=(l||[]).filter(function(x){return x.global!==false}).map(function(x){return [x.date,x.name]});try{localStorage.setItem(k,JSON.stringify({t:Date.now(),l:l}))}catch(e){}holAdd(cc,l)},function(){}))})});
     if(jobs.length)Promise.all(jobs).then(function(){try{renderAll()}catch(e){}})}
   function holAdd(cc,l){(l||[]).forEach(function(x){var a=HOL[x[0]]||(HOL[x[0]]=[]),f=a.filter(function(o){return o.n===x[1]})[0];if(f){if(f.c.indexOf(cc)<0)f.c.push(cc)}else a.push({n:x[1],c:[cc]})})}
+  /* saint of the day, small under the holiday; switched on in Public holidays (kept on this phone) */
+  function saintsOn(){try{return localStorage.getItem('ov-saints')==='1'}catch(e){return false}}
+  function saintHtml(d){if(!saintsOn())return '';var n=saintOf(d);return n?'<p class="hday hsnt">'+esc(n)+'</p>':''}
   function holHtml(d){var a=HOL[d];if(!a||!a.length)return '';return '<p class="hday">'+a.map(function(o){return esc(o.n)+' <i>'+o.c.join(', ')+'</i>'}).join(' · ')+'</p>'}
   /* public holidays: only the countries chosen, plus Other to open the full list */
   function holBtns(){var sel=holSel();return HOLC.filter(function(x){return holAll||sel.indexOf(x[0])>=0}).sort(function(a,b){return (sel.indexOf(b[0])>=0)-(sel.indexOf(a[0])>=0)}).map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+(holAll?'':'<button type="button" class="holx" data-holx="1">'+(sel.length?'Other\u2026':'Choose countries')+'</button>')}
