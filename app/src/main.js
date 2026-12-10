@@ -1509,7 +1509,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('caladd').onclick=function(){var pick=[],skip=[];document.querySelectorAll('[data-ci]').forEach(function(b){var o=calFound[+b.getAttribute('data-ci')];(b.classList.contains('on')?pick:skip).push(o)});
         pick.forEach(function(o){addMine({city:o.city,a:o.a,b:o.b,e:''})});calNoAdd(skip.concat(pick));calFound=[];tap('success');close();index();renderAll();log('cal_import',pick.length);
         toast(pick.length===1?'1 trip added':pick.length+' trips added')};
-      $('calskip').onclick=function(){calNoAdd(calFound);calFound=[];close();renderReqs()};
+      /* Not now only closes: the trips come back next time; only unticked ones on Add are remembered as no */
+      $('calskip').onclick=function(){calFound=[];close();renderReqs()};
     }
     if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
@@ -2308,7 +2309,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('actreq'))$('actreq').innerHTML=actReqs();
     renderOnb();
   }
-  [$('reqs'),$('calconn')].forEach(function(el){if(el)el.addEventListener('click',function(e){if(e.target.closest('#calask')){tap();lsSet('ov-cal-card2','1');renderReqs();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-card2','1');renderReqs();toast('You can do it later in Settings, More settings');return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}})});
+  [$('reqs'),$('calconn')].forEach(function(el){if(el)el.addEventListener('click',function(e){if(e.target.closest('#calask')){tap();lsSet('ov-cal-card2','1');renderReqs();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-card2','1');renderReqs();toast('You can do it later in Settings, More settings');return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calFound=[];renderReqs()}})});
   /* sync calendar: next to Share on the calendar page, only where the iPhone app can read the calendar */
   if($('calsync')){$('calsync').hidden=!api.calendarSupported||lsGet('ov-cal-off')==='1';$('calsync').onclick=function(){tap();calScan(true)}}
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
@@ -2566,8 +2567,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         return !people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a})});
     });
   }
-  function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no')||'{}')}catch(e){return {}}}
-  function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no',JSON.stringify(no))}catch(e){}}
+  function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no2')||'{}')}catch(e){return {}}}
+  function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}}
   /* which calendars Overlap may read: chosen by the person, kept on this phone; none until they choose */
   function calIds(){try{var v=JSON.parse(localStorage.getItem('ov-cal-ids')||'null');return Array.isArray(v)?v:null}catch(e){return null}}
   var calList=null;
