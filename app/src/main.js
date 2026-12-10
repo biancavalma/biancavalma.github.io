@@ -1190,7 +1190,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var alv=ps==='granted'?'On':ps==='denied'?'Blocked in phone settings':ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
       var LK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       h+=head('More settings')+'<div class="f mset">'
-        +'<p class="sgl">Calendar</p><div class="sgrp">'+(api.calendarSupported?'<button type="button" class="srow" id="calrow"><span class="stx">Calendars Overlap reads</span><i>'+(function(){var l=calIds();return l&&l.length?l.length+(l.length===1?' calendar':' calendars'):'None'})()+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Trips from your iPhone calendar</span><i>Update the app</i></div>')+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
+        +'<p class="sgl">Calendar</p><div class="sgrp">'+(api.calendarSupported?'<button type="button" class="srow" id="calrow"><span class="stx">Trips from your iPhone calendar</span><i>'+(lsGet('ov-cal-off')==='1'?'Off':api.calendarPick?(function(){var l=calIds();return l&&l.length?l.length+(l.length===1?' calendar':' calendars'):'Choose'})():'On')+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Trips from your iPhone calendar</span><i>Update the app</i></div>')+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
         +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
         +'<p class="sgl">Privacy</p><div class="sgrp">'
         +PVKEYS.map(function(k){var d=PVDEF[k],v=pvVal(k);return '<button type="button" class="srow" data-pvo="'+k+'"><span class="stx">'+d.t+'</span><i>'+d.o.filter(function(x){return x[0]===v})[0][1]+'</i><b>\u203a</b></button>'}).join('')
@@ -1202,6 +1202,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var d=PVDEF[pvKey],cv=pvVal(pvKey),CK2='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
       h+=head(d.t)+'<div class="f mset"><p class="snote snb" style="margin-top:0">'+d.n+'</p><div class="sgrp" id="pvl">'
         +d.o.filter(function(x){return x[0]!=='close'||v10}).map(function(x,i){return '<button type="button" class="srow urow hrow'+(x[0]===cv?' on':'')+'" data-pvi="'+d.o.indexOf(x)+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
+    }else if(sheet==='calonoff'){
+      var off=lsGet('ov-cal-off')==='1',CK4='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+      h+=head('Trips from your iPhone calendar')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Overlap looks for flights, hotels and trips in your iPhone calendar, on your phone, and suggests them. Nothing is added or sent unless you choose.</p><div class="sgrp" id="calonl">'
+        +'<button type="button" class="srow urow hrow'+(!off?' on':'')+'" data-co="on"><span class="stx">On<small>Suggest trips from your calendar</small></span><span class="hck2">'+CK4+'</span></button>'
+        +'<button type="button" class="srow urow hrow'+(off?' on':'')+'" data-co="off"><span class="stx">Off<small>Never read your calendar on this phone</small></span><span class="hck2">'+CK4+'</span></button></div>'
+        +(api.calendarPick&&!off?'<div class="sgrp" style="margin-top:16px"><button type="button" class="srow" id="calpickb"><span class="stx">Which calendars</span><b>\u203a</b></button></div>':'')+'</div>';
     }else if(sheet==='calpick'){
       var sel=calIds()||[],CK3='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
       h+=head('Which calendars?')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Overlap reads only the ones you tick, on your phone, to suggest trips. Leave work calendars off.</p>';
@@ -1371,7 +1377,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('thmb'))$('thmb').onclick=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';try{localStorage.setItem('ovtheme',d?'dark':'light')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',d);this.setAttribute('aria-checked',String(d));this.firstChild.innerHTML=d?NMOON:NSUN};
       [].forEach.call(document.querySelectorAll('[data-pvo]'),function(b){b.onclick=function(){tap();pvKey=b.getAttribute('data-pvo');sheet='pv';renderSheet()}});
-      if($('calrow'))$('calrow').onclick=function(){tap();sheet='calpick';calPickLoad()};
+      if($('calrow'))$('calrow').onclick=function(){tap();sheet='calonoff';renderSheet()};
       if($('holrow'))$('holrow').onclick=function(){tap();sheet='hol';renderSheet()};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
@@ -1586,6 +1592,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
       api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved')},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
+    if(sheet==='calonoff'){if($('calonl'))$('calonl').onclick=function(e){var b=e.target.closest('[data-co]');if(!b)return;tap();var off=b.getAttribute('data-co')==='off';lsSet('ov-cal-off',off?'1':'0');if(off){calFound=[];lsSet('ov-cal','0')}if($('calsync'))$('calsync').hidden=off;renderReqs();toast('Saved');renderSheet()};
+      if($('calpickb'))$('calpickb').onclick=function(){tap();sheet='calpick';calPickLoad()}}
     if(sheet==='calpick'){[].forEach.call(document.querySelectorAll('[data-cid]'),function(b){b.onclick=function(){tap();b.classList.toggle('on')}});
       if($('calpickok'))$('calpickok').onclick=function(){var ids=[].map.call(document.querySelectorAll('[data-cid].on'),function(b){return b.getAttribute('data-cid')});
         try{localStorage.setItem('ov-cal-ids',JSON.stringify(ids))}catch(e){}tap('success');if(!ids.length){lsSet('ov-cal','0');close();toast('No calendar chosen. Overlap won\u2019t read your calendar.');renderAll();return}
@@ -2292,7 +2300,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }).join('')+'';
     /* calendar suggestions on the calendar page itself (the requests area is hidden): found trips, or the first-time Connect */
     var cc=$('calconn');if(cc)cc.innerHTML=calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>'
-      :(api.calendarSupported&&lsGet('ov-cal-card2')!=='1'?'<div class="req calf"><span class="tx">Fill Overlap from your calendar<i>Flights and hotels become trips, you choose which</i></span><button type="button" class="no" id="calaskx">Not now</button><button type="button" class="yes" id="calask">Connect</button></div>':'');
+      :(api.calendarSupported&&lsGet('ov-cal-off')!=='1'&&lsGet('ov-cal-card2')!=='1'?'<div class="req calf"><span class="tx">Fill Overlap from your calendar<i>Flights and hotels become trips, you choose which</i></span><button type="button" class="no" id="calaskx">Not now</button><button type="button" class="yes" id="calask">Connect</button></div>':'');
     reqHtml=rqF+reqOther;
     $('reqs').innerHTML=reqHtml;try{renderBell()}catch(e){}
     var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
@@ -2302,7 +2310,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   [$('reqs'),$('calconn')].forEach(function(el){if(el)el.addEventListener('click',function(e){if(e.target.closest('#calask')){tap();lsSet('ov-cal-card2','1');renderReqs();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-card2','1');renderReqs();toast('You can do it later in Settings, More settings');return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}})});
   /* sync calendar: next to Share on the calendar page, only where the iPhone app can read the calendar */
-  if($('calsync')){$('calsync').hidden=!api.calendarSupported;$('calsync').onclick=function(){tap();calScan(true)}}
+  if($('calsync')){$('calsync').hidden=!api.calendarSupported||lsGet('ov-cal-off')==='1';$('calsync').onclick=function(){tap();calScan(true)}}
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
   var news=[], alertsOff=null;
@@ -2569,8 +2577,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var calFound=[], calBusy=false;
   /* ask: true when the person tapped "Find trips in my calendar"; otherwise a quiet check, only if they said yes before */
   function calScan(ask){
-    if(!api.calendarSupported||calBusy)return;if(!ask&&lsGet('ov-cal')!=='1')return;
-    var ids=calIds();if(!ids){if(ask){sheet='calpick';selD=null;calPickLoad()}return}
+    if(!api.calendarSupported||calBusy||lsGet('ov-cal-off')==='1')return;if(!ask&&lsGet('ov-cal')!=='1')return;
+    var ids=api.calendarPick?calIds():undefined;if(api.calendarPick&&!ids){if(ask){sheet='calpick';selD=null;calPickLoad()}return}
     calBusy=true;if(ask)toast('Looking in your calendar…');
     api.calendarEvents(ids).then(function(r){
       if(!r||r.state!=='granted'){calBusy=false;if(ask)toast(r&&r.state==='denied'?'Overlap can’t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendar'+(r&&r.msg?' ('+r.msg+')':''));return}
