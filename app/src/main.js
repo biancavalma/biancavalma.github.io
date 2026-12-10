@@ -1025,9 +1025,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +requests.map(function(r){return '<div class="frow rqg"><span class="tx">'+esc(r.from_name||'A friend')+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</span><button type="button" class="no" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>'}).join('')
         +'</div><button type="button" class="add hd" id="invdone">'+(requests.length?'Later':'Done')+'</button>';
     }else if(sheet==='calimp'){
-      h+=head('From your calendar')+'<p class="hint">Tick the trips to add. You can change them later.</p><div class="calil">'
-        +calFound.map(function(o,k){return '<button type="button" class="cali'+(o.sure?' on':'')+'" data-ci="'+k+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></button>'}).join('')
-        +'</div><button type="button" class="add hd" id="caladd">Add trips</button><button type="button" class="ghost" id="calskip">Not now</button>';
+      var hidL=calHid();
+      h+=head('From your calendar')+(calFound.length?'<p class="hint">Tick the trips to add, or \u00d7 to hide one for good.</p>':'<p class="hint">No new trips in your calendar.</p>')+'<div class="calil">'
+        +calFound.map(function(o,k){return '<div role="button" tabindex="0" class="cali'+(o.sure?' on':'')+'" data-ci="'+k+'"><button type="button" class="cx" data-cx="'+k+'" aria-label="Hide this trip">\u00d7</button><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></div>'}).join('')
+        +'</div>'+(calFound.length?'<button type="button" class="add hd" id="caladd">Add trips</button><button type="button" class="ghost" id="calskip">Not now</button>':'')
+        +(hidL.length?'<button type="button" class="calhb" id="calhb">Hidden trips ('+hidL.length+')<b>'+(calHidOpen?'\u2303':'\u203a')+'</b></button>'+(calHidOpen?'<div class="calil">'+hidL.map(function(o,k){return '<div class="cali chid"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><button type="button" class="pillb" data-cuh="'+k+'">Show</button></div>'}).join('')+'</div>':''):'');
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
@@ -1513,10 +1515,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})}});
     }
     if($('calfrom'))$('calfrom').onclick=function(){tap();calScan(true)};
-    if(sheet==='calimp'){var upd=function(){var n=document.querySelectorAll('.cali.on').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
-      document.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(){tap();b.classList.toggle('on');upd()}});
+    if(sheet==='calimp'){if($('calhb'))$('calhb').onclick=function(){tap();calHidOpen=!calHidOpen;renderSheet()};
+      document.querySelectorAll('[data-cuh]').forEach(function(b){b.onclick=function(){tap();var l=calHid(),o=l.splice(+b.getAttribute('data-cuh'),1)[0];calHidSave(l);var no=calNo();delete no[fold(o.city)+'|'+o.a];try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}o.sure=false;calFound.push(o);renderSheet()}});
+      var upd=function(){if(!$('caladd'))return;var n=document.querySelectorAll('.cali.on:not(.chid)').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
+      document.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(e){if(e.target.closest('[data-cx]'))return;tap();b.classList.toggle('on');upd()}});
+      /* × hides a trip for good; it goes to Hidden trips below, where Show brings it back */
+      document.querySelectorAll('[data-cx]').forEach(function(x){x.onclick=function(e){e.stopPropagation();tap();var k=+x.getAttribute('data-cx'),o=calFound[k];calHide([o]);calFound.splice(k,1);renderSheet();renderReqs()}});
       $('caladd').onclick=function(){var pick=[],skip=[];document.querySelectorAll('[data-ci]').forEach(function(b){var o=calFound[+b.getAttribute('data-ci')];(b.classList.contains('on')?pick:skip).push(o)});
-        pick.forEach(function(o){addMine({city:o.city,a:o.a,b:o.b,e:''})});calNoAdd(skip.concat(pick));calFound=[];tap('success');close();index();renderAll();log('cal_import',pick.length);
+        pick.forEach(function(o){addMine({city:o.city,a:o.a,b:o.b,e:''})});calNoAdd(pick);calHide(skip);calFound=[];tap('success');close();index();renderAll();log('cal_import',pick.length);
         toast(pick.length===1?'1 trip added':pick.length+' trips added')};
       /* Not now only closes: the trips come back next time; only unticked ones on Add are remembered as no */
       $('calskip').onclick=function(){calFound=[];close();renderReqs()};
@@ -2580,6 +2586,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function calSeen(){try{return JSON.parse(localStorage.getItem('ov-cal-seen')||'{}')}catch(e){return {}}}
   function calSeenAdd(list){var m=calSeen();list.forEach(function(o){m[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-seen',JSON.stringify(m))}catch(e){}}
+  var calHidOpen=false;
+  function calHid(){try{var l=JSON.parse(localStorage.getItem('ov-cal-hid')||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
+  function calHidSave(l){try{localStorage.setItem('ov-cal-hid',JSON.stringify(l.slice(-60)))}catch(e){}}
+  function calHide(list){calNoAdd(list);var l=calHid();list.forEach(function(o){if(!l.some(function(x){return fold(x.city)===fold(o.city)&&x.a===o.a}))l.push({city:o.city,a:o.a,b:o.b,src:o.src||''})});calHidSave(l)}
   function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no2')||'{}')}catch(e){return {}}}
   function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}}
   /* which calendars Overlap may read: chosen by the person, kept on this phone; none until they choose */
@@ -2600,7 +2610,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       return calTrips(r.events||[]).then(function(found){calBusy=false;
         /* the card on top shows each trip only once; the sync icon always shows everything not added yet */
         var seen=calSeen();calFound=ask?found:found.filter(function(o){return !seen[fold(o.city)+'|'+o.a]});if(!ask)calSeenAdd(calFound);renderReqs();
-        if(ask){if(found.length){sheet='calimp';selD=null;renderSheet()}else toast('Checked '+(r.events||[]).length+' events in the next 6 months: no new trips')}});
+        if(ask){if(found.length||calHid().length){calHidOpen=false;sheet='calimp';selD=null;renderSheet()}else toast('Checked '+(r.events||[]).length+' events in the next 6 months: no new trips')}});
     },function(){calBusy=false;if(ask)toast('Could not read your calendar')});
   }
 

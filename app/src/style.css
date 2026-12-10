@@ -2050,3 +2050,7 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 #pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
 #pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
 html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FFE58A!important}
+
+.cali .cx{flex:none;width:26px;height:26px;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;line-height:24px;padding:0;border:0}
+.cali.chid .tx{opacity:.75}.cali.chid .pillb{height:30px;padding:0 12px;font-size:13px}
+.calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Nunito,sans-serif}
