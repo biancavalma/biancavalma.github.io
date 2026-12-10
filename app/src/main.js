@@ -430,6 +430,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return h+'</div>'+(L.length>3?'<button type="button" class="ovall" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')}
   function quickTrip(c,a,b,msg){var ns={city:c,a:a,b:b,e:emoFor(0,c),note:'',priv:false,close:false,nowork:false};var made=addMine(ns);index();renderAll();log('quick_trip');
     undoToast(msg,function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()})}
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-dmt]');if(!t)return;tap();var i=+t.getAttribute('data-dmt'),fs=stayAt(i,selD);if(!fs)return;
+    quickTrip(fs.city,fs.a<T?T:fs.a,fs.b,'Added '+fs.city+', with '+people[i].n);t.outerHTML='<span class="padd done mtb">Added</span>'});
   document.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqx],[data-hqo],[data-mt],#mtall');if(!t||!$('ovlist').contains(t))return;tap();
     if(t.id==='mtall'){mtAll=!mtAll;renderOverlaps();return}
     if(t.hasAttribute('data-hqx')){lsSet('ov-hq-'+t.getAttribute('data-hqx'),'1');renderOverlaps();return}
@@ -995,7 +997,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* friends who simply live where you are that day go in their own folded group: no news there */
         var liveHere=ov&&!tripAt(0,selD)&&!away;if(liveHere){nLive++;liveC=c}
         if(ov)(liveHere?function(x){liveH+=x}:function(x){ovH+=x})('<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>');
-        else{nOth++;othH+='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+'</i></span></div>'}
+        else{var fs=away&&stayAt(i,selD),mt=fs&&fs.b>=T&&!area(fs.city,people[0].home||'');
+          /* a friend away on a trip you are not on: Me too copies it into your plans; on their own calendar it is shown, not folded */
+          var rw='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+(mt?', '+range(fs.a,fs.b):'')+'</i></span>'+(mt?'<button type="button" class="padd mtb" data-dmt="'+i+'">Me too</button>':'')+'</div>';
+          if(mt&&selP==i)ovH+=rw;else{nOth++;othH+=rw}}
       });
       h+=ovH;
       if(!ovH&&!liveH&&people.length>1&&any)h+='<p class="dnone">No overlaps this day</p>';
