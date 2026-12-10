@@ -7,9 +7,9 @@ export const pushSupported = true, native = typeof window !== 'undefined' && !!w
 export const openExternal = (url) => { if (native) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'open-external', url })); }, deleteAccount = async () => { signedIn = false; };
 let signedIn = !P.has('out');
 const db = {
-  me: { avatar_url: '', id: 'me', username: P.has('new') ? '' : 'bianca', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: (P.has('new') || P.has('notrips')) ? [] : [
+  me: { avatar_url: '', id: 'me', username: P.has('new') ? '' : P.has('nofr') ? 'coco' : 'bianca', name: P.has('new') ? '' : 'Bianca Valmarana', home: P.has('new') ? '' : 'Zurich', invite_code: 'abc123', stays: (P.has('new') || P.has('notrips')) ? [] : [
     { id: 't0', city: 'Bali', a: d(-40), b: d(-20) }, { id: 't1', city: 'Florence', a: d(3), b: d(7), e: '🌻' }, { id: 't2', city: 'London', a: d(18), b: d(20) } ] },
-  friends: P.has('new') ? [] : [
+  friends: (P.has('new') || P.has('nofr')) ? [] : [
     { id: 'f1', name: 'Mariechen', home: 'Florence', stays: [{ id: 'x1', city: 'Zurich', a: d(11), b: d(13) }] },
     { id: 'f2', name: 'Paola', home: 'Zurich', avatar_url: 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8EC5FF"/><stop offset="1" stop-color="#FFD1E3"/></linearGradient></defs><rect width="40" height="40" fill="url(#g)"/><circle cx="28" cy="12" r="5" fill="#FFE14D"/><path d="M0 32l12-12 10 9 6-5 12 10v6H0z" fill="#5BA36B"/></svg>'), stays: [{ id: 'x2', city: 'Florence', a: d(5), b: d(9) }, { id: 'x3', city: 'Bali', a: d(25), b: d(40) }] },
     { id: 'f3', name: 'Masha', home: 'London', stays: [] } ],
@@ -49,7 +49,7 @@ export const enablePush = async () => (perm = 'granted');
 export const syncPush = async () => {}, disablePush = async () => { perm = 'default'; };
 export const today = () => d(0);
 
-export const searchPeople = async (q) => [{ id: 'x1', name: 'Marta Rossi', username: 'marta.r', status: 'none' }, { id: 'x2', name: 'Martina', username: 'tina', status: 'sent' }].filter((p) => (p.name + p.username).toLowerCase().includes(q.toLowerCase().replace('@', '')));
+export const searchPeople = async (q) => [{ id: 'b0', name: 'Bianca Valmarana', username: 'bianca', status: 'none' }, { id: 'x1', name: 'Marta Rossi', username: 'marta.r', status: 'none' }, { id: 'x2', name: 'Martina', username: 'tina', status: 'sent' }].filter((p) => (p.name + p.username).toLowerCase().includes(q.toLowerCase().replace('@', '')));
 export const requestUser = async () => 'sent';
 export const setUsername = async () => {};
 

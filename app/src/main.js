@@ -443,11 +443,23 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(t.hasAttribute('data-hqo')){if(w)openRange(w.a,w.b);return}
     if(t.hasAttribute('data-hq')){if(!w)return;var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderOverlaps();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added');return}
     if(t.hasAttribute('data-mt')){var r=mtList()[+t.getAttribute('data-mt')];if(!r)return;quickTrip(r.city,r.a,r.b,'Added '+r.city+', with '+people[r.ps[0]].n)}});
+  /* a new person with no friends yet: add Bianca in one tap, then an arrow up to the search box to find their friends */
+  var bia=null,biaAsk=false;
+  function startHtml(){if(!biaAsk&&api.searchPeople){biaAsk=true;api.searchPeople('bianca').then(function(l){bia=(l||[]).filter(function(x){return x.username==='bianca'})[0]||null;if(bia)renderOverlaps()},function(){})}
+    var b=bia,st=b&&b.status;
+    return '<div class="stc"><p class="stn">Start here</p>'
+      +(b?'<div class="stb"><span class="pav">'+(b.avatar_url?'<img src="'+esc(b.avatar_url)+'" alt="">':'B')+'</span><span class="tx"><b>Bianca</b><i>Made Overlap. Add her to see how it works</i></span>'
+        +(st==='sent'||st==='friend'?'<span class="padd done">Requested</span>':'<button type="button" class="padd" id="addbia">Add</button>')+'</div>':'')
+      +'<div class="stup"><svg width="34" height="44" viewBox="0 0 34 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 42C17 28 6 22 17 4"/><path d="M9 11l8-8 8 8"/></svg><span><b>Find your friends</b><i>Type their name or @username in the search box at the top, then tap Add</i></span></div>'
+      +'<button type="button" class="ghost" id="ovinv" style="margin:12px 0 0">Invite a friend on WhatsApp</button></div>'}
+  document.addEventListener('click',function(e){var t=e.target.closest('#addbia');if(!t||!bia)return;tap();t.disabled=true;
+    api.requestUser(bia.id).then(function(st){bia.status=st==='friend'?'friend':'sent';log('add_bianca');if(st==='friend')reload();else renderOverlaps()},function(){t.disabled=false;toast('Could not send. Try again.')})});
   /* overlaps live at the top of Friends now, not in a tab of their own */
   var ovAll=false;try{$('frov').appendChild($('ovlist'))}catch(e){}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
+    else if(people.length<2&&people[0].user!=='bianca'){h=startHtml()}
     else if(!rs.length){h='<div class="card list"><div class="hd">No overlaps yet</div><p class="hint">'+(people.length<2?'Invite a friend, then you see here when you are in the same city.':'Add your next trip and you see here who will be there too.')+'</p>'+(people.length<2?'<button type="button" class="ghost" id="ovinv" style="margin:0 0 6px">Invite a friend</button>':'')+'</div>'}
     else{
       /* overlaps in your own city are hidden behind one row: you already know you live in the same place */
@@ -483,7 +495,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
-    $('ovlist').innerHTML=(people[0].home?qkHtml():'')+h+(people[0].home?mtHtml():'');
+    $('ovlist').innerHTML=(people[0].home&&people.length>1?qkHtml():'')+h+(people[0].home?mtHtml():'');
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
     if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
@@ -795,7 +807,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
     $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;renderPy();
     /* few friends: an invite instead of an empty feeling */
-    $('frinv').innerHTML=nfr<10?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
+    $('frinv').innerHTML=nfr>0&&nfr<10?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
     var nb=$('newbie');if(nb&&frView!=='fr')nb.hidden=true;
     if(frView==='tr'){var ovs=overlaps(),h='<div class="mechips frtrl">';
       if(!up.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
