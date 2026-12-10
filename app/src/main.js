@@ -448,7 +448,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function startHtml(){if(!biaAsk&&api.searchPeople){biaAsk=true;api.searchPeople('bianca').then(function(l){bia=(l||[]).filter(function(x){return x.username==='bianca'})[0]||null;if(bia)renderOverlaps()},function(){})}
     var b=bia,st=b&&b.status;
     return '<div class="stc"><p class="stn">Start here</p>'
-      +(b?'<div class="stb"><span class="pav">'+(b.avatar_url?'<img src="'+esc(b.avatar_url)+'" alt="">':'B')+'</span><span class="tx"><b>Bianca</b><i>Made Overlap. Add her to see how it works</i></span>'
+      +(b?'<div class="stb"><span class="pav">'+(b.avatar_url?'<img src="'+esc(b.avatar_url)+'" alt="">':'B')+'</span><span class="tx"><b>Bianca</b><i>@bianca</i></span>'
         +(st==='sent'||st==='friend'?'<span class="padd done">Requested</span>':'<button type="button" class="padd" id="addbia">Add</button>')+'</div>':'')
       +'<div class="stup"><svg width="34" height="44" viewBox="0 0 34 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 42C17 28 6 22 17 4"/><path d="M9 11l8-8 8 8"/></svg><span><b>Find your friends</b><i>Type their name or @username in the search box at the top, then tap Add</i></span></div>'
       +'<button type="button" class="ghost" id="ovinv" style="margin:12px 0 0">Invite a friend on WhatsApp</button></div>'}
