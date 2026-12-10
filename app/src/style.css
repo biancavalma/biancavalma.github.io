@@ -2070,3 +2070,7 @@ html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FF
 .ovall+.ovhd{margin-top:14px}
 .mtc{padding:5px 12px;font-size:15px;line-height:1.25}
 .mtw .mtb{height:34px;padding:0 14px;font-size:14px}
+
+/* the language of the mic, a small grey pill left of it */
+.sayi .saylg{position:absolute;right:50px;top:50%;transform:translateY(-50%);height:28px;min-width:34px;padding:0 8px;border:0;border-radius:999px;background:var(--pill);color:var(--soft);font-family:inherit;font-weight:800;font-size:12px;letter-spacing:.3px}
+.sayi:has(.saylg) textarea#say{padding-right:96px!important}
