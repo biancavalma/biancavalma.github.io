@@ -2041,3 +2041,4 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 #yearb.yearb{white-space:nowrap;flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 14px Nunito,sans-serif;box-shadow:none}
 #calconn .req{margin:0}#calconn .req .tx i{white-space:normal}
 .mbar .nav #yearb.yearb{width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;padding:0 14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;font-size:14px!important;line-height:32px!important}
+.mbar .nav #yearb.yearb{background:transparent!important;color:var(--soft)!important;font-size:13px!important;font-weight:700!important;padding:0 4px!important;height:28px!important;line-height:28px!important}
