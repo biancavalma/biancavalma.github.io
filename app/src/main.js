@@ -1017,7 +1017,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'</div><button type="button" class="add hd" id="invdone">'+(requests.length?'Later':'Done')+'</button>';
     }else if(sheet==='calimp'){
       h+=head('From your calendar')+'<p class="hint">Tick the trips to add. You can change them later.</p><div class="calil">'
-        +calFound.map(function(o,k){return '<button type="button" class="cali on" data-ci="'+k+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></button>'}).join('')
+        +calFound.map(function(o,k){return '<button type="button" class="cali'+(o.sure?' on':'')+'" data-ci="'+k+'"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></button>'}).join('')
         +'</div><button type="button" class="add hd" id="caladd">Add trips</button><button type="button" class="ghost" id="calskip">Not now</button>';
     }else if(sheet==='list'){
       h+=head(LT)+LB;
@@ -2504,12 +2504,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var CALTO=/(?:\bto|\bper|\bnach|\bpour|\bpara|\bverso|\bin|\b[àa])\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'.\- ]{1,40})$/;
   function calDay(t,allDay,end){var d=new Date(t);if(end&&allDay)d=new Date(d.getTime()-36e5*12);return iso(d.getFullYear(),d.getMonth(),d.getDate())}
   /* the city an event points to: an airport code, "to X" in the title, the event's address, or a title that is a place */
+  /* calendar entries that are never trips: free/busy blocks, out of office, tentative holds, reminders */
+  var CALSKIP=/^(free|busy|tentative|away|ooo|out of (the )?office|ooo probably|working elsewhere|private|blocked?|hold|on hold|reserved|focus( time)?|lunch|meeting|call|wfh|home ?office|off|day off|frei|besch\u00e4ftigt|abwesend|libero|occupato|assente)\b/i;
+  function calKnown(t){var f=fold(t);if(!f)return '';if(CTRY[f]&&CTRYN[CTRY[f]])return CTRYN[CTRY[f]];
+    var mine=cities().concat(COMMON,KNOWN,Object.keys(GEO));return mine.filter(function(x){return fold(x)===f})[0]||''}
   function calWhere(e){var ti=String(e.title||'').trim(), lo=String(e.location||'').trim(), m;
-    var codes=(ti+' '+lo).match(/\b[A-Z]{3}\b/g)||[];var dest=codes.length?IATA[codes[codes.length-1]]:null;if(dest)return Promise.resolve(dest);
+    var codes=((ti+' '+lo).match(/\b[A-Z]{3}\b/g)||[]).filter(function(c){return IATA[c]});var dest=codes.length?IATA[codes[codes.length-1]]:null;if(dest)return Promise.resolve(dest);
     m=ti.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').match(CALTO);
     if(m&&CALKW.test(ti))return resolveCity(m[1].replace(/\b(from|da|dal|von|de|desde)\b.*$/i,'').trim());
     if(lo&&lo.length<120)return addrCity(lo);
-    if(ti&&ti.split(' ').length<=3&&!CALKW.test(ti))return resolveCity(ti);
+    /* a short title is a place only if Overlap already knows it as a city or country (never "Free", "Busy", a room name...) */
+    if(ti&&ti.split(' ').length<=3&&!CALKW.test(ti))return Promise.resolve(calKnown(ti));
     return Promise.resolve('');
   }
   function addrCity(q){return fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lang=en').then(function(r){return r.json()}).then(function(j){
@@ -2517,8 +2522,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function calTrips(evs){
     var home=people[0].home||'', cand=[], today=T;
     evs.forEach(function(e){if(!e||!e.start)return;var a=calDay(e.start,e.allDay,false), b=calDay(e.end||e.start,e.allDay,true);if(b<a)b=a;if(b<today)return;
-      var long=b>a, kw=CALKW.test(String(e.title||''))||/\b[A-Z]{3}\b/.test(String(e.title||''));
-      if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw})});
+      var ti=String(e.title||'').trim();if(!ti||CALSKIP.test(ti))return;
+      var long=b>a, kw=CALKW.test(ti)||((ti.match(/\b[A-Z]{3}\b/g)||[]).some(function(c){return IATA[c]}));
+      if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw,sure:kw||(long&&!!calKnown(ti))})});
     cand=cand.slice(0,40);
     return Promise.all(cand.map(function(c){return calWhere(c.e).then(function(city){c.city=city;return c})})).then(function(list){
       list=list.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
@@ -2532,8 +2538,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* one suggestion per city and stretch of days */
       var out=[];list.sort(function(x,y){return x.a<y.a?-1:1}).forEach(function(c){
         var same=out.filter(function(o){return area(o.city,c.city)&&c.a<=addDays(o.b,1)&&c.b>=addDays(o.a,-1)})[0];
-        if(same){if(c.a<same.a)same.a=c.a;if(c.b>same.b)same.b=c.b;return}
-        out.push({city:c.city,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60)})});
+        if(same){if(c.a<same.a)same.a=c.a;if(c.b>same.b)same.b=c.b;if(c.sure)same.sure=true;return}
+        out.push({city:c.city,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60),sure:!!c.sure})});
       /* skip what is already a trip, or was turned down before */
       var no=calNo();
       return out.filter(function(o){var k=fold(o.city)+'|'+o.a;if(no[k])return false;
