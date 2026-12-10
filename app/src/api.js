@@ -366,8 +366,10 @@ function ask(type, wait = 20000, k) {
 }
 // the phone's calendar (iPhone app only): next 6 months of events, read only after the person agrees
 // calv 2: the iPhone app build where reading the calendar was fixed; older builds hide the button
-export const calendarSupported = native && !!(window.OverlapNative && window.OverlapNative.calendar && window.OverlapNative.calv >= 2);
-export function calendarEvents() { return calendarSupported ? ask('calendar-events', 60000) : Promise.resolve({ state: 'unsupported' }); }
+export const calendarSupported = native && !!(window.OverlapNative && window.OverlapNative.calendar && window.OverlapNative.calv >= 3);
+// calv 3: the person picks which calendars; only those are read
+export function calendarList() { return calendarSupported ? ask('calendar-list', 60000) : Promise.resolve({ state: 'unsupported' }); }
+export function calendarEvents(ids) { return calendarSupported ? ask('calendar-events', 60000, ids) : Promise.resolve({ state: 'unsupported' }); }
 // the phone's contacts (iPhone app, contacts 1): only the numbers, sent once to find who is on Overlap
 export const contactsSupported = native && !!(window.OverlapNative && window.OverlapNative.contacts);
 export function contactNumbers() { return contactsSupported ? ask('contacts', 60000) : Promise.resolve({ state: 'unsupported' }); }

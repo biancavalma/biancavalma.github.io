@@ -42,14 +42,15 @@ Notifications.setNotificationHandler({
 
 // tells the page it runs inside the iPhone app, before any of its code runs
 const BRIDGE = `
-  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 2, contacts: true, contactsv: 2, share: true, safe: true, photo: true, haptic: true, speech: true };
+  window.OverlapNative = { platform: ${JSON.stringify(Platform.OS)}, calendar: true, calv: 3, contacts: true, contactsv: 2, share: true, safe: true, photo: true, haptic: true, speech: true };
   true;
 `;
 
 type Msg = { dark?: boolean; type: 'theme' | 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
 
 // Next 6 months of events from the phone's calendars, read only when the person taps "From my calendar".
-async function calendarEvents() {
+// the phone's calendars, so the person picks which ones Overlap may read (never a work calendar unless chosen)
+async function calendarList() {
   let p;
   try {
     p = await Calendar.requestCalendarPermissionsAsync();
@@ -58,6 +59,29 @@ async function calendarEvents() {
   }
   if (p.status !== 'granted') return { state: 'denied' };
   const cals = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+  return {
+    state: 'granted',
+    calendars: cals.map((c: any) => ({
+      id: c.id,
+      title: (c.title || '').slice(0, 60),
+      account: ((c.source && c.source.name) || '').slice(0, 60),
+      kind: ((c.source && c.source.type) || '').slice(0, 30),
+      color: c.color || '',
+    })),
+  };
+}
+async function calendarEvents(ids?: string[]) {
+  let p;
+  try {
+    p = await Calendar.requestCalendarPermissionsAsync();
+  } catch {
+    p = await Calendar.getCalendarPermissionsAsync();
+  }
+  if (p.status !== 'granted') return { state: 'denied' };
+  let cals = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+  // only the calendars the person chose; with no choice, nothing is read
+  if (Array.isArray(ids)) cals = cals.filter((c: any) => ids.indexOf(c.id) >= 0);
+  else return { state: 'granted', events: [] };
   const start = new Date();
   const end = new Date(start.getTime() + 183 * 864e5);
   // one calendar at a time, so a calendar the phone cannot read (birthdays, a broken subscription) does not stop the rest
@@ -253,9 +277,17 @@ export default function App() {
         }
         return;
       }
+      if (m.type === 'calendar-list') {
+        try {
+          reply(m.id, await calendarList());
+        } catch (e: any) {
+          reply(m.id, { state: 'error', msg: String((e && e.message) || e).slice(0, 160) });
+        }
+        return;
+      }
       if (m.type === 'calendar-events') {
         try {
-          reply(m.id, await calendarEvents());
+          reply(m.id, await calendarEvents(Array.isArray(m.k) ? m.k.map(String).slice(0, 50) : undefined));
         } catch (e: any) {
           reply(m.id, { state: 'error', msg: String((e && e.message) || e).slice(0, 160) });
         }

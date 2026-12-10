@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: 'Overlap',
   slug: 'overlap',
   owner: process.env.EXPO_OWNER || settings.owner || undefined,
-  version: '1.3.0',
+  version: '1.3.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',

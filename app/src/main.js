@@ -1190,7 +1190,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var alv=ps==='granted'?'On':ps==='denied'?'Blocked in phone settings':ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
       var LK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       h+=head('More settings')+'<div class="f mset">'
-        +'<p class="sgl">Calendar</p><div class="sgrp">'+(api.calendarSupported?'<button type="button" class="srow" id="calrow"><span class="stx">Trips from your iPhone calendar</span><i>'+(lsGet('ov-cal')==='1'?'On':'Off')+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Trips from your iPhone calendar</span><i>Update the app</i></div>')+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
+        +'<p class="sgl">Calendar</p><div class="sgrp">'+(api.calendarSupported?'<button type="button" class="srow" id="calrow"><span class="stx">Calendars Overlap reads</span><i>'+(function(){var l=calIds();return l&&l.length?l.length+(l.length===1?' calendar':' calendars'):'None'})()+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Trips from your iPhone calendar</span><i>Update the app</i></div>')+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
         +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
         +'<p class="sgl">Privacy</p><div class="sgrp">'
         +PVKEYS.map(function(k){var d=PVDEF[k],v=pvVal(k);return '<button type="button" class="srow" data-pvo="'+k+'"><span class="stx">'+d.t+'</span><i>'+d.o.filter(function(x){return x[0]===v})[0][1]+'</i><b>\u203a</b></button>'}).join('')
@@ -1202,6 +1202,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var d=PVDEF[pvKey],cv=pvVal(pvKey),CK2='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
       h+=head(d.t)+'<div class="f mset"><p class="snote snb" style="margin-top:0">'+d.n+'</p><div class="sgrp" id="pvl">'
         +d.o.filter(function(x){return x[0]!=='close'||v10}).map(function(x,i){return '<button type="button" class="srow urow hrow'+(x[0]===cv?' on':'')+'" data-pvi="'+d.o.indexOf(x)+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
+    }else if(sheet==='calpick'){
+      var sel=calIds()||[],CK3='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+      h+=head('Which calendars?')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Overlap reads only the ones you tick, on your phone, to suggest trips. Leave work calendars off.</p>';
+      if(!calList)h+='<p class="snote snb">Loading your calendars\u2026</p>';
+      else{var acc={};calList.forEach(function(c){var a=c.account||'This iPhone';(acc[a]=acc[a]||[]).push(c)});
+        Object.keys(acc).forEach(function(a){h+='<p class="sgl">'+esc(a)+'</p><div class="sgrp">'+acc[a].map(function(c){return '<button type="button" class="srow hrow'+(sel.indexOf(c.id)>=0?' on':'')+'" data-cid="'+esc(c.id)+'"><span class="cdot" style="background:'+esc(c.color||'#ccc')+'"></span><span class="stx">'+esc(c.title||'Calendar')+'</span><span class="hck2">'+CK3+'</span></button>'}).join('')+'</div>'});
+        h+='<button type="button" class="add hd" id="calpickok" style="margin-top:16px">Done</button>'}
+      h+='</div>';
     }else if(sheet==='hol'){
       /* public holidays: every country as a row, tap to tick; the chosen ones on top */
       var hs=holSel(),CK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
@@ -1363,7 +1371,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('thmb'))$('thmb').onclick=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';try{localStorage.setItem('ovtheme',d?'dark':'light')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',d);this.setAttribute('aria-checked',String(d));this.firstChild.innerHTML=d?NMOON:NSUN};
       [].forEach.call(document.querySelectorAll('[data-pvo]'),function(b){b.onclick=function(){tap();pvKey=b.getAttribute('data-pvo');sheet='pv';renderSheet()}});
-      if($('calrow'))$('calrow').onclick=function(){tap();calScan(true)};
+      if($('calrow'))$('calrow').onclick=function(){tap();sheet='calpick';calPickLoad()};
       if($('holrow'))$('holrow').onclick=function(){tap();sheet='hol';renderSheet()};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
@@ -1578,6 +1586,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
       api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved')},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
+    if(sheet==='calpick'){[].forEach.call(document.querySelectorAll('[data-cid]'),function(b){b.onclick=function(){tap();b.classList.toggle('on')}});
+      if($('calpickok'))$('calpickok').onclick=function(){var ids=[].map.call(document.querySelectorAll('[data-cid].on'),function(b){return b.getAttribute('data-cid')});
+        try{localStorage.setItem('ov-cal-ids',JSON.stringify(ids))}catch(e){}tap('success');if(!ids.length){lsSet('ov-cal','0');close();toast('No calendar chosen. Overlap won\u2019t read your calendar.');renderAll();return}
+        lsSet('ov-cal','1');close();calScan(true)}}
     if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
     if(sheet==='activity')addCheck();
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
@@ -2548,12 +2560,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no')||'{}')}catch(e){return {}}}
   function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no',JSON.stringify(no))}catch(e){}}
+  /* which calendars Overlap may read: chosen by the person, kept on this phone; none until they choose */
+  function calIds(){try{var v=JSON.parse(localStorage.getItem('ov-cal-ids')||'null');return Array.isArray(v)?v:null}catch(e){return null}}
+  var calList=null;
+  function calPickLoad(){calList=null;renderSheet();api.calendarList().then(function(r){
+    if(!r||r.state!=='granted'){close();toast(r&&r.state==='denied'?'Overlap can\u2019t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendars');return}
+    calList=r.calendars||[];if(sheet==='calpick')renderSheet()},function(){close();toast('Could not read your calendars')})}
   var calFound=[], calBusy=false;
   /* ask: true when the person tapped "Find trips in my calendar"; otherwise a quiet check, only if they said yes before */
   function calScan(ask){
     if(!api.calendarSupported||calBusy)return;if(!ask&&lsGet('ov-cal')!=='1')return;
+    var ids=calIds();if(!ids){if(ask){sheet='calpick';selD=null;calPickLoad()}return}
     calBusy=true;if(ask)toast('Looking in your calendar…');
-    api.calendarEvents().then(function(r){
+    api.calendarEvents(ids).then(function(r){
       if(!r||r.state!=='granted'){calBusy=false;if(ask)toast(r&&r.state==='denied'?'Overlap can’t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendar'+(r&&r.msg?' ('+r.msg+')':''));return}
       lsSet('ov-cal','1');
       return calTrips(r.events||[]).then(function(found){calBusy=false;calFound=found;renderReqs();
