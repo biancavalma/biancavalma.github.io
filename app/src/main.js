@@ -445,7 +445,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
-  $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet='home';renderSheet()}})
+  $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet=homeSheet();selD=null;renderSheet()}})
   $('ovlist').addEventListener('click',function(e){var b=e.target.closest('.soit[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'));return}if(e.target.closest('#soadd')){tap();$('add').click()}});;
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
@@ -715,7 +715,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var r=e.target.closest('.row[data-p]');if(r)pickRow(r);
   });
   $('list').addEventListener('click',function(e){
-    if(e.target.closest('[data-home]')){sheet='home';renderSheet();return}
+    if(e.target.closest('[data-home]')){sheet=homeSheet();selD=null;renderSheet();return}
     var pr=e.target.closest('.lprev .row[data-p]');if(pr){pickRow(pr);return}
     if(e.target.closest('[data-open]')){sheet='list';selD=null;renderSheet()}
   });
@@ -2123,6 +2123,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var w=$('sayw');if(w){w.hidden=false;var x=$('say');if(x){x.placeholder='Florence from 12 to 15 March';try{x.focus()}catch(e){}}}}
   /* the first time someone opens the page without a home city, ask for it before anything else */
   var asked=false, ready=false, myEmail='';
+  /* without a name or number the account is not finished: nobody is told you joined and contacts cannot find you, so Set my home city opens the full welcome */
+  function homeSheet(){var m=people[0];return (!m.full||(m.phoneCol&&!m.phone))?'hello':'home'}
   function welcome(){
     if(asked||!ready||(people[0].home&&people[0].full&&(people[0].user||!people[0].userCol)&&(people[0].phone||!people[0].phoneCol))||sheet)return;
     asked=true;sheet='hello';selD=null;renderSheet();
