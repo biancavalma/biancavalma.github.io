@@ -121,6 +121,15 @@ export async function getSuggestable(uid) {
   const r = await sb.from('profiles').select('suggestable').eq('id', uid).maybeSingle();
   return r.error ? null : !(r.data && r.data.suggestable === false);
 }
+/* all privacy choices at once: suggestable, searchable, contact_findable, photo_public, default_vis */
+export async function getPrivacy(uid) {
+  const r = await sb.from('profiles').select('suggestable,searchable,contact_findable,photo_public,default_vis').eq('id', uid).maybeSingle();
+  return r.error || !r.data ? null : r.data;
+}
+export async function setPrivacy(uid, field, val) {
+  const { error } = await sb.from('profiles').update({ [field]: val }).eq('id', uid);
+  if (error) throw error;
+}
 export async function setSuggestable(uid, on) {
   const { error } = await sb.from('profiles').update({ suggestable: !!on }).eq('id', uid);
   if (error) throw error;

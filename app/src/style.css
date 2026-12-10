@@ -2007,8 +2007,8 @@ html.sgB .srow.sout{justify-content:flex-start}
 .mset .sgpad{padding:10px 12px}.mset .sgpad .holcs{margin:0}
 .mset .srow .sw{flex:none;margin-left:8px}
 .mset .srow>i{display:inline-flex;align-items:center;gap:4px}
-.mset .sfix{display:flex}
-html.mB .mset .sfix{display:flex}
+.mset .sfix{display:none}
+html.mB .mset .sfix{display:none}
 html.mB .mset .snote:not(.snb){display:none}
 .mset .snote{font-size:12.5px;font-weight:600;color:var(--soft);margin:8px 6px 16px;line-height:1.45}
 html.mB .mset .sgrp+.sgrp,html.mB .mset .sgrp+#blkbox{margin-top:16px}
@@ -2036,3 +2036,4 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 .urow{height:auto!important;min-height:52px;padding-top:6px;padding-bottom:6px}
 .urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
 #fallcl{margin-top:-14px}#fallcl .fcl{margin-top:0}
+.mset .urow .sw{flex:none;margin-left:10px}

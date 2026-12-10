@@ -131,3 +131,5 @@ export const contactNamesSupported = P.has('ios');
 export const contactPeople = async () => ({ state: 'granted', numbers: [], people: [{ n: 'Anna Rossi', p: ['+39 333 111 2222'] }, { n: 'Luca Marini', p: ['079 555 12 34'] }, { n: 'Paola Neri', p: ['+41 79 000 00 00'] }, { n: 'Sophie Keller', p: ['+41 78 222 33 44'] }, { n: 'Tom Becker', p: ['+49 151 2345678'] }] });
 export const numbersOnOverlap = async () => ['+41 79 000 00 00'];
 export const adminUsage = async () => [{name:'Bianca',days_ago:0,trips:13,upcoming:11,friends:17},{name:'Niccolo',days_ago:1,trips:0,upcoming:0,friends:1},{name:'Flora',days_ago:1,trips:2,upcoming:1,friends:3},{name:'Alex Review',days_ago:18,trips:1,upcoming:0,friends:1}];
+
+export const getPrivacy = async () => ({suggestable:true,searchable:true,contact_findable:true,photo_public:true,default_vis:'all'}), setPrivacy = async () => {};
