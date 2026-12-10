@@ -1971,7 +1971,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function holBtns(){var sel=holSel();return HOLC.filter(function(x){return holAll||sel.indexOf(x[0])>=0}).sort(function(a,b){return (sel.indexOf(b[0])>=0)-(sel.indexOf(a[0])>=0)}).map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+(holAll?'':'<button type="button" class="holx" data-holx="1">'+(sel.length?'Other\u2026':'Choose countries')+'</button>')}
   function holPicker(){holAll=false;return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+holBtns()+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
-    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
+    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'}
   /* night mode: a sun and moon switch on the Colours row; until it is touched Overlap follows the iPhone's light or dark setting, then it keeps the choice on this phone */
   /* privacy choices, each behind its own page like Instagram, so nobody changes them by mistake */
   var PVKEYS=['default_vis','contacts_sync','suggestable','photo_public'];
