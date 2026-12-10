@@ -902,7 +902,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
-  function close(){var sh0=$('sheet');if(sh0){sh0.style.minHeight='';sh0.classList.remove('ivq','ivkb','ivc')}meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  /* the account is finished only with name, home city, username and number: until then the welcome cannot be closed */
+  function notDone(){var m=people[0];return !!(ready&&m&&!(m.home&&m.full&&(m.user||!m.userCol)&&(m.phone||!m.phoneCol)))}
+  function close(){if(notDone()&&sheet==='hello')return;var sh0=$('sheet');if(sh0){sh0.style.minHeight='';sh0.classList.remove('ivq','ivkb','ivc')}meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=notDone()?'hello':null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   $('veil').onclick=function(){var ae=document.activeElement;if(sheet&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('sheet').contains(ae)){ae.blur();return}close()};
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   /* windows opened from another window remember where they came from, so a back arrow can return there */
@@ -1043,7 +1045,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'</div>'
         ;
     }else if(sheet==='hello'){
-      h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">×</button></div>'
+      h+='<div class="shd"><span></span>'+(notDone()?'':'<button type="button" class="x" id="x" aria-label="Close">×</button>')+'</div>'
         /* kept short: photo, title, four fields, Start */
         +'<div class="wel wel2">'+welAv()+'<div class="hd">Welcome to Overlap</div>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<button type="button" class="link wsw" id="wout">Not '+esc(myEmail)+'?</button>':'')+'</div>'
         +'<div class="f wf2"><label for="fn" class="vh">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="WhatsApp number" autocomplete="tel" value="'+esc(people[0].phone||'')+'"><label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div>'
@@ -1268,7 +1270,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
-    $('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
+    if($('x'))$('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
     if(!el._tm){el._tm=1;el.addEventListener('click',function(e){var m=$('tmenu');if(m&&!m.hidden&&!e.target.closest('#tmenu,#tmore'))m.hidden=true})}
     /* remove the trip straight from the day, with Undo */
@@ -2124,7 +2126,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the first time someone opens the page without a home city, ask for it before anything else */
   var asked=false, ready=false, myEmail='';
   /* without a name or number the account is not finished: nobody is told you joined and contacts cannot find you, so Set my home city opens the full welcome */
-  function homeSheet(){var m=people[0];return (!m.full||(m.phoneCol&&!m.phone))?'hello':'home'}
+  function homeSheet(){return notDone()?'hello':'home'}
   function welcome(){
     if(asked||!ready||(people[0].home&&people[0].full&&(people[0].user||!people[0].userCol)&&(people[0].phone||!people[0].phoneCol))||sheet)return;
     asked=true;sheet='hello';selD=null;renderSheet();
