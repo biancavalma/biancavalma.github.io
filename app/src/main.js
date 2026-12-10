@@ -1197,7 +1197,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="srow sfix"><span class="stx">Your photo</span><i>'+LK+' Friends</i></div>'
         +'</div>'
         +'<div class="sgrp"><button type="button" class="srow" id="newinv"><span class="stx">New invite link</span><i>Old links stop working</i></button></div>'
-        +'<div id="blkbox"></div>'
+        +'<div id="blkbox"></div><div id="usebox"></div>'
         +'</div>';
     }else if(sheet==='hol'){
       /* public holidays: every country as a row, tap to tick; the chosen ones on top */
@@ -1346,6 +1346,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('newinv'))$('newinv').onclick=function(){var b=this,L=b.querySelector('.stx')||b,R=b.querySelector('i');
         if(!b.dataset.sure){b.dataset.sure='1';L.textContent='Tap again to confirm';if(R)R.textContent='Old links stop working';return}
         b.disabled=true;api.newInviteCode().then(function(c){if(c)myCode=c;L.textContent='New invite link ready';if(R)R.textContent='';tap('success');toast('New invite link ready. Old links no longer work.')},function(){b.disabled=false;L.textContent='New invite link';delete b.dataset.sure;toast('Could not change it, try again.')})};
+      /* only for the person who runs Overlap: who opened the app lately and who added trips */
+      if(sheet==='more'&&api.adminUsage)api.adminUsage().then(function(l){var bx=$('usebox');if(!bx||!l.length)return;
+        var act=l.filter(function(r){return r.days_ago!==null&&r.days_ago<=7}).length,none=l.filter(function(r){return !r.trips}).length;
+        bx.innerHTML='<p class="sgl">Usage · only you see this</p><p class="snote snb" style="margin-top:0">'+l.length+' people · '+act+' opened Overlap in the last 7 days · '+none+' with no trips yet</p><div class="sgrp">'
+          +l.map(function(r){var d=r.days_ago===null?'never':r.days_ago===0?'today':r.days_ago===1?'yesterday':r.days_ago+' days ago';return '<div class="srow urow"><span class="stx">'+esc(r.name||'No name')+'<small>'+d+'</small></span><i>'+r.trips+' trips · '+r.friends+' friends</i></div>'}).join('')+'</div>'},function(){});
       /* people you blocked: listed only when there are some, each with Unblock */
       api.myBlocks().then(function(list){var bx=$('blkbox');if(!bx||!list.length)return;
         bx.innerHTML='<p class="sgl">Blocked</p><div class="sgrp">'+list.map(function(b){return '<div class="srow"><span class="stx">'+esc(b.name||'Someone')+'</span><button type="button" class="pillb" data-unb="'+esc(b.id)+'">Unblock</button></div>'}).join('')+'</div><p class="snote snb">After unblocking, add each other again from Friends.</p>';

@@ -2032,3 +2032,6 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 /* the chosen filter at the top of the calendar: soft tint, never black */
 #pills .fsel,#pills .fsel.on{background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
 html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:color-mix(in srgb,var(--ink) 12%,var(--card))!important}
+
+.urow{height:auto!important;min-height:52px;padding-top:6px;padding-bottom:6px}
+.urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}

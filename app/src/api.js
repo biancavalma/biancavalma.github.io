@@ -615,3 +615,9 @@ export async function setFriendOrder(uid, list) {
   const { error } = await sb.from('profiles').update({ friend_order: list }).eq('id', uid);
   if (error) throw error;
 }
+
+/* only the person who runs Overlap gets rows back; everyone else gets an empty list */
+export async function adminUsage() {
+  const { data, error } = await sb.rpc('admin_usage');
+  return error ? [] : data || [];
+}
