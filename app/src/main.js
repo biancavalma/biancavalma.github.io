@@ -2527,6 +2527,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the city an event points to: an airport code, "to X" in the title, the event's address, or a title that is a place */
   /* calendar entries that are never trips: free/busy blocks, out of office, tentative holds, reminders */
   var CALSKIP=/^(free|busy|tentative|away|ooo|out of (the )?office|ooo probably|working elsewhere|private|blocked?|hold|on hold|reserved|focus( time)?|lunch|meeting|call|wfh|home ?office|off|day off|frei|besch\u00e4ftigt|abwesend|libero|occupato|assente)\b/i;
+  function calKnownIn(t){var w=String(t).split(/[\s,\/\-–()]+/).filter(Boolean);
+    for(var n=3;n>=1;n--)for(var i=0;i+n<=w.length;i++){var c=calKnown(w.slice(i,i+n).join(' '));if(c&&fold(c).length>2)return c}return ''}
   function calKnown(t){var f=fold(t);if(!f)return '';if(CTRY[f]&&CTRYN[CTRY[f]])return CTRYN[CTRY[f]];
     var mine=cities().concat(COMMON,KNOWN,Object.keys(GEO));return mine.filter(function(x){return fold(x)===f})[0]||''}
   function calWhere(e){var ti=String(e.title||'').trim(), lo=String(e.location||'').trim(), m;
@@ -2535,7 +2537,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(m&&CALKW.test(ti))return resolveCity(m[1].replace(/\b(from|da|dal|von|de|desde)\b.*$/i,'').trim());
     if(lo&&lo.length<120)return addrCity(lo);
     /* a short title is a place only if Overlap already knows it as a city or country (never "Free", "Busy", a room name...) */
-    if(ti&&ti.split(' ').length<=3&&!CALKW.test(ti))return Promise.resolve(calKnown(ti));
+    if(ti&&!CALKW.test(ti)){var kc=calKnown(ti)||calKnownIn(ti);if(kc)return Promise.resolve(kc)}
     return Promise.resolve('');
   }
   function addrCity(q){return fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lang=en').then(function(r){return r.json()}).then(function(j){
@@ -2585,7 +2587,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!r||r.state!=='granted'){calBusy=false;if(ask)toast(r&&r.state==='denied'?'Overlap can’t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendar'+(r&&r.msg?' ('+r.msg+')':''));return}
       lsSet('ov-cal','1');
       return calTrips(r.events||[]).then(function(found){calBusy=false;calFound=found;renderReqs();
-        if(ask){if(found.length){sheet='calimp';selD=null;renderSheet()}else toast('No new trips in your calendar')}});
+        if(ask){if(found.length){sheet='calimp';selD=null;renderSheet()}else toast('Checked '+(r.events||[]).length+' events in the next 6 months: no new trips')}});
     },function(){calBusy=false;if(ask)toast('Could not read your calendar')});
   }
 
