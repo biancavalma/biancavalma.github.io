@@ -452,11 +452,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var bia=null,biaAsk=false;
   function startHtml(){if(!biaAsk&&api.searchPeople){biaAsk=true;api.searchPeople('bianca').then(function(l){bia=(l||[]).filter(function(x){return x.username==='bianca'})[0]||null;if(bia)renderOverlaps()},function(){})}
     var b=bia,st=b&&b.status;
-    return '<div class="stc"><p class="stn">Start here</p>'
+    return '<div class="stc"><p class="stn">Add your friend Bianca :)</p>'
       +(b?'<div class="stb"><span class="pav">'+(b.avatar_url?'<img src="'+esc(b.avatar_url)+'" alt="">':'B')+'</span><span class="tx"><b>Bianca</b><i>@bianca</i></span>'
         +(st==='sent'||st==='friend'?'<span class="padd done">Requested</span>':'<button type="button" class="padd" id="addbia">Add</button>')+'</div>':'')
       +(b&&(st==='sent'||st==='friend')?'<p class="stw">When Bianca accepts, her friends show up here, ready to add.</p>':'')
-      +'<button type="button" class="ghost" id="ovinv" style="margin:12px 0 0">Invite a friend on WhatsApp</button></div>'}
+      +'</div>'}
   document.addEventListener('click',function(e){var t=e.target.closest('#addbia');if(!t||!bia)return;tap();t.disabled=true;
     api.requestUser(bia.id).then(function(st){bia.status=st==='friend'?'friend':'sent';log('add_bianca');if(st==='friend')reload();else renderOverlaps()},function(){t.disabled=false;toast('Could not send. Try again.')})});
   /* overlaps live at the top of Friends now, not in a tab of their own */
