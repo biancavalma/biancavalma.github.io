@@ -400,6 +400,43 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return r.home?'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.city+' '+range(r.a,r.b)+'. I\u2019m home then, let\u2019s meet?'
       :'Hi '+who+'! I\u2019ll be in '+r.city+' too, '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
   }
+  /* adding a trip in two taps. 1: "Where are you for Christmas?" with your usual cities as buttons, for the next holidays */
+  function easterSun(Y){var a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),dy=((h+l-7*m+114)%31)+1;return iso(Y,mo-1,dy)}
+  function holWins(){var Y0=n0.getFullYear(),L=[],lim=addDays(T,45);
+    [Y0,Y0+1].forEach(function(Y){var e=easterSun(Y);L.push({k:'xmas'+Y,t:'Christmas',a:iso(Y,11,24),b:iso(Y,11,26)},{k:'ny'+Y,t:'New Year’s Eve',a:iso(Y,11,31),b:iso(Y+1,0,1)},{k:'eas'+Y,t:'Easter',a:addDays(e,-2),b:addDays(e,1)},{k:'aug'+Y,t:'mid August',a:iso(Y,7,10),b:iso(Y,7,20)})});
+    return L.filter(function(w){return w.b>=T&&w.a<=lim&&!lsGet('ov-hq-'+w.k)&&!people[0].stays.some(function(s){return s.a<=w.b&&s.b>=w.a})}).sort(function(x,y){return x.a<y.a?-1:1}).slice(0,1)}
+  /* your own cities: the ones you went to most recently, then where your friends live */
+  function myCities(){var me=people[0],seen={},out=[],add=function(c){var k=fold(c||'');if(!c||seen[k]||area(c,me.home))return;seen[k]=1;out.push(c)};
+    me.stays.slice().sort(function(x,y){return x.a<y.a?1:-1}).forEach(function(s){add(s.city)});
+    var cnt={};for(var i=1;i<people.length;i++){var h=people[i].home;if(h)cnt[h]=(cnt[h]||0)+1}
+    Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}).forEach(add);return out.slice(0,3)}
+  function qkHtml(){var W=holWins();if(!W.length)return '';var me=people[0],cs=myCities();
+    return W.map(function(w){return '<div class="hqc"><div class="hqh"><span><b>Where are you for '+esc(w.t)+'?</b><i>'+range(w.a,w.b)+'</i></span><button type="button" class="hqx" data-hqx="'+w.k+'" aria-label="Not now">×</button></div>'
+      +'<div class="hqch"><button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button></div></div>'}).join('')}
+  /* 2: where friends are going, with Me too: one tap copies their city and days into your plans */
+  var mtAll=false;
+  function mtList(){var me=people[0],L=[],lim=addDays(T,180);
+    for(var f=1;f<people.length;f++)(people[f].stays||[]).forEach(function(s){
+      if(!s.city||s.b<T||s.a>lim||s.priv||area(s.city,people[f].home)||area(s.city,me.home))return;
+      if(me.stays.some(function(m){return m.a<=s.b&&m.b>=s.a&&area(m.city,s.city)}))return;
+      if(lsGet('ov-mt-'+fold(s.city)+s.a))return;L.push({p:f,city:s.city,a:s.a<T?T:s.a,b:s.b})});
+    L.sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+    var by={},out=[];L.forEach(function(r){var k=fold(r.city)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]={city:r.city,a:r.a,b:r.b,ps:[]};out.push(by[k])}if(by[k].ps.indexOf(r.p)<0)by[k].ps.push(r.p)});return out}
+  function mtHtml(){var L=mtList();if(!L.length)return '';var MS=function(m){return MN[m].slice(0,3)};
+    var tile=function(a,b){var x=parts(a),y=parts(b);return '<span class="ovtl"><b>'+(a===b?x.d:x.d+'–'+y.d)+'</b><i>'+(x.m===y.m?MS(x.m):MS(x.m)+'–'+MS(y.m))+'</i></span>'};
+    var h='<div class="ovhd"><p class="ovh">Where friends are going</p></div><div class="ovls">';
+    (mtAll?L:L.slice(0,3)).forEach(function(r){var k=L.indexOf(r);
+      h+='<div class="ovrw mtw">'+tile(r.a,r.b)+'<span class="ovmid"><span class="mtc">'+esc(r.city)+'</span><span class="ovppl">'+r.ps.map(function(p){return '<span class="ovp">'+face(p,24,false)+'<span>'+esc(people[p].n)+'</span></span>'}).join('')+'</span></span><button type="button" class="padd mtb" data-mt="'+k+'">Me too</button></div>'});
+    return h+'</div>'+(L.length>3?'<button type="button" class="ovall" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')}
+  function quickTrip(c,a,b,msg){var ns={city:c,a:a,b:b,e:emoFor(0,c),note:'',priv:false,close:false,nowork:false};var made=addMine(ns);index();renderAll();log('quick_trip');
+    undoToast(msg,function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()})}
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqx],[data-hqo],[data-mt],#mtall');if(!t||!$('ovlist').contains(t))return;tap();
+    if(t.id==='mtall'){mtAll=!mtAll;renderOverlaps();return}
+    if(t.hasAttribute('data-hqx')){lsSet('ov-hq-'+t.getAttribute('data-hqx'),'1');renderOverlaps();return}
+    var w=holWins().filter(function(x){return x.k===(t.getAttribute('data-hq')||t.getAttribute('data-hqo'))})[0];
+    if(t.hasAttribute('data-hqo')){if(w)openRange(w.a,w.b);return}
+    if(t.hasAttribute('data-hq')){if(!w)return;var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderOverlaps();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added');return}
+    if(t.hasAttribute('data-mt')){var r=mtList()[+t.getAttribute('data-mt')];if(!r)return;quickTrip(r.city,r.a,r.b,'Added '+r.city+', with '+people[r.ps[0]].n)}});
   /* overlaps live at the top of Friends now, not in a tab of their own */
   var ovAll=false;try{$('frov').appendChild($('ovlist'))}catch(e){}
   function renderOverlaps(){
@@ -440,7 +477,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
-    $('ovlist').innerHTML=h;
+    $('ovlist').innerHTML=(people[0].home?qkHtml():'')+h+(people[0].home?mtHtml():'');
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
     if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};

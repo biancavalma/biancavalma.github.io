@@ -2054,3 +2054,19 @@ html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FF
 .cali .cx{flex:none;width:26px;height:26px;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;line-height:24px;padding:0;border:0}
 .cali.chid .tx{opacity:.75}.cali.chid .pillb{height:30px;padding:0 12px;font-size:13px}
 .calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Nunito,sans-serif}
+
+/* quick trips: the holiday question and Me too */
+.hqc{background:var(--card);border-radius:20px;padding:14px 14px 12px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+.hqh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hqh b{display:block;font-size:17px;font-weight:800}
+.hqh i{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top:2px}
+.hqx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--pill);color:var(--soft);font-size:18px;line-height:1;font-family:inherit}
+.hqch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hqch button{border:0;border-radius:999px;padding:8px 14px;background:var(--pill);color:var(--ink);font-family:inherit;font-weight:800;font-size:14px}
+.hqch .hqo{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 12%,transparent)}
+.mtw{align-items:center}
+.mtc{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:15px}
+.mtw .mtb{align-self:center}
+.ovall+.ovhd{margin-top:14px}
+.mtc{padding:5px 12px;font-size:15px;line-height:1.25}
+.mtw .mtb{height:34px;padding:0 14px;font-size:14px}
