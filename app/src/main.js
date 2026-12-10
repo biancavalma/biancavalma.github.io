@@ -2288,7 +2288,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('actreq'))$('actreq').innerHTML=actReqs();
     renderOnb();
   }
-  [$('reqs'),$('calconn')].forEach(function(el){if(el)el.addEventListener('click',function(e){if(e.target.closest('#calask')){tap();lsSet('ov-cal-card2','1');renderReqs();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-card2','1');renderReqs();return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}})});
+  [$('reqs'),$('calconn')].forEach(function(el){if(el)el.addEventListener('click',function(e){if(e.target.closest('#calask')){tap();lsSet('ov-cal-card2','1');renderReqs();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-card2','1');renderReqs();toast('You can do it later in Settings, More settings');return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}})});
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
   var news=[], alertsOff=null;
