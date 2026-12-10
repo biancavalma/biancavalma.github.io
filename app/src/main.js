@@ -2578,6 +2578,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         return !people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a})});
     });
   }
+  function calSeen(){try{return JSON.parse(localStorage.getItem('ov-cal-seen')||'{}')}catch(e){return {}}}
+  function calSeenAdd(list){var m=calSeen();list.forEach(function(o){m[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-seen',JSON.stringify(m))}catch(e){}}
   function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no2')||'{}')}catch(e){return {}}}
   function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}}
   /* which calendars Overlap may read: chosen by the person, kept on this phone; none until they choose */
@@ -2595,7 +2597,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     api.calendarEvents(ids).then(function(r){
       if(!r||r.state!=='granted'){calBusy=false;if(ask)toast(r&&r.state==='denied'?'Overlap can’t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendar'+(r&&r.msg?' ('+r.msg+')':''));return}
       lsSet('ov-cal','1');
-      return calTrips(r.events||[]).then(function(found){calBusy=false;calFound=found;renderReqs();
+      return calTrips(r.events||[]).then(function(found){calBusy=false;
+        /* the card on top shows each trip only once; the sync icon always shows everything not added yet */
+        var seen=calSeen();calFound=ask?found:found.filter(function(o){return !seen[fold(o.city)+'|'+o.a]});if(!ask)calSeenAdd(calFound);renderReqs();
         if(ask){if(found.length){sheet='calimp';selD=null;renderSheet()}else toast('Checked '+(r.events||[]).length+' events in the next 6 months: no new trips')}});
     },function(){calBusy=false;if(ask)toast('Could not read your calendar')});
   }
