@@ -87,7 +87,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var HEART='<svg width="12" height="12" viewBox="0 0 24 24" style="fill:var(--face)" aria-hidden="true"><path d="M12 21s-8-5.2-8-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg>';
 
   var n0=new Date(), T=iso(n0.getFullYear(),n0.getMonth(),n0.getDate());
-  var setEdit=false, onlyMe=false, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
+  var setEdit=false, onlyMe=true, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
   var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, mSorry=null, selM=null, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], digestOn=null, v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
 
   function index(){
@@ -476,7 +476,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* the soft yellow key on top of the calendar: not needed when you look at your own calendar */
     if($('clg'))$('clg').hidden=!!(onlyMe||selP===0);
     $('pills').innerHTML='<button type="button" class="pillb on fsel" data-f="menu">'+lab+' <span class="car">\u25be</span></button>'
-      +(on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'<button type="button" class="pillb fme" data-f="me">Just my calendar</button>');
+      /* your own calendar first; a soft yellow See overlaps brings in your friends */
+      +(onlyMe&&!selC&&selP===null?'<button type="button" class="pillb fov" data-f="all"><i class="fovd"></i>See overlaps</button>'
+        :on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'<button type="button" class="pillb fme" data-f="me">Just my calendar</button>');
   }
   $('pills').addEventListener('click',function(e){
     var b=e.target.closest('button.pillb');if(!b)return;var f=b.getAttribute('data-f');tap();

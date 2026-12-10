@@ -2043,3 +2043,10 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 .mbar .nav #yearb.yearb{width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;padding:0 14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;font-size:14px!important;line-height:32px!important}
 .mbar .nav #yearb.yearb{background:transparent!important;color:var(--soft)!important;font-size:13px!important;font-weight:700!important;padding:0 4px!important;height:28px!important;line-height:28px!important}
 .cdot{width:12px;height:12px;border-radius:50%;flex:none}
+
+/* See overlaps: the soft yellow of overlaps, next to Your calendar */
+#pills .pillb.fov{background:#FFF1B3!important;color:#5A4500!important;border:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:7px;font-weight:800}
+#pills .fovd{position:relative;width:16px;height:11px;flex:none}
+#pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
+#pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
+html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FFE58A!important}
