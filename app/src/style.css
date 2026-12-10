@@ -2018,3 +2018,17 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .hrow.on .stx{font-weight:800}
 .mset .sgrp+.sgrp{margin-top:16px!important}
 .mset #blkbox .sgl{margin-top:16px}
+/* Filters: no black anywhere. Chosen friend = ring in the palette colour; Everyone / Just me as one soft switch; quiet links */
+.fall{display:flex;background:color-mix(in srgb,var(--pink) 10%,var(--card));border-radius:22px;padding:3px;gap:2px;width:100%}
+.fall .fchip{flex:1;justify-content:center;background:transparent!important;box-shadow:none!important;color:var(--soft)!important;border:0!important;height:38px!important}
+.fall .fchip.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important}
+.favs .fav,.favs .fav.on{background:transparent!important;box-shadow:none!important;color:var(--ink)!important;border:0!important}
+.favs .fav .fava{border-radius:50%;padding:2px;box-shadow:0 0 0 0 transparent;transition:box-shadow .15s}
+.favs .fav.on .fava{box-shadow:0 0 0 2.5px var(--card),0 0 0 4.5px #D4537E}
+.favs .fav.on b{color:#D4537E!important}
+.favs .fav b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcl .fcr.on{background:color-mix(in srgb,var(--pink) 14%,var(--card))!important;color:var(--ink)!important}
+#fallc{color:var(--soft)!important;font-size:13px!important;background:transparent!important}
+/* the chosen filter at the top of the calendar: soft tint, never black */
+#pills .fsel,#pills .fsel.on{background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
+html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:color-mix(in srgb,var(--ink) 12%,var(--card))!important}
