@@ -2844,7 +2844,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var c=invite?null:readCache();if(c){try{show(c)}catch(e){shown=false}}
     return acc.then(function(){try{localStorage.removeItem('ov-invite')}catch(e){}invite='';return api.loadAll(uid)}).then(function(d){
       saveCache(d);offline(false);var first=!shown;show(d);
-      welcome();joinTrips();openPlan();showReqs();
+      welcome();joinTrips();openPlan();showReqs();renderPh();
       if(lsGet('ov-oc')!==T){lsSet('ov-oc',T);var oc=overlaps(false).length;if(oc)log('ov_count',oc)}
       if(first&&qs.get('add')==='1'&&!sheet&&people[0].home)$('add').click();
       api.syncPush().then(function(){renderAlerts();if(sheet==='home')renderSheet();askAlertsOnce()},function(){});
@@ -2903,7 +2903,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
 
-  function renderAll(){renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
+  /* no photo yet: a small reminder on top of Calendar and Friends, until there is one; × hides it for 3 days */
+  function phHtml(){var m=people[0];if(!ready||!m||!m.id||m.av||m.avCol===false||!m.full)return '';var t=+(lsGet('ov-phno')||0);if(Date.now()-t<3*864e5)return '';
+    return '<div class="phr"><label class="avpick phl">'+face(0,44,false)+'<span class="avplus">+</span><input class="avin" type="file" accept="image/*" hidden></label><span class="phx"><b>Add your photo</b><i>So friends know it’s you</i></span>'
+      +'<label class="avpick padd phb">Add<input class="avin" type="file" accept="image/*" hidden></label><button type="button" class="phn" id="phno" aria-label="Not now">×</button></div>'}
+  function renderPh(){var h=phHtml();['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
+  (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
+  document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
   $('keyh').innerHTML=HEART;
   /* check for a newer version first (the splash covers this), then start */
   if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();

@@ -2088,3 +2088,13 @@ html[data-theme="dark"] #pills .pillb.fov{background:#5A4A12!important;color:#FF
 
 .stw{margin:12px 4px 0;color:var(--soft);font-size:14px;line-height:1.35}
 .fpy{margin:0 0 14px}
+
+/* the add-your-photo reminder */
+.phr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:10px 10px 10px 12px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+.phl{position:relative;flex:none;display:block;cursor:pointer}
+.phl .avplus{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;font-size:14px}
+.phx{flex:1;min-width:0;display:flex;flex-direction:column}.phx b{font-size:16px}.phx i{font-style:normal;color:var(--soft);font-size:13px}
+.phb{display:inline-flex;align-items:center;cursor:pointer}
+.phn{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:var(--pill);color:var(--soft);font-size:16px;line-height:1;font-family:inherit}
+.phr .phl{background:none!important;padding:0!important;width:44px!important;height:44px!important;min-width:0;border:0;box-shadow:none}
+.phx i{line-height:1.3}
