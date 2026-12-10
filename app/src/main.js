@@ -914,14 +914,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   (function(){try{new MutationObserver(function(){var e=document.querySelector('#sheet #err'),t=e?e.textContent.trim():'';if(t===errSeen.t)return;errSeen.t=t;if(t&&t!=='Checking the city\u2026')setTimeout(function(){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}},30)}).observe(document.getElementById('sheet'),{childList:true,subtree:true,characterData:true})}catch(e){}})();
   /* keep the open sheet above the iPhone keyboard, wherever the page is scrolled */
   /* measure first, then raise it only by the part the keyboard really covers (the iPhone app may already make room itself) */
-  function sheetFit(){var vv=window.visualViewport,sh=$('sheet');if(!vv||!sh)return;sh.style.bottom='';sh.style.maxHeight='';
-    var vis=vv.offsetTop+vv.height,cover=Math.round(sh.getBoundingClientRect().bottom-vis);
-    if(cover>4){sh.style.bottom=cover+'px';sh.style.maxHeight=Math.round(vv.height-24)+'px'}}
+  /* while a sheet is open the page behind it is pinned in place, so the iPhone cannot scroll it when the keyboard opens (no jumping) */
+  var lockY=null;
+  function pageLock(on){var b=document.body;if(on&&lockY===null){lockY=window.scrollY||0;b.style.position='fixed';b.style.top=(-lockY)+'px';b.style.left='0';b.style.right='0';b.style.width='100%'}
+    else if(!on&&lockY!==null){var y=lockY;lockY=null;b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';window.scrollTo(0,y)}}
+  /* the sheet sits right on top of the keyboard: lifted by exactly the keyboard height, never more */
+  function sheetFit(){var vv=window.visualViewport,sh=$('sheet');if(!vv||!sh||sh.hidden)return;
+    if(vv.offsetTop>0)window.scrollTo(0,0);
+    var kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+    if(kb>60){sh.style.bottom=kb+'px';sh.style.maxHeight=Math.round(vv.height-24)+'px'}else{sh.style.bottom='';sh.style.maxHeight=''}}
   var sfT=null;function sheetFitSoon(){sheetFit();clearTimeout(sfT);sfT=setTimeout(sheetFit,350)}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',sheetFitSoon);window.visualViewport.addEventListener('scroll',sheetFitSoon)}
+  document.addEventListener('focusin',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#sheet'))return;var sh=$('sheet');if(sh&&!sh.style.minHeight&&/^(INPUT|TEXTAREA)$/.test(t.tagName))sh.style.minHeight=sh.offsetHeight+'px';setTimeout(function(){sheetFit();try{t.scrollIntoView({block:'nearest'})}catch(x){}},320)});
   function renderSheet(){
     var el=$('sheet');
-    $('veil').hidden=!sheet;el.hidden=!sheet;
+    $('veil').hidden=!sheet;el.hidden=!sheet;pageLock(!!sheet);if(!sheet){el.style.bottom='';el.style.maxHeight='';el.style.minHeight=''}
     var k=sKey();
     if(!k){sHist=[];sLast=null}
     else{if(!sBack&&sLast&&(sLast.s!==k.s||sLast.more!==k.more||sLast.edit!==k.edit)){if(justSent&&k.s==='mtg')sHist=[];else sHist.push(sLast)}sBack=false;sLast=k}
