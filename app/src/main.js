@@ -440,7 +440,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(t.id==='mtall'){mtAll=!mtAll;renderOverlaps();return}
     if(t.hasAttribute('data-hqx')){lsSet('ov-hq-'+t.getAttribute('data-hqx'),'1');renderOverlaps();return}
     var w=holWins().filter(function(x){return x.k===(t.getAttribute('data-hq')||t.getAttribute('data-hqo'))})[0];
-    if(t.hasAttribute('data-hqo')){if(w)openRange(w.a,w.b);return}
+    if(t.hasAttribute('data-hqo')){if(w){addMan=true;openRange(w.a,w.b)}return}
     if(t.hasAttribute('data-hq')){if(!w)return;var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderOverlaps();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added');return}
     if(t.hasAttribute('data-mt')){var r=mtList()[+t.getAttribute('data-mt')];if(!r)return;quickTrip(r.city,r.a,r.b,'Added '+r.city+', with '+people[r.ps[0]].n)}});
   /* with only a few friends, their friends are shown open at the top, ready to add */
@@ -696,6 +696,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('gwa'))$('gwa').onclick=function(e){if(api.native){e.preventDefault();api.openExternal(this.href)}};
     $('gx').onclick=function(){gs=null;showBar();renderGrid()};
   }
+  /* Somewhere else on the holiday question opens the form straight away, dates filled in, the city box ready */
+  var addMan=false;
   function openRange(a,d){
     gs=null;showBar();pkHide=true;
     edit=null;trip=null;ra=a;rb=d;var p=parts(a);ry=p.y;rm=p.m;
@@ -1379,7 +1381,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* fill it in yourself: the sentence box goes away, the form opens; it reacts on touch down, before the keyboard closes and moves the button */
         var manOpen=function(e){if(e){e.preventDefault();e.stopPropagation()}if(!$('fbody').hidden)return;tap();var sw=$('sayw');if(sw)sw.hidden=true;var sr=$('sayres');if(sr)sr.hidden=true;fOpen();var h=document.querySelector('#sheet .shd .hd');if(h)h.textContent='New trip';setTimeout(function(){try{$('fc').focus()}catch(x){}},30)};
         $('sayman').addEventListener('pointerdown',manOpen);$('sayman').addEventListener('touchstart',manOpen,{passive:false});$('sayman').onclick=function(e){manOpen(e)};
-        setTimeout(function(){try{$('say').focus()}catch(e){}},250);
+        if(addMan){addMan=false;manOpen()}else setTimeout(function(){try{$('say').focus()}catch(e){}},250);
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayPlus(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
           if(!sayR){box.innerHTML=v.length>3?'<p class="sayl sayno">Add where and when, like \u201cVenice 12 to 15 Dec\u201d</p>':'';return}
           if(!sayR.ask){fOpen();if(!sayFull)$('fbody').classList.add('saydone');sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
