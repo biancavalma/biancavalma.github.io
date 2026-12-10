@@ -922,7 +922,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function sheetFit(){var vv=window.visualViewport,sh=$('sheet');if(!vv||!sh||sh.hidden)return;
     if(vv.offsetTop>0)window.scrollTo(0,0);
     var kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
-    if(kb>60){sh.style.bottom=kb+'px';sh.style.maxHeight=Math.round(vv.height-24)+'px'}else{sh.style.bottom='';sh.style.maxHeight=''}}
+    if(kb>60){var mx=Math.round(vv.height-24);sh.style.bottom=kb+'px';sh.style.maxHeight=mx+'px';if(parseInt(sh.style.minHeight||0)>mx)sh.style.minHeight=mx+'px'}else{sh.style.bottom='';sh.style.maxHeight=''}}
   var sfT=null;function sheetFitSoon(){sheetFit();clearTimeout(sfT);sfT=setTimeout(sheetFit,350)}
   if(window.visualViewport){window.visualViewport.addEventListener('resize',sheetFitSoon);window.visualViewport.addEventListener('scroll',sheetFitSoon)}
   document.addEventListener('focusin',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#sheet'))return;var sh=$('sheet');if(sh&&!sh.style.minHeight&&/^(INPUT|TEXTAREA)$/.test(t.tagName))sh.style.minHeight=sh.offsetHeight+'px';setTimeout(function(){sheetFit();try{t.scrollIntoView({block:'nearest'})}catch(x){}},320)});
