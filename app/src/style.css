@@ -2035,3 +2035,4 @@ html[data-theme="dark"] #pills .fsel,html[data-theme="dark"] .fall{background:co
 
 .urow{height:auto!important;min-height:52px;padding-top:6px;padding-bottom:6px}
 .urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+#fallcl{margin-top:-14px}#fallcl .fcl{margin-top:0}
