@@ -132,4 +132,4 @@ export const contactPeople = async () => ({ state: 'granted', numbers: [], peopl
 export const numbersOnOverlap = async () => ['+41 79 000 00 00'];
 export const adminUsage = async () => [{name:'Bianca',days_ago:0,trips:13,upcoming:11,friends:17},{name:'Niccolo',days_ago:1,trips:0,upcoming:0,friends:1},{name:'Flora',days_ago:1,trips:2,upcoming:1,friends:3},{name:'Alex Review',days_ago:18,trips:1,upcoming:0,friends:1}];
 
-export const getPrivacy = async () => ({suggestable:true,searchable:true,contact_findable:true,photo_public:true,default_vis:'all'}), setPrivacy = async () => {};
+export const getPrivacy = async () => ({suggestable:true,searchable:true,contact_findable:true,photo_public:true,default_vis:'all',contacts_sync:true}), setPrivacy = async () => {};

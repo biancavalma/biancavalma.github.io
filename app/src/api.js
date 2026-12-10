@@ -123,7 +123,7 @@ export async function getSuggestable(uid) {
 }
 /* all privacy choices at once: suggestable, searchable, contact_findable, photo_public, default_vis */
 export async function getPrivacy(uid) {
-  const r = await sb.from('profiles').select('suggestable,searchable,contact_findable,photo_public,default_vis').eq('id', uid).maybeSingle();
+  const r = await sb.from('profiles').select('suggestable,photo_public,default_vis,contacts_sync').eq('id', uid).maybeSingle();
   return r.error || !r.data ? null : r.data;
 }
 export async function setPrivacy(uid, field, val) {

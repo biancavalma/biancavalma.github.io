@@ -1192,20 +1192,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="sgl">Calendar</p><div class="sgrp"><button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
         +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
         +'<p class="sgl">Privacy</p><div class="sgrp">'
-        +(function(){var P=PRIV||{},sw=function(id,lab,sub,on){return '<div class="srow urow"><span class="stx">'+lab+'<small>'+sub+'</small></span><button type="button" role="switch" class="sw'+(on?' on':'')+'" data-pv="'+id+'" aria-checked="'+on+'" aria-label="'+lab+'"></button></div>'};
-          return '<button type="button" class="srow" id="defvis"><span class="stx">New trips seen by</span><i>'+{all:'Everyone',close:'Only Besties',me:'Only me'}[P.default_vis||'all']+'</i><b>\u203a</b></button>'
-            +sw('searchable','Find me by name','People can search your name or @username',P.searchable!==false)
-            +sw('contact_findable','Find me from contacts','People with your number can find you',P.contact_findable!==false)
-            +sw('suggestable','Show me to friends of friends','In People you may know',P.suggestable!==false&&suggestOn!==false)
-            +sw('photo_public','Photo for everyone','Off: only friends see your photo',P.photo_public!==false)})()
+        +PVKEYS.map(function(k){var d=PVDEF[k],v=pvVal(k);return '<button type="button" class="srow" data-pvo="'+k+'"><span class="stx">'+d.t+'</span><i>'+d.o.filter(function(x){return x[0]===v})[0][1]+'</i><b>\u203a</b></button>'}).join('')
         +'</div><p class="snote snb">Your trips are only ever seen by friends you accept.</p>'
         +'<div class="sgrp"><button type="button" class="srow urow" id="newinv"><span class="stx">Reset invite link<small>Only if a link was shared by mistake</small></span></button></div>'
         +'<div id="blkbox"></div><div id="usebox"></div>'
         +'</div>';
-    }else if(sheet==='defvis'){
-      var dv=(PRIV&&PRIV.default_vis)||'all',CK2='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-      h+=head('New trips seen by')+'<div class="f mset"><p class="snote snb" style="margin-top:0">You can still change it on each trip.</p><div class="sgrp" id="dvl">'
-        +[['all','Everyone','All your friends'],['close','Only Besties','Friends in Besties'],['me','Only me','Nobody else']].map(function(x){return '<button type="button" class="srow urow hrow'+(dv===x[0]?' on':'')+'" data-dv="'+x[0]+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
+    }else if(sheet==='pv'){
+      var d=PVDEF[pvKey],cv=pvVal(pvKey),CK2='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+      h+=head(d.t)+'<div class="f mset"><p class="snote snb" style="margin-top:0">'+d.n+'</p><div class="sgrp" id="pvl">'
+        +d.o.filter(function(x){return x[0]!=='close'||v10}).map(function(x,i){return '<button type="button" class="srow urow hrow'+(x[0]===cv?' on':'')+'" data-pvi="'+d.o.indexOf(x)+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
     }else if(sheet==='hol'){
       /* public holidays: every country as a row, tap to tick; the chosen ones on top */
       var hs=holSel(),CK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
@@ -1365,9 +1360,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       if($('thmb'))$('thmb').onclick=function(){var d=document.documentElement.getAttribute('data-theme')!=='dark';try{localStorage.setItem('ovtheme',d?'dark':'light')}catch(x){}if(window.ovTheme)window.ovTheme();tap();this.classList.toggle('on',d);this.setAttribute('aria-checked',String(d));this.firstChild.innerHTML=d?NMOON:NSUN};
-      if($('defvis'))$('defvis').onclick=function(){tap();sheet='defvis';renderSheet()};
-      [].forEach.call(document.querySelectorAll('[data-pv]'),function(b){b.onclick=function(){var f=b.getAttribute('data-pv'),on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));tap();PRIV=PRIV||{};PRIV[f]=on;if(f==='suggestable')suggestOn=on;
-        api.setPrivacy(people[0].id,f,on).then(function(){toast('Saved')},function(){PRIV[f]=!on;if(f==='suggestable')suggestOn=!on;b.classList.toggle('on',!on);b.setAttribute('aria-checked',String(!on));toast('Could not save')})}});
+      [].forEach.call(document.querySelectorAll('[data-pvo]'),function(b){b.onclick=function(){tap();pvKey=b.getAttribute('data-pvo');sheet='pv';renderSheet()}});
       if($('holrow'))$('holrow').onclick=function(){tap();sheet='hol';renderSheet()};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
@@ -1578,7 +1571,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
-    if(sheet==='defvis'&&$('dvl'))$('dvl').onclick=function(e){var b=e.target.closest('[data-dv]');if(!b)return;tap();var v=b.getAttribute('data-dv'),old=(PRIV||{}).default_vis||'all';PRIV=PRIV||{};PRIV.default_vis=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});api.setPrivacy(people[0].id,'default_vis',v).then(function(){toast('Saved')},function(){PRIV.default_vis=old;toast('Could not save')})};
+    if(sheet==='pv'&&$('pvl'))$('pvl').onclick=function(e){var b=e.target.closest('[data-pvi]');if(!b)return;tap();var k=pvKey,v=PVDEF[k].o[+b.getAttribute('data-pvi')][0],old=pvVal(k);if(v===old)return;
+      PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
+      api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved')},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
     if(sheet==='activity')addCheck();
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
@@ -1870,7 +1865,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?'))+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>On Overlap</i></span>'+b+'</div>'}).join('')}
   /* names come from a lookup the server allows only 3 times a day, so the answer is kept for 12 hours */
   function onovLoad(nums){try{var c=JSON.parse(localStorage.getItem('ov-onov')||'null');if(c&&Date.now()-c.t<432e5){contFound=c.list||[];if($('ivonl'))$('ivonl').innerHTML=onovRows();return}}catch(e){}
-    if(!api.findByPhones)return;api.findByPhones(nums).then(function(list){if(!list||!list.length)return;contFound=list;try{localStorage.setItem('ov-onov',JSON.stringify({t:Date.now(),list:list}))}catch(e){}if($('ivonl'))$('ivonl').innerHTML=onovRows()},function(){})}
+    if(!api.findByPhones||PRIV&&PRIV.contacts_sync===false)return;api.findByPhones(nums).then(function(list){if(!list||!list.length)return;contFound=list;try{localStorage.setItem('ov-onov',JSON.stringify({t:Date.now(),list:list}))}catch(e){}if($('ivonl'))$('ivonl').innerHTML=onovRows()},function(){})}
   document.addEventListener('click',function(e){var b=e.target.closest('#ivonl .padd:not(.done)');if(!b)return;tap();b.disabled=true;var id=b.getAttribute('data-creq');
     api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});try{localStorage.setItem('ov-onov',JSON.stringify({t:Date.now(),list:contFound}))}catch(x){}b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})});
   function ivRows(){if(ivList===null||(!ivList.length&&!ivMsg))return '<p class="ivhint">Looking at your contacts\u2026</p>';if(ivMsg&&!ivList.length)return '<p class="ivhint">'+esc(ivMsg)+'</p>';
@@ -1879,7 +1874,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       out.push('<div class="ivr"><span class="ivav ivc'+(i%4)+'">'+esc(ivIni(c.n))+'</span><span class="ivn">'+esc(c.n)+'</span>'+(sent[c.n]?'<span class="ivdone">Sent</span>':'<button type="button" class="ivsend" data-ivs="'+i+'">Send</button>')+'</div>')});
     return out.length?out.join(''):'<p class="ivhint">No contact called \u201c'+esc(ivQ)+'\u201d</p>'}
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
-  function findContacts(){var b=null;if(b){b.disabled=true;b.textContent='Looking\u2026'}
+  function findContacts(){if(PRIV&&PRIV.contacts_sync===false){toast('Contacts syncing is off. Turn it on in Settings, More settings.');return}var b=null;if(b){b.disabled=true;b.textContent='Looking\u2026'}
     var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
     api.contactNumbers().then(function(r){
       if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}
@@ -1935,6 +1930,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
     return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':thmTile())+'</div>'}
   /* night mode: a sun and moon switch on the Colours row; until it is touched Overlap follows the iPhone's light or dark setting, then it keeps the choice on this phone */
+  /* privacy choices, each behind its own page like Instagram, so nobody changes them by mistake */
+  var PVKEYS=['default_vis','contacts_sync','suggestable','photo_public'];
+  var PVDEF={
+    default_vis:{t:'New trips seen by',n:'Who sees a trip when you add it. You can still change it on each trip.',o:[['all','Everyone','All your friends'],['close','Only Besties','Friends in Besties'],['me','Only me','Nobody else']]},
+    contacts_sync:{t:'Contacts syncing',n:'Overlap checks which of your contacts are already on it, and tells you when one joins. Names stay on your phone; numbers are kept only as scrambled codes.',o:[[true,'On','Find friends from your contacts'],[false,'Off','Codes are deleted and nothing is checked']]},
+    suggestable:{t:'Suggest me to friends of friends',n:'Friends of your friends can see you in People you may know. They see your name, photo and city, never your trips.',o:[[true,'On','Easier for friends to find you'],[false,'Off','You are not suggested']]},
+    photo_public:{t:'Profile photo',n:'Who sees your photo before you are friends, for example when they search for you.',o:[[true,'Everyone','So people recognise you'],[false,'Only friends','Others see your initials']]}
+  };
+  function pvVal(k){var P=PRIV||{};if(k==='default_vis')return P.default_vis||'all';if(k==='suggestable'&&suggestOn===false)return false;return P[k]!==false}
   /* small icons for the Settings list (shown only in the icon version) */
   var SIC={trash:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',send:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>',more:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',info:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',out:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>'};
   function thmTile(){var d=document.documentElement.getAttribute('data-theme')==='dark';
@@ -2233,7 +2237,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return '<ol class="steps"><li><span>Tap '+DOTS_IC+' in your browser</span></li><li><span>Tap Install app or Add to Home screen</span></li><li><span>Open Overlap from its icon</span></li></ol>';
   }
 
-  var reqHtml='', gPick=null, fofList=[], fofName='', suggestOn=null, PRIV=null;
+  var reqHtml='', gPick=null, fofList=[], fofName='', suggestOn=null, PRIV=null, pvKey='default_vis';
   function fofAv(x,s){return x.avatar_url?'<img class="fofav" src="'+esc(x.avatar_url)+'" alt="" style="width:'+s+'px;height:'+s+'px">':'<span class="fofav pav" style="width:'+s+'px;height:'+s+'px">'+esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>'}
   function fofBtn(x){return x.status==='sent'?'<button type="button" class="padd done" data-fadd="'+esc(x.id)+'">Requested</button>':'<button type="button" class="padd" data-fadd="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>'}
   function fofTile(x){return '<div class="foft">'+fofAv(x,46)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+esc(x.home||'')+'</i>'+fofBtn(x)+'</div>'}
