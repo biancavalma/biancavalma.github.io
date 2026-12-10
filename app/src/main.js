@@ -2276,7 +2276,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
-    }).join('')+(calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>':'');
+    }).join('')+(calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>':'')
+      /* first time: one tap to fill Overlap from the iPhone calendar; after that it checks by itself every time the app opens */
+      +(!calFound.length&&api.calendarSupported&&lsGet('ov-cal')!=='1'&&lsGet('ov-cal-ask-x')!=='1'?'<div class="req calf"><span class="tx">Fill Overlap from your calendar<i>Flights and hotels become trips, you choose which</i></span><button type="button" class="no" id="calaskx">Not now</button><button type="button" class="yes" id="calask">Connect</button></div>':'');
     reqHtml=rqF+reqOther;
     $('reqs').innerHTML=reqHtml;try{renderBell()}catch(e){}
     var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
@@ -2284,7 +2286,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('actreq'))$('actreq').innerHTML=actReqs();
     renderOnb();
   }
-  $('reqs').addEventListener('click',function(e){if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}});
+  $('reqs').addEventListener('click',function(e){if(e.target.closest('#calask')){tap();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-ask-x','1');renderReqs();return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calNoAdd(calFound);calFound=[];renderReqs()}});
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
   var news=[], alertsOff=null;
