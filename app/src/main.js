@@ -1201,8 +1201,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var nx={};overlaps(true).forEach(function(r){if(r.b>=T&&(!nx[r.p]||r.a<nx[r.p]))nx[r.p]=r.a});
         var fo=[];for(var pf=1;pf<people.length;pf++)fo.push(pf);
         /* alphabetical, so a friend is always in the same place */
-        /* who you will see soonest first, then everyone else alphabetically */
-        fo.sort(function(x,y){var a=nx[x]||'9',b=nx[y]||'9';return a<b?-1:a>b?1:people[x].n.localeCompare(people[y].n,undefined,{sensitivity:'base'})});
+        fo.sort(function(x,y){return people[x].n.localeCompare(people[y].n,undefined,{sensitivity:'base'})});
         var FMAX=11;
         h+='<p class="fsl">Friends</p><div class="fchips favs" id="favs">'+fo.map(function(pf,k){return '<button type="button" class="fchip fav'+(pf===selP?' on':'')+(k>=FMAX&&fo.length>FMAX+1?' fmore':'')+'" data-p="'+pf+'" data-n="'+esc(people[pf].n.toLowerCase())+'"><span class="fava">'+face(pf,38,false)+'</span><b>'+esc(people[pf].n.split(' ')[0])+'</b></button>'}).join('')
           +(fo.length>FMAX+1?'<button type="button" class="fav fallb" id="fallf"><span class="fava">+'+(fo.length-FMAX)+'</span><b>All</b></button>':'')+'</div>';
