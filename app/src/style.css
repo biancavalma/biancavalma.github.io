@@ -1128,6 +1128,7 @@ html{color-scheme:light}
 #v-fr .frcc.ring>*{width:54px!important;height:54px!important;border:3px solid var(--bg)}
 .srow{display:flex;gap:10px;align-items:center}.srow .search{flex:1;min-width:0}
 .addf2{flex:none;width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+#invite.addf2{background:var(--ink);color:var(--onink)}
 /* friend card */
 .fhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;margin-top:-26px}
 .fhero>:first-child{width:84px!important;height:84px!important;border-radius:50%;margin-bottom:4px}
