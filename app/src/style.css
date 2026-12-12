@@ -2092,3 +2092,7 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #ovlist .mtb{background:var(--pill)!important;border:0!important;color:var(--ink)!important;font-size:13px!important;height:32px!important;padding:0 14px!important}
 #ovlist .ovrw{cursor:pointer}
 .ovgo{margin-left:auto;flex:none;width:28px;height:36px;font-size:24px;font-weight:700;line-height:1;color:var(--soft);background:transparent}
+
+/* day sheet: same calm row as Friends (chosen Dec 2026): plain text with the yellow dot, one arrow, the whole row taps */
+#sheet .dfs .tog{background:transparent!important;box-shadow:none!important;padding-left:0!important}
+#sheet .dfs{cursor:pointer}

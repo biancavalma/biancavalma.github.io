@@ -518,7 +518,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
-    $('ovlist').innerHTML=fewPy()+(people[0].home&&people.length>1?qkHtml():'')+h+(people[0].home?mtHtml():'');
+    /* one card at a time on top (people you may know, then the holiday question); the photo card hides while another shows */
+    var c1=fewPy(),c2=people[0].home&&people.length>1?qkHtml():'',top1=c1||c2;topCard=!!top1;
+    $('ovlist').innerHTML=top1+h+(people[0].home?mtHtml():'');
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
     if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
@@ -1053,7 +1055,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* who you overlap with: the Friends look, yellow line with the symbol, one Message button (opens Meet on this day) */
         /* friends who simply live where you are that day go in their own folded group: no news there */
         var liveHere=ov&&!tripAt(0,selD)&&!away;if(liveHere){nLive++;liveC=c}
-        if(ov)(liveHere?function(x){liveH+=x}:function(x){ovH+=x})('<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div><span class="ovact"><button type="button" class="oc oc1" data-dwa="'+i+'" aria-label="WhatsApp">'+WA+'</button>'+(v10?'<button type="button" class="oc oc2" data-meet="'+i+'" aria-label="More">'+CLINK+'</button>':'')+'</span></div>');
+        if(ov)(liveHere?function(x){liveH+=x}:function(x){ovH+=x})('<div class="frl dfs"><div class="fcard"><span class="fpic">'+face(i,48,false)+'</span><span class="tx"><b class="fn">'+esc(x.n)+'</b><span class="tog">'+TOGS+(ov.ctry?'In '+esc(c)+', also in '+esc(CTRYN[ov.ctry]||ov.fc):ov.km?'In '+esc(c)+', '+ov.km+' km from you':'With you in '+esc(c))+'</span></span></div>'+(v10?'<button type="button" class="ovgo" data-meet="'+i+'" aria-label="Open">\u203a</button>':'<button type="button" class="ovgo" data-dwa="'+i+'" aria-label="WhatsApp">\u203a</button>')+'</div>');
         else{var fs=away&&stayAt(i,selD),mt=fs&&fs.b>=T&&!area(fs.city,people[0].home||'');
           /* a friend away on a trip you are not on: Me too copies it into your plans; on their own calendar it is shown, not folded */
           var rw='<div class="row">'+face(i,36,false)+'<span class="tx"><b>'+esc(x.n)+'</b><i>'+st+(mt?', '+range(fs.a,fs.b):'')+'</i></span>'+(mt?'<button type="button" class="padd mtb" data-dmt="'+i+'">Me too</button>':'')+'</div>';
@@ -1575,6 +1577,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='friend'&&$('fclose'))$('fclose').onclick=function(){var b=this,on=!b.classList.contains('on'),id=people[selF].id;b.classList.toggle('on',on);
       if(on)closeIds.push(id);else closeIds=closeIds.filter(function(x){return x!==id});
       api.setClose(people[0].id,id,on).then(function(){toast(on?'Added to Besties':'Moved to Everyone')},function(){b.classList.toggle('on',!on);toast('Could not save. Check your connection and try again.')})};
+    /* a tap anywhere on a friend's row in the day sheet opens it, like its arrow */
+    if(sheet==='day')document.querySelectorAll('#sheet .dfs').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('button'))return;var g=r.querySelector('.ovgo');if(g)g.click()})});
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true,selD).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;sheet='meet';renderSheet()}});
     if(sheet==='day'&&$('livb'))$('livb').onclick=function(){tap();var d=$('livd');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
@@ -3017,13 +3021,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
 
   /* no photo yet: a small reminder on top of Calendar and Friends, until there is one; × hides it for 3 days */
-  function phHtml(){var m=people[0];if(!ready||!m||!m.id||m.av||m.avCol===false||!m.full)return '';if(lsGet('ov-born')===T)return '';var t=+(lsGet('ov-phno')||0);if(Date.now()-t<3*864e5)return '';
+  var topCard=false;
+  function phHtml(){var m=people[0];if(topCard&&tab==='fr')return '';if(!ready||!m||!m.id||m.av||m.avCol===false||!m.full)return '';if(lsGet('ov-born')===T)return '';var t=+(lsGet('ov-phno')||0);if(Date.now()-t<3*864e5)return '';
     return '<div class="phr"><label class="avpick phl">'+face(0,44,false)+'<span class="avplus">+</span><input class="avin" type="file" accept="image/*" hidden></label><span class="phx"><b>Add your photo</b><i>So friends know it’s you</i></span>'
       +'<label class="avpick padd phb">Add<input class="avin" type="file" accept="image/*" hidden></label><button type="button" class="phn" id="phno" aria-label="Not now">×</button></div>'}
   function renderPh(){var h=phHtml();['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
-  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
   $('keyh').innerHTML=HEART;
   /* check for a newer version first (the splash covers this), then start */
   if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();
