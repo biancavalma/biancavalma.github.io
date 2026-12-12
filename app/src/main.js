@@ -264,7 +264,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var all=me.stays.map(function(s,i){return {s:s,i:i}}),nUp=all.filter(function(o){return o.s.b>=T}).length,nPast=all.length-nUp;
     if(mePast&&!nPast)mePast=false;
     var mine=mePast?all.filter(function(o){return o.s.b<T}).sort(function(x,y){return x.s.a>y.s.a?-1:1}):all.filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
-    var h='<div class="card mecard"><div class="merow">'+face(0,64,false)+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
+    /* no photo yet: a grey silhouette with + like Instagram, and one line saying why; both open the photo picker */
+    var noPh=!me.av&&me.avCol!==false;
+    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i>'+(noPh?'<label class="mesilp">Add a photo so friends know it\u2019s you<input class="avin" type="file" accept="image/*" hidden></label>':'')+'</div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
 +'</div>'
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
@@ -2252,8 +2254,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     go(0)}
   function saveWelcome(){
     var n=String($('fn').value||'').trim().slice(0,40), c=cap($('fw').value);
-    /* a photo is required to start, so friends know who is asking */
-    if(people[0].avCol!==false&&!people[0].av){var wa=document.querySelector('#sheet .welav');if(wa){wa.classList.remove('need');void wa.offsetWidth;wa.classList.add('need')}var wt=document.querySelector('#sheet .welavt');if(wt)wt.textContent='Add a photo to start';$('err').textContent='Add a photo first, so friends know it\u2019s you.';try{wa.scrollIntoView({block:'center'})}catch(e){}return}
+    /* photo optional at sign-up (was required, Dec 2026) */
+    if(false){var wa=document.querySelector('#sheet .welav');if(wa){wa.classList.remove('need');void wa.offsetWidth;wa.classList.add('need')}var wt=document.querySelector('#sheet .welavt');if(wt)wt.textContent='Add a photo to start';$('err').textContent='Add a photo first, so friends know it\u2019s you.';try{wa.scrollIntoView({block:'center'})}catch(e){}return}
     if(!n){fieldErr('fn','Add your name, so friends know who you are.');return}
     if(!c){fieldErr('fw','Type your city or tap one above.');return}
     var raw=$('fp')&&$('fp').value;
