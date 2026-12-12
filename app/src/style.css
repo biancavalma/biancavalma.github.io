@@ -2136,3 +2136,7 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 /* welcome: the photo circle shakes and turns red when Start is tapped without a photo */
 .welav.need{box-shadow:0 0 0 3px #E0566B;border-radius:50%;animation:wshake .4s}
 @keyframes wshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* empty calendar: the holiday question with its answers, centred */
+.emtq .welch{justify-content:center;margin-top:10px}
+.emtq .welch button{font-size:16px;padding:11px 16px}

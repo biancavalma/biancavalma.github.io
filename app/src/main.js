@@ -750,8 +750,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   var LT='',LB='';
   /* no trips yet (design 3): the pins, "Where are you off to next?", Add your first trip, Invite a friend */
-  function emptyTrips(){return '<div class="emt">'+pinsSvg(true)+'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'
-    +'<button type="button" class="add hd" data-emt="trip">Add your first trip</button><button type="button" class="ghost" data-emt="inv">Invite a friend</button></div>'}
+  /* no trips yet: just one question with one-tap answers ("Where are you for Christmas?"); with no holiday near, Add your first trip */
+  function ftChips(w){var me=people[0],cs=myCities();COMMON.forEach(function(c){if(cs.length<4&&!area(c,me.home)&&cs.indexOf(c)<0)cs.push(c)});
+    return '<button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button>'}
+  function emptyTrips(){var w=people[0].home&&holWins()[0];
+    if(w)return '<div class="emt emtq">'+pinsSvg(true)+'<div class="hd">Where are you for '+esc(w.t)+'?</div><p>'+range(w.a,w.b)+'</p><div class="hqch welch">'+ftChips(w)+'</div></div>';
+    return '<div class="emt">'+pinsSvg(true)+'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'
+    +'<button type="button" class="add hd" data-emt="trip">Add your first trip</button></div>'}
+  /* the Christmas answers on the empty calendar and on You */
+  document.addEventListener('click',function(e){var t=e.target.closest('.emtq [data-hq],.emtq [data-hqo]');if(!t)return;tap();var w=holWins()[0];if(!w)return;
+    if(t.hasAttribute('data-hqo')){addMan=true;openRange(w.a,w.b);return}
+    var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderAll();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added')});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-emt]');if(!b)return;tap();if(b.getAttribute('data-emt')==='trip')openAdd(null);else{sheet='invite';selD=null;renderSheet()}});
   function renderList(){renderList0();var e=$('emtcal');if(!e)return;
     var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;e.hidden=!on;e.innerHTML=on?emptyTrips():''}
@@ -2270,8 +2279,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
   function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
     /* answers: home, the cities you or your friends know, topped up with the usual big cities, then Somewhere else */
-    var me=people[0],cs=myCities();COMMON.forEach(function(c){if(cs.length<4&&!area(c,me.home)&&cs.indexOf(c)<0)cs.push(c)});
-    var chips='<button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button>';
+    var chips=ftChips(w);
     var el=document.createElement('div');el.className='welfr';el.id='welfr';
     el.innerHTML='<b class="welh">Where are you for '+esc(w.t)+'?</b><i class="welp">'+range(w.a,w.b)+'. Tap one, you can change it later.</i><div class="welfl hqch welch">'+chips+'</div><button type="button" class="ghost" id="ftno">Not now</button>';
     document.body.appendChild(el);log('first_trip_q',w.k);
