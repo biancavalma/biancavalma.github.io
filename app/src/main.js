@@ -445,7 +445,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(t.hasAttribute('data-mt')){var r=mtList()[+t.getAttribute('data-mt')];if(!r)return;quickTrip(r.city,r.a,r.b,'Added '+r.city+', with '+people[r.ps[0]].n)}});
   /* with only a few friends, their friends are shown open at the top, ready to add */
   function fewPy(){if(people.length<2||people.length>6)return '';if(pymk===null||pymkN!==people.length){loadPymk();return ''}var L=pymkLive().slice(0,12);if(!L.length)return '';
-    return '<div class="ipy fpy"><b class="ipyh">People you may know</b><div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>'}
+    /* open at first; a tap on the title closes it, another tap opens it again (remembered) */
+    var shut=lsGet('ov-fpy')==='0',n=L.filter(function(x){return x.status!=='sent'}).length;
+    var hd='<button type="button" class="pymkt'+(shut?'':' on')+'" data-fpyt="1"><span>People you may know</span><i>'+n+'</i><b>'+(shut?'\u25be':'\u25b4')+'</b></button>';
+    if(shut)return '<div class="ipy fpy">'+hd+'</div>';
+    return '<div class="ipy fpy">'+hd+'<div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>'}
+  document.addEventListener('click',function(e){if(!e.target.closest('#ovlist [data-fpyt]'))return;tap();lsSet('ov-fpy',lsGet('ov-fpy')==='0'?'1':'0');renderOverlaps()});
   document.addEventListener('click',function(e){var fa=e.target.closest('#ovlist [data-fadd]');if(!fa||fa.disabled||fa.classList.contains('done'))return;tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
     api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})});
   /* a new person with no friends yet: add Bianca in one tap, then an arrow up to the search box to find their friends */
