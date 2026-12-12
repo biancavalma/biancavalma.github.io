@@ -2143,3 +2143,17 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 
 /* Invite friends: Copy link circle */
 .ivbar .ivc{background:var(--pill);color:var(--ink)}
+
+/* Meet sheet, lighter (Dec 2026): small round dates, activities as soft coloured pills, white message box, Language as plain text */
+#sheet .mchips button{height:auto!important;min-height:0!important;padding:7px 10px!important;border-radius:999px!important;font-size:13px!important;line-height:1.15!important}
+#sheet .mwhat{gap:6px!important;flex-wrap:wrap}
+#sheet .mwhat button{height:34px!important;padding:0 14px!important;font-size:13.5px!important;flex:none!important;min-width:0!important;border:0!important;background:var(--pill)!important;color:var(--ink)!important}
+#sheet .mwhat button.on{background:var(--ink)!important;color:var(--card)!important}
+#sheet .mbubw{background:var(--card)!important;border:1.5px solid color-mix(in srgb,var(--ink) 10%,transparent)!important;border-radius:18px!important}
+#sheet .mbub{background:transparent!important;font-size:15.5px!important}
+#sheet .mbar2{justify-content:flex-end!important}
+#sheet .mbar2 .mlang{background:transparent!important;border:0!important;padding:0!important}
+#sheet .msgr{justify-content:center!important;gap:26px!important}
+#sheet .mchips button{width:auto!important;min-width:46px!important;flex:none!important}
+#sheet .mwhat{flex-wrap:nowrap!important}
+#sheet .mwhat button{padding:0 12px!important;font-size:13px!important}
