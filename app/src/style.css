@@ -2096,3 +2096,11 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 /* day sheet: same calm row as Friends (chosen Dec 2026): plain text with the yellow dot, one arrow, the whole row taps */
 #sheet .dfs .tog{background:transparent!important;box-shadow:none!important;padding-left:0!important}
 #sheet .dfs{cursor:pointer}
+
+/* Activity, compact (chosen Dec 2026): "You overlap" as text with the yellow dot, smaller photos, tighter rows */
+#sheet .acchip{background:transparent!important;padding-left:0!important;color:#8A6A00!important}
+#sheet .acchip::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#FFD84D;margin-right:6px;vertical-align:1px}
+#sheet .acav{transform:scale(.72);transform-origin:left top;margin-right:-12px}
+#sheet .actx b,#sheet .actx{font-size:14.5px!important;line-height:1.3!important}
+#sheet .acrow{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
+#sheet .acsec{margin-top:10px!important}
