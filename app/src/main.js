@@ -409,9 +409,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(WT[lg]){var T=WT[lg],o={w:who,fc:cityL(r.fc,lg),c:cityL(r.ctry&&r.city===r.fc?(CTRYN[r.ctry]||r.city):r.city,lg),r:rangeL(r.a,r.b,lg),km:r.km};return fillT(r.ctry?T.c:r.km?T.k:r.both?T.b:r.home?T.h:T.t,o)}
     if(r.ctry)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+(r.city===r.fc?(CTRYN[r.ctry]||r.city):r.city)+' too. Shall we meet?';
     if(r.km)return 'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.fc+' '+range(r.a,r.b)+'. I\u2019ll be in '+r.city+', only about '+r.km+' km away. Shall we meet?';
-    if(r.both)return 'Hi '+who+'! We\u2019re both in '+r.city+' '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
+    if(r.both)return 'Hi '+who+'! We\u2019re both in '+r.city+' '+range(r.a,r.b)+'. Shall we meet?';
     return r.home?'Hi '+who+'! I saw on Overlap you\u2019ll be in '+r.city+' '+range(r.a,r.b)+'. I\u2019m home then, let\u2019s meet?'
-      :'Hi '+who+'! I\u2019ll be in '+r.city+' too, '+range(r.a,r.b)+'. Shall we meet? (from Overlap)';
+      :'Hi '+who+'! I\u2019ll be in '+r.city+' too, '+range(r.a,r.b)+'. Shall we meet?';
   }
   /* adding a trip in two taps. 1: "Where are you for Christmas?" with your usual cities as buttons, for the next holidays */
   function easterSun(Y){var a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),dy=((h+l-7*m+114)%31)+1;return iso(Y,mo-1,dy)}
@@ -1235,7 +1235,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(mk!==meetK){meetK=mk;mEdited=false}
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
       /* one sheet: the overlap, a day and what (both optional), the text that follows them, then where to send it */
-      h+=head('Meet '+esc(fm.n.split(' ')[0])+'?')
+      h+=head('Meet '+esc(fm.n.split(' ')[0]))
         +'<button type="button" class="mwho mwhob" id="mwhob" aria-label="See '+esc(fm.n.split(' ')[0])+'\u2019s calendar">'+face(meetF,40,false)+'<span><b>'+esc(meetC)+(mr?', '+range(mr.a,mr.b):'')+'</b><i>'+(mr?'You are both there':'Pick a day, if you like')+'</i></span><em class="mcal">Calendar \u203a</em></button>'
         +'<div class="f mt"><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
         +'<div class="mwhat" id="mwhat"><button type="button" data-mw="-1"'+(meetW<0?' class="on"':'')+'>General</button>'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>'
