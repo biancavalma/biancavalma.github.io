@@ -753,8 +753,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* no trips yet: just one question with one-tap answers ("Where are you for Christmas?"); with no holiday near, Add your first trip */
   function ftChips(w){var me=people[0],cs=myCities();COMMON.forEach(function(c){if(cs.length<4&&!area(c,me.home)&&cs.indexOf(c)<0)cs.push(c)});
     return '<button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button>'}
-  function emptyTrips(){var w=people[0].home&&holWins()[0];
-    if(w)return '<div class="emt emtq">'+pinsSvg(true)+'<div class="hd">Where are you for '+esc(w.t)+'?</div><p>'+range(w.a,w.b)+'</p><div class="hqch welch">'+ftChips(w)+'</div></div>';
+  /* no trips yet: just the pins and one button, Add your first trip */
+  function emptyTrips(){
     return '<div class="emt">'+pinsSvg(true)+'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'
     +'<button type="button" class="add hd" data-emt="trip">Add your first trip</button></div>'}
   /* the Christmas answers on the empty calendar and on You */
