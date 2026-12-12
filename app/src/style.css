@@ -2030,3 +2030,12 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #sheet #wsug button,#sheet #hsug button{background:var(--t0)}
 #sheet #wsug button.on,#sheet #hsug button.on{background:var(--ink);color:var(--onink)}
 #sheet #wsug button.loc,#sheet #hsug button.loc{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--pink)}
+
+/* friends matching the search, on top of the Friends page: a tap opens their calendar */
+.qfr{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:4px 14px}
+.qfr button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 0;text-align:left;color:var(--ink);border-bottom:1px solid var(--t1)}
+.qfr button:last-child{border-bottom:0}
+.qfr span{flex:1;min-width:0;display:flex;flex-direction:column}
+.qfr b{font-weight:700}
+.qfr i{font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qfr em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}

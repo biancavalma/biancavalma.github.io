@@ -963,7 +963,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   });
   /* the white + next to search: invite, or find friends in the contacts */
   $('invite').onclick=function(){tap();sheet=api.contactNamesSupported||!api.contactsSupported?'invite':'addfr';selD=null;renderSheet()};
-  $('q').addEventListener('input',function(){q=this.value.trim();renderFriends()});
+  $('q').addEventListener('input',function(){q=this.value.trim();renderFriends();renderQfr()});
+  /* typing a name shows your matching friends on top, whatever tab is open; a tap opens their calendar */
+  function renderQfr(){var el=$('qfr'),v=fold(q||'');if(!v){el.hidden=true;el.innerHTML='';return}
+    var m=[];people.forEach(function(p,i){if(i<1)return;if([p.n,p.full,p.user,p.home].some(function(x){return x&&fold(String(x)).indexOf(v)>=0}))m.push(i)});
+    m.sort(function(a,b){return people[a].n.localeCompare(people[b].n)});
+    el.hidden=!m.length;el.innerHTML=m.slice(0,6).map(function(i){var c=tripAt(i,T);return '<button type="button" data-qcal="'+i+'">'+face(i,36,false)+'<span><b>'+esc(people[i].n)+'</b><i>'+esc(c?'In '+c:(people[i].home||''))+'</i></span><em>Calendar \u203a</em></button>'}).join('')}
+  $('qfr').addEventListener('click',function(e){var b=e.target.closest('[data-qcal]');if(!b)return;var k=+b.getAttribute('data-qcal');$('q').value='';q='';renderQfr();renderFriends();$('q').blur();openFriendCal(k)});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
   /* the account is finished only with name, home city, username and number: until then the welcome cannot be closed */
