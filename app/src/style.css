@@ -2057,3 +2057,8 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 
 /* You page: a trip on the same days as another of yours, so a hidden double is easy to find and delete */
 .mevis.dup{background:#ffe1e1;color:#a33}
+
+/* first trip question, full page: big one-tap answers */
+.welch{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.welch button{font-size:18px;padding:14px 20px}
+.welfr #ftno{width:100%;margin-top:8px}

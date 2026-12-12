@@ -2210,7 +2210,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo')+'</span>'}
   function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();
     /* one step at a time: friends already here, then the first trip, then the calendar with it */
-    welFriends(function(){if(showReqs())return;if(people[0].stays.length)return;tab='cal';renderAll();var nb=$('newbie');if(nb)nb.hidden=true;setTimeout(function(){try{$('add').click()}catch(e){}},250)})}
+    welFriends(function(){if(showReqs())return;if(people[0].stays.length)return;tab='cal';renderAll();var nb=$('newbie');if(nb)nb.hidden=true;setTimeout(firstTripQ,250)})}
+  /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
+  function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
+    /* answers: home, the cities you or your friends know, topped up with the usual big cities, then Somewhere else */
+    var me=people[0],cs=myCities();COMMON.forEach(function(c){if(cs.length<4&&!area(c,me.home)&&cs.indexOf(c)<0)cs.push(c)});
+    var chips='<button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button>';
+    var el=document.createElement('div');el.className='welfr';el.id='welfr';
+    el.innerHTML='<b class="welh">Where are you for '+esc(w.t)+'?</b><i class="welp">'+range(w.a,w.b)+'. Tap one, you can change it later.</i><div class="welfl hqch welch">'+chips+'</div><button type="button" class="ghost" id="ftno">Not now</button>';
+    document.body.appendChild(el);log('first_trip_q',w.k);
+    var close=function(){el.remove();renderAll()};
+    el.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqo],#ftno');if(!t)return;tap();close();
+      if(t.id==='ftno')return;
+      if(t.hasAttribute('data-hqo')){addMan=true;openRange(w.a,w.b);return}
+      var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);return}
+      quickTrip(c,w.a,w.b,w.t+' in '+c+' added')})}
   /* right after the account is made: one full page with the friends already on Overlap,
      the one who invited you (Bianca) first, then their contacts; "Add all" in one tap. Nobody there: no page */
   function welFriends(done){
