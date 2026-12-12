@@ -503,7 +503,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* the same look as everywhere: one yellow line "City, dates", then who is there */
         h+='<div class="ovrw">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
           +'<span class="ovppl">'+list.map(function(r,j){return '<button type="button" class="ovp" data-oi="'+(k0+j)+'">'+face(r.p,24,false)+'<span>'+esc(people[r.p].n)+'</span></button>'}).join('')+'</span></span>'
-          +(list.length===1?'<span class="ovact"><button type="button" class="oc oc1" data-owa="'+k0+'" aria-label="WhatsApp">'+WA+'</button><button type="button" class="oc oc2" data-om="'+k0+'" aria-label="More">'+CLINK+'</button></span>':'')+'</div>'};
+          /* one small arrow: tap the row to message or meet (WhatsApp, iMessage, Let's meet), nothing else on the line */
+          +'<button type="button" class="ovgo" '+(list.length===1&&v10?'data-om':'data-oi')+'="'+k0+'" aria-label="Open">\u203a</button></div>'};
       var bunch=function(rs){var by={},out=[];rs.forEach(function(r){var k=fold(r.fc)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]=[];out.push(by[k])}by[k].push(r)});return out};
       var now=away.filter(function(r){return r.a<=T}), later=away.filter(function(r){return r.a>T});
       var gh=groups(home), BX='<div class="ovfs">';
@@ -536,6 +537,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();top0()}
   $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var ow=e.target.closest('[data-owa]');if(ow){var rw=ovRs[+ow.getAttribute('data-owa')];if(!rw)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[rw.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(rw)));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
+    /* a tap anywhere on an overlap row opens it, like its arrow */
+    if(!e.target.closest('button,[role=button]')){var rw=e.target.closest('.ovrw');var go=rw&&rw.querySelector('.ovgo');if(go){go.click();return}}
     var m=e.target.closest('[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=meetA;meetW=-1;selD=null;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
   $('t-fr').onclick=function(){tab='fr';renderAll();top0()};

@@ -2085,3 +2085,10 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .metop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 2px}
 .metop .metabs{margin:0}
 .meovb.on{background:#FFF1B3!important;color:#5A4500!important;border:0!important;display:inline-flex;align-items:center;gap:7px;font-weight:800}
+
+/* Friends overlaps, calm (chosen Dec 2026): the city in plain text with only the yellow dot, Me too in soft pink, one arrow per row */
+#ovlist .ovrw .tog{background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:4px!important}
+#ovlist .mtc{background:transparent!important;padding-left:0!important}
+#ovlist .mtb{background:var(--pill)!important;border:0!important;color:var(--ink)!important;font-size:13px!important;height:32px!important;padding:0 14px!important}
+#ovlist .ovrw{cursor:pointer}
+.ovgo{margin-left:auto;flex:none;width:28px;height:36px;font-size:24px;font-weight:700;line-height:1;color:var(--soft);background:transparent}
