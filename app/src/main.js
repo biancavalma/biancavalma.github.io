@@ -2191,7 +2191,35 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var waStep=1, waOpened=false;
   /* the welcome window asks for a photo: tap the face to add one */
   function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo')+'</span>'}
-  function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();if(!showReqs())setTimeout(function(){try{$('q').focus()}catch(e){}},150)}
+  function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();
+    welFriends(function(shown){if(!shown&&!showReqs())setTimeout(function(){try{$('q').focus()}catch(e){}},150)})}
+  /* right after the account is made: one full page with the friends already on Overlap,
+     the one who invited you (Bianca) first, then their contacts; "Add all" in one tap. Nobody there: no page */
+  function welFriends(done){
+    var list=[],ids={},finish=function(){
+      people.forEach(function(p){if(p.id)ids[p.id]=1});
+      list=list.filter(function(x){if(!x||!x.id||ids[x.id]||x.status==='friend'||(people[0]&&x.id===people[0].id))return false;ids[x.id]=1;return true});
+      if(!list.length){done(false);return}
+      var el=document.createElement('div');el.className='welfr';el.id='welfr';
+      var row=function(x,k){var ini=esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?');
+        return '<div class="pcard'+(x.inv?' welinv':'')+'"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':ini)+'</span><span class="tx"><b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.inv?'Invited you':'In your contacts')+'</i></span><button type="button" class="padd" data-wf="'+k+'">Add</button></div>'};
+      var n=list.length;
+      el.innerHTML='<b class="welh">'+(n===1?'1 friend is<br>already here':n+' friends are<br>already here')+'</b><i class="welp">Add them and you\u2019ll see when you\u2019re in the same city.</i><div class="welfl">'+list.map(row).join('')+'</div>'
+        +(n>1?'<button type="button" class="add hd" id="wfall">Add all '+n+'</button>':'<button type="button" class="add hd" id="wfall">Add</button>')+'<button type="button" class="ghost" id="wfno">Not now</button>';
+      document.body.appendChild(el);log('welfr',n);
+      var add=function(k,b){var x=list[k];if(!x||x.sent)return Promise.resolve();x.sent=true;if(b){b.textContent='Requested';b.classList.add('done');b.disabled=true}
+        return api.requestUser(x.id).then(function(){},function(){x.sent=false;if(b){b.textContent='Add';b.classList.remove('done');b.disabled=false}})};
+      var close=function(){el.remove();reload();done(true)};
+      el.addEventListener('click',function(e){var b=e.target.closest('[data-wf]');if(b){tap();add(+b.getAttribute('data-wf'),b);if(list.every(function(x){return x.sent}))setTimeout(close,500);return}
+        if(e.target.closest('#wfall')){tap('success');log('welfr_all',n);Promise.all(list.map(function(x,k){return add(k,el.querySelector('[data-wf="'+k+'"]'))})).then(function(){setTimeout(close,400)});return}
+        if(e.target.closest('#wfno')){tap();close()}});
+    };
+    var wait=[];
+    if(api.searchPeople&&!(people[0]&&people[0].user==='bianca'))wait.push(api.searchPeople('bianca').then(function(l){var b=(l||[]).filter(function(x){return x.username==='bianca'})[0];if(b){b.inv=true;list.unshift(b)}},function(){}));
+    if(api.contactsSupported&&api.contactNumbers&&api.findByPhones&&!(PRIV&&PRIV.contacts_sync===false))
+      wait.push(api.contactNumbers().then(function(r){if(!r||r.state!=='granted')return;contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];list=list.concat(contFound)},function(){})},function(){}));
+    Promise.all(wait).then(finish,finish);
+  }
   function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}
   /* friend requests in a window of their own, so nobody misses the friend who invited them */
   var reqShown=false;

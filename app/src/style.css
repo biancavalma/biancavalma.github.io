@@ -2044,3 +2044,13 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .usebig{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}
 .usebig b{font-size:28px;font-weight:800;color:var(--ink)}
 .usebig span{font-size:15px;color:var(--soft)}
+
+/* right after sign-up: friends already on Overlap, one full page */
+.welfr{position:fixed;inset:0;z-index:90;background:var(--bg);padding:calc(56px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow-y:auto}
+.welh{font-size:30px;line-height:1.15;font-weight:800;color:var(--ink);margin:0 0 8px}
+.welp{font-style:normal;font-size:16px;color:var(--soft);margin:0 0 22px}
+.welfl{flex:1}
+.welfr .pcard{margin:0 0 8px}
+.welfr .welinv{background:#fff6d6}
+.welfr .add{width:100%;margin-top:12px}
+.welfr .ghost{width:100%;margin-top:8px}
