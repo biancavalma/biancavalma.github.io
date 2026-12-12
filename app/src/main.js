@@ -1513,13 +1513,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(api.contactNamesSupported&&ivList===null){ivList=[];api.contactPeople().then(function(r){
         if(!r||r.state!=='granted'){ivMsg=r&&r.state==='denied'?'To invite from your contacts, allow Contacts for Overlap in iPhone Settings.':'Could not read your contacts.';if($('ivlist'))$('ivlist').innerHTML=ivRows();return}
         var ppl=r.people||[],nums=[];ppl.forEach(function(c){nums.push.apply(nums,c.p)});
-        return api.numbersOnOverlap(nums.slice(0,1500)).then(function(on){var set={};(on||[]).forEach(function(n){set[n]=1});
+        return api.numbersOnOverlap(nums.slice(0,10000)).then(function(on){var set={};(on||[]).forEach(function(n){set[n]=1});
           var mine=String(people[0].phone||'').replace(/\D/g,'').slice(-9),seen={};
           ivList=ppl.filter(function(c){if(seen[c.n])return false;seen[c.n]=1;return !c.p.some(function(n){return set[n]||(mine&&n.replace(/\D/g,'').slice(-9)===mine)})})
             .sort(function(x,y){return x.n.localeCompare(y.n)});
           ivMsg=ivList.length?'':'Everyone in your contacts is already on Overlap, or nobody has a number yet.';
           if($('ivlist'))$('ivlist').innerHTML=ivRows();
-          if((on||[]).length)onovLoad(nums.slice(0,1500))})}).catch(function(){ivMsg='Could not read your contacts.';if($('ivlist'))$('ivlist').innerHTML=ivRows()})}
+          if((on||[]).length)onovLoad(nums.slice(0,10000))})}).catch(function(){ivMsg='Could not read your contacts.';if($('ivlist'))$('ivlist').innerHTML=ivRows()})}
     }
     if(sheet==='friend'&&$('fmute'))$('fmute').onclick=function(){var id=people[selF].id,n=people[selF].n.split(' ')[0];tap();close();setCalH(id,true);toast(n+' is hidden from your calendar. They still see your plans')};
     if(sheet==='friend'&&$('fhide'))$('fhide').onclick=function(){var b=this,id=people[selF].id,n=people[selF].n.split(' ')[0],on=hidIds.indexOf(id)<0;tap();b.classList.toggle('on',!on);

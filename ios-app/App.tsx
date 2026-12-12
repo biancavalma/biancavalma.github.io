@@ -108,7 +108,7 @@ async function calendarEvents(ids?: string[]) {
 async function contactNumbers(names = false) {
   const p = await contactsPermission();
   if (p.status !== 'granted') return { state: 'denied' };
-  const all = await Contact.getAllDetails(names ? [ContactField.PHONES, ContactField.FULL_NAME] : [ContactField.PHONES], { limit: 3000 });
+  const all = await Contact.getAllDetails(names ? [ContactField.PHONES, ContactField.FULL_NAME] : [ContactField.PHONES], { limit: 20000 });
   const numbers: string[] = [];
   // with names (the Invite sheet): each contact's name and numbers, so friends not on Overlap can be invited one by one
   const people: { n: string; p: string[] }[] = [];
@@ -118,7 +118,7 @@ async function contactNumbers(names = false) {
     numbers.push(...ps);
     if (names && ps.length && c.fullName) people.push({ n: String(c.fullName).slice(0, 60), p: ps.slice(0, 4) });
   }
-  return { state: 'granted', numbers: Array.from(new Set(numbers)).slice(0, 1500), ...(names ? { people: people.slice(0, 1500) } : {}) };
+  return { state: 'granted', numbers: Array.from(new Set(numbers)).slice(0, 10000), ...(names ? { people: people.slice(0, 10000) } : {}) };
 }
 
 async function permission(): Promise<'granted' | 'denied' | 'default'> {
