@@ -2104,3 +2104,8 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #sheet .actx b,#sheet .actx{font-size:14.5px!important;line-height:1.3!important}
 #sheet .acrow{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
 #sheet .acsec{margin-top:10px!important}
+
+/* every city in the Friends lists has the same size, weight and colour (overlaps and Where friends are going) */
+#ovlist .ovrw .tog,#ovlist .mtc{font-size:15px!important;font-weight:800!important;color:var(--ink)!important}
+/* the last row and See all on Friends always scroll clear of the bottom bar */
+#v-ov{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
