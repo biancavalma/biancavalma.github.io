@@ -462,7 +462,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var hd='<button type="button" class="pymkt'+(shut?'':' on')+'" data-fpyt="1"><span>People you may know</span><i>'+n+'</i><b>'+(shut?'\u25be':'\u25b4')+'</b></button>';
     if(shut)return '<div class="ipy fpy">'+hd+'</div>';
     return '<div class="ipy fpy">'+hd+'<div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>'}
-  document.addEventListener('click',function(e){if(!e.target.closest('#ovlist [data-fpyt]'))return;tap();lsSet('ov-fpy',lsGet('ov-fpy')==='0'?'1':'0');renderOverlaps()});
+  document.addEventListener('click',function(e){if(!e.target.closest('#friends [data-fpyt]'))return;tap();lsSet('ov-fpy',lsGet('ov-fpy')==='0'?'1':'0');renderFriends()});
   document.addEventListener('click',function(e){var fa=e.target.closest('#ovlist [data-fadd]');if(!fa||fa.disabled||fa.classList.contains('done'))return;tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
     api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})});
   /* a new person with no friends yet: add Bianca in one tap, then an arrow up to the search box to find their friends */
@@ -519,7 +519,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
     /* one card at a time on top (people you may know, then the holiday question); the photo card hides while another shows */
-    var c1=fewPy(),c2=people[0].home&&people.length>1?qkHtml():'',top1=c1||c2;topCard=!!top1;
+    var c2=people[0].home&&people.length>1?qkHtml():'',top1=c2;topCard=!!top1;
     $('ovlist').innerHTML=top1+h+(people[0].home?mtHtml():'');
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
@@ -925,7 +925,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
     $('friends').classList.toggle('slim',SLIM);
-    $('friends').innerHTML=h||'<p class="empty">No friend or city matches that.</p>';
+    /* People you may know lives on Friends, at the top, open and closed with a tap */
+    var py=q?'':fewPy();
+    $('friends').innerHTML=(py+h)||'<p class="empty">No friend or city matches that.</p>';
     if(v.length>=2)findPeople(q);
     /* suggestions reload when your friends change, so someone you just accepted leaves the list */
     if((pymk===null||pymkN!==people.length)&&people.length>1)loadPymk();
