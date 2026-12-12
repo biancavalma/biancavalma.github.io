@@ -264,7 +264,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
     var ovs=mePast?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
-    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home&&(!r.city||area(r.city,s.city))}),lab=esc(s.city)+', '+range(s.a,s.b),vis=s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'';
+    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home&&(!r.city||area(r.city,s.city))}),lab=esc(s.city)+', '+range(s.a,s.b),dup=people[0].stays.filter(function(m){return m!==s&&m.a<=s.b&&m.b>=s.a})[0],vis=(dup?'<span class="mevis dup">Same days as '+esc(dup.city)+'</span>':'')+(s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'');
       if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
       var who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});var op=!!meOpen[o.i];
       h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button>'+vis+'</span>';
@@ -422,7 +422,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function mtList(){var me=people[0],L=[],lim=addDays(T,180);
     for(var f=1;f<people.length;f++)(people[f].stays||[]).forEach(function(s){
       if(!s.city||s.b<T||s.a>lim||s.priv||area(s.city,people[f].home)||area(s.city,me.home))return;
-      if(me.stays.some(function(m){return m.a<=s.b&&m.b>=s.a&&area(m.city,s.city)}))return;
+      /* no Me too on days you already have a trip, wherever it is */
+      if(me.stays.some(function(m){return m.a<=s.b&&m.b>=s.a}))return;
       if(lsGet('ov-mt-'+fold(s.city)+s.a))return;L.push({p:f,city:s.city,a:s.a<T?T:s.a,b:s.b})});
     L.sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
     var by={},out=[];L.forEach(function(r){var k=fold(r.city)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]={city:r.city,a:r.a,b:r.b,ps:[]};out.push(by[k])}if(by[k].ps.indexOf(r.p)<0)by[k].ps.push(r.p)});return out}
@@ -432,7 +433,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     (mtAll?L:L.slice(0,3)).forEach(function(r){var k=L.indexOf(r);
       h+='<div class="ovrw mtw">'+tile(r.a,r.b)+'<span class="ovmid"><span class="mtc">'+esc(r.city)+'</span><span class="ovppl">'+r.ps.map(function(p){return '<span class="ovp">'+face(p,24,false)+'<span>'+esc(people[p].n)+'</span></span>'}).join('')+'</span></span><button type="button" class="padd mtb" data-mt="'+k+'">Me too</button></div>'});
     return h+'</div>'+(L.length>3?'<button type="button" class="ovall" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')}
-  function quickTrip(c,a,b,msg){var ns={city:c,a:a,b:b,e:emoFor(0,c),note:'',priv:false,close:false,nowork:false};var made=addMine(ns);index();renderAll();log('quick_trip');
+  function quickTrip(c,a,b,msg){/* never two trips on the same days: say which one is already there */
+    var cl=people[0].stays.filter(function(s){return s.a<=b&&s.b>=a})[0];if(cl){toast('You already have '+cl.city+' on '+range(cl.a,cl.b));return}
+    var ns={city:c,a:a,b:b,e:emoFor(0,c),note:'',priv:false,close:false,nowork:false};var made=addMine(ns);index();renderAll();log('quick_trip');
     undoToast(msg,function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()})}
   document.addEventListener('click',function(e){var t=e.target.closest('[data-dmt]');if(!t)return;tap();var i=+t.getAttribute('data-dmt'),fs=stayAt(i,selD);if(!fs)return;
     quickTrip(fs.city,fs.a<T?T:fs.a,fs.b,'Added '+fs.city+', with '+people[i].n);t.outerHTML='<span class="padd done mtb">Added</span>'});
@@ -2012,7 +2015,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function plansSave(m){try{localStorage.setItem('ov-plans',JSON.stringify(m))}catch(e){}}
   /* say "I'm in" to a group plan: it becomes one of my trips (unless I already have one there) */
   function joinPlanNow(code,d){return api.joinPlan(code).then(function(){log('plan_join');
-    if(!people[0].stays.some(function(s){return area(s.city,d.city)&&s.a<=d.b&&s.b>=d.a}))addMine({city:d.city,a:d.a,b:d.b,e:'',note:String(d.title||'').slice(0,200)});
+    if(!people[0].stays.some(function(s){return s.a<=d.b&&s.b>=d.a}))addMine({city:d.city,a:d.a,b:d.b,e:'',note:String(d.title||'').slice(0,200)});
     index();renderAll();tap('success');toast('You\u2019re in: '+d.title);reload()})}
   /* an invite link that carries the trip, so the friend can say "I'll be there too" before signing up */
   function tripLink(c,a,b){var l=location.origin+'/?i='+encodeURIComponent(myCode)+(people[0].user?'&u='+encodeURIComponent(people[0].user):'');if(c&&a)l+='&c='+encodeURIComponent(c)+'&a='+a+'&b='+(b||a);return l}
@@ -2908,7 +2911,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* trips picked with "Me too" on an invite link: added once signed in, unless already there */
   function joinTrips(){var l=joinList();if(!l.length)return;joinSave([]);var added=[];
-    l.forEach(function(o){if(o.b<T)return;if(people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a}))return;addMine({city:o.city,a:o.a,b:o.b,e:''});added.push(o.city);log('join_trip')});
+    l.forEach(function(o){if(o.b<T)return;if(people[0].stays.some(function(s){return s.a<=o.b&&s.b>=o.a}))return;addMine({city:o.city,a:o.a,b:o.b,e:''});added.push(o.city);log('join_trip')});
     if(added.length){index();renderAll();tap('success');toast((added.length===1?'Trip added: ':'Trips added: ')+added.join(', '))}}
   /* opened a group plan link: join straight away if "I'm in" was tapped before signing up, otherwise show it */
   function openPlan(){if(!planOpen)return;var code=planOpen,yes=lsGet('ov-plan-join')===code;planOpen='';try{localStorage.removeItem('ov-plan-open');localStorage.removeItem('ov-plan-join')}catch(e){}

@@ -2054,3 +2054,6 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .welfr .welinv{background:#fff6d6}
 .welfr .add{width:100%;margin-top:12px}
 .welfr .ghost{width:100%;margin-top:8px}
+
+/* You page: a trip on the same days as another of yours, so a hidden double is easy to find and delete */
+.mevis.dup{background:#ffe1e1;color:#a33}
