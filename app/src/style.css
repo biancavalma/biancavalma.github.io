@@ -2062,3 +2062,6 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .welch{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
 .welch button{font-size:18px;padding:14px 20px}
 .welfr #ftno{width:100%;margin-top:8px}
+
+/* travel day: the other place of that day, small at the bottom of the day (\u2192 going there, \u2190 coming from) */
+.cell .chg2{position:absolute;left:2px;right:2px;bottom:2px;font-size:8.5px;font-weight:800;line-height:1.1;color:var(--ink);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}

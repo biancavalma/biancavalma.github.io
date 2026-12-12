@@ -97,7 +97,11 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(selP!==null&&!people[selP])selP=null;
   }
   /* when trips overlap (a weekend in Florence inside a month in New York), the shorter one wins that day */
-  function stayAt(p,d){var st=people[p].stays,best=null;for(var i=0;i<st.length;i++){var x=st[i];if(x.a<=d&&x.b>=d&&(!best||(x.b>x.a?Date.parse(x.b)-Date.parse(x.a):0)<(Date.parse(best.b)-Date.parse(best.a))))best=x}return best}
+  function stayAt(p,d){var st=people[p].stays,best=null;for(var i=0;i<st.length;i++){var x=st[i];if(x.a<=d&&x.b>=d&&(!best||(x.b>x.a?Date.parse(x.b)-Date.parse(x.a):0)<(Date.parse(best.b)-Date.parse(best.a))))best=x}
+    /* a travel day (one trip ends, the next starts): the day still belongs to the trip you are leaving,
+       so "20 to 22" shows the 20th, 21st and 22nd; the next trip is marked on that day and starts the day after */
+    if(best&&best.a===d){for(var j=0;j<st.length;j++){var y=st[j];if(y!==best&&y.b===d&&y.a<d)return y}}
+    return best}
   function tripAt(p,d){var s=stayAt(p,d);return s?s.city:null}
   function where(p,d){return tripAt(p,d)||people[p].home||null}
   function shows(p,d){
@@ -576,7 +580,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* yellow gets stronger with more friends: 1, 2 to 3, 4 or more; a new band starts when the level changes */
       var lv=isH?(who.length>=4?3:who.length>=2?2:1):0;
       var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
-      D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,lv:lv});
+      /* a travel day: one trip ends and another starts on the same day, so the day shows both places, not just one */
+      var pv=selP!==null?selP:0,cov=(people[pv].stays||[]).filter(function(x){return x.a<=d&&x.b>=d}),shown=selP!==null?stayAt(selP,d):st,two=null;
+      if(cov.length>1&&shown)two=cov.filter(function(x){return x!==shown&&x.city!==shown.city&&(x.a===d||x.b===d||shown.a===d||shown.b===d)})[0]||null;
+      D.push({d:d,who:who,st:st,isH:isH,isC:isC,key:key,lv:lv,two:two,shown:shown});
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
@@ -604,7 +611,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       var lb='';if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?dayAvs(x.who,d):'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+'</button>';
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length?dayAvs(x.who,d):'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&!(k&&!bp&&lab[i-1])?'<span class="chg2">'+(x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
     }
     return h;
   }
