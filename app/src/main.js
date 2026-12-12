@@ -1028,7 +1028,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   document.addEventListener('focusin',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#sheet'))return;var sh=$('sheet');if(sh&&!sh.style.minHeight&&/^(INPUT|TEXTAREA)$/.test(t.tagName))sh.style.minHeight=sh.offsetHeight+'px';setTimeout(function(){sheetFit();try{t.scrollIntoView({block:'nearest'})}catch(x){}},320)});
   /* New trip opens on the whole screen, with one row of your cities (chosen Dec 2026) */
   function ntFull(){return true}
+  /* a new person who first had to answer who invited them still gets the first-trip question right after */
+  var wantFT=false;
   function renderSheet(){var shE=$('sheet');if(shE)shE.classList.remove('full');
+    if(!sheet&&wantFT){wantFT=false;if(!people[0].stays.length&&!$('welfr'))setTimeout(function(){tab='cal';renderAll();firstTripQ()},350)}
     var el=$('sheet');
     $('veil').hidden=!sheet;el.hidden=!sheet;pageLock(!!sheet);if(!sheet){el.style.bottom='';el.style.maxHeight='';el.style.minHeight=''}
     var k=sKey();
@@ -2263,7 +2266,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo')+'</span>'}
   function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();
     /* one step at a time: friends already here, then the first trip, then the calendar with it */
-    welFriends(function(){if(showReqs())return;if(people[0].stays.length)return;tab='cal';renderAll();var nb=$('newbie');if(nb)nb.hidden=true;setTimeout(firstTripQ,250)})}
+    welFriends(function(){if(showReqs()){wantFT=!people[0].stays.length;return}if(people[0].stays.length)return;tab='cal';renderAll();var nb=$('newbie');if(nb)nb.hidden=true;setTimeout(firstTripQ,250)})}
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
   function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
     /* answers: home, the cities you or your friends know, topped up with the usual big cities, then Somewhere else */
