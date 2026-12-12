@@ -589,7 +589,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var hk=d>=T&&hitKind(d), st=(d>=T?shows(0,d):selP===null&&!selC)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
       /* yellow gets stronger with more friends: 1, 2 to 3, 4 or more; a new band starts when the level changes */
       var lv=isH?(who.length>=4?3:who.length>=2?2:1):0;
-      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+st.city+'|'+st.a:(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
+      var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+fold(st.city):(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
       /* a travel day: one trip ends and another starts on the same day, so the day shows both places, not just one */
       var pv=selP!==null?selP:0,cov=(people[pv].stays||[]).filter(function(x){return x.a<=d&&x.b>=d}),shown=selP!==null?stayAt(selP,d):st,two=null;
       if(cov.length>1&&shown)two=cov.filter(function(x){return x!==shown&&x.city!==shown.city&&(x.a===d||x.b===d||shown.a===d||shown.b===d)})[0]||null;
