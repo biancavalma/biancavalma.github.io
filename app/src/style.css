@@ -2112,4 +2112,20 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 
 /* editing a trip, simple (Dec 2026): place, dates with Change, Save; the rest on request; no other-trip marks in the picker */
 .sug.edsug:not(.show){display:none}
-#sheet .edmore{display:block;text-align:left;margin:14px 2px 4px}
+
+/* trip form, simple like Apple Calendar (Dec 2026): small Add on top, place and dates, then rows */
+#sheet .tlb{display:none}
+#sheet #fc{font-size:22px;font-weight:800;background:transparent;border:0;border-bottom:2px solid var(--t1);border-radius:0;padding-left:2px}
+#sheet .pk{background:transparent;padding:4px 0}
+#sheet .when{font-weight:800;color:var(--ink)}
+#sheet .when.hint{font-weight:500;color:var(--soft)}
+#sheet #save{display:none!important}
+.topsave{height:36px;padding:0 16px;margin-right:8px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:800;font-size:15px}
+.topsave.off{background:var(--t1);color:var(--soft)}
+.lrows{margin-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 2px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-weight:700;font-size:16px;color:var(--ink);text-align:left}
+.lrow span{color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.lrow span::after{content:'  \203a';font-size:20px}
+.lrow.open span::after{content:'  \2304'}
+.lrp{padding:8px 0 12px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.lrp #fnote{background:transparent;border:0;border-bottom:1px solid var(--t1);border-radius:0}
