@@ -60,7 +60,14 @@ export const calendarEvents = async () => ({ state: 'granted', events: [
   { title: 'Flight LX 325 LHR to ZRH', location: '', start: dt(9, '17'), end: dt(9, '19'), allDay: false },
   { title: 'Hotel', location: 'Hotel Arts Barcelona', start: dt(20, '00'), end: dt(24, '00'), allDay: true },
   { title: 'Lisbon', location: '', start: dt(40, '00'), end: dt(44, '00'), allDay: true },
-  { title: 'Dentist', location: 'Zurich', start: dt(5), end: dt(5, '09'), allDay: false } ] });
+  { title: 'Dentist', location: 'Zurich', start: dt(5), end: dt(5, '09'), allDay: false },
+  // a trip with connections both ways: only Costa Rica must come out, Paris is just a stop
+  { title: 'Flight AF 1615 ZRH to CDG', location: '', start: dt(60, '07'), end: dt(60, '08'), allDay: false },
+  { title: 'Flight AF 430 CDG to SJO', location: '', start: dt(60, '12'), end: dt(60, '18'), allDay: false },
+  { title: 'Flight AF 431 SJO to CDG', location: '', start: dt(70, '18'), end: dt(71, '09'), allDay: false },
+  { title: 'Flight AF 1514 CDG to ZRH', location: '', start: dt(71, '12'), end: dt(71, '13'), allDay: false },
+  // a one-way flight with no way back: never a trip
+  { title: 'Flight U2 123 ZRH to NAP', location: '', start: dt(90, '09'), end: dt(90, '11'), allDay: false } ] });
 
 export const canShare = true, shareText = (t) => console.log('share', t);
 

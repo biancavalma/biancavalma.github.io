@@ -264,7 +264,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
     var ovs=mePast?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
-    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),lab=esc(s.city)+', '+range(s.a,s.b),vis=s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'';
+    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home&&(!r.city||area(r.city,s.city))}),lab=esc(s.city)+', '+range(s.a,s.b),vis=s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'';
       if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
       var who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});var op=!!meOpen[o.i];
       h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button>'+vis+'</span>';
@@ -2675,15 +2675,25 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     evs.forEach(function(e){if(!e||!e.start)return;var a=calDay(e.start,e.allDay,false), b=calDay(e.end||e.start,e.allDay,true);if(b<a)b=a;if(b<today)return;
       var ti=String(e.title||'').trim();if(!ti||CALSKIP.test(ti))return;
       var long=b>a, kw=CALKW.test(ti)||((ti.match(/\b[A-Z]{3}\b/g)||[]).some(function(c){return IATA[c]}));
+      /* a flight or train (even overnight) counts on the day it leaves */
+      if(kw&&e.end&&new Date(e.end)-new Date(e.start)<=30*36e5&&!e.allDay){b=a;long=false}
       if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw,sure:kw||(long&&!!calKnown(ti))})});
     cand=cand.slice(0,40);
     return Promise.all(cand.map(function(c){return calWhere(c.e).then(function(city){c.city=city;return c})})).then(function(list){
       list=list.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
-      /* a flight out with no end: the trip runs until the next flight home, else until a hotel in that city ends */
-      list.forEach(function(c){if(c.a!==c.b)return;
-        var back=list.filter(function(o){return o!==c&&o.a>c.a&&o.a<=addDays(c.a,30)&&!area(o.city,c.city)})[0];
+      /* a connection is never a trip: a flight or train followed within 24 hours by another one to a different place
+         (Zurich > Paris > San Jose: Paris is only a stop on the way, out and back) */
+      var legs=list.filter(function(c){return c.a===c.b&&c.kw}).sort(function(x,y){return new Date(x.e.start)-new Date(y.e.start)});
+      legs.forEach(function(c,i){var nx=legs[i+1];if(nx&&new Date(nx.e.start)-new Date(c.e.start)<=864e5&&!area(nx.city,c.city))c.leg=true});
+      list=list.filter(function(c){return !c.leg});
+      /* a flight out becomes a trip only as a round trip: it runs until the next flight home, or until a hotel there ends */
+      list.forEach(function(c){if(c.a!==c.b||c.home)return;
+        var back=home&&list.filter(function(o){return o!==c&&o.home&&o.a>c.a&&o.a<=addDays(c.a,30)})[0];
         var stay=list.filter(function(o){return o!==c&&o.a>=c.a&&o.a<=addDays(c.a,1)&&o.b>o.a&&area(o.city,c.city)})[0];
-        if(stay)c.b=stay.b;else if(back)c.b=back.a});
+        if(stay){c.b=stay.b;c.round=true}else if(back){c.b=back.a;c.round=true}});
+      /* sure only when it is plainly a trip: a round trip, a hotel stay of several days, or several days named after a place */
+      list.forEach(function(c){var ti=String(c.e.title||'');c.sure=!!(c.round||(c.b>c.a&&CALKW.test(ti))||(c.b>c.a&&calKnown(ti.trim())))});
+      list=list.filter(function(c){return c.a!==c.b||c.round});
       /* trips home are only used above, to know when a trip ends */
       list=list.filter(function(c){return !c.home});
       /* one suggestion per city and stretch of days */
@@ -2691,10 +2701,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var same=out.filter(function(o){return area(o.city,c.city)&&c.a<=addDays(o.b,1)&&c.b>=addDays(o.a,-1)})[0];
         if(same){if(c.a<same.a)same.a=c.a;if(c.b>same.b)same.b=c.b;if(c.sure)same.sure=true;return}
         out.push({city:c.city,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60),sure:!!c.sure})});
-      /* skip what is already a trip, or was turned down before */
-      var no=calNo();
-      return out.filter(function(o){var k=fold(o.city)+'|'+o.a;if(no[k])return false;
-        return !people[0].stays.some(function(s){return area(s.city,o.city)&&s.a<=o.b&&s.b>=o.a})});
+      /* never two trips on the same days: skip anything that touches a trip you already have (any place),
+         or another suggestion (the sure one wins), or that was turned down before */
+      var no=calNo(),kept=[];
+      out.sort(function(x,y){return (y.sure?1:0)-(x.sure?1:0)||(x.a<y.a?-1:1)}).forEach(function(o){var k=fold(o.city)+'|'+o.a;if(no[k])return;
+        if(people[0].stays.some(function(s){return s.a<=o.b&&s.b>=o.a}))return;
+        if(kept.some(function(q){return q.a<=o.b&&q.b>=o.a}))return;kept.push(o)});
+      return kept.sort(function(x,y){return x.a<y.a?-1:1});
     });
   }
   function calSeen(){try{return JSON.parse(localStorage.getItem('ov-cal-seen')||'{}')}catch(e){return {}}}
