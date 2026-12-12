@@ -15,6 +15,10 @@ function sayParse(text,today){
   t=t.replace(/(\d+)\s*(st|nd|rd|th|°|º|ª|er|ère|eme|ème)(?![a-z])/g,'$1').replace(/(\d+)\.(?=\s|$)/g,'$1');
   t=t.replace(/[a-zà-ÿ]+/g,function(w){return SAY_NUMW[w]!=null&&!SAY_MON.hasOwnProperty(w)?String(SAY_NUMW[w]):w}).replace(/\s+/g,' ');
   var T0=new Date(today+'T12:00:00'), spans=[], D=[];
+  /* the first, second, last weekend of a month: l'ultimo weekend di aprile, the last weekend of April, le dernier week-end d'avril */
+  var NTH={'1':1,secondo:2,second:2,'2':2,zweiten:2,zweites:2,'deuxième':2,deuxieme:2,segundo:2,terzo:3,third:3,'3':3,dritten:3,drittes:3,'troisième':3,troisieme:3,tercer:3,tercero:3,quarto:4,fourth:4,'4':4,vierten:4,viertes:4,'quatrième':4,quatrieme:4,cuarto:4,ultimo:-1,'último':-1,last:-1,letzten:-1,letztes:-1,letzte:-1,dernier:-1},nthW=null;
+  var nthM=new RegExp("(?<![a-zà-ÿ\\d'])(?:l'|il\\s+|the\\s+|le\\s+|el\\s+|am\\s+|das\\s+|au\\s+)?("+Object.keys(NTH).join('|')+")\\s+(?:fine\\s*settimana|fine-settimana|weekend|week-end|wochenende|fin\\s+de\\s+semana)\\s*(?:(?:del\\s+mese\\s+di|du\\s+mois\\s+de|del\\s+mes\\s+de|di|del|of|in|im|de|en)\\s+|d')"+SAY_MRX).exec(t);
+  if(nthM){nthW={n:NTH[nthM[1]],m:SAY_MON[nthM[2]]};spans.push([nthM.index,nthM.index+nthM[0].length]);t=t.slice(0,nthM.index)+t.slice(nthM.index,nthM.index+nthM[0].length).replace(/[a-zà-ÿ']/g,'_')+t.slice(nthM.index+nthM[0].length)}
   /* told in the past tense (sono stata, I was, ich war...): the trip already happened, so the dates stay in the past */
   var past=/(?<![a-zà-ÿ])(?:sono\s+stat[aoie]|siamo\s+stat[ie]|sono\s+andat[aoie]|siamo\s+andat[ie]|ero|eravamo|stata|stato|scors[oa]|i\s+was|we\s+were|i\s+went|we\s+went|was|were|went|last|ich\s+war|wir\s+waren|war|waren|gewesen|letzten?|j'étais|j'etais|j'ai\s+été|j'ai\s+ete|étais|été|dernier|dernière|estuve|estuvimos|estaba|fui|fuimos|pasado)(?![a-zà-ÿ])/.test(t);
   function take(re,fn){var r=new RegExp(re,'g'),m;while((m=r.exec(t))){var a=m.index,b=a+m[0].length;if(spans.some(function(s){return a<s[1]&&b>s[0]}))continue;spans.push([a,b]);fn(m,a)}}
@@ -51,7 +55,11 @@ function sayParse(text,today){
   var withM=D.filter(function(x){return x.m!=null});
   /* days without a month (dal 2 al 5): this month if still to come, otherwise next month */
   if(D.length>=2&&!withM.length&&(spans.length>D.length||/(?:dal|from|du|del|vom|desde|tra|between|entre)\s+\d/.test(t))){var mm=past?(D[0].d<=T0.getDate()?T0.getMonth():T0.getMonth()-1):D[0].d>=T0.getDate()?T0.getMonth():T0.getMonth()+1;if(mm<0){mm=11;y--}D[0].m=mm%12;if(mm>11)y++;withM=[D[0]]}
-  if(D.length>=2&&withM.length){
+  if(nthW){
+    var sat=function(yy){var x;if(nthW.n>0){var f1=new Date(yy,nthW.m,1,12);x=mk(yy,nthW.m,1+(6-f1.getDay()+7)%7+7*(nthW.n-1))}else{var l1=new Date(yy,nthW.m+1,0,12);x=addd(l1,-((l1.getDay()+1)%7))}return x};
+    A=sat(y);if(!A)return null;B=addd(A,1);
+    if(!past&&B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=sat(y+1);if(!A)return null;B=addd(A,1)}
+  }else if(D.length>=2&&withM.length){
     var s0=D[0],e0=D[1],sm=s0.m,em=e0.m,inferred=false;
     if(sm==null){sm=em!=null?em:withM[0].m;inferred=true}
     if(em==null)em=sm;
@@ -76,11 +84,11 @@ function sayParse(text,today){
     if(dur&&wk!=='nextweek')B=addd(A,dur-1)}
   else return null;
   /* a past trip that came out in the future: the same dates one year (or, with no month said, one month) earlier */
-  if(past&&A&&B&&A>T0){var back=function(x){return withM.length?mk(x.getFullYear()-1,x.getMonth(),x.getDate()):mk(x.getFullYear(),x.getMonth()-1,x.getDate())};var A2=back(A),B2=back(B);if(A2&&B2){A=A2;B=B2}}
+  if(past&&A&&B&&A>T0){var back=function(x){return withM.length||nthW?mk(x.getFullYear()-1,x.getMonth(),x.getDate()):mk(x.getFullYear(),x.getMonth()-1,x.getDate())};var A2=back(A),B2=back(B);if(A2&&B2){A=A2;B=B2}}
   // what is left: the place, and the reason for the trip
   var left='';spans.sort(function(a,b){return a[0]-b[0]});var pos=0;spans.forEach(function(s){left+=t.slice(pos,s[0])+' ';pos=s[1]});left+=t.slice(pos);
   var w=left.replace(/[.]/g,' ').split(/\s+/).filter(Boolean), note='', cut=-1;
-  var PUR=/^(matrimonio|wedding|hochzeit|mariage|boda|lavoro|work|arbeit|travail|trabajo|business|affaires|negocios|vacanza|vacanze|holiday|holidays|vacation|urlaub|ferien|vacances|vacaciones|conferenza|conference|konferenz|conférence|conferencia|congresso|congress|compleanno|birthday|geburtstag|anniversaire|cumpleaños|festa|party|fête|fiesta|visita|visit|visite|besuch|concerto|concert|konzert|concierto|meeting|riunione|réunion|reunión|fiera|fair|messe|feria|laurea|graduation|battesimo|christening|baptême|bautizo|ski|sci|skiurlaub|yoga|retreat|corso|course|kurs|cours|curso|capodanno|natale|christmas|weihnachten|noël|navidad|pasqua|easter|ostern|pâques|ferragosto|addio|bachelorette|weekend)$/;
+  var PUR=/^(matrimonio|wedding|hochzeit|mariage|boda|lavoro|work|arbeit|travail|trabajo|business|affaires|negocios|vacanza|vacanze|holiday|holidays|vacation|urlaub|ferien|vacances|vacaciones|conferenza|conference|konferenz|conférence|conferencia|congresso|congress|compleanno|birthday|geburtstag|anniversaire|cumpleaños|festa|party|fête|fiesta|visita|visit|visite|besuch|concerto|concert|konzert|concierto|meeting|riunione|réunion|reunión|fiera|fair|messe|feria|laurea|graduation|battesimo|christening|baptême|bautizo|ski|sci|skiurlaub|yoga|retreat|corso|course|kurs|cours|curso|capodanno|natale|christmas|weihnachten|noël|navidad|pasqua|easter|ostern|pâques|ferragosto|addio|bachelorette|bachalorette|bachelor|nubilato|celibato|polterabend|evjf|evg|despedida|weekend)$/;
   var ART=/^(per|for|für|fuer|zum|zur|pour|por|para|un|una|uno|a|an|ein|eine|einen|une|il|la|lo|le|the|ferma|di|del|della|de|du|des|el|los|las|al|au|aux)$/;
   for(var i=0;i<w.length;i++){if(PUR.test(w[i])){cut=i;while(cut>0&&ART.test(w[cut-1]))cut--;break}}
   if(cut<0){for(i=1;i<w.length;i++)if(/^(con|with|mit|avec|coi|col|colla)$/.test(w[i])){cut=i;break}}
