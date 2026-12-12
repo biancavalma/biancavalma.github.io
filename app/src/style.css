@@ -2132,3 +2132,7 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 
 /* editing: Delete trip, small and red at the bottom */
 .deltrip{display:block;margin:22px auto 6px;color:#C0392B;font-weight:800;font-size:15px;background:transparent}
+
+/* welcome: the photo circle shakes and turns red when Start is tapped without a photo */
+.welav.need{box-shadow:0 0 0 3px #E0566B;border-radius:50%;animation:wshake .4s}
+@keyframes wshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}

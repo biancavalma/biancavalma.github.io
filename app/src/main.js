@@ -2236,6 +2236,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     go(0)}
   function saveWelcome(){
     var n=String($('fn').value||'').trim().slice(0,40), c=cap($('fw').value);
+    /* a photo is required to start, so friends know who is asking */
+    if(people[0].avCol!==false&&!people[0].av){var wa=document.querySelector('#sheet .welav');if(wa){wa.classList.remove('need');void wa.offsetWidth;wa.classList.add('need')}var wt=document.querySelector('#sheet .welavt');if(wt)wt.textContent='Add a photo to start';$('err').textContent='Add a photo first, so friends know it\u2019s you.';try{wa.scrollIntoView({block:'center'})}catch(e){}return}
     if(!n){fieldErr('fn','Add your name, so friends know who you are.');return}
     if(!c){fieldErr('fw','Type your city or tap one above.');return}
     var raw=$('fp')&&$('fp').value;
