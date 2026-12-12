@@ -1148,7 +1148,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st?(st.priv?'me':st.close?'close':'all'):((PRIV&&PRIV.default_vis)||'all');if(visSel==='close'&&!v10)visSel='all';
           var wfH=withFriends();
           return '</div></div>'+(wfH?'<button type="button" class="lrow" data-lr="w">With<span id="lrw"></span></button><div class="lrp" id="lrpw" hidden>'+wfH+'</div>':'')+'<button type="button" class="lrow" data-lr="v">Who sees it<span id="lrv"></span></button><div class="lrp" id="lrpv" hidden><div class="whos" id="fvis">'+[['all','Everyone'],['close','Only Besties'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Also add to Apple or Google Calendar</span><button type="button" role="switch" class="sw'+(calOn?' on':'')+'" id="fcal" aria-checked="'+calOn+'" aria-label="Also add to Apple or Google Calendar"></button></div><div class="calk" id="calk"'+(calOn?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')+'</div></div>'})()
-        +'</div><p class="err" id="err"></p><button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'
+        +'</div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'
         +'</div>'
         ;
     }else if(sheet==='hello'){
@@ -1492,6 +1492,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var ok=!!(String(($('fc')&&$('fc').value)||'').trim()&&ra&&rb);if($('topsave'))$('topsave').classList.toggle('off',!ok)};
       lrVal();clearInterval(window.__lrT);window.__lrT=setInterval(function(){if(sheet==='add'&&document.querySelector('.lrows'))lrVal();else clearInterval(window.__lrT)},500);
       document.querySelectorAll('#sheet [data-lr]').forEach(function(b){b.onclick=function(){tap();var pnl=$('lrp'+b.getAttribute('data-lr'));pnl.hidden=!pnl.hidden;b.classList.toggle('open',!pnl.hidden);if(!pnl.hidden&&b.getAttribute('data-lr')==='n'){try{$('fnote').focus()}catch(e){}}}});
+      if($('deltrip'))$('deltrip').onclick=function(){if($('del'))$('del').click()};
       if($('topsave'))$('topsave').onclick=function(){if(this.classList.contains('off')){var c=String(($('fc')&&$('fc').value)||'').trim();$('err').textContent=!c?'Type where you\u2019ll be.':'Tap your first and last day.';return}$('save').click()};
       /* the city suggestions show only while you type a place */
       if($('fc')&&$('sug')){var sg=$('sug');sg.classList.add('edsug');$('fc').addEventListener('focus',function(){sg.classList.add('show')});$('fc').addEventListener('blur',function(){setTimeout(function(){sg.classList.remove('show')},200)})}
