@@ -1278,7 +1278,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(api.contactNamesSupported?'<div class="ivonl" id="ivonl">'+onovRows()+'</div>':'')
         +(api.contactNamesSupported?'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+'<label class="ivsrch" id="ivsl"'+(ivOpen?'':' hidden')+'><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'+'<div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>':'')
         +(function(){var L=pymkLive().slice(0,12);return L.length?'<div class="ipy"><b class="ipyh">People you may know</b><div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>':''})()
-        +'<div class="ivbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button></div>';
+        +'<div class="ivbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button><button type="button" id="icopy"><span class="ivb ivc">'+ICOPY+'</span>Copy link</button></div>';
     }else if(sheet==='friend'&&fMore){
       /* settings of one friend, kept out of the main card */
       var fr=people[selF];
@@ -1554,6 +1554,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='invite'){
       /* just the App Store link: almost everyone has an iPhone, so no Android link */
       var invMsg=(IM[plang]||IM.en)[0]+'\n'+api.APPSTORE;
+      /* just the App Store link, nothing else */
+      if($('icopy'))$('icopy').onclick=function(){tap();log('inv_copy');try{navigator.clipboard.writeText(api.APPSTORE).then(function(){toast('Link copied')},function(){toast('Could not copy')})}catch(x){toast('Could not copy')}};
       if($('ishare'))$('ishare').onclick=function(){tap();if(api.canShare)api.shareText(invMsg);else{try{navigator.clipboard.writeText(invMsg).then(function(){toast('Invite copied. Paste it in any chat')})}catch(x){}}};
       var iwaU=function(){return 'https://wa.me/?text='+encodeURIComponent(invMsg)};$('iwa').onclick=function(){api.openExternal(iwaU())};$('iwas').onclick=function(){viaSms(iwaU())};
       if($('ivon'))$('ivon').onclick=function(){tap();close();findContacts()};
