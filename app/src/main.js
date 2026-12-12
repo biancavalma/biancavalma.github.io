@@ -1239,13 +1239,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(mk!==meetK){meetK=mk;mEdited=false}
       for(var q=0;q<7&&dd<=meetB;q++){days.push(dd);dd=addDays(dd,1)}
       /* one sheet: the overlap, a day and what (both optional), the text that follows them, then where to send it */
-      h+=head('Meet '+esc(fm.n.split(' ')[0]))
+      h+=head('Meet '+esc(fm.n.split(' ')[0])+'?')
         +'<button type="button" class="mwho mwhob" id="mwhob" aria-label="See '+esc(fm.n.split(' ')[0])+'\u2019s calendar">'+face(meetF,40,false)+'<span><b>'+esc(meetC)+(mr?', '+range(mr.a,mr.b):'')+'</b><i>'+(mr?'You are both there':'Pick a day, if you like')+'</i></span><em class="mcal">Calendar \u203a</em></button>'
         +'<div class="f mt"><div class="mchips" id="mdays">'+days.map(function(x){var p=parts(x);return '<button type="button" data-md="'+x+'"'+(x===meetD?' class="on"':'')+'><small>'+DW[(new Date(p.y,p.m,p.d).getDay()+6)%7].slice(0,3)+'</small>'+p.d+'</button>'}).join('')+'</div>'
         +'<div class="mwhat" id="mwhat"><button type="button" data-mw="-1"'+(meetW<0?' class="on"':'')+'>General</button>'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>'
         +'<div class="mbubw"><textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea></div>'
         +'<div class="mbar2">'+langSel('mlg')+'</div>'
-        +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button><button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
+        +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'<button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>')+'</div>';
     }else if(sheet==='filter'){
       /* everything one tap away: everyone and just me on top, then each city and each friend */
       var cur=onlyMe?'me':selC||selP!==null?'x':'all';
