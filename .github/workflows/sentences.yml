@@ -1,0 +1,15 @@
+name: Check sentences
+# Every change to how New trip reads a sentence is checked against 50 real sentences.
+on:
+  push:
+    paths: ['app/src/say.js', 'app/test/saycheck.mjs']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node app/test/saycheck.mjs
