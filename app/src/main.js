@@ -1141,10 +1141,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=(edit!==null?'<div class="shd"><div class="hd tname">'+esc(people[0].stays[edit].city)+'</div><span class="shdb"><button type="button" class="saytop tmore" id="tmore" aria-label="More" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>'
         +'<div class="tmenu" id="tmenu" hidden><button type="button" id="share1">Share this trip</button><button type="button" id="grp1">Make it a group plan</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="dl" id="del">Delete trip</button></div>':'<div class="shd"><div class="hd">'+(people[0].stays.length?'New trip':'Where are you off to next?')+'</div><span class="shdb"><button type="button" class="saytop" id="saytop" aria-label="Say where you\u2019ll be"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+(api.calendarSupported?'<button type="button" class="saytop" id="calfrom" aria-label="From calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+'<button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>')
         +'<div class="f">'+(edit===null?'<div class="sayw" id="sayw"><div class="sayi"><textarea id="say" rows="1" maxlength="240" placeholder="Where and when? Venice 12 to 15" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>'+(window.OverlapNative&&window.OverlapNative.speech?'<button type="button" class="saylg" id="saylg" aria-label="Language you speak">'+sayLang().toUpperCase()+'</button>':'')+'<button type="button" class="saymic" id="saymic" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="sayres"></div><div class="saysug" id="saysug"></div><button type="button" class="sayman" id="sayman">or fill it in yourself</button></div><div id="fbody" hidden>':'<div id="fbody">')+'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Florence" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div><div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
+        /* editing a trip: note, friends and who sees it fold under one line, so only place and dates show at first */
+        +(edit!==null&&!edMore?'<button type="button" class="sayman edmore" id="edmore">+ Note, friends, who sees it</button><div id="edx" hidden>':'<div id="edx">')
         +'<div class="xtra fnw"><input id="fnote" type="text" maxlength="200" placeholder="Add a note: wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st?(st.priv?'me':st.close?'close':'all'):((PRIV&&PRIV.default_vis)||'all');if(visSel==='close'&&!v10)visSel='all';
           return '</div>'+withFriends()+'<label class="tlb">Who sees it</label><div class="whos" id="fvis">'+[['all','Everyone'],['close','Only Besties'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Also add to Apple or Google Calendar</span><button type="button" role="switch" class="sw'+(calOn?' on':'')+'" id="fcal" aria-checked="'+calOn+'" aria-label="Also add to Apple or Google Calendar"></button></div><div class="calk" id="calk"'+(calOn?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')})()
-        +'</div><p class="err" id="err"></p><button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'
+        +'</div></div><p class="err" id="err"></p><button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'
         +'</div>'
         ;
     }else if(sheet==='hello'){
@@ -1481,6 +1483,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('calk'))$('calk').onclick=function(e){var x=e.target.closest('[data-k]');if(!x)return;var p=calPref();p.k=x.getAttribute('data-k');calPref(p);[].forEach.call(this.children,function(y){y.classList.toggle('on',y===x)})};
       $('fvis').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;visSel=b.getAttribute('data-v');tap();[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});if(window.__sayVis)window.__sayVis()};
       $('chg').onclick=function(){pkHide=false;document.querySelector('.pk').hidden=false;$('chg').hidden=true};
+      if($('edmore'))$('edmore').onclick=function(){tap();edMore=true;this.remove();$('edx').hidden=false};
+      /* editing: the city suggestions show only while you type a place */
+      if(edit!==null&&$('fc')&&$('sug')){var sg=$('sug');sg.classList.add('edsug');$('fc').addEventListener('focus',function(){sg.classList.add('show')});$('fc').addEventListener('blur',function(){setTimeout(function(){sg.classList.remove('show')},200)})}
       citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTrip()}});
     }
@@ -1853,9 +1858,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('sheet').addEventListener('click',function(e){var a=e.target.closest('a[data-ext]');if(a&&api.native){e.preventDefault();api.openExternal(a.href)}});
   /* Terms and Privacy on the sign-in screen open in Safari, so the sign-in stays where it was */
   if($('gate'))$('gate').addEventListener('click',function(e){var a=e.target.closest('a[data-ext]');if(a&&api.native){e.preventDefault();api.openExternal(a.href)}});
+  var edMore=false;
   function openEdit(i){
     var s=people[0].stays[i];if(!s)return;
-    edit=i;trip=null;ra=s.a;rb=s.b;
+    edit=i;trip=null;ra=s.a;rb=s.b;pkHide=true;edMore=!!(s.note||s.priv||s.close);
     var p=parts(s.a);ry=p.y;rm=p.m;
     wfSel=[];sheet='add';renderSheet();
   }
@@ -1876,7 +1882,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(ra&&rb&&ra!==rb&&(d===ra||d===rb))cls.push('has');
       var bz=people[0].stays.filter(function(x,j){return j!==edit&&x.a<=d&&d<=x.b})[0];
       if(bz)cls.push('busy');if(d<T)cls.push('pst');
-      h+='<button type="button" data-d="'+d+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(bz?' title="'+esc(bz.city)+'"':'')+'>'+i+(bz?'<i class="bz">'+(bz.e||emoFor(0,bz.city))+'</i>':'')+'</button>';
+      h+='<button type="button" data-d="'+d+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(bz?' title="'+esc(bz.city)+'"':'')+'>'+i+(bz&&edit===null?'<i class="bz">'+(bz.e||emoFor(0,bz.city))+'</i>':'')+'</button>';
     }
     $('pkg').innerHTML=h;$('pkl').textContent=MN[rm]+' '+ry;
     $('pktd').hidden=ry===n0.getFullYear()&&rm===n0.getMonth();
