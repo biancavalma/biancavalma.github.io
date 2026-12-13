@@ -2177,3 +2177,15 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .acgrp .acsw:last-child .acrow{border-bottom:0}
 
 .welcn{font-size:13px;margin-top:14px;opacity:.85}
+
+/* Invite friends: share row on top */
+.ivtopbar{position:static;margin:2px 0 14px;padding:4px 0 14px;gap:22px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}
+.ivtopbar .ivb{width:46px;height:46px}.ivtopbar .ivb svg{width:21px;height:21px}
+/* Invite friends: simple list of friends already on Overlap */
+.ivsh{margin:0 2px 4px;font:800 14px Nunito,sans-serif;color:var(--soft)}
+.ivr{display:flex;align-items:center;gap:12px;padding:6px 2px}
+.ivr b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivr .padd{height:30px;padding:0 14px;font-size:13px;background:none;border:1.5px solid var(--pink);color:var(--ink)}
+.ivr .padd.done{border-color:transparent;background:var(--pill);color:var(--soft)}
+.ivmore{display:block;background:none;color:var(--soft);font:800 13px Nunito,sans-serif;padding:8px 2px}
+.ivmore span{font-size:11px}

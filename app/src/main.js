@@ -1281,11 +1281,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='invite'){
       /* Invite friends (design 1): the pins, contacts not on Overlap yet each with Send, then WhatsApp, Messages and Share */
       h+=head('Invite friends')
-        +'<div class="ivtop">'+pinsSvg(true)+'<p>Overlap is better with friends.</p></div>'
+        +'<div class="ivbar ivtopbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button><button type="button" id="icopy"><span class="ivb ivc">'+ICOPY+'</span>Copy link</button></div>'
         +(api.contactNamesSupported?'<div class="ivonl" id="ivonl">'+onovRows()+'</div>':'')
         +(api.contactNamesSupported?'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+'<label class="ivsrch" id="ivsl"'+(ivOpen?'':' hidden')+'><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'+'<div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>':'')
-        +(function(){var L=pymkLive().slice(0,12);return L.length?'<div class="ipy"><b class="ipyh">People you may know</b><div class="pymk">'+L.map(function(x){return '<div class="foft">'+fofAv(x,52)+'<b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.common>1?x.common+' friends in common':esc(x.via||x.home||''))+'</i>'+fofBtn(x)+'</div>'}).join('')+'</div></div>':''})()
-        +'<div class="ivbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button><button type="button" id="icopy"><span class="ivb ivc">'+ICOPY+'</span>Copy link</button></div>';
+        /* People you may know stays on the Friends page only */
+        ;
     }else if(sheet==='friend'&&fMore){
       /* settings of one friend, kept out of the main card */
       var fr=people[selF];
@@ -2068,12 +2068,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* contacts already on Overlap, shown first in Invite friends with Add: no title, just the people */
   function onovRows(){if(!contFound.length){try{var c=JSON.parse(localStorage.getItem('ov-onov')||'null');if(c&&Date.now()-c.t<432e5)contFound=c.list||[]}catch(e){}}
     var ids={};people.forEach(function(p){if(p.id)ids[p.id]=1});
-    return contFound.filter(function(x){return x.status!=='friend'&&!ids[x.id]}).map(function(x){
-      var b=x.status==='sent'?'<button type="button" class="padd done" data-creq="'+esc(x.id)+'">Requested</button>':'<button type="button" class="padd" data-creq="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
-      return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?'))+'</span><span class="tx"><b>'+esc(x.name||'')+'</b><i>On Overlap</i></span>'+b+'</div>'}).join('')}
+    var L=contFound.filter(function(x){return x.status!=='friend'&&!ids[x.id]}),todo=L.filter(function(x){return x.status!=='sent'}).length;
+    if(!L.length)return '';
+    /* same look as People you may know: a header with the count and an arrow, then friend cards; closed shows the first 3 */
+    var card=function(x){var b=x.status==='sent'?'<button type="button" class="padd done" data-creq="'+esc(x.id)+'">Requested</button>':'<button type="button" class="padd" data-creq="'+esc(x.id)+'">'+(x.status==='asked you'?'Accept':'Add')+'</button>';
+      return '<div class="ivr">'+fofAv(x,40)+'<b>'+esc(String(x.name||''))+'</b>'+b+'</div>'};
+    /* simple list: a title, three friends, then See all */
+    return '<p class="ivsh">Already on Overlap</p>'+(ivAll?L:L.slice(0,3)).map(card).join('')
+      +(L.length>3&&!ivAll?'<button type="button" class="ivmore" id="ivx">See all '+L.length+' <span>\u25be</span></button>':'')
+      +(ivAll&&todo>1?'<button type="button" class="ivmore" id="ivall">Add all '+todo+'</button>':'')}
+  var ivAll=false;
+  document.addEventListener('click',function(e){if(!e.target.closest('#ivx'))return;tap();ivAll=!ivAll;if($('ivonl'))$('ivonl').innerHTML=onovRows()});
   /* names come from a lookup the server allows only 3 times a day, so the answer is kept for 12 hours */
   function onovLoad(nums){try{var c=JSON.parse(localStorage.getItem('ov-onov')||'null');if(c&&Date.now()-c.t<432e5){contFound=c.list||[];if($('ivonl'))$('ivonl').innerHTML=onovRows();return}}catch(e){}
     if(!api.findByPhones||PRIV&&PRIV.contacts_sync===false)return;api.findByPhones(nums).then(function(list){if(!list||!list.length)return;contFound=list;try{localStorage.setItem('ov-onov',JSON.stringify({t:Date.now(),list:list}))}catch(e){}if($('ivonl'))$('ivonl').innerHTML=onovRows()},function(){})}
+  document.addEventListener('click',function(e){if(e.target.closest('#ivall')){e.target.closest('#ivall').remove();document.querySelectorAll('#ivonl .padd:not(.done)').forEach(function(x){x.click()});return}});
   document.addEventListener('click',function(e){var b=e.target.closest('#ivonl .padd:not(.done)');if(!b)return;tap();b.disabled=true;var id=b.getAttribute('data-creq');
     api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});try{localStorage.setItem('ov-onov',JSON.stringify({t:Date.now(),list:contFound}))}catch(x){}b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})});
   function ivRows(){if(ivList===null||(!ivList.length&&!ivMsg))return '<p class="ivhint">Looking at your contacts\u2026</p>';if(ivMsg&&!ivList.length)return '<p class="ivhint">'+esc(ivMsg)+'</p>';
