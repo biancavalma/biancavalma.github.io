@@ -437,6 +437,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(me.stays.some(function(m){return m.a<=s.b&&m.b>=s.a}))return;
       if(lsGet('ov-mt-'+fold(s.city)+s.a))return;L.push({p:f,city:s.city,a:s.a<T?T:s.a,b:s.b})});
     L.sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+    /* same friend, same city, days that touch or overlap: one row */
+    L=L.filter(function(r,i){for(var j=0;j<i;j++){var q=L[j];if(q.p===r.p&&fold(q.city)===fold(r.city)&&r.a<=addDays(q.b,1)){if(r.b>q.b)q.b=r.b;return false}}return true});
     var by={},out=[];L.forEach(function(r){var k=fold(r.city)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]={city:r.city,a:r.a,b:r.b,ps:[]};out.push(by[k])}if(by[k].ps.indexOf(r.p)<0)by[k].ps.push(r.p)});return out}
   function mtHtml(){var L=mtList();if(!L.length)return '';var MS=function(m){return MN[m].slice(0,3)};
     var tile=function(a,b){var x=parts(a),y=parts(b);return '<span class="ovtl"><b>'+(a===b?x.d:x.d+'–'+y.d)+'</b><i>'+(x.m===y.m?MS(x.m):MS(x.m)+'–'+MS(y.m))+'</i></span>'};
