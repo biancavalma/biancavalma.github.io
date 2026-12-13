@@ -2170,3 +2170,8 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #ovlist .ovrw+.ovrw{border-top:1px solid #F2EDEF!important}
 #ovlist .ovtl{background:transparent!important;box-shadow:none!important;border:0!important;width:52px!important}
 #ovlist .mtb{background:#F3F0F1!important}
+/* Activity: swipe left to delete */
+.acsw{position:relative;overflow:hidden}
+.acsw>.acrow{position:relative;z-index:1;background:var(--card)!important;touch-action:pan-y}
+.acsw .acdel{position:absolute;right:0;top:0;bottom:0;width:88px;border:0;background:#E5484D;color:#fff;font-weight:800;font-size:14px}
+.acgrp .acsw:last-child .acrow{border-bottom:0}

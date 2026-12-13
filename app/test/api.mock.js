@@ -112,6 +112,7 @@ export const joinPlan = async () => { plan.joined = true; plan.people = plan.peo
 export const leavePlan = async () => { plan.joined = false; };
 export const claimInvites = async () => 0;
 
+export const deleteNews = async () => {};
 export const myNews = async () => [
   { id: 9, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Costa Rica, 27 Dec to 5 Jan.', url: '/', created_at: new Date(Date.now() - 19 * 6e4).toISOString() },
   { id: 8, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Munich, 5 to 6 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },

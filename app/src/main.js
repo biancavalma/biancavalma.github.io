@@ -1771,7 +1771,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         try{localStorage.setItem('ov-cal-ids',JSON.stringify(ids))}catch(e){}tap('success');if(!ids.length){lsSet('ov-cal','0');close();toast('No calendar chosen. Overlap won\u2019t read your calendar.');renderAll();return}
         lsSet('ov-cal','1');close();calScan(true)}}
     if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
-    if(sheet==='activity')addCheck();
+    if(sheet==='activity'){addCheck();swipeDel($('actl')||document.getElementById('sheet'))}
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
     if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
     /* an overlap in Activity opens Meet with that friend: pick a day, send in Overlap or WhatsApp */
@@ -2543,7 +2543,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
   var news=[], alertsOff=null;
   var ALK=[['friends','Friend requests','When someone asks to be friends, or accepts'],['overlaps','Overlaps','When a friend will be where you are'],['invites','Trip invites and plans','Invites to trips and group plans, and who joins'],['meetups','Meet-ups','Coffee, dinner and other meet-up proposals'],['joined','New people','When someone in your contacts joins Overlap'],['digest','Sunday summary','Who is going where in the week ahead']];
-  function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){news=l||[];renderBell();if(sheet==='activity')renderSheet()},function(){})}
+  function newsHid(){try{return JSON.parse(lsGet('ov-hidn')||'{}')}catch(e){return {}}}
+  function delNews(ids){var h=newsHid();ids.forEach(function(i){h[i]=1});lsSet('ov-hidn',JSON.stringify(h));news=news.filter(function(x){return !h[x.id]});if(api.deleteNews)api.deleteNews(ids).catch(function(){});renderBell()}
+  /* swipe a line to the left to delete it, like Instagram; a long swipe deletes at once */
+  function swipeDel(box){box.querySelectorAll('.acsw').forEach(function(w){var row=w.lastElementChild,x0=null,y0=0,dx=0,open=false,drag=false;
+    var set=function(v,anim){row.style.transition=anim?'transform .2s':'none';row.style.transform=v?'translateX('+v+'px)':''};
+    var kill=function(){tap('success');w.style.transition='height .2s,opacity .2s';w.style.height=w.offsetHeight+'px';requestAnimationFrame(function(){w.style.height='0';w.style.opacity='0'});setTimeout(function(){w.remove()},220);delNews(w.getAttribute('data-nids').split(',').map(Number))};
+    w.querySelector('.acdel').onclick=function(e){e.stopPropagation();kill()};
+    w.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;drag=false},{passive:true});
+    w.addEventListener('touchmove',function(e){if(x0==null)return;var mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;if(!drag){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my))drag=true;else if(Math.abs(my)>8){x0=null;return}else return}
+      dx=Math.min(0,mx+(open?-88:0));set(dx)},{passive:true});
+    w.addEventListener('touchend',function(){if(x0==null)return;x0=null;if(!drag)return;
+      if(dx<-w.offsetWidth*.55){set(-w.offsetWidth,true);kill();return}open=dx<-44;set(open?-88:0,true)});
+    row.addEventListener('click',function(e){if(open||drag){e.stopImmediatePropagation();e.preventDefault();open=false;drag=false;set(0,true)}},true)})}
+  function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){var h=newsHid();news=(l||[]).filter(function(x){return !h[x.id]});renderBell();if(sheet==='activity')renderSheet()},function(){})}
   function newsSeen(){return +(lsGet('ov-news-seen')||0)}
   function renderBell(){var b=$('bell');if(!b)return;var t=b.querySelector('.tbi');if(!t)return;
     var waiting=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
@@ -2564,10 +2577,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function newsItems(){var out=[],keys={};
     var who=function(x){if(x.from_user)for(var k=1;k<people.length;k++)if(people[k].id===x.from_user)return k;return -1};
     /* overlaps and new trips from the same friend within a day become one line: "overlaps with you in Florence, Venice +2" */
-    var push=function(k,nm,txt,x,ov,place){var key=(k>0?k:nm)+'|'+txt;if(keys[key])return;keys[key]=1;
+    var push=function(k,nm,txt,x,ov,place){var key=(k>0?k:nm)+'|'+txt;if(keys[key]){keys[key].ids.push(x.id);return}
       if(place){var g=out.filter(function(o){return o.pl&&o.ov===ov&&(o.k>0?o.k===k:o.nm===nm)&&Math.abs(new Date(o.at)-new Date(x.created_at))<864e5})[0];
-        if(g){if(g.pl.indexOf(place)<0)g.pl.push(place);if(x.id>g.id)g.id=x.id;return}}
-      out.push({k:k,nm:nm,t:txt,id:x.id,at:x.created_at,ov:ov,pl:place?[place]:null,v:''})};
+        if(g){if(g.pl.indexOf(place)<0)g.pl.push(place);if(x.id>g.id)g.id=x.id;g.ids.push(x.id);keys[key]=g;return}}
+      out.push({k:k,nm:nm,t:txt,id:x.id,ids:[x.id],at:x.created_at,ov:ov,pl:place?[place]:null,v:''});keys[key]=out[out.length-1]};
     news.forEach(function(x){var t=x.title,b=String(x.body||''),m,mm,k=who(x);
       var P=function(n){var j=k>0?k:pOf(n);return j};
       if(/ wants to share plans$/.test(t))return;
@@ -2611,8 +2624,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=actVerb(o),act=o.ov&&o.k>0?' data-nmeet="'+o.k+'" data-npl="'+esc((o.pl&&o.pl[0])||'')+'"':o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
       var av=o.k>0?face(o.k,42,false):'<span class="acav">'+(nm?esc(ivIni(nm)):'•')+'</span>';
       var tx='<span class="actx"><b>'+(nm?esc(nm)+' ':'')+esc(nm?v[0]:o.t)+'</b>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+'</span>';
-      if(o.add)return '<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>';
-      return '<button type="button" class="acrow"'+act+'>'+av+tx+'<i class="actm">'+actTime(o.at)+'</i></button>'};
+      var sw=function(inner){return '<div class="acsw" data-nids="'+o.ids.join(',')+'"><button type="button" class="acdel">Delete</button>'+inner+'</div>'};
+      if(o.add)return sw('<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>');
+      return sw('<button type="button" class="acrow"'+act+'>'+av+tx+'<i class="actm">'+actTime(o.at)+'</i></button>')};
     var sec=function(l,name){return l.length?'<p class="acsec">'+name+'</p><div class="acgrp">'+l.slice(0,30).map(row).join('')+'</div>':''};
     return sec(g.t,'Today')+sec(g.w,'This week')+sec(g.e,'Earlier')}
   function newsHtml(){return news.length?newsFS():''}

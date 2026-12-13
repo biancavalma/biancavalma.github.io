@@ -593,6 +593,12 @@ export async function myNews() {
   return data || [];
 }
 
+// delete lines from the bell (swipe left); needs database update 53, before that they are only hidden on this phone
+export async function deleteNews(ids) {
+  const { error } = await sb.from('notifications').delete().in('id', ids);
+  if (error) throw error;
+}
+
 // which kinds of alerts I switched off (all on by default)
 export async function getAlertsOff(uid) {
   const { data, error } = await sb.from('profiles').select('alerts_off').eq('id', uid).maybeSingle();
