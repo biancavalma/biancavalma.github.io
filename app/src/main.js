@@ -855,7 +855,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr','Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
     $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;renderPy();
     /* few friends: an invite instead of an empty feeling */
-    $('frinv').innerHTML=nfr>0&&nfr<10?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
+    /* no invite row on Friends: inviting lives in the add friends button at the top */
+    $('frinv').innerHTML=false?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
     var nb=$('newbie');if(nb&&frView!=='fr')nb.hidden=true;
     if(frView==='tr'){var ovs=overlaps(),h='<div class="mechips frtrl">';
       if(!up.length)h+='<p class="hint" style="margin:4px 0 0">No trips yet. Tap + to add one.</p>';
