@@ -2322,7 +2322,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var add=function(k,b){var x=list[k];if(!x||x.sent)return Promise.resolve();x.sent=true;if(b){b.textContent='Requested';b.classList.add('done');b.disabled=true}
         return api.requestUser(x.id).then(function(){},function(){x.sent=false;if(b){b.textContent='Add';b.classList.remove('done');b.disabled=false}})};
       var close=function(){el.remove();bia=null;biaAsk=false;reload();done(true)};
-      el.addEventListener('click',function(e){var b=e.target.closest('[data-wf]');if(b){tap();add(+b.getAttribute('data-wf'),b);if(list.every(function(x){return x.sent}))setTimeout(close,500);return}
+      el.addEventListener('click',function(e){var b=e.target.closest('[data-wf]');if(b){tap();add(+b.getAttribute('data-wf'),b);var nb=el.querySelector('#wfno');if(nb)nb.textContent='Done';if(list.every(function(x){return x.sent}))setTimeout(close,500);return}
         if(e.target.closest('#wfall')){tap('success');log('welfr_all',n);Promise.all(list.map(function(x,k){return add(k,el.querySelector('[data-wf="'+k+'"]'))})).then(function(){setTimeout(close,400)});return}
         if(e.target.closest('#wfno')){tap();close()}});
     };
