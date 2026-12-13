@@ -71,6 +71,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   }
   var ICOPY='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
   var ISHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+  /* invite to a trip: a dashed + circle next to your photo (design C, chosen Dec 2026) */
+  var DINV='c';
+  function dinvLine(){var fs=[];for(var k=1;k<people.length&&fs.length<3;k++)if(people[k]&&people[k].id)fs.push(face(k,22,false));
+    return '<button type="button" class="dinvl" data-dinv="1"><span class="dinvf">'+fs.join('')+'<span class="dinvp">+</span></span>Invite a friend to this trip</button>'}
   function face(i,size,ring){
     var av=people[i]&&people[i].av;
     if(av)return '<img class="avimg'+(ring?' ring':'')+'" src="'+esc(av)+'" alt="'+esc(i===0?'You':people[i].n)+'" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px">';
@@ -1063,7 +1067,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
         if(i===0){
-          h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><span class="dacts"><button type="button" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><i></i><button type="button" id="dinv" aria-label="Invite friends to this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M19 8v6M16 11h6"/></svg></button><i></i><button type="button" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></span></div>':'</div>');
+          h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+(away&&DINV==='c'?'<span class="dinvc" data-dinv="1" role="button" aria-label="Invite friends to this trip">+</span>':'')+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><span class="dacts"><button type="button" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>'+(DINV==='a'?'<i></i><button type="button" id="dinv" data-dinv="1" aria-label="Invite friends to this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M19 8v6M16 11h6"/></svg></button>':'')+'<i></i><button type="button" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></span></div>'+(DINV==='b'?dinvLine():'')
+            :'</div>');
           /* friends you invited on this trip who have not answered yet: in grey, waiting */
           var my=away&&stayAt(0,selD);if(my&&my.id)guests.filter(function(x){return x.trip_id===my.id&&x.status==='pending'}).forEach(function(x){var k=pidx(x.to_user),f=k>0?people[k]:allF.filter(function(y){return y.id===x.to_user})[0];if(!f)return;
             h+='<div class="row dinv">'+(k>0?face(k,36,false):initials(f,36))+'<span class="tx"><b>'+esc(f.n)+'</b><i>Invited, waiting for an answer</i></span><span class="dinvp">Requested</span></div>'});
@@ -1403,7 +1408,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       undoToast('Trip removed',function(){binUndo(s);var cp={city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close,nowork:s.nowork};addMine(cp);index();renderAll()})};
     if(sheet==='day'&&$('dedit'))$('dedit').onclick=function(){$('mine').click()};
     /* invite to this trip: open the trip with the With list already open */
-    if(sheet==='day'&&$('dinv'))$('dinv').onclick=function(){tap();$('mine').click();setTimeout(function(){var w=document.querySelector('#sheet [data-lr="w"]');if(!w)return;var sm=document.querySelector('#sheet .sumchg,#sumchg');if(w.offsetParent===null&&sm)sm.click();if(!w.classList.contains('open'))w.click();try{w.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},120)};
+    if(sheet==='day')document.querySelectorAll('#sheet [data-dinv]').forEach(function(el){el.onclick=function(e){e.stopPropagation();dInv()}});
+    function dInv(){tap();$('mine').click();setTimeout(function(){var w=document.querySelector('#sheet [data-lr="w"]');if(!w)return;var sm=document.querySelector('#sheet .sumchg,#sumchg');if(w.offsetParent===null&&sm)sm.click();if(!w.classList.contains('open'))w.click();try{w.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},120)}
     if(sheet==='day'&&$('mine'))$('mine').onclick=function(){
       
       var s=stayAt(0,selD);
