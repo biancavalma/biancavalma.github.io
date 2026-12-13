@@ -2328,7 +2328,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var wait=[];
     if(api.searchPeople&&!(people[0]&&people[0].user==='bianca'))wait.push(api.searchPeople('bianca').then(function(l){var b=(l||[]).filter(function(x){return x.username==='bianca'})[0];if(b){b.inv=true;list.unshift(b)}},function(){}));
     if(api.contactsSupported&&api.contactNumbers&&api.findByPhones&&!(PRIV&&PRIV.contacts_sync===false))
-      wait.push(api.contactNumbers().then(function(r){conSt=r&&r.state||'';if(!r||r.state!=='granted')return;contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];list=list.concat(contFound)},function(){})},function(){}));
+      wait.push(api.contactNumbers().then(function(r){conSt=r&&r.state||'';var er=function(m){try{if(api.logError)api.logError('welcome contacts: '+m,'welFriends')}catch(x){}};if(!r||r.state!=='granted'){er('state '+conSt+(r&&r.msg?' '+r.msg:''));return}contN=(r.numbers||[]).length;log('welfr_contacts',contN);return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];log('welfr_found',contFound.length);list=list.concat(contFound)},function(e){er('lookup '+String(e&&(e.message||e.code)||e).slice(0,120))})},function(e){er('read '+String(e&&(e.message||e)||'').slice(0,120))}));
     Promise.all(wait).then(finish,finish);
   }
   function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}
