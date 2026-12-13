@@ -1963,7 +1963,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           var p=f.properties||{}, nm=p.name;
           var c=f.geometry&&f.geometry.coordinates;
           /* a region typed by its exact name (Patagonia, Tuscany, Sardinia) is kept aside, so it can be a trip too */
-          if(nm&&SKIP[p.osm_value]&&p.osm_value!=='continent'&&p.osm_value!=='ocean'&&p.osm_value!=='sea'&&!(out.area&&out.area[fold(nm)])){(out.area||(out.area={}))[fold(nm)]=nm;if(c&&!GEO[nm]){GEO[nm]=[c[1],c[0],p.countrycode||''];saveGeo()}}
+          if(nm&&SKIP[p.osm_value]&&!(out.area&&out.area[fold(nm)])){(out.area||(out.area={}))[fold(nm)]=nm;if(c&&!GEO[nm]){GEO[nm]=[c[1],c[0],p.countrycode||''];saveGeo()}}
           if(!nm||SKIP[p.osm_value]||seen[fold(nm)])return;seen[fold(nm)]=1;
           if(c){var e0=GEO[nm];if(!e0){GEO[nm]=[c[1],c[0],p.countrycode||''];saveGeo()}else if(!e0[2]&&p.countrycode){e0[2]=p.countrycode;saveGeo()}}
           out.push({c:nm,w:p.state&&p.state!==nm?p.state:(p.country||'')});
@@ -1992,7 +1992,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       clearTimeout(slow);var e=$('err');if(e&&e.textContent==='Checking the city\u2026')e.textContent='';
       /* after a dictated trip only the summary card shows: open the form so the message and the place box are seen */
       var show=function(){var fb=$('fbody');if(fb&&fb.classList.contains('saydone')&&$('sumchg'))$('sumchg').click();setTimeout(function(){try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}},60)};
-      if(!r){e.textContent='We could not find "'+t+'". Check the spelling or tap a place in the list.';show();return}
+      /* every place in the world can be a trip: a name the map does not know (a park, a valley, a small island) is kept as typed */
+      if(!r)return go(nice(t));
       if(fold(r)===fold(t))return go(r);
       show();
       e.innerHTML='Did you mean <b>'+esc(r)+'</b>? <button type="button" class="ghost" id="cyes" style="margin:8px 0 0">Yes, '+esc(r)+'</button>';
