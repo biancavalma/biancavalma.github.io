@@ -658,6 +658,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   (function(){var t=document.querySelector('#app .top'),r=document.querySelector('#v-cal .prow');if(t&&r)t.appendChild(r)})();
   /* the month bar too: inside the header, one block that never shakes (it used to be a second sticky bar under the header) */
   (function(){var t=document.querySelector('#app .top'),k=document.querySelector('.calcard .stick');if(!t||!k)return;var w=document.createElement('div');w.className='calcard calstick';w.appendChild(k);t.appendChild(w);var cl=document.querySelector('#v-cal .clrow'),fr=document.getElementById('calframe');if(cl&&fr)fr.insertBefore(cl,fr.firstChild)})();
+  /* the month header and the days are one card: pull the days up under the header when nothing sits between them */
+  function fuseCal(){try{var h=document.querySelector('#app .top .calstick'),c=document.querySelector('#v-cal>.calcard');if(!h||!c||h.hidden)return;
+    var between=false,e=c.previousElementSibling;while(e){if(!e.hidden&&e.getBoundingClientRect().height>0&&!e.classList.contains('clrow'))between=true;e=e.previousElementSibling}
+    c.classList.toggle('fused',!between);document.documentElement.classList.toggle('calfused',!between);if(between){c.style.marginTop='';return}
+    c.style.marginTop='0px';var g=c.getBoundingClientRect().top-h.getBoundingClientRect().bottom;c.style.marginTop=(-g)+'px'}catch(x){}}
+  setInterval(fuseCal,700);
   function setHdr(){var t=document.querySelector('#app .top'),r=document.querySelector('#app .top .prow');if(r)r.hidden=tab!=='cal';var cs=document.querySelector('#app .top .calstick');if(cs)cs.hidden=tab!=='cal';if(t)document.documentElement.style.setProperty('--hdr',Math.floor(t.getBoundingClientRect().height)+'px')}
   window.addEventListener('resize',setHdr);setTimeout(setHdr,0);setTimeout(setHdr,600);
   /* the month name on top follows the month you are looking at */

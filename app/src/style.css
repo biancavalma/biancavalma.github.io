@@ -2194,3 +2194,10 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .dinvf{display:flex;align-items:center}.dinvf>*{margin-left:-6px;border:2px solid var(--card);border-radius:50%}.dinvf>*:first-child{margin-left:0}
 .dinvp{width:22px;height:22px;border-radius:50%;background:var(--pill);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1}
 .dinvc{width:30px;height:30px;margin-left:-8px;flex:none;border-radius:50%;border:2px dashed var(--soft);color:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;background:var(--card);opacity:.8}
+/* the month header and the days are one card: no gap, no rounded corners where they meet */
+html.calfused #app .top .calstick{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:none!important;margin-bottom:0!important}
+html.calfused #app .top .calstick .stick{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:none!important}
+#v-cal>.calcard.fused{border-top-left-radius:0!important;border-top-right-radius:0!important}
+html.calfused #v-cal>.calcard,html.calfused #app .top .calstick,html.calfused #app .top .calstick .stick{background:var(--card)!important}
+html.calfused #app .top .calstick{border-top-left-radius:22px!important;border-top-right-radius:22px!important;box-shadow:0 12px 0 0 var(--card)!important}
+html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
