@@ -2943,9 +2943,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     };
     $('gok').onclick=go;
     $('gcode').addEventListener('input',function(){if(this.value.replace(/\D/g,'').length===8)go()});
-    $('gnew').onclick=function(){var b=this;b.disabled=true;b.textContent='Sending\u2026';
-      api.sendCode(gEmail).then(function(){b.textContent='New code sent. Check your email';$('gcode').value='';$('err').textContent='';setTimeout(function(){b.disabled=false;b.textContent='Send me a new code'},60000)},
-        function(){b.disabled=false;b.textContent='Send me a new code';$('err').textContent='Wait a minute, then try again.'})};
+    /* a new code is never refused: if it is too soon, the button counts down and sends it by itself */
+    $('gnew').onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;b.textContent='Sending\u2026';$('err').textContent='';
+      var send=function(){api.sendCode(gEmail).then(function(){if(!b.isConnected)return;b.textContent='New code sent. Check your email';$('gcode').value='';$('err').textContent='';setTimeout(function(){if(b.isConnected){b.disabled=false;b.textContent='Send me a new code'}},15000)},
+        function(e){if(!b.isConnected)return;var m=String(e&&e.message||''),w=+(m.match(/(\d+)\s*second/)||[])[1]||(/rate|second|too many/i.test(m)?30:0);
+          if(!w){b.disabled=false;b.textContent='Send me a new code';$('err').textContent=/fetch|network|load failed/i.test(m)?'Overlap could not be reached. Check your connection and try again.':'Could not send the code. Try again.';return}
+          var t=setInterval(function(){if(!b.isConnected){clearInterval(t);return}w--;if(w<=0){clearInterval(t);b.textContent='Sending\u2026';send()}else b.textContent='New code in '+w+'s'},1000);b.textContent='New code in '+w+'s'})};
+      send()};
     $('gback').onclick=function(){showEmail(null)};
     setTimeout(function(){try{$('gcode').focus()}catch(e){}},50);
   }
