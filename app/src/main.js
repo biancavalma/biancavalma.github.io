@@ -71,8 +71,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   }
   var ICOPY='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
   var ISHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
-  /* invite to a trip: a dashed + circle next to your photo (design C, chosen Dec 2026) */
-  var DINV='c';
+  /* invite to a trip: the person-plus icon in the grey pill next to edit and delete (design A, chosen Dec 2026) */
+  var DINV='a';
   function dinvLine(){var fs=[];for(var k=1;k<people.length&&fs.length<3;k++)if(people[k]&&people[k].id)fs.push(face(k,22,false));
     return '<button type="button" class="dinvl" data-dinv="1"><span class="dinvf">'+fs.join('')+'<span class="dinvp">+</span></span>Invite a friend to this trip</button>'}
   function face(i,size,ring){
@@ -2614,7 +2614,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(/ wants to share plans$/.test(t))return;
       if(/^Your friends this week/.test(t)){b.replace(/^You overlap with[^.]*\.\s*/,'').replace(/\.$/,'').split(', ').forEach(function(it){var q=it.match(/^(\S+) in (.+)$/);if(q)push(pOf(q[1]),q[1],q[2]+' this week',x,false)});return}
       if(m=t.match(/^You overlap with (.+)$/)){mm=b.match(/ in (.+?)\.?$/);var pc=mm?mm[1].replace(/,.*$/,''):'';push(P(m[1]),m[1],(mm?mm[1]:''),x,true,pc)}
-      else if(m=t.match(/^(\S+) will be in (.+)$/)){push(P(m[1]),m[1],m[2]+', '+b.replace(/,.*$/,''),x,true,m[2])}
+      else if(m=t.match(/^(\S+) will be in (.+)$/)){var wk=P(m[1]);
+        /* only a place where you really are at the same time counts as an overlap; other places of that friend are left out */
+        if(wk>0&&!UP.some(function(u){return u.p===wk&&String(u.city).toLowerCase()===String(m[2]).toLowerCase()&&shared(u)}))return;
+        push(wk,m[1],m[2]+', '+b.replace(/,.*$/,''),x,true,m[2])}
       else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'Meet in '+m[2]+'?',x,false)}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){push(P(m[1]),m[1],m[2],x,false)}
       else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2].replace(/^invites you to /,'Trip invite: ').replace(/^joined your (.+?) trip$/,'Joined $1').replace(/^is in$/,'Joined'),x,false)}
