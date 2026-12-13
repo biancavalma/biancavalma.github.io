@@ -2206,10 +2206,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!c){$('err').textContent='Add a city.';return}
     if(!ISO.test(a)){$('err').textContent='Tap the day you arrive in the calendar.';return}
     if(!ISO.test(b)||b<a){$('err').textContent='The last day is before the first one.';return}
-    var clash=people[0].stays.filter(function(x,j){return j!==edit&&x.a<=b&&x.b>=a})[0];
+    /* a clash is only real days shared: arriving on the day you leave another place is a normal travel day */
+    var eid=edit!==null&&people[0].stays[edit]?people[0].stays[edit].id:null;
+    var clash=people[0].stays.filter(function(x,j){return j!==edit&&!(eid&&x.id===eid)&&((x.a<b&&x.b>a)||(x.a===a&&x.b===b))})[0];
     if(clash&&!saveTrip.ok){
       $('err').innerHTML='<span class="clash">You already have '+esc(clash.city)+' on '+range(clash.a,clash.b)+'.<span class="clb"><button type="button" id="clyes">Save anyway</button><button type="button" id="clno">Change dates</button></span></span>';
       $('clyes').onclick=function(){saveTrip.ok=true;saveTrip();saveTrip.ok=false};
+      try{$('err').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
       $('clno').onclick=function(){$('err').textContent='';if($('chg'))$('chg').click()};
       return;
     }
