@@ -2306,7 +2306,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* right after the account is made: one full page with the friends already on Overlap,
      the one who invited you (Bianca) first, then their contacts; "Add all" in one tap. Nobody there: no page */
   function welFriends(done){
-    var list=[],ids={},finish=function(){
+    var list=[],ids={},conSt='',finish=function(){
       people.forEach(function(p){if(p.id)ids[p.id]=1});
       list=list.filter(function(x){if(!x||!x.id||ids[x.id]||x.status==='friend'||(people[0]&&x.id===people[0].id))return false;ids[x.id]=1;return true});
       if(!list.length){done(false);return}
@@ -2315,6 +2315,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         return '<div class="pcard'+(x.inv?' welinv':'')+'"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':ini)+'</span><span class="tx"><b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.inv?'Invited you':'In your contacts')+'</i></span><button type="button" class="padd" data-wf="'+k+'">Add</button></div>'};
       var n=list.length;
       el.innerHTML='<b class="welh">'+(n===1?'1 friend is<br>already here':n+' friends are<br>already here')+'</b><i class="welp">Add them and you\u2019ll see when you\u2019re in the same city.</i><div class="welfl">'+list.map(row).join('')+'</div>'
+        +(conSt==='granted'&&contN<30?'<i class="welp welcn">Overlap can see only '+contN+' of your contacts. To find more friends: iPhone Settings, Overlap, Contacts, Full Access.</i>':conSt!=='granted'&&api.contactsSupported?'<i class="welp welcn">Overlap can\u2019t see your contacts, so friends in them don\u2019t show here. To find them: iPhone Settings, Overlap, Contacts, Full Access.</i>':'')
         +(n>1?'<button type="button" class="add hd" id="wfall">Add all '+n+'</button>':'<button type="button" class="add hd" id="wfall">Add</button>')+'<button type="button" class="ghost" id="wfno">Not now</button>';
       document.body.appendChild(el);log('welfr',n);
       var add=function(k,b){var x=list[k];if(!x||x.sent)return Promise.resolve();x.sent=true;if(b){b.textContent='Requested';b.classList.add('done');b.disabled=true}
@@ -2327,7 +2328,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var wait=[];
     if(api.searchPeople&&!(people[0]&&people[0].user==='bianca'))wait.push(api.searchPeople('bianca').then(function(l){var b=(l||[]).filter(function(x){return x.username==='bianca'})[0];if(b){b.inv=true;list.unshift(b)}},function(){}));
     if(api.contactsSupported&&api.contactNumbers&&api.findByPhones&&!(PRIV&&PRIV.contacts_sync===false))
-      wait.push(api.contactNumbers().then(function(r){if(!r||r.state!=='granted')return;contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];list=list.concat(contFound)},function(){})},function(){}));
+      wait.push(api.contactNumbers().then(function(r){conSt=r&&r.state||'';if(!r||r.state!=='granted')return;contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];list=list.concat(contFound)},function(){})},function(){}));
     Promise.all(wait).then(finish,finish);
   }
   function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}

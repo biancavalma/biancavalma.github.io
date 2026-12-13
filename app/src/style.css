@@ -2175,3 +2175,5 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .acsw>.acrow{position:relative;z-index:1;background:var(--card)!important;touch-action:pan-y}
 .acsw .acdel{position:absolute;right:0;top:0;bottom:0;width:88px;border:0;background:#E5484D;color:#fff;font-weight:800;font-size:14px}
 .acgrp .acsw:last-child .acrow{border-bottom:0}
+
+.welcn{font-size:13px;margin-top:14px;opacity:.85}
