@@ -1959,7 +1959,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   ccOf.busy={};
   /* two places: the same city however it is written, a city nearby (NEAR km), or one of them a whole country the other is in */
   function area(L,W){
-    if(!L||!W)return null;if(L===W||fold(L)===fold(W))return {k:'same',km:0};
+    if(!L||!W)return null;if(L===W||fold(L)===fold(W)||ckey(L)===ckey(W))return {k:'same',km:0};
     var cl=ctryOf(L),cw=ctryOf(W);
     if(cl||cw){var a=cl||ccOf(L),b=cw||ccOf(W);return a&&b&&a===b?{k:'country',cc:a,km:0}:null}
     var d=km(L,W);return d<=nearFor(L)?{k:d?'near':'same',km:d}:null;
@@ -1971,6 +1971,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   try{GEO=JSON.parse(localStorage.getItem('ovgeo')||'{}')||{}}catch(e){GEO={}}
   function saveGeo(){try{localStorage.setItem('ovgeo',JSON.stringify(GEO))}catch(e){}}
   function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+  /* one key per city in any language: "Milano", "Mailand" and "Milan" are the same place */
+  function ckey(s){var f=fold(s),a=SAY_ALIAS[String(s||'').trim().toLowerCase()]||SAY_ALIAS[f];return a?fold(a):f}
   var SKIP={country:1,state:1,region:1,province:1,county:1,continent:1,archipelago:1,ocean:1,sea:1,municipality:0};
   function photon(q,n){
     var ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},6000):0;
