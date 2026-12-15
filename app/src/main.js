@@ -1766,7 +1766,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='delete'){
       $('delno').onclick=function(){sheet='home';renderSheet()};
       $('delyes').onclick=function(){var b=this;b.disabled=true;b.textContent='Deleting\u2026';
-        api.deleteAccount().then(function(){try{localStorage.clear()}catch(e){}location.replace('/')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
+        api.deleteAccount().then(function(){try{localStorage.clear();sessionStorage.clear()}catch(e){}location.replace('/?deleted=1')},function(){b.disabled=false;b.textContent='Yes, delete my account';toast('Could not delete, try again.')})};
     }
     if(sheet==='reorder'){
       var mv=function(n,d){var l=shownOrder.filter(function(id){return pidx(id)>0}),m=n+d;if(m<0||m>=l.length)return;var t=l[n];l[n]=l[m];l[m]=t;tap();shownOrder=l;saveOrder(l.slice());renderSheet();renderFriends()};
@@ -3094,6 +3094,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     api.planInfo(code).then(function(d){if(!d)return;planCode=code;planData=d;
       if(yes&&!d.joined&&!d.mine)joinPlanNow(code,d).catch(function(){sheet='planjoin';renderSheet()});else if(!sheet){sheet='planjoin';selD=null;renderSheet()}})}
   function boot(){
+    /* right after deleting the account: say it happened, then the login page */
+    if(qs.get('deleted')==='1'){qs.delete('deleted');history.replaceState(null,'',import.meta.env.BASE_URL);
+      gate('<div class="hd">Your account is deleted</div><p class="hint">Your trips and friends are gone from Overlap. You can come back any time with a new account.</p><button type="button" class="add hd" id="gdone">Done</button>');
+      $('gdone').onclick=function(){boot()};return}
     if(!api.configured){gate('<div class="hd">Almost there</div><p class="hint">Overlap is not connected to its database yet. Follow SETUP.md.</p>');return}
     if(!api.native&&import.meta.env.BASE_URL==='/'&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
     /* on an iPhone the website pushes hard for the app: one screen, a big App Store button; on iPhone and iPad Overlap is only the app */
