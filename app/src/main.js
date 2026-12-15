@@ -1203,9 +1203,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='calimp'){
       var hidL=calHid();
       h+=head('From your calendar')+(calFound.length?'<p class="hint">Tick the trips to add, or \u00d7 to hide one for good.</p>':'<p class="hint">No new trips in your calendar.</p>')+'<div class="calil">'
-        +calFound.map(function(o,k){return '<div role="button" tabindex="0" class="cali'+(o.sure?' on':'')+'" data-ci="'+k+'"><button type="button" class="cx" data-cx="'+k+'" aria-label="Hide this trip">\u00d7</button><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></div>'}).join('')
+        +calFound.map(function(o,k){if(o.ask)return '<div role="button" tabindex="0" class="cali cask" data-ca="'+k+'"><button type="button" class="cx" data-cx="'+k+'" aria-label="Hide this trip">\u00d7</button><span class="tx"><b>Where will you be?</b><i>'+range(o.a,o.b)+(o.src?' \u00b7 '+esc(o.src):'')+'</i></span><span class="cgo">\u203a</span></div>';return '<div role="button" tabindex="0" class="cali'+(o.sure?' on':'')+'" data-ci="'+k+'"><button type="button" class="cx" data-cx="'+k+'" aria-label="Hide this trip">\u00d7</button><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></div>'}).join('')
         +'</div>'+(calFound.length?'<button type="button" class="add hd" id="caladd">Add trips</button><button type="button" class="ghost" id="calskip">Not now</button>':'')
-        +(hidL.length?'<button type="button" class="calhb" id="calhb">Hidden trips ('+hidL.length+')<b>'+(calHidOpen?'\u2303':'\u203a')+'</b></button>'+(calHidOpen?'<div class="calil">'+hidL.map(function(o,k){return '<div class="cali chid"><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><button type="button" class="pillb" data-cuh="'+k+'">Show</button></div>'}).join('')+'</div>':''):'');
+        +(hidL.length?'<button type="button" class="calhb" id="calhb">Hidden trips ('+hidL.length+')<b>'+(calHidOpen?'\u2303':'\u203a')+'</b></button>'+(calHidOpen?'<div class="calil">'+hidL.map(function(o,k){return '<div class="cali chid"><span class="tx"><b>'+esc(o.city||'Where will you be?')+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><button type="button" class="pillb" data-cuh="'+k+'">Show</button></div>'}).join('')+'</div>':''):'');
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
@@ -1719,9 +1719,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if($('calfrom'))$('calfrom').onclick=function(){tap();calScan(true)};
     if(sheet==='calimp'){if($('calhb'))$('calhb').onclick=function(){tap();calHidOpen=!calHidOpen;renderSheet()};
-      document.querySelectorAll('[data-cuh]').forEach(function(b){b.onclick=function(){tap();var l=calHid(),o=l.splice(+b.getAttribute('data-cuh'),1)[0];calHidSave(l);var no=calNo();delete no[fold(o.city)+'|'+o.a];try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}o.sure=false;calFound.push(o);renderSheet()}});
+      document.querySelectorAll('[data-cuh]').forEach(function(b){b.onclick=function(){tap();var l=calHid(),o=l.splice(+b.getAttribute('data-cuh'),1)[0];calHidSave(l);var no=calNo();delete no[fold(o.city)+'|'+o.a];try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}o.sure=false;o.ask=!o.city;calFound.push(o);renderSheet()}});
       var upd=function(){if(!$('caladd'))return;var n=document.querySelectorAll('.cali.on:not(.chid)').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
       document.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(e){if(e.target.closest('[data-cx]'))return;tap();b.classList.toggle('on');upd()}});
+      /* no place known: the New trip page opens with the dates filled in, only the place is missing. The event's title is never copied */
+      document.querySelectorAll('[data-ca]').forEach(function(b){b.onclick=function(e){if(e.target.closest('[data-cx]'))return;tap();var o=calFound[+b.getAttribute('data-ca')];
+        calFound.splice(+b.getAttribute('data-ca'),1);addMan=true;openRange(o.a,o.b);var f=$('fc');if(f){f.value='';f.placeholder='Where will you be?';f.dispatchEvent(new Event('input'))}[].forEach.call(document.querySelectorAll('#sheet .pc.on,#sheet [data-c].on'),function(x){x.classList.remove('on')})}});
       /* × hides a trip for good; it goes to Hidden trips below, where Show brings it back */
       document.querySelectorAll('[data-cx]').forEach(function(x){x.onclick=function(e){e.stopPropagation();tap();var k=+x.getAttribute('data-cx'),o=calFound[k];calHide([o]);calFound.splice(k,1);renderSheet();renderReqs()}});
       $('caladd').onclick=function(){var pick=[],skip=[];document.querySelectorAll('[data-ci]').forEach(function(b){var o=calFound[+b.getAttribute('data-ci')];(b.classList.contains('on')?pick:skip).push(o)});
@@ -2628,7 +2631,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
     }).join('')+'';
     /* calendar suggestions on the calendar page itself (the requests area is hidden): found trips, or the first-time Connect */
-    var cc=$('calconn');if(cc)cc.innerHTML=calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>'
+    var cc=$('calconn');if(cc)cc.innerHTML=calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.filter(function(o){return o.city}).slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>'
       :(api.calendarSupported&&lsGet('ov-cal-off')!=='1'&&lsGet('ov-cal-card2')!=='1'&&lsGet('ov-born')!==T&&!!people[0].home?'<div class="req calf"><span class="tx">Fill Overlap from your calendar<i>Flights and hotels become trips, you choose which</i></span><button type="button" class="no" id="calaskx">Not now</button><button type="button" class="yes" id="calask">Connect</button></div>':'');
     reqHtml=rqF+reqOther;
     $('reqs').innerHTML=reqHtml;try{renderBell()}catch(e){}
@@ -2926,6 +2929,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw,sure:kw||(long&&!!calKnown(ti))})});
     cand=cand.slice(0,40);
     cand.forEach(function(c){c.city=calWhere(c.e)});
+      /* plainly a trip (a hotel, a holiday of several days) in a place Overlap does not know: ask where, with the dates ready */
+      var asks=cand.filter(function(c){return !c.city&&c.b>c.a&&CALKW.test(String(c.e.title||''))});
       var list=cand.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
       /* a connection is never a trip: a flight or train followed within 24 hours by another one to a different place
          (Zurich > Paris > San Jose: Paris is only a stop on the way, out and back) */
@@ -2953,6 +2958,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       out.sort(function(x,y){return (y.sure?1:0)-(x.sure?1:0)||(x.a<y.a?-1:1)}).forEach(function(o){var k=fold(o.city)+'|'+o.a;if(no[k])return;
         if(people[0].stays.some(function(s){return s.a<=o.b&&s.b>=o.a}))return;
         if(kept.some(function(q){return q.a<=o.b&&q.b>=o.a}))return;kept.push(o)});
+      asks.forEach(function(c){var o={city:'',ask:true,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60),sure:false};if(no['|'+o.a])return;
+        if(people[0].stays.concat(kept).some(function(q){return q.a<=o.b&&q.b>=o.a}))return;kept.push(o)});
       return kept.sort(function(x,y){return x.a<y.a?-1:1});
   }
   function calSeen(){try{return JSON.parse(localStorage.getItem('ov-cal-seen')||'{}')}catch(e){return {}}}
@@ -2973,6 +2980,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* ask: true when the person tapped "Find trips in my calendar"; otherwise a quiet check, only if they said yes before */
   function calScan(ask){
     if(!api.calendarSupported||calBusy||lsGet('ov-cal-off')==='1')return;if(!ask&&lsGet('ov-cal')!=='1')return;
+    /* never change the list while the person is looking at it */
+    if(!ask&&sheet==='calimp')return;
     var ids=api.calendarPick?calIds():undefined;if(api.calendarPick&&!ids){if(ask){sheet='calpick';selD=null;calPickLoad()}return}
     calBusy=true;if(ask)toast('Looking in your calendar…');
     api.calendarEvents(ids).then(function(r){
