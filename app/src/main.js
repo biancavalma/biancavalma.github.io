@@ -624,6 +624,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the calendar is one long list of months: scroll down to go forward, no left and right */
   var NB=0, NM=12, lastKey='', scrolling=false;
   var TRASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  function HM(){return lsGet('ov-hm')||''}
   function monthCells(y,m){
     var lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(), h='', i, p, D=[];
     /* first pass: who is there each day, and what kind of band the day gets */
@@ -639,6 +640,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* yellow gets stronger with more friends: 1, 2 to 3, 4 or more; a new band starts when the level changes */
       var lv=isH?(who.length>=4?3:who.length>=2?2:1):0;
       var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h'):st?'m|'+fold(st.city):(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
+      /* days with no trip are days at home: said in the calendar, so it is not left to guess */
+      if(!key&&d>=T&&selP===null&&!selC&&people[0].home&&people[0].stays.length&&(HM()==='A'||HM()==='B'))key='z';
       /* a travel day: one trip ends and another starts on the same day, so the day shows both places, not just one */
       var pv=selP!==null?selP:0,cov=(people[pv].stays||[]).filter(function(x){return x.a<=d&&x.b>=d}),shown=selP!==null?stayAt(selP,d):st,two=null;
       if(cov.length>1&&shown)two=cov.filter(function(x){return x!==shown&&x.city!==shown.city&&(x.a===d||x.b===d||shown.a===d||shown.b===d)})[0]||null;
@@ -646,7 +649,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
-      var k=D[s].key;if(k.charAt(0)==='m'){var st0=D[s].st;return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
+      var k=D[s].key;if(k==='z')return people[0].home;if(k.charAt(0)==='m'){var st0=D[s].st;return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
       /* with one friend selected, every band says the city, never their name */
       if(selP!==null&&(k.charAt(0)==='f'||k.charAt(0)==='h'))return where(selP,D[s].d)||'';
       /* overlaps carry no names in the grid: the colour says how many, tapping the day says who */
@@ -664,7 +667,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
       /* one continuous band; each day keeps its own yellow and its own count */
       var sq=x.isH&&selP===null, bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
-      var band=k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
+      var band=k==='z'?' homed hm'+HM()+(bp?' hp':'')+(bn?' hn':''):k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls=(x.two&&d>=T&&chgMode()==='B'&&k?'split ':'')+(chgMode()==='B'&&i>1&&D[i-2].two&&D[i-2].d>=T&&D[i-2].two.a===D[i-2].d?'afsplit ':'')+'cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs?' sel':'');
       if(k&&!bp&&lab[i-1])cls+=' haslab';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
@@ -688,6 +691,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
       h+='<section class="mon" data-y="'+y+'" data-m="'+m+'"><div class="mhd">'+MN[m]+(y!==n0.getFullYear()?' '+y:'')+'</div><div class="grid">'+monthCells(y,m)+'</div></section>'}
     $('grid').innerHTML=h;
+    if(HM()==='C'&&!$('hmleg')){var hl=document.createElement('p');hl.id='hmleg';hl.innerHTML='<i></i>No colour = home in '+esc(people[0].home);var pb=$('prevb');pb.parentNode.insertBefore(hl,pb)}
     var key=vy+'-'+vm;
     if(key!==lastKey){lastKey=key;var sec=$('grid').querySelector('.mon[data-y="'+vy+'"][data-m="'+vm+'"]');
       if(sec&&!(vy===n0.getFullYear()&&vm===n0.getMonth()))requestAnimationFrame(function(){scrolling=true;toSec(sec);setTimeout(function(){scrolling=false},100)})}
