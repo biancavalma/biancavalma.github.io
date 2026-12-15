@@ -55,7 +55,7 @@ export const setUsername = async () => {};
 
 export const calendarSupported = new URLSearchParams(location.search).has('ios');
 const dt = (n, h) => d(n) + 'T' + (h || '08') + ':00:00Z';
-export const calendarEvents = async () => ({ state: 'granted', events: [
+export const calendarEvents = async () => ({ state: 'granted', events: (typeof window !== 'undefined' && window.__evs) || [
   { title: 'Flight LX 318 ZRH to LHR', location: '', start: dt(6), end: dt(6, '10'), allDay: false },
   { title: 'Flight LX 325 LHR to ZRH', location: '', start: dt(9, '17'), end: dt(9, '19'), allDay: false },
   { title: 'Hotel', location: 'Hotel Arts Barcelona', start: dt(20, '00'), end: dt(24, '00'), allDay: true },

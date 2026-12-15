@@ -26,8 +26,8 @@ const config: ExpoConfig = {
     buildNumber: '1',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
-      NSCalendarsUsageDescription: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.',
-      NSCalendarsFullAccessUsageDescription: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.',
+      NSCalendarsUsageDescription: 'Overlap reads the calendars you choose, on your phone, when you open the app, to suggest trips. Nothing is sent unless you add a trip.',
+      NSCalendarsFullAccessUsageDescription: 'Overlap reads the calendars you choose, on your phone, when you open the app, to suggest trips. Nothing is sent unless you add a trip.',
       NSContactsUsageDescription: 'Overlap looks at the phone numbers in your contacts only when you tap "Find friends in contacts", to show who is already on Overlap.',
       NSCameraUsageDescription: 'Overlap uses the camera only when you choose to take a new profile photo.',
       NSPhotoLibraryUsageDescription: 'Overlap opens your photos only when you choose a profile photo.',
@@ -44,7 +44,7 @@ const config: ExpoConfig = {
     ['expo-notifications', { color: '#FF8FB8' }],
     ['expo-contacts', { contactsPermission: 'Overlap looks at the phone numbers in your contacts only when you tap "Find friends in contacts", to show who is already on Overlap.' }],
     ['expo-speech-recognition', { microphonePermission: 'Overlap uses the microphone only while you tap the mic to say a trip, like "Florence 12 to 15 March".', speechRecognitionPermission: 'Overlap turns what you say into a trip only while you tap the mic.' }],
-    ['expo-calendar', { calendarPermission: 'Overlap reads your calendar only when you tap "From my calendar", to suggest trips you can add with one tap.' }],
+    ['expo-calendar', { calendarPermission: 'Overlap reads the calendars you choose, on your phone, when you open the app, to suggest trips. Nothing is sent unless you add a trip.' }],
   ],
   extra: {
     appUrl: appUrl || 'https://example.com',

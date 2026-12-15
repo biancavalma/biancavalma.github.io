@@ -48,7 +48,7 @@ const BRIDGE = `
 
 type Msg = { dark?: boolean; type: 'theme' | 'push-state' | 'push-request' | 'open-external' | 'calendar-events' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
 
-// Next 6 months of events from the phone's calendars, read only when the person taps "From my calendar".
+// Next 6 months of events from the phone's calendars, read when the person asks, then again each time the app starts, until they turn it off.
 // the phone's calendars, so the person picks which ones Overlap may read (never a work calendar unless chosen)
 async function calendarList() {
   let p;

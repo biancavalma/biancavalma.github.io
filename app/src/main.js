@@ -1396,7 +1396,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +d.o.filter(function(x){return x[0]!=='close'||v10}).map(function(x,i){return '<button type="button" class="srow urow hrow'+(x[0]===cv?' on':'')+'" data-pvi="'+d.o.indexOf(x)+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
     }else if(sheet==='calonoff'){
       var off=lsGet('ov-cal-off')==='1',CK4='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-      h+=head('Trips from your iPhone calendar')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Overlap looks for flights, hotels and trips in your iPhone calendar, on your phone, and suggests them. Nothing is added or sent unless you choose.</p><div class="sgrp" id="calonl">'
+      h+=head('Trips from your iPhone calendar')+'<div class="f mset"><p class="snote snb" style="margin-top:0">When you open the app, Overlap looks for flights, hotels and trips in the calendars you chose and suggests them. This happens on your phone. Nothing is sent unless you add a trip.</p><div class="sgrp" id="calonl">'
         +'<button type="button" class="srow urow hrow'+(!off?' on':'')+'" data-co="on"><span class="stx">On<small>Suggest trips from your calendar</small></span><span class="hck2">'+CK4+'</span></button>'
         +'<button type="button" class="srow urow hrow'+(off?' on':'')+'" data-co="off"><span class="stx">Off<small>Never read your calendar on this phone</small></span><span class="hck2">'+CK4+'</span></button></div>'
         +(api.calendarPick&&!off?'<div class="sgrp" style="margin-top:16px"><button type="button" class="srow" id="calpickb"><span class="stx">Which calendars</span><b>\u203a</b></button></div>':'')+'</div>';
@@ -1978,6 +1978,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
      "Zurigo", "Zürich" and "zurich" all become "Zurich". Each city's position is kept on
      this phone so nearby cities (under NEAR km) also count as an overlap. */
   var NEAR=30, GEO={};
+  /* true while the phone's calendar is being read: then no place is ever looked up on the internet */
+  var calQuiet=false;
   /* whole countries, by name in English, Italian, German, French and Spanish: "Costa Rica", "Svizzera", "Schweiz" -> CH */
   var CTRY={}, CTRYN={};
   (function(){try{var dn=['en','it','de','fr','es'].map(function(l){return new Intl.DisplayNames([l],{type:'region'})}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',bad={EU:1,EZ:1,UN:1,QO:1,XA:1,XB:1,ZZ:1,AC:1,CP:1,DG:1,EA:1,IC:1,TA:1,AQ:1,BU:1,TP:1,ZR:1,YU:1,CS:1,DD:1,SU:1,AN:1,FX:1,NT:1,HK:1,MO:1,SG:1,GI:1,VA:1,MC:1,SM:1,LU:1};
@@ -1989,6 +1991,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function ctryOf(c){return c?CTRY[fold(c)]||null:null}
   /* the country a city is in, from the world list (kept on this phone once found) */
   function ccOf(c){var x=ctryOf(c);if(x)return x;var g=GEO[c];if(g&&g[2])return g[2];
+    if(calQuiet)return null;
     if(!ccOf.busy[c]){ccOf.busy[c]=1;photon(c,1).then(function(r){if(!r[0])return;var g2=GEO[r[0].c];if(!g2||!g2[2])return;if(!GEO[c])GEO[c]=g2.slice();else GEO[c][2]=g2[2];saveGeo();renderAll()})}
     return null}
   ccOf.busy={};
@@ -2058,6 +2061,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function geo(c){
     if(GEO[c])return GEO[c];
+    if(calQuiet)return CALGEO[c]||null;
     if(!geo.busy[c]){geo.busy[c]=1;photon(c,1).then(function(r){
       if(r[0]&&!GEO[c]&&GEO[r[0].c]){GEO[c]=GEO[r[0].c];saveGeo()}
       if(GEO[c])renderAll();
@@ -2871,20 +2875,41 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var CALSKIP=/^(free|busy|tentative|away|ooo|out of (the )?office|ooo probably|working elsewhere|private|blocked?|hold|on hold|reserved|focus( time)?|lunch|meeting|call|wfh|home ?office|off|day off|frei|besch\u00e4ftigt|abwesend|libero|occupato|assente)\b/i;
   function calKnownIn(t){var w=String(t).split(/[\s,\/\-–()]+/).filter(Boolean);
     for(var n=3;n>=1;n--)for(var i=0;i+n<=w.length;i++){var c=calKnown(w.slice(i,i+n).join(' '));if(c&&fold(c).length>2)return c}return ''}
+  /* places recognised on the phone itself, with where they are: nothing read in the calendar is sent anywhere */
+  var CALGEO={};'Zurich 47.37 8.54|Geneva 46.2 6.15|Basel 47.56 7.59|Bern 46.95 7.45|Lausanne 46.52 6.63|Lucerne 47.05 8.31|Lugano 46.0 8.95|Florence 43.77 11.26|Pisa 43.72 10.4|Siena 43.32 11.33|Lucca 43.84 10.5|Rome 41.9 12.5|Milan 45.46 9.19|Como 45.81 9.08|Venice 45.44 12.33|Verona 45.44 10.99|Naples 40.85 14.27|Bologna 44.49 11.34|Turin 45.07 7.69|Genoa 44.41 8.93|Palermo 38.12 13.36|Catania 37.5 15.09|Bari 41.12 16.87|Olbia 40.92 9.5|Cagliari 39.22 9.12|London 51.51 -0.13|Edinburgh 55.95 -3.19|Manchester 53.48 -2.24|Dublin 53.35 -6.26|Paris 48.86 2.35|Lyon 45.76 4.84|Marseille 43.3 5.37|Nice 43.7 7.27|Monaco 43.74 7.42|Amsterdam 52.37 4.9|Brussels 50.85 4.35|Frankfurt 50.11 8.68|Munich 48.14 11.58|Berlin 52.52 13.4|Hamburg 53.55 9.99|Cologne 50.94 6.96|Stuttgart 48.78 9.18|Vienna 48.21 16.37|Salzburg 47.8 13.04|Innsbruck 47.27 11.4|Madrid 40.42 -3.7|Barcelona 41.39 2.17|Seville 37.39 -5.98|Valencia 39.47 -0.38|Palma 39.57 2.65|Mallorca 39.62 2.98|Menorca 39.95 4.11|Ibiza 38.91 1.43|Lisbon 38.72 -9.14|Porto 41.15 -8.61|Athens 37.98 23.73|Mykonos 37.45 25.35|Santorini 36.4 25.46|Copenhagen 55.68 12.57|Stockholm 59.33 18.07|Oslo 59.91 10.75|Prague 50.08 14.44|Budapest 47.5 19.04|Warsaw 52.23 21.01|Istanbul 41.01 28.98|Dubai 25.2 55.27|Doha 25.29 51.53|Marrakech 31.63 -8.0|New York 40.71 -74.01|Boston 42.36 -71.06|Los Angeles 34.05 -118.24|San Francisco 37.77 -122.42|Miami 25.76 -80.19|Chicago 41.88 -87.63|Toronto 43.65 -79.38|Mexico City 19.43 -99.13|Sao Paulo -23.55 -46.63|Bali -8.41 115.19|Bangkok 13.76 100.5|Singapore 1.35 103.82|Hong Kong 22.32 114.17|Tokyo 35.68 139.69|Sydney -33.87 151.21|Cape Town -33.92 18.42'.split('|').forEach(function(x){var m=x.match(/^(.+) (-?[\d.]+) (-?[\d.]+)$/);CALGEO[m[1]]=[+m[2],+m[3],'']});
   function calKnown(t){var f=fold(t);if(!f)return '';if(CTRY[f]&&CTRYN[CTRY[f]])return CTRYN[CTRY[f]];
-    var mine=cities().concat(COMMON,KNOWN,Object.keys(GEO));return mine.filter(function(x){return fold(x)===f})[0]||''}
-  function calWhere(e){var ti=String(e.title||'').trim(), lo=String(e.location||'').trim(), m;
-    var codes=((ti+' '+lo).match(/\b[A-Z]{3}\b/g)||[]).filter(function(c){return IATA[c]});var dest=codes.length?IATA[codes[codes.length-1]]:null;if(dest)return Promise.resolve(dest);
-    m=ti.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').match(CALTO);
-    if(m&&CALKW.test(ti))return resolveCity(m[1].replace(/\b(from|da|dal|von|de|desde)\b.*$/i,'').trim());
-    if(lo&&lo.length<120)return addrCity(lo);
-    /* a short title is a place only if Overlap already knows it as a city or country (never "Free", "Busy", a room name...) */
-    if(ti&&!CALKW.test(ti)){var kc=calKnown(ti)||calKnownIn(ti);if(kc)return Promise.resolve(kc)}
-    return Promise.resolve('');
+    var mine=cities().concat(COMMON,KNOWN,Object.keys(CALGEO),Object.keys(GEO));return mine.filter(function(x){return fold(x)===f})[0]||SAY_ALIAS[String(t).trim().toLowerCase()]||SAY_ALIAS[f]||''}
+  /* the city in an address, read from the end ("Via Roma 1, 50123 Firenze FI, Italy" is Florence, never Rome);
+     a country counts only when it is all there is, so an unknown small town never becomes a trip to the whole country */
+  function calAddr(lo){
+    var seg=lo.split(/[,;\n]+|\s[-\u2013]\s/).map(function(x){return x.trim()}).filter(Boolean);
+    if(seg.length===1){var whole=calKnown(seg[0]);if(whole)return whole}
+    for(var i=seg.length-1;i>=0;i--){
+      var w=seg[i].split(/\s+/), k=-1;w.forEach(function(x,j){if(/\d/.test(x))k=j});
+      /* after a postcode, or before one ("London SW1A 1AA") */
+      var tries=[w.slice(k+1),w.filter(function(x){return !/\d/.test(x)})];
+      for(var t=0;t<tries.length;t++){var q=tries[t];
+        /* the first part of an address is a street or a name: only the words after a postcode count there */
+        if(i===0&&seg.length>1&&!(t===0&&k>=0&&/^([A-Z]{1,2}-)?\d{4,5}$/.test(w[k])))continue;
+        if(t===1&&/\b(via|viale|piazza|corso|rue|avenue|street|road|calle|str)\b|stra(ss|\u00df)e/i.test(seg[i]))continue;
+        if(q.length>1&&/^[A-Z]{2}$/.test(q[q.length-1]))q=q.slice(0,-1);
+        var c=calKnown(q.join(' '));if(c&&!ctryOf(c))return c}
+      /* "Hotel Arts Barcelona": the last words, when the place is written in one piece */
+      if(seg.length===1&&!/\d|\b(via|viale|piazza|corso|rue|avenue|street|road|calle|str)\b|stra(ss|\u00df)e/i.test(seg[0]))for(var n=2;n>=1;n--){var e=w.length>n?calKnown(w.slice(-n).join(' ')):'';if(e&&!ctryOf(e))return e}
+    }
+    return '';
   }
-  function addrCity(q){return fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lang=en').then(function(r){return r.json()}).then(function(j){
-      var p=(j.features&&j.features[0]&&j.features[0].properties)||{};var c=p.city||(p.osm_key==='place'?p.name:'')||p.county||'';return c?sayCity(c):''}).catch(function(){return ''})}
-  function calTrips(evs){
+  function calWhere(e){var ti=String(e.title||'').trim(), lo=String(e.location||'').trim(), m;
+    var codes=((ti+' '+lo).match(/\b[A-Z]{3}\b/g)||[]).filter(function(c){return IATA[c]});if(codes.length)return IATA[codes[codes.length-1]];
+    m=ti.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').match(CALTO);
+    if(m&&CALKW.test(ti)){var to=m[1].replace(/\b(from|da|dal|von|de|desde)\b.*$/i,'').trim(),kt=calKnown(to)||calKnownIn(to);if(kt)return kt}
+    if(lo)return calAddr(lo)||calKnown(ti);
+    /* a short title is a place only if Overlap already knows it as a city or country (never "Free", "Busy", a room name...) */
+    return ti&&!CALKW.test(ti)?calKnown(ti)||calKnownIn(ti):'';
+  }
+  /* everything below runs on the phone, in one go, with lookups switched off */
+  function calTrips(evs){calQuiet=true;try{return Promise.resolve(calFind(evs))}catch(e){return Promise.reject(e)}finally{calQuiet=false}}
+  function calFind(evs){
     var home=people[0].home||'', cand=[], today=T;
     evs.forEach(function(e){if(!e||!e.start)return;var a=calDay(e.start,e.allDay,false), b=calDay(e.end||e.start,e.allDay,true);if(b<a)b=a;if(b<today)return;
       var ti=String(e.title||'').trim();if(!ti||CALSKIP.test(ti))return;
@@ -2893,8 +2918,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(kw&&e.end&&new Date(e.end)-new Date(e.start)<=30*36e5&&!e.allDay){b=a;long=false}
       if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw,sure:kw||(long&&!!calKnown(ti))})});
     cand=cand.slice(0,40);
-    return Promise.all(cand.map(function(c){return calWhere(c.e).then(function(city){c.city=city;return c})})).then(function(list){
-      list=list.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
+    cand.forEach(function(c){c.city=calWhere(c.e)});
+      var list=cand.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
       /* a connection is never a trip: a flight or train followed within 24 hours by another one to a different place
          (Zurich > Paris > San Jose: Paris is only a stop on the way, out and back) */
       var legs=list.filter(function(c){return c.a===c.b&&c.kw}).sort(function(x,y){return new Date(x.e.start)-new Date(y.e.start)});
@@ -2922,7 +2947,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(people[0].stays.some(function(s){return s.a<=o.b&&s.b>=o.a}))return;
         if(kept.some(function(q){return q.a<=o.b&&q.b>=o.a}))return;kept.push(o)});
       return kept.sort(function(x,y){return x.a<y.a?-1:1});
-    });
   }
   function calSeen(){try{return JSON.parse(localStorage.getItem('ov-cal-seen')||'{}')}catch(e){return {}}}
   function calSeenAdd(list){var m=calSeen();list.forEach(function(o){m[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-seen',JSON.stringify(m))}catch(e){}}
