@@ -1539,36 +1539,36 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 /* overlaps at the top of Friends; the Overlaps tab is gone */
 #t-ov{display:none!important}
 .ovall{display:block;margin:6px auto 0;padding:6px 14px;border-radius:999px;background:transparent;border:1px solid var(--t1);color:var(--ink);font:800 13px Nunito,sans-serif}
-#frov:empty{display:none}
+#frov:empty,#frgo:empty{display:none}
 
 /* Friends: overlaps as one compact line each */
-#frov .ovls{gap:5px}
-#frov .ovrw{padding:6px 8px 6px 6px;gap:8px;border-radius:14px}
-#frov .ovtl{width:46px;padding:3px 0;border-radius:10px}
-#frov .ovtl b{font-size:13px}#frov .ovtl i{font-size:10.5px}
-#frov .ovmid{flex-direction:row;align-items:center;gap:8px;min-width:0;overflow:hidden}
-#frov .ovrw .tog{padding:2px 9px;font-size:13.5px;flex:none}
-#frov .ovppl{flex-wrap:nowrap;overflow:hidden;min-width:0}
-#frov .ovp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#frov .ovnt{display:none}
-#frov .ovrw .oc1{width:32px;height:32px}#frov .ovrw .oc1 svg{width:17px;height:17px}
-#frov .ovh{margin:2px 4px 6px}
+:is(#frov,#frgo) .ovls{gap:5px}
+:is(#frov,#frgo) .ovrw{padding:6px 8px 6px 6px;gap:8px;border-radius:14px}
+:is(#frov,#frgo) .ovtl{width:46px;padding:3px 0;border-radius:10px}
+:is(#frov,#frgo) .ovtl b{font-size:13px}:is(#frov,#frgo) .ovtl i{font-size:10.5px}
+:is(#frov,#frgo) .ovmid{flex-direction:row;align-items:center;gap:8px;min-width:0;overflow:hidden}
+:is(#frov,#frgo) .ovrw .tog{padding:2px 9px;font-size:13.5px;flex:none}
+:is(#frov,#frgo) .ovppl{flex-wrap:nowrap;overflow:hidden;min-width:0}
+:is(#frov,#frgo) .ovp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#frov,#frgo) .ovnt{display:none}
+:is(#frov,#frgo) .ovrw .oc1{width:32px;height:32px}:is(#frov,#frgo) .ovrw .oc1 svg{width:17px;height:17px}
+:is(#frov,#frgo) .ovh{margin:2px 4px 6px}
 /* people you may know: a row that opens */
 .pymkt{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;margin:4px 0;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 6%,transparent);font:800 14px Nunito,sans-serif;color:var(--ink);text-align:left}
 .pymkt span{flex:1}.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;border-radius:999px;background:var(--pill);display:inline-flex;align-items:center;justify-content:center}.pymkt b{color:var(--soft);font-weight:800}
 /* secondary rows look the same everywhere and stay quiet grey: Friends who live in..., People you may know, See all */
-#frov .ovhome,.pymkt{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin:6px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,var(--card));border:0;box-shadow:none;font:800 13.5px Nunito,sans-serif;color:var(--soft);text-align:left}
-#frov .ovhome span{flex:1}
-#frov .ovhome i,.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--soft);display:inline-flex;align-items:center;justify-content:center}
+:is(#frov,#frgo) .ovhome,.pymkt{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin:6px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,var(--card));border:0;box-shadow:none;font:800 13.5px Nunito,sans-serif;color:var(--soft);text-align:left}
+:is(#frov,#frgo) .ovhome span{flex:1}
+:is(#frov,#frgo) .ovhome i,.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--soft);display:inline-flex;align-items:center;justify-content:center}
 .ovall{border:0;background:none;color:var(--soft);font-size:13px;padding:4px 10px}
-#frov .ovhome b{color:var(--soft);font-weight:800}
+:is(#frov,#frgo) .ovhome b{color:var(--soft);font-weight:800}
 /* Friends who live in your city: a small grey chip at the right of the first title */
-#frov .ovhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 6px}
-#frov .ovhd .ovh{margin:0}
-#frov .ovhd .ovhome{display:inline-flex;width:auto;margin:0;padding:4px 10px;height:26px;border-radius:999px;font-size:12px;gap:5px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft)}
-#frov .ovhd .ovhome.on{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
-#frov .ovhd .ovhome i{min-width:18px;height:18px;font-size:11px;padding:0 5px}
-#frov .ovfs{margin-bottom:8px}
+:is(#frov,#frgo) .ovhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 6px}
+:is(#frov,#frgo) .ovhd .ovh{margin:0}
+:is(#frov,#frgo) .ovhd .ovhome{display:inline-flex;width:auto;margin:0;padding:4px 10px;height:26px;border-radius:999px;font-size:12px;gap:5px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--soft)}
+:is(#frov,#frgo) .ovhd .ovhome.on{background:color-mix(in srgb,var(--ink) 10%,var(--card));color:var(--ink)}
+:is(#frov,#frgo) .ovhd .ovhome i{min-width:18px;height:18px;font-size:11px;padding:0 5px}
+:is(#frov,#frgo) .ovfs{margin-bottom:8px}
 
 /* Friends counters: grey chips like the rest of the app, the chosen one a shade darker; no underline */
 .frcnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 4px}
@@ -1596,20 +1596,20 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .frcnt button.on b{color:var(--ink)}
 
 /* quiet rows on Friends are white, not grey */
-#frov .ovhome,.pymkt,#frov .ovhd .ovhome{background:var(--card);box-shadow:0 1px 3px rgba(42,20,32,.06)}
-#frov .ovhd .ovhome.on{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent)}
-#frov .ovtl{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 10%,transparent)}
+:is(#frov,#frgo) .ovhome,.pymkt,:is(#frov,#frgo) .ovhd .ovhome{background:var(--card);box-shadow:0 1px 3px rgba(42,20,32,.06)}
+:is(#frov,#frgo) .ovhd .ovhome.on{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 14%,transparent)}
+:is(#frov,#frgo) .ovtl{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 10%,transparent)}
 
 /* Friends overlaps: smaller WhatsApp circles, so the yellow leads */
-#frov .ovrw .oc1{width:30px;height:30px;opacity:.9}#frov .ovrw .oc1 svg{width:15px;height:15px}
-#frov .ovrw .oc1{width:28px;height:28px;opacity:1;background:#DFF6E7;color:#1F9D55}#frov .ovrw .oc1 svg{width:15px;height:15px}
+:is(#frov,#frgo) .ovrw .oc1{width:30px;height:30px;opacity:.9}:is(#frov,#frgo) .ovrw .oc1 svg{width:15px;height:15px}
+:is(#frov,#frgo) .ovrw .oc1{width:28px;height:28px;opacity:1;background:#DFF6E7;color:#1F9D55}:is(#frov,#frgo) .ovrw .oc1 svg{width:15px;height:15px}
 
 /* one call to action everywhere: a small soft-green WhatsApp circle and a small grey More circle */
 .ovact{display:flex;gap:6px;align-items:center;flex:none}
 .ovact .oc,.ovrw .oc{width:32px!important;height:32px!important;opacity:1}
-.ovact .oc1,.ovrw .oc1,#frov .ovrw .oc1{background:#DFF6E7;color:#1F9D55}
+.ovact .oc1,.ovrw .oc1,:is(#frov,#frgo) .ovrw .oc1{background:#DFF6E7;color:#1F9D55}
 .ovact .oc1 svg,.ovrw .oc1 svg{width:16px;height:16px}
-.oc2,#frov .ovrw .oc2{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
+.oc2,:is(#frov,#frgo) .ovrw .oc2{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
 .iic .ibp{color:var(--ink)}
 
 /* the same two circles in every sheet: soft-green WhatsApp, soft More */
@@ -2087,10 +2087,10 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .meovb.on{background:#FFF1B3!important;color:#5A4500!important;border:0!important;display:inline-flex;align-items:center;gap:7px;font-weight:800}
 
 /* Friends overlaps, calm (chosen Dec 2026): the city in plain text with only the yellow dot, Me too in soft pink, one arrow per row */
-#ovlist .ovrw .tog{background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:4px!important}
-#ovlist .mtc{background:transparent!important;padding-left:0!important}
-#ovlist .mtb{background:var(--pill)!important;border:0!important;color:var(--ink)!important;font-size:13px!important;height:32px!important;padding:0 14px!important}
-#ovlist .ovrw{cursor:pointer}
+:is(#ovlist,#frgo) .ovrw .tog{background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:4px!important}
+:is(#ovlist,#frgo) .mtc{background:transparent!important;padding-left:0!important}
+:is(#ovlist,#frgo) .mtb{background:var(--pill)!important;border:0!important;color:var(--ink)!important;font-size:13px!important;height:32px!important;padding:0 14px!important}
+:is(#ovlist,#frgo) .ovrw{cursor:pointer}
 .ovgo{margin-left:auto;flex:none;width:28px;height:36px;font-size:24px;font-weight:700;line-height:1;color:var(--soft);background:transparent}
 
 /* day sheet: same calm row as Friends (chosen Dec 2026): plain text with the yellow dot, one arrow, the whole row taps */
@@ -2106,7 +2106,7 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #sheet .acsec{margin-top:10px!important}
 
 /* every city in the Friends lists has the same size, weight and colour (overlaps and Where friends are going) */
-#ovlist .ovrw .tog,#ovlist .mtc{font-size:15px!important;font-weight:800!important;color:var(--ink)!important}
+:is(#ovlist,#frgo) .ovrw .tog,:is(#ovlist,#frgo) .mtc{font-size:15px!important;font-weight:800!important;color:var(--ink)!important}
 /* the last row and See all on Friends always scroll clear of the bottom bar */
 #v-ov{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
@@ -2165,11 +2165,11 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 /* meet sheet: days and activities in light grey, the chosen one black; no day chosen = a general message */
 #sheet .mchips button:not(.on),#sheet .mwhat button:not(.on){background:#F3F0F1!important;box-shadow:none!important}
 /* Overlaps: one white box per section, thin lines between rows, plain dates */
-#ovlist .ovls{background:var(--card);border-radius:20px;gap:0!important;overflow:hidden;box-shadow:0 1px 2px rgba(42,20,32,.04)}
-#ovlist .ovrw{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:10px 12px!important}
-#ovlist .ovrw+.ovrw{border-top:1px solid #F2EDEF!important}
-#ovlist .ovtl{background:transparent!important;box-shadow:none!important;border:0!important;width:52px!important}
-#ovlist .mtb{background:#F3F0F1!important}
+:is(#ovlist,#frgo) .ovls{background:var(--card);border-radius:20px;gap:0!important;overflow:hidden;box-shadow:0 1px 2px rgba(42,20,32,.04)}
+:is(#ovlist,#frgo) .ovrw{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:10px 12px!important}
+:is(#ovlist,#frgo) .ovrw+.ovrw{border-top:1px solid #F2EDEF!important}
+:is(#ovlist,#frgo) .ovtl{background:transparent!important;box-shadow:none!important;border:0!important;width:52px!important}
+:is(#ovlist,#frgo) .mtb{background:#F3F0F1!important}
 /* Activity: swipe left to delete */
 .acsw{position:relative;overflow:hidden}
 .acsw>.acrow{position:relative;z-index:1;background:var(--card)!important;touch-action:pan-y}
@@ -2218,13 +2218,13 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 }
 
 /* the official WhatsApp logo in its own green, on a plain circle (no green tint behind it) */
-.ibw,.fa1,.msgr i.mwa,.ivb.ivw,.oc1,.ovact .oc1,.ovrw .oc1,#frov .ovrw .oc1{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 12%,transparent)}
+.ibw,.fa1,.msgr i.mwa,.ivb.ivw,.oc1,.ovact .oc1,.ovrw .oc1,:is(#frov,#frgo) .ovrw .oc1{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 12%,transparent)}
 .ib .walogo,.msgr i .walogo,.ivb .walogo{width:28px!important;height:28px!important}
 
 /* several friends in one place: overlapping faces, "4 friends", and the names dropping down */
 .ovstk{display:inline-flex;flex:none;margin-left:2px}.ovstk>*{flex:none;box-shadow:0 0 0 2px var(--card);border-radius:50%}.ovstk>*+*{margin-left:-8px}
 .ovcnt{flex:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--soft)}
-#frov .ovmany .ovmid .tog{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+:is(#frov,#frgo) .ovmany .ovmid .tog{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ovmany.on .ovgo{transform:rotate(90deg)}
 .ovwho{padding:2px 14px 8px 72px}
 .ovw1{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;background:none;border:0;text-align:left;font-size:14.5px;font-weight:700;color:var(--ink)}

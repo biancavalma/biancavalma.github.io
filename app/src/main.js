@@ -488,7 +488,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     undoToast(msg,function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()})}
   document.addEventListener('click',function(e){var t=e.target.closest('[data-dmt]');if(!t)return;tap();var i=+t.getAttribute('data-dmt'),fs=stayAt(i,selD);if(!fs)return;
     quickTrip(fs.city,fs.a<T?T:fs.a,fs.b,'Added '+fs.city+', with '+people[i].n);t.outerHTML='<span class="padd done mtb">Added</span>'});
-  document.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqx],[data-hqo],[data-mt],#mtall');if(!t||!$('ovlist').contains(t))return;tap();
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqx],[data-hqo],[data-mt],#mtall');if(!t||!$('frgo').contains(t))return;tap();
     if(t.id==='mtall'){mtAll=!mtAll;renderOverlaps();return}
     if(t.hasAttribute('data-hqx')){lsSet('ov-hq-'+t.getAttribute('data-hqx'),'1');renderOverlaps();return}
     var w=holWins().filter(function(x){return x.k===(t.getAttribute('data-hq')||t.getAttribute('data-hqo'))})[0];
@@ -565,9 +565,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
-    /* one card at a time on top (people you may know, then the holiday question); the photo card hides while another shows */
-    var c2=people[0].home&&people.length>1?qkHtml():'',top1=c2;topCard=!!top1;
-    $('ovlist').innerHTML=top1+h+(people[0].home?mtHtml():'');
+    /* Overlaps shows only overlaps; where friends are going and the holiday question live under Friends */
+    topCard=true;
+    $('ovlist').innerHTML=h;
+    $('frgo').innerHTML=people[0].home&&people.length>1?qkHtml()+mtHtml():'';
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
     if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
     if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
@@ -584,6 +585,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var homeOpen=false;
   ['t-cal','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){homeOpen=false})});
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();top0()}
+  $('frgo').addEventListener('click',function(e){var gx=e.target.closest('[data-ogx]');if(gx){tap();var gk=gx.getAttribute('data-ogx');ovOpen=ovOpen===gk?'':gk;renderOverlaps();return}
+    var fp=e.target.closest('[data-cal]');if(fp)openFriendCal(+fp.getAttribute('data-cal'))});
   $('ovlist').addEventListener('click',function(e){var gx=e.target.closest('[data-ogx]');if(gx){tap();var gk=gx.getAttribute('data-ogx');ovOpen=ovOpen===gk?'':gk;renderOverlaps();return}
     var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var ow=e.target.closest('[data-owa]');if(ow){var rw=ovRs[+ow.getAttribute('data-owa')];if(!rw)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[rw.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(rw)));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
@@ -905,9 +908,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* no number next to Overlaps: kept simple (chosen Dec 2026); ovM stays for anything that needs the count */
     var nov='',nfr=people.length-1;
     if(frView!=='ov'&&frView!=='fr')frView='ov';
+    /* searching shows people whichever half is open; clearing the box goes back to it */
+    var srch=!!q,vw=srch?'fr':frView;
     /* one bar with two halves, the chosen one in yellow, like a switch */
-    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr',nfr===1?'Friend':'Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(frView===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
-    $('frov').hidden=frView!=='ov';$('friends').hidden=frView!=='fr';$('frtr').hidden=true;renderPy();
+    $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr',nfr===1?'Friend':'Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(vw===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
+    $('frov').hidden=vw!=='ov';$('friends').hidden=vw!=='fr';$('frgo').hidden=vw!=='fr'||srch;$('frtr').hidden=true;renderPy();
     /* few friends: an invite instead of an empty feeling */
     /* no invite row on Friends: inviting lives in the add friends button at the top */
     $('frinv').innerHTML=false?'<button type="button" class="pymkt frinvb" id="frinvb"><span>'+(frView==='ov'?'Invite friends to find more overlaps':'Invite friends to Overlap')+'</span><b>+</b></button>':'';
@@ -917,7 +922,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       up.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home}),who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});
         h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+(who.length?' hit':'')+'" data-ed="'+o.i+'">'+(who.length?TOGS:'')+esc(s.city)+', '+range(s.a,s.b)+(who.length?' \u00b7 +'+who.length:'')+'</button></span></div>'});
       $('frtr').innerHTML=h+'</div>'}}
-  $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);renderFrCnt();if(frView==='fr')renderFriends();top0()});
+  $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);if(q){$('q').value='';q='';renderQfr();renderFriends()}renderFrCnt();if(frView==='fr')renderFriends();top0()});
   $('frinv').addEventListener('click',function(e){if(e.target.closest('#frinvb')){tap();sheet='invite';selD=null;renderSheet()}});
   $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
   function renderFriends(){
@@ -1061,13 +1066,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   });
   /* the white + next to search: invite, or find friends in the contacts */
   $('invite').onclick=function(){tap();sheet=api.contactNamesSupported||!api.contactsSupported?'invite':'addfr';selD=null;renderSheet()};
-  $('q').addEventListener('input',function(){q=this.value.trim();renderFriends();renderQfr()});
+  $('q').addEventListener('input',function(){q=this.value.trim();renderFriends();renderFrCnt();renderQfr()});
   /* typing a name shows your matching friends on top, whatever tab is open; a tap opens their calendar */
   function renderQfr(){var el=$('qfr'),v=fold(q||'');if(!v){el.hidden=true;el.innerHTML='';return}
     var m=[];people.forEach(function(p,i){if(i<1)return;if([p.n,p.full,p.user,p.home].some(function(x){return x&&fold(String(x)).indexOf(v)>=0}))m.push(i)});
     m.sort(function(a,b){return people[a].n.localeCompare(people[b].n)});
     el.hidden=!m.length;el.innerHTML=m.slice(0,6).map(function(i){var c=tripAt(i,T);return '<button type="button" data-qcal="'+i+'">'+face(i,36,false)+'<span><b>'+esc(people[i].n)+'</b><i>'+esc(c?'In '+c:(people[i].home||''))+'</i></span><em>Calendar \u203a</em></button>'}).join('')}
-  $('qfr').addEventListener('click',function(e){var b=e.target.closest('[data-qcal]');if(!b)return;var k=+b.getAttribute('data-qcal');$('q').value='';q='';renderQfr();renderFriends();$('q').blur();openFriendCal(k)});
+  $('qfr').addEventListener('click',function(e){var b=e.target.closest('[data-qcal]');if(!b)return;var k=+b.getAttribute('data-qcal');$('q').value='';q='';renderQfr();renderFriends();renderFrCnt();$('q').blur();openFriendCal(k)});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur()});
 
   /* the account is finished only with name, home city, username and number: until then the welcome cannot be closed */
