@@ -1035,6 +1035,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the account is finished only with name, home city, username and number: until then the welcome cannot be closed */
   function notDone(){var m=people[0];return !!(ready&&m&&!(m.home&&m.full&&(m.user||!m.userCol)&&(m.phone||!m.phoneCol)))}
   function close(){if(notDone()&&sheet==='hello')return;var sh0=$('sheet');if(sh0){sh0.style.minHeight='';sh0.classList.remove('ivq','ivkb','ivc')}meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=notDone()?'hello':null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  /* computers: Esc closes the open window */
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet&&!document.querySelector('.crop,.picov,#welfr')){e.preventDefault();close()}});
   $('veil').onclick=function(){var ae=document.activeElement;if(sheet&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('sheet').contains(ae)){ae.blur();return}close()};
   function head(t){return '<div class="shd"><div class="hd">'+t+'</div><button type="button" class="x" id="x" aria-label="Close">×</button></div>'}
   /* windows opened from another window remember where they came from, so a back arrow can return there */
