@@ -208,6 +208,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(!e.target.closest('#avrm'))return;
     api.removeAvatar(people[0].id).then(function(){people[0].av='';renderAll();toast('Photo removed')},function(){toast('Could not remove it, try again.')});
   });
+  /* a photo saved with the old, guessable address gets a new one by itself; it also changes when you choose "Only friends",
+     so people who saw it before lose the old address. The photo stays the same, and the old file goes only after the new one works */
+  function moveAv(force){if(!api.moveAvatar||!people[0].id)return;
+    api.moveAvatar(people[0].id,force===true).then(function(u){if(u){people[0].av=u;renderAll()}},function(e){try{if(api.logError)api.logError('photo move: '+String(e&&(e.message||e)||'').slice(0,120),'moveAv')}catch(x){}})}
   /* the logo always takes you home: the calendar, at today */
   document.querySelector('#app .brand').onclick=function(){sheet=null;selD=null;renderSheet();if(tab!=='cal')$('t-cal').click();vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;top0(true)};
   $('yearb').onclick=function(){yv=vy;sheet='year';selD=null;renderSheet()};
@@ -1817,7 +1821,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var needC=k==='contacts_sync'&&v===true&&!cOn(),askC=function(){if(!api.contactsSupported){toast('Contacts work in the iPhone app');return}var was=cPerm();askNums().then(function(x){if(x&&x.state==='denied'&&was==='denied')toast('Allow it in iPhone Settings, Overlap, Contacts');else if(x&&x.state==='granted'&&api.findByPhones)api.findByPhones(x.numbers||[]).then(function(l){contFound=l||[]},function(){});if(sheet==='pv')renderSheet()},function(){toast('Could not read your contacts')})};
       if(v===old){if(needC)askC();return}
       PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
-      api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved');if(k==='contacts_sync'&&sheet==='pv')renderSheet();if(needC)askC()},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
+      api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved');if(k==='photo_public'&&v===false)moveAv(true);if(k==='contacts_sync'&&sheet==='pv')renderSheet();if(needC)askC()},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
     if(sheet==='calonoff'){if($('calonl'))$('calonl').onclick=function(e){var b=e.target.closest('[data-co]');if(!b)return;tap();var off=b.getAttribute('data-co')==='off';lsSet('ov-cal-off',off?'1':'0');if(off){calFound=[];lsSet('ov-cal','0')}if($('calsync'))$('calsync').hidden=off;renderReqs();toast('Saved');renderSheet()};
       if($('calpickb'))$('calpickb').onclick=function(){tap();sheet='calpick';calPickLoad()}}
@@ -3137,7 +3141,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;myEmail=String(s.user.email||'');
-    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);holLoad();setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(moveAv,4000);holLoad();setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}

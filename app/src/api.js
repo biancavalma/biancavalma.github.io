@@ -1,4 +1,5 @@
 // Everything that talks to the database lives here.
+import { savePhoto, dropPhoto, dropFiles, movePhoto } from './photo.js';
 import { createClient } from '@supabase/supabase-js';
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
@@ -458,7 +459,7 @@ export async function deleteAccount() {
   try {
     const { data } = await sb.auth.getSession();
     const id = data && data.session && data.session.user.id;
-    if (id) await sb.storage.from('avatars').remove([id + '/avatar.jpg']);
+    if (id) await dropFiles(sb, id);
   } catch (e) {}
   const { error } = await sb.rpc('delete_me');
   if (error) throw error;
@@ -480,21 +481,10 @@ export async function hasPhoneApp() {
   return !error && !!(data && data.length);
 }
 
-/* profile photo: a small square jpeg in the avatars folder, one file per person */
-export async function uploadAvatar(uid, blob) {
-  const path = uid + '/avatar.jpg';
-  const up = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
-  if (up.error) throw up.error;
-  const url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
-  const { error } = await sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
-  if (error) throw error;
-  return url;
-}
-export async function removeAvatar(uid) {
-  await sb.storage.from('avatars').remove([uid + '/avatar.jpg']);
-  const { error } = await sb.from('profiles').update({ avatar_url: null }).eq('id', uid);
-  if (error) throw error;
-}
+/* profile photo: a small square jpeg with a random name, see photo.js */
+export const uploadAvatar = (uid, blob) => savePhoto(sb, uid, blob);
+export const removeAvatar = (uid) => dropPhoto(sb, uid);
+export const moveAvatar = (uid, force) => movePhoto(sb, uid, force);
 
 /* invite friends to one of my trips; they Join or say Not now */
 export async function inviteToTrip(tripId, ids) {
