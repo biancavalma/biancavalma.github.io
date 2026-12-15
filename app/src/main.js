@@ -43,6 +43,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(x.m===y.m&&x.y===y.y)return x.d+TO+y.d+' '+M3[x.m]+yr;
     return day(a)+(x.y!==y.y&&yr?' '+x.y:'')+' to '+day(b)+yr;
   }
+  /* the trip summary before saving: the year shows whenever it is not this year ("1 to 31 Jan 2027") */
+  function rangeY(a,b){var x=parts(a),y=parts(b),Y=n0.getFullYear();if(x.y===Y&&y.y===Y)return range(a,b);
+    if(a===b)return day(a)+' '+x.y;if(x.y!==y.y)return day(a)+' '+x.y+' to '+day(b)+' '+y.y;
+    return (x.m===y.m?x.d:day(a))+' to '+day(b)+' '+y.y}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function byStart(x,y){return x.a<y.a?-1:x.a>y.a?1:x.p-y.p}
   function cap(s){s=String(s||'').trim().slice(0,30);return s?s.charAt(0).toUpperCase()+s.slice(1):''}
@@ -1231,9 +1235,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='share'){
       h+=head('Share your plans')
         +'<div class="shc">'
-        +(v10?'<div class="whos pgw" id="pgw">'+[['all','All friends'],['best','Only Besties']].map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>':'')
+        +(v10?'<p class="pgl">Trips to include</p><div class="whos pgw" id="pgw">'+[['all','For all friends'],['best','Besties ones too']].map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div><p class="pgn">'+(pgrp==='best'?'Includes Only Besties trips.':'Leaves out Only Besties trips.')+' You choose who gets it.</p>':'')
         +'<div class="ptxv" id="ptxv"></div>'
-        +'<div class="shopt">'+langSel('plg')+'<button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button></div>'
+        +'<div class="shopt">'+langSel('plg')+'<button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button>'+(people[0].home?'<button type="button" id="phm" aria-pressed="'+phome+'" class="'+(phome?'on':'')+'">Home city</button>':'')+'</div>'
         +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
         +'<div class="iic five"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="nwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
@@ -1379,14 +1383,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="sgl">Calendar</p><div class="sgrp">'+(api.calendarSupported?'<button type="button" class="srow" id="calrow"><span class="stx">Trips from your iPhone calendar</span><i>'+(lsGet('ov-cal-off')==='1'?'Off':api.calendarPick?(function(){var l=calIds();return l&&l.length?l.length+(l.length===1?' calendar':' calendars'):'Choose'})():'On')+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Trips from your iPhone calendar</span><i>Update the app</i></div>')+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
         +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
         +'<p class="sgl">Privacy</p><div class="sgrp">'
-        +PVKEYS.map(function(k){var d=PVDEF[k],v=pvVal(k);return '<button type="button" class="srow" data-pvo="'+k+'"><span class="stx">'+d.t+'</span><i>'+d.o.filter(function(x){return x[0]===v})[0][1]+'</i><b>\u203a</b></button>'}).join('')
+        +PVKEYS.map(function(k){var d=PVDEF[k],v=pvVal(k);return '<button type="button" class="srow" data-pvo="'+k+'"><span class="stx">'+d.t+'</span><i>'+(k==='contacts_sync'?cLabel():d.o.filter(function(x){return x[0]===v})[0][1])+'</i><b>\u203a</b></button>'}).join('')
         +'</div><p class="snote snb">Your trips are only ever seen by friends you accept.</p>'
         +'<div class="sgrp"><button type="button" class="srow urow" id="newinv"><span class="stx">Reset invite link<small>Only if a link was shared by mistake</small></span></button></div>'
         +'<div id="blkbox"></div><div id="usebox"></div>'
         +'</div>';
     }else if(sheet==='pv'){
       var d=PVDEF[pvKey],cv=pvVal(pvKey),CK2='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-      h+=head(d.t)+'<div class="f mset"><p class="snote snb" style="margin-top:0">'+d.n+'</p><div class="sgrp" id="pvl">'
+      /* contacts: never ticked as On while the phone has not given access; a line says what is missing */
+      var cw='';if(pvKey==='contacts_sync'&&cv&&!cOn()){cv=null;cw='<p class="snote snb"><b>'+(!api.contactsSupported?'This works in the iPhone app.':cPerm()==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Not on yet: tap On and allow your contacts.')+'</b></p>'}
+      h+=head(d.t)+'<div class="f mset"><p class="snote snb" style="margin-top:0">'+d.n+'</p>'+cw+'<div class="sgrp" id="pvl">'
         +d.o.filter(function(x){return x[0]!=='close'||v10}).map(function(x,i){return '<button type="button" class="srow urow hrow'+(x[0]===cv?' on':'')+'" data-pvi="'+d.o.indexOf(x)+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
     }else if(sheet==='calonoff'){
       var off=lsGet('ov-cal-off')==='1',CK4='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
@@ -1496,8 +1502,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           if(!sayR.ask){fOpen();if(!sayFull)$('fbody').classList.add('saydone');sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
           var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
           var wn=sayR.withN||[],vl={all:'All friends',close:'Only Besties',me:'Only me'}[visSel]||'All friends';
-          box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', from '+day(sayR.a)+' to '+day(sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
-            :sayFull?'':'<div class="sumc"><button type="button" class="sumx" id="sumchg">Change</button><b>'+esc(sayR.city)+'</b><span>'+range(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+' \u00b7 <em id="sayvis">'+vl+'</em>'+(wn.length&&visSel!=='me'?' \u00b7 with '+esc(wn.join(', ')):'')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</span></div>'+($('fbody').classList.contains('saymore')?'':'<button type="button" class="summore" id="summore">+ Note, friends, who sees it</button>');
+          box.innerHTML=sayR.ask?'<div class="saycard"><p class="sayq">'+esc(sayR.city)+', '+rangeY(sayR.a,sayR.b)+'?</p><div class="sayb"><button type="button" class="sayok" id="sayyes">Yes</button><button type="button" id="saychg">Change dates</button></div></div>'
+            :sayFull?'':'<div class="sumc"><button type="button" class="sumx" id="sumchg">Change</button><b>'+esc(sayR.city)+'</b><span>'+rangeY(sayR.a,sayR.b)+' \u00b7 '+n+(n===1?' day':' days')+' \u00b7 <em id="sayvis">'+vl+'</em>'+(wn.length&&visSel!=='me'?' \u00b7 with '+esc(wn.join(', ')):'')+(sayR.note?' \u00b7 '+esc(sayR.note):'')+'</span></div>'+($('fbody').classList.contains('saymore')?'':'<button type="button" class="summore" id="summore">+ Note, friends, who sees it</button>');
           if($('sumchg'))$('sumchg').onclick=function(){tap();sayFull=true;$('fbody').classList.remove('saydone','saymore');sayShow(true)};
           if($('summore'))$('summore').onclick=function(){tap();$('fbody').classList.add('saymore');this.remove()};
           if($('sayyes'))$('sayyes').onclick=function(){sayR.ask=false;tap();fOpen();sayShow(true)};
@@ -1627,7 +1633,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var m=ivSent();m[c.n]=Date.now();try{localStorage.setItem('ov-ivsent',JSON.stringify(m))}catch(x){}
         b.outerHTML='<span class="ivdone">Sent</span>'};
       /* contacts are read only now, when this sheet opens (the iPhone asks the first time) */
-      if(api.contactNamesSupported&&ivList===null){ivList=[];api.contactPeople().then(function(r){
+      if(api.contactNamesSupported&&ivList===null){ivList=[];askPeople().then(function(r){
         if(!r||r.state!=='granted'){ivMsg=r&&r.state==='denied'?'To invite from your contacts, allow Contacts for Overlap in iPhone Settings.':'Could not read your contacts.';if($('ivlist'))$('ivlist').innerHTML=ivRows();return}
         var ppl=r.people||[],nums=[];ppl.forEach(function(c){nums.push.apply(nums,c.p)});
         return api.numbersOnOverlap(nums.slice(0,10000)).then(function(on){var set={};(on||[]).forEach(function(n){set[n]=1});
@@ -1803,9 +1809,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
     if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
-    if(sheet==='pv'&&$('pvl'))$('pvl').onclick=function(e){var b=e.target.closest('[data-pvi]');if(!b)return;tap();var k=pvKey,v=PVDEF[k].o[+b.getAttribute('data-pvi')][0],old=pvVal(k);if(v===old)return;
+    if(sheet==='pv'&&$('pvl'))$('pvl').onclick=function(e){var b=e.target.closest('[data-pvi]');if(!b)return;tap();var k=pvKey,v=PVDEF[k].o[+b.getAttribute('data-pvi')][0],old=pvVal(k);
+      var needC=k==='contacts_sync'&&v===true&&!cOn(),askC=function(){if(!api.contactsSupported){toast('Contacts work in the iPhone app');return}var was=cPerm();askNums().then(function(x){if(x&&x.state==='denied'&&was==='denied')toast('Allow it in iPhone Settings, Overlap, Contacts');else if(x&&x.state==='granted'&&api.findByPhones)api.findByPhones(x.numbers||[]).then(function(l){contFound=l||[]},function(){});if(sheet==='pv')renderSheet()},function(){toast('Could not read your contacts')})};
+      if(v===old){if(needC)askC();return}
       PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
-      api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved')},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
+      api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved');if(k==='contacts_sync'&&sheet==='pv')renderSheet();if(needC)askC()},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
     if(sheet==='calonoff'){if($('calonl'))$('calonl').onclick=function(e){var b=e.target.closest('[data-co]');if(!b)return;tap();var off=b.getAttribute('data-co')==='off';lsSet('ov-cal-off',off?'1':'0');if(off){calFound=[];lsSet('ov-cal','0')}if($('calsync'))$('calsync').hidden=off;renderReqs();toast('Saved');renderSheet()};
       if($('calpickb'))$('calpickb').onclick=function(){tap();sheet='calpick';calPickLoad()}}
@@ -1845,12 +1853,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='share'){
       $('plg').onchange=function(){plang=this.value;lsSet('ov-plang',plang);renderSheet()};
+      if($('phm'))$('phm').onclick=function(){tap();phome=!phome;lsSet('ov-phome',phome?'1':'0');renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
 
       /* the PDF is made as soon as the sheet opens, so the tap shares it at once (iPhone only allows sharing straight from a tap) */
-      var pdfC=null,pdfKey=pgrp+plang;planImage().then(function(c){if(sheet==='share'&&pgrp+plang===pdfKey)pdfC=c},function(){});
+      var pdfC=null,pdfKey=pgrp+plang+phome;planImage().then(function(c){if(sheet==='share'&&pgrp+plang+phome===pdfKey)pdfC=c},function(){});
       $('ppdf').onclick=function(){tap();log('plan_pdf');if(pdfC){sharePdf(pdfC);return}
         toast('One moment\u2026');planImage().then(function(c){pdfC=c;toast('Ready: tap PDF again')},function(){toast('Could not make the PDF')})};
       $('copy').onclick=function(){
@@ -1961,7 +1970,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     $('pkg').innerHTML=h;$('pkl').textContent=MN[rm]+' '+ry;
     $('pktd').hidden=ry===n0.getFullYear()&&rm===n0.getMonth();
-        $('when').classList.toggle('hint',!rb);$('when').textContent=!ra?(edit===null?'Or tap your first and last day':'Pick your first and last day'):!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':range(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
+        $('when').classList.toggle('hint',!rb);$('when').textContent=!ra?(edit===null?'Or tap your first and last day':'Pick your first and last day'):!rb?'From '+day(ra)+'. Tap your last day, or the same day again for one day':rangeY(ra,rb)+(function(){var n=Math.round((new Date(rb)-new Date(ra))/864e5)+1;return ' \u00b7 '+(n===1?'1 day':n+' days')})();
   }
 
   /* ---------- one name per city ----------
@@ -2139,7 +2148,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* contacts: the iPhone app reads the numbers, the server says who is on Overlap */
   function findContacts(){if(PRIV&&PRIV.contacts_sync===false){toast('Contacts syncing is off. Turn it on in Settings, More settings.');return}var b=null;if(b){b.disabled=true;b.textContent='Looking\u2026'}
     var done=function(){if(b){b.disabled=false;b.textContent='Find friends in your contacts'}};
-    api.contactNumbers().then(function(r){
+    askNums().then(function(r){
       if(!r||r.state!=='granted'){done();toast(r&&r.state==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Could not read your contacts'+(r&&r.msg?' ('+r.msg+')':''));return}
       contN=(r.numbers||[]).length;return api.findByPhones(r.numbers||[]).then(function(list){done();contFound=list;log('contacts',list.length);sheet='contacts';selD=null;renderSheet()},function(e){done();var m=String(e&&(e.message||e.code)||'').slice(0,90);try{if(api.logError)api.logError('contacts: '+m,'contacts',__BUILD__)}catch(x){}toast('Could not check'+(m?' ('+m+')':'')+'. Try again.')});
     },function(){done();toast('Could not read your contacts')});
@@ -2206,6 +2215,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   };
   /* under the photo: the real choice from Settings, More settings, Profile photo (nothing until it is known) */
   function photoSeen(){return !PRIV?'':pvVal('photo_public')?'Friends and people you may know see it':'Only your friends see it'}
+  /* the phone's own answer about contacts, remembered each time Overlap asks ('granted', 'denied', '' = never asked here) */
+  function cPerm(){return lsGet('ov-cperm')||(lsGet('ov-onov')?'granted':'')}
+  function cKeep(x){if(x&&(x.state==='granted'||x.state==='denied'))lsSet('ov-cperm',x.state);return x}
+  function askNums(){return api.contactNumbers().then(cKeep)}
+  function askPeople(){return api.contactPeople().then(cKeep)}
+  /* syncing is on only when the person wants it AND the phone gave access */
+  function cOn(){return pvVal('contacts_sync')&&!!api.contactsSupported&&cPerm()==='granted'}
+  function cLabel(){return !api.contactsSupported?'In the iPhone app':!pvVal('contacts_sync')?'Off':cOn()?'On':cPerm()==='denied'?'No access':'Allow access'}
   function pvVal(k){var P=PRIV||{};if(k==='default_vis')return P.default_vis||'all';if(k==='suggestable'&&suggestOn===false)return false;return P[k]!==false}
   /* small icons for the Settings list (shown only in the icon version) */
   var SIC={trash:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',send:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>',more:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',info:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',out:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>'};
@@ -2390,7 +2407,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     };
     var wait=[];
     if(api.contactsSupported&&api.contactNumbers&&api.findByPhones&&!(PRIV&&PRIV.contacts_sync===false))
-      wait.push(api.contactNumbers().then(function(r){conSt=r&&r.state||'';var er=function(m){try{if(api.logError)api.logError('welcome contacts: '+m,'welFriends')}catch(x){}};if(!r||r.state!=='granted'){er('state '+conSt+(r&&r.msg?' '+r.msg:''));return}contN=(r.numbers||[]).length;log('welfr_contacts',contN);return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];log('welfr_found',contFound.length);list=list.concat(contFound)},function(e){er('lookup '+String(e&&(e.message||e.code)||e).slice(0,120))})},function(e){er('read '+String(e&&(e.message||e)||'').slice(0,120))}));
+      wait.push(askNums().then(function(r){conSt=r&&r.state||'';var er=function(m){try{if(api.logError)api.logError('welcome contacts: '+m,'welFriends')}catch(x){}};if(!r||r.state!=='granted'){er('state '+conSt+(r&&r.msg?' '+r.msg:''));return}contN=(r.numbers||[]).length;log('welfr_contacts',contN);return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];log('welfr_found',contFound.length);list=list.concat(contFound)},function(e){er('lookup '+String(e&&(e.message||e.code)||e).slice(0,120))})},function(e){er('read '+String(e&&(e.message||e)||'').slice(0,120))}));
     Promise.all(wait).then(finish,finish);
   }
   function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}
@@ -2424,7 +2441,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     es:{all:'Dónde estaré',friends:'Para mis amigos: dónde estaré',best:'Solo para mis besties \ud83d\udc9b'}};
   var pgrp=lsGet('ov-pgrp')==='best'?'best':'all';
   function tripsFor(g){return people[0].stays.filter(function(s){return !s.priv&&(g==='best'||!s.close)&&(g!=='all'||!s.nowork)})}
-  var PLO=['en','it','de','fr','es'], plang=PL[lsGet('ov-plang')]?lsGet('ov-plang'):'en', pemo=lsGet('ov-pemo')==='1';
+  var PLO=['en','it','de','fr','es'], plang=PL[lsGet('ov-plang')]?lsGet('ov-plang'):'en', pemo=lsGet('ov-pemo')==='1', phome=lsGet('ov-phome')!=='0';
+  /* the city where you live goes in the shared plans only if you leave it on */
+  function shHome(){return phome?people[0].home:''}
   /* the plans card: the same look in the window, as an image and as a PDF */
   var IPIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg>';
   var IPDF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
@@ -2435,7 +2454,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function planTitle(){return (PGT[plang]||PGT.en)[pgrp]||PGT.en.all}
   function planCardHtml(){var r=cardRows(),me=people[0],more=r.length>9?r.length-8:0;if(more)r=r.slice(0,8);
     return '<div class="plh">'+face(0,48,false)+'<span><b class="hd">'+esc((me.full||me.n||'').split(' ')[0])+'</b><i>'+esc(planTitle())+'</i></span></div>'
-      +'<div class="mechips plcs">'+(r.length?r.map(function(x){return '<span class="mechip"><b>'+esc(x.c)+'</b> <span class="pcd">'+esc(x.d)+'</span></span>'}).join(''):'<p class="pce">'+esc(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
+      +'<div class="mechips plcs">'+(r.length?r.map(function(x){return '<span class="mechip"><b>'+esc(x.c)+'</b> <span class="pcd">'+esc(x.d)+'</span></span>'}).join(''):'<p class="pce">'+esc(shHome()?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none)+'</p>')
       +(more?'<span class="pce">+'+more+'</span>':'')+'</div>'
       +'<div class="pcf">'+document.querySelector('.brand svg').outerHTML+'<span><b class="hd">Overlap</b></span></div>'}
   function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000'}
@@ -2458,7 +2477,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       x.fillStyle=cssv('--ink');x.font='600 72px '+fh;x.fillText(nm,290,180);
       var t=planTitle(),fs=42;x.fillStyle=cssv('--soft');x.font='700 '+fs+'px '+fb;while(x.measureText(t).width>W-340&&fs>28){fs-=2;x.font='700 '+fs+'px '+fb}x.fillText(t,290,240);
       var y=340;
-      if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(me.home?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,90,y+60)}
+      if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(shHome()?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,90,y+60)}
       /* the place in bold, the dates lighter */
       r.forEach(function(o,i){var yy=y+i*104,cf='600 46px '+fh,df='600 42px '+fb,cc=o.c,dd='  '+o.d;
         var mw=function(){x.font=cf;var a=x.measureText(cc).width;x.font=df;return a+x.measureText(dd).width};
@@ -2510,7 +2529,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     st0.forEach(function(s){var l=st[st.length-1];if(l&&area(l.city,s.city)&&s.a<=addDays(l.b,1)){if(s.b>l.b)l.b=s.b}else st.push({city:s.city,a:s.a,b:s.b})});
     var l=[(PGT[lg]||PGT.en)[pgrp]||w.t];
     l.push('');
-    if(!st.length)l.push(me.home?w.noneH.replace('{c}',me.home):w.none);
+    if(!st.length)l.push(shHome()?w.noneH.replace('{c}',me.home):w.none);
     st.forEach(function(s){
       var x=parts(s.a),y=parts(s.b),r;
       if(s.a===s.b)r=dayY(s.a);
@@ -2518,7 +2537,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else r=w.f+(x.y===y.y?x.d+' '+mon(x):dayY(s.a))+w.to+dayY(s.b);
       l.push((pemo?emoFor(0,s.city)+' ':'')+s.city+': '+r);
     });
-    if(st.length&&me.home)l.push('',w.oth.replace('{c}',me.home));
+    if(st.length&&shHome())l.push('',w.oth.replace('{c}',me.home));
     if(api.APPSTORE)l.push('',w.j+': '+api.APPSTORE);
     return l.join('\n');
   }

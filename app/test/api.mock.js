@@ -103,7 +103,7 @@ export const setDigest = async () => {};
 export const friendsOfFriend = async (id) => id === 'f2' ? [{ id: 'q1', name: 'Giulia Neri', home: 'Milan', common: 2, status: 'none' }, { id: 'q2', name: 'Luca', home: 'London', common: 1, status: 'none' }, { id: 'q3', name: 'Marta', home: 'Rome', common: 1, status: 'sent' }, { id: 'q4', name: 'Sofia', home: 'Paris', common: 0, status: 'none' }, { id: 'q5', name: 'Teo', home: 'Turin', common: 0, status: 'none' }] : [];
 export const getSuggestable = async () => true, setSuggestable = async () => {};
 export const contactsSupported = P.has('ios');
-export const contactNumbers = async () => ({ state: 'granted', numbers: ['+41 79 123 45 67', '+39 333 111 2222'] });
+export const contactNumbers = async () => P.has('cdeny') ? ({ state: 'denied' }) : ({ state: 'granted', numbers: ['+41 79 123 45 67', '+39 333 111 2222'] });
 export const findByPhones = async () => [{ id: 'x1', name: 'Marta Rossi', username: 'marta.r', status: 'none' }, { id: 'f2', name: 'Paola', username: 'paola', status: 'friend' }];
 let plan = { title: 'Biennale weekend', city: 'Venice', a: d(20), b: d(22), owner_name: 'Bianca', people: ['Bianca', 'Paola'], joined: false, mine: false };
 export const makePlan = async (t, c, a, b) => { plan = { ...plan, title: t, city: c, a, b, mine: true, joined: true, people: ['Bianca'] }; return 'pl123'; };
