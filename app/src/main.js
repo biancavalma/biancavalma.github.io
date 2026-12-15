@@ -1,5 +1,6 @@
 /* look: glass (a) */
 document.documentElement.setAttribute('data-look','a');
+import { nameFromEmail } from './guessname.js';
 import './style.css';
 import * as api from './api.js';
 import { saintOf } from './saints.js';
@@ -330,10 +331,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     return runs.filter(function(r){return all||!r.both||selP==r.p}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
   }
   /* first guesses for the welcome screen: the name from the sign-in email, the city from the phone's time zone */
-  function guessName(){
-    var u=String(gEmail||'').split('@')[0].replace(/[0-9_]+/g,' ').split(/[.\-\s]+/).filter(function(w){return w.length>1}).slice(0,1);
-    return u.map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ');
-  }
+  function guessName(){return nameFromEmail(myEmail||gEmail)}
   /* a number typed without +39 or +41 gets the country of the phone's time zone, so WhatsApp links and contacts work */
   var TZCC={'Europe/Rome':'39','Europe/Zurich':'41','Europe/Berlin':'49','Europe/Paris':'33','Europe/London':'44','Europe/Madrid':'34','Europe/Vienna':'43','Europe/Amsterdam':'31','Europe/Brussels':'32','Europe/Lisbon':'351','Europe/Monaco':'377','Europe/San_Marino':'378','Europe/Vatican':'39','Europe/Busingen':'49','America/New_York':'1','America/Chicago':'1','America/Denver':'1','America/Los_Angeles':'1','Asia/Makassar':'62','Asia/Jakarta':'62'};
   function ccGuess(){try{return TZCC[Intl.DateTimeFormat().resolvedOptions().timeZone]||''}catch(e){return ''}}
@@ -1235,7 +1233,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+='<div class="shd"><span></span>'+(notDone()?'':'<button type="button" class="x" id="x" aria-label="Close">×</button>')+'</div>'
         /* kept short: photo, title, four fields, Start */
         +'<div class="wel wel2">'+welAv()+'<div class="hd">Welcome to Overlap</div>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<button type="button" class="link wsw" id="wout">Not '+esc(myEmail)+'?</button>':'')+'</div>'
-        +'<div class="f wf2"><label for="fn" class="vh">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol&&people[0].user?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div><label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="30" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"><p class="fph" id="fph">Your WhatsApp number, required. Check the country code</p>'
+        +'<div class="f wf2"><label for="fn" class="vh">Name and surname</label><input id="fn" type="text" maxlength="40" placeholder="Name and surname" autocomplete="name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol&&people[0].user?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div><label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="30" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"><p class="fph" id="fph">Your WhatsApp number, required. Check the country code</p>'
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></div>'
