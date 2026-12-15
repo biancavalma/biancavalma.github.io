@@ -545,30 +545,29 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var MS=function(m){return MN[m].slice(0,3)};
       var tile=function(a,b){var x=parts(a),y=parts(b),top=a===b?String(x.d):x.d+'–'+y.d,bot=x.m===y.m?MS(x.m):MS(x.m)+'–'+MS(y.m);
         return '<span class="ovtl"><b>'+top+'</b><i>'+bot+'</i></span>'};
-      var rowA=function(list){var r0=list[0],k0=ovRs.length;list.forEach(function(r){ovRs.push(r)});
-        var note=r0.ctry?'also in '+esc(CTRYN[r0.ctry]||r0.fc):r0.km?r0.km+' km from you':'';
-        /* the same look as everywhere: one yellow line "City, dates", then who is there */
-        /* several friends in the same place: small faces and "4 friends"; a tap drops down all their names (nobody is cut off) */
-        if(list.length>1){var gk=fold(r0.fc)+'|'+r0.a+'|'+r0.b,op=ovOpen===gk;
-          h+='<div class="ovrw ovmany'+(op?' on':'')+'">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-ogx="'+esc(gk)+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
-            +'<span class="ovstk">'+list.slice(0,3).map(function(r){return face(r.p,24,false)}).join('')+'</span><span class="ovcnt">'+list.length+' friends</span></span>'
-            +'<button type="button" class="ovgo" data-ogx="'+esc(gk)+'" aria-expanded="'+op+'" aria-label="Show the '+list.length+' friends in '+esc(r0.fc)+'">\u203a</button></div>'
-            +(op?'<div class="ovwho">'+list.map(function(r,j){return '<button type="button" class="ovw1" data-oi="'+(k0+j)+'">'+face(r.p,28,false)+'<span>'+esc(people[r.p].n)+'</span><b>\u203a</b></button>'}).join('')+'</div>':'');
-          return}
-        h+='<div class="ovrw">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
-          +'<span class="ovppl">'+list.map(function(r,j){return '<button type="button" class="ovp" data-oi="'+(k0+j)+'">'+face(r.p,24,false)+'<span>'+esc(people[r.p].n)+'</span></button>'}).join('')+'</span></span>'
-          /* one small arrow: tap the row to message or meet (WhatsApp, iMessage, Let's meet), nothing else on the line */
-          +'<button type="button" class="ovgo" '+(list.length===1&&v10?'data-om':'data-oi')+'="'+k0+'" aria-label="Open">\u203a</button></div>'};
-      var bunch=function(rs){var by={},out=[];rs.forEach(function(r){var k=fold(r.fc)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]=[];out.push(by[k])}by[k].push(r)});return out};
-      var now=away.filter(function(r){return r.a<=T}), later=away.filter(function(r){return r.a>T});
+      /* one row per trip of yours (Florence in December and Florence in January are two), a tap drops down who is there and when;
+         friends who come to your city while you are home share one row */
+      var trips=function(rs){var by={},out=[];rs.forEach(function(r){var st=stayAt(0,r.a<T?T:r.a),k=st?fold(st.city)+'|'+st.a:'home';
+          if(!by[k]){by[k]={k:k,st:st,city:st?st.city:people[0].home||r.city,rs:[],ps:[]};out.push(by[k])}
+          var g=by[k],w=g.ps.filter(function(x){return x.p===r.p})[0];g.rs.push(r);if(w)w.rs.push(r);else g.ps.push({p:r.p,rs:[r]})});
+        return out};
+      /* when, and where if it is not the same city as yours ("in Pistoia, 17 to 23 Dec") */
+      var whenOf=function(g,w){var by={},o=[];w.rs.forEach(function(r){var c=fold(r.fc)===fold(g.city)?'':r.ctry?(fold(CTRYN[r.ctry]||'')===fold(g.city)||g.st&&ctryOf(g.city)?r.fc:CTRYN[r.ctry]||r.fc):r.fc;if(!by[c]){by[c]=[];o.push(c)}by[c].push(range(r.a<T?T:r.a,r.b))});
+        return o.map(function(c){return (c?'in '+esc(c)+', ':'')+by[c].join(', ')}).join(' \u00b7 ')};
+      var HOMEI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>';
+      var rowT=function(g){var op=ovOpen===g.k,k0=ovRs.length;g.ps.forEach(function(w){ovRs.push(w.rs[0])});var n=g.ps.length;
+        h+='<div class="ovrw ovmany ovtrip'+(op?' on':'')+'">'+(g.st?tile(g.st.a<T?T:g.st.a,g.st.b):'<span class="ovtl ovtlh">'+HOMEI+'</span>')
+          +'<span class="ovmid"><button type="button" class="tog" data-ogx="'+esc(g.k)+'">'+TOGS+esc(g.city)+'</button><span class="ovstk">'+g.ps.slice(0,3).map(function(w){return face(w.p,24,false)}).join('')+'</span><span class="ovcnt">'+(n===1?esc(people[g.ps[0].p].n.split(' ')[0]):n+' friends')+'</span></span>'
+          +'<button type="button" class="ovgo" data-ogx="'+esc(g.k)+'" aria-expanded="'+op+'" aria-label="Who is in '+esc(g.city)+'">\u203a</button></div>'
+          +(op?'<div class="ovwho ovwht">'+g.ps.map(function(w,j){return '<button type="button" class="ovw1" data-oi="'+(k0+j)+'">'+face(w.p,32,false)+'<span class="ovwt">'+esc(people[w.p].n)+'<i>'+whenOf(g,w)+'</i></span><b>\u203a</b></button>'}).join('')+'</div>':'')};
       var gh=groups(home), BX='<div class="ovfs">';
       /* the first title carries a small grey "In Zurich" chip on the right; tapped, the friends who live there open right below */
       var hd1=true,hdr=function(cls,t){h+='<div class="ovhd"><p class="ovh'+cls+'">'+t+'</p>';
         if(hd1&&home.length){h+='<button type="button" class="ovhome'+(showH?' on':'')+'" id="ovhome" aria-label="Friends who live in '+esc(people[0].home||'your city')+'">In '+esc(people[0].home||'your city')+' <i>'+gh.length+'</i></button></div>'}else h+='</div>';hd1=false};
-      h='';if(now.length){hdr(' ovtd','Today in '+esc(where(0,T)||'your city'));h+='<div class="ovls">';bunch(now).forEach(rowA);h+='</div>'}
-      /* on Friends: the next three overlaps, See all for the rest */
-      if(later.length){var bl=bunch(later);hdr('','Coming up');h+='<div class="ovls">';(ovAll?bl:bl.slice(0,3)).forEach(rowA);h+='</div>'+(bl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')}
-      else if(!now.length){hdr('','Coming up');h+=soloHome()}
+      /* the first five trips, See all for the rest */
+      h='';hdr('','Coming up');
+      if(away.length){var tl=trips(away);h+='<div class="ovls">';(ovAll?tl:tl.slice(0,5)).forEach(rowT);h+='</div>'+(tl.length>5?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')}
+      else h+=soloHome();
       /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
       if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
