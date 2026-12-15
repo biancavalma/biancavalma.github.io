@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
   say(await n() > 0 && (await p.locator('.cell.homed .blab').first().textContent()) === 'Zurich', 'home city on days with no trip');
   say(!(await p.locator('.cell.homed.past, .cell.homed.mine').count()), 'not in the past, not on trips');
   await p.locator('.cell.homed').nth(1).click(); await p.waitForTimeout(500); say(await p.locator('#sheet').isVisible(), 'the day still opens'); if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/hd.png' });
-  await p.reload(); await p.waitForTimeout(2000); await p.getByText('See overlaps').click(); await p.waitForTimeout(600); if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/ho.png' });
+  await p.reload(); await p.waitForTimeout(2000); await p.click('[data-f=all].fov'); await p.waitForTimeout(600); if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/ho.png' });
   say(await p.locator('.cell.hit').count() > 0, 'overlaps still yellow');
   await p.goto('http://localhost:5199/?ios&noreq&notrips'); await p.waitForTimeout(2500); say(await n() === 0, 'no trips yet: nothing shown');
   await b.close(); process.exit(bad ? 1 : 0);
