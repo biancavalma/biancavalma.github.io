@@ -547,37 +547,37 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         return '<span class="ovtl"><b>'+top+'</b><i>'+bot+'</i></span>'};
       /* one row per trip of yours (Florence in December and Florence in January are two), a tap drops down who is there and when;
          friends who come to your city while you are home share one row */
-      var trips=function(rs){var by={},out=[];rs.forEach(function(r){var st=stayAt(0,r.a<T?T:r.a),k=st?fold(st.city)+'|'+st.a:'home';
-          if(!by[k]){by[k]={k:k,st:st,city:st?st.city:people[0].home||r.city,rs:[],ps:[]};out.push(by[k])}
-          var g=by[k],w=g.ps.filter(function(x){return x.p===r.p})[0];g.rs.push(r);if(w)w.rs.push(r);else g.ps.push({p:r.p,rs:[r]})});
-        return out};
+      /* the same city on days that touch is one trip, even when it was added in two pieces (Costa Rica on the 26th, then 27 to 5) */
+      var stretch=function(st){var a=st.a,b=st.b,more=true,c=fold(st.city);while(more){more=false;people[0].stays.forEach(function(x){if(fold(x.city)!==c||x.a>addDays(b,1)||x.b<addDays(a,-1))return;if(x.a<a){a=x.a;more=true}if(x.b>b){b=x.b;more=true}})}return {a:a,b:b}};
+      var trips=function(rs){var by={},out=[],put=function(g,r){var w=g.ps.filter(function(x){return x.p===r.p})[0];if(w)w.rs.push(r);else g.ps.push({p:r.p,rs:[r]})},home=null;
+        rs.forEach(function(r){var st=stayAt(0,r.a<T?T:r.a);
+          if(st){var z=stretch(st),k=fold(st.city)+'|'+z.a;if(!by[k]){by[k]={k:k,a:z.a,b:z.b,city:st.city,ps:[]};out.push(by[k])}put(by[k],r);return}
+          /* at home: visits on days that touch share a row, with their days */
+          if(!home||r.a>addDays(home.b,1)){home={k:'home|'+r.a,a:r.a,b:r.b,city:people[0].home||r.city,ps:[]};out.push(home)}
+          if(r.b>home.b)home.b=r.b;put(home,r)});
+        /* a friend there for two touching pieces is one stay too */
+        out.forEach(function(g){g.ps.forEach(function(w){var m=[];w.rs.forEach(function(r){var l=m[m.length-1];if(l&&fold(l.fc)===fold(r.fc)&&r.a<=addDays(l.b,1)){if(r.b>l.b)l.b=r.b}else m.push(Object.assign({},r))});w.rs=m})});
+        return out.sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0})};
       /* when, and where if it is not the same city as yours ("in Pistoia, 17 to 23 Dec") */
-      var whenOf=function(g,w){var by={},o=[];w.rs.forEach(function(r){var c=fold(r.fc)===fold(g.city)?'':r.ctry?(fold(CTRYN[r.ctry]||'')===fold(g.city)||g.st&&ctryOf(g.city)?r.fc:CTRYN[r.ctry]||r.fc):r.fc;if(!by[c]){by[c]=[];o.push(c)}by[c].push(range(r.a<T?T:r.a,r.b))});
+      var whenOf=function(g,w){var by={},o=[];w.rs.forEach(function(r){var c=fold(r.fc)===fold(g.city)?'':r.ctry?(fold(CTRYN[r.ctry]||'')===fold(g.city)||ctryOf(g.city)?r.fc:CTRYN[r.ctry]||r.fc):r.fc;if(!by[c]){by[c]=[];o.push(c)}by[c].push(range(r.a<T?T:r.a,r.b))});
         return o.map(function(c){return (c?'in '+esc(c)+', ':'')+by[c].join(', ')}).join(' \u00b7 ')};
-      var HOMEI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>';
       var rowT=function(g){var op=ovOpen===g.k,k0=ovRs.length;g.ps.forEach(function(w){ovRs.push(w.rs[0])});var n=g.ps.length;
-        h+='<div class="ovrw ovmany ovtrip'+(op?' on':'')+'">'+(g.st?tile(g.st.a<T?T:g.st.a,g.st.b):'<span class="ovtl ovtlh">'+HOMEI+'</span>')
+        h+='<div class="ovrw ovmany ovtrip'+(op?' on':'')+'">'+tile(g.a<T?T:g.a,g.b)
           +'<span class="ovmid"><button type="button" class="tog" data-ogx="'+esc(g.k)+'">'+TOGS+esc(g.city)+'</button><span class="ovstk">'+g.ps.slice(0,3).map(function(w){return face(w.p,24,false)}).join('')+'</span><span class="ovcnt">'+(n===1?esc(people[g.ps[0].p].n.split(' ')[0]):n+' friends')+'</span></span>'
           +'<button type="button" class="ovgo" data-ogx="'+esc(g.k)+'" aria-expanded="'+op+'" aria-label="Who is in '+esc(g.city)+'">\u203a</button></div>'
           +(op?'<div class="ovwho ovwht">'+g.ps.map(function(w,j){return '<button type="button" class="ovw1" data-oi="'+(k0+j)+'">'+face(w.p,32,false)+'<span class="ovwt">'+esc(people[w.p].n)+'<i>'+whenOf(g,w)+'</i></span><b>\u203a</b></button>'}).join('')+'</div>':'')};
       var gh=groups(home), BX='<div class="ovfs">';
-      /* the first title carries a small grey "In Zurich" chip on the right; tapped, the friends who live there open right below */
-      var hd1=true,hdr=function(cls,t){h+='<div class="ovhd"><p class="ovh'+cls+'">'+t+'</p>';
-        if(hd1&&home.length){h+='<button type="button" class="ovhome'+(showH?' on':'')+'" id="ovhome" aria-label="Friends who live in '+esc(people[0].home||'your city')+'">In '+esc(people[0].home||'your city')+' <i>'+gh.length+'</i></button></div>'}else h+='</div>';hd1=false};
+      var hdr=function(cls,t){h+='<div class="ovhd"><p class="ovh'+cls+'">'+t+'</p></div>'};
       /* the first five trips, See all for the rest */
       h='';hdr('','Coming up');
       if(away.length){var tl=trips(away);h+='<div class="ovls">';(ovAll?tl:tl.slice(0,5)).forEach(rowT);h+='</div>'+(tl.length>5?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')}
       else h+=soloHome();
-      /* friends who live in your city: opened from the chip, shown at the bottom, with Close */
-      if(showH&&home.length){h+='<div class="ovhd" id="ovhsec"><p class="ovh">In '+esc(people[0].home||'your city')+'</p><button type="button" class="ovhx" id="ovhx">Close</button></div>'+BX;gh.forEach(card);h+='</div>'}
     }
     /* Overlaps shows only overlaps; where friends are going and the holiday question live under Friends */
     topCard=true;
     $('ovlist').innerHTML=h;
     $('frgo').innerHTML=people[0].home&&people.length>1?qkHtml()+mtHtml():'';
     if($('ovall'))$('ovall').onclick=function(){tap();ovAll=!ovAll;renderOverlaps()};
-    if($('ovhome'))$('ovhome').onclick=function(){tap();var on=!homeOpen;homeOpen=on;renderOverlaps();if(on){var sc=$('ovhsec');if(sc)try{sc.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}};
-    if($('ovhx'))$('ovhx').onclick=function(){tap();homeOpen=false;renderOverlaps();window.scrollTo({top:0,behavior:'smooth'})};
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   

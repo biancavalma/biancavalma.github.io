@@ -20,10 +20,10 @@ const db = {
 };
 // many friends in the same places (?many), to try the Overlaps page
 if (P.has('many')) {
-  db.me.stays = [{ id: 't1', city: 'Florence', a: d(2), b: d(8) }, { id: 't2', city: 'Venice', a: d(8), b: d(10) }, { id: 't3', city: 'Costa Rica', a: d(11), b: d(21) }, { id: 't4', city: 'Florence', a: d(22), b: d(26) }, { id: 't5', city: 'Paris', a: d(50), b: d(53) }];
+  db.me.stays = [{ id: 't1', city: 'Florence', a: d(2), b: d(8) }, { id: 't2', city: 'Venice', a: d(8), b: d(10) }, { id: 't3', city: 'Costa Rica', a: d(11), b: d(11) }, { id: 't3b', city: 'Costa Rica', a: d(12), b: d(21) }, { id: 't4', city: 'Florence', a: d(22), b: d(26) }, { id: 't5', city: 'Paris', a: d(50), b: d(53) }];
   const f = (n, name, home, ...st) => ({ id: 'm' + n, name, home, stays: st.map((x, i) => ({ id: 'm' + n + i, city: x[0], a: d(x[1]), b: d(x[2]) })) });
   db.friends = [f(1, 'Anna', 'Florence'), f(2, 'Luca', 'Florence', ['Costa Rica', 11, 21]), f(3, 'Giulia', 'Pistoia'), f(4, 'Paola', 'Zurich', ['Florence', 2, 5]), f(5, 'Marco', 'Milan', ['Florence', 3, 4], ['Zurich', 30, 32]),
-    f(6, 'Sofia', 'Rome', ['Florence', 4, 8]), f(7, 'Tommaso', 'Florence', ['Milan', 3, 3]), f(8, 'Chiara', 'Venice'), f(9, 'Elena', 'London', ['Costa Rica', 14, 18], ['Zurich', 35, 37]), f(10, 'Pietro', 'Paris'), f(11, 'Nora', 'Florence', ['Rome', 2, 3])];
+    f(6, 'Sofia', 'Rome', ['Florence', 4, 8]), f(7, 'Tommaso', 'Florence', ['Milan', 3, 3]), f(8, 'Chiara', 'Venice', ['Costa Rica', 12, 22]), f(9, 'Elena', 'London', ['Costa Rica', 14, 18], ['Zurich', 31, 34]), f(10, 'Pietro', 'Paris', ['Zurich', 40, 41]), f(11, 'Nora', 'Florence', ['Rome', 2, 3])];
   db.close = []; db.work = [];
 }
 // App Store screenshots (?shots): generic names and plenty of overlaps
