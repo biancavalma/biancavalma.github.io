@@ -469,6 +469,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var tile=function(a,b){var x=parts(a),y=parts(b);return '<span class="ovtl"><b>'+(a===b?x.d:x.d+'–'+y.d)+'</b><i>'+(x.m===y.m?MS(x.m):MS(x.m)+'–'+MS(y.m))+'</i></span>'};
     var h='<div class="ovhd"><p class="ovh">Where friends are going</p></div><div class="ovls">';
     (mtAll?L:L.slice(0,3)).forEach(function(r){var k=L.indexOf(r);
+      if(r.ps.length>1){var gk='mt|'+fold(r.city)+'|'+r.a+'|'+r.b,op=ovOpen===gk;
+        h+='<div class="ovrw mtw ovmany'+(op?' on':'')+'">'+tile(r.a,r.b)+'<span class="ovmid"><span class="mtc">'+esc(r.city)+'</span><button type="button" class="mtwho" data-ogx="'+esc(gk)+'" aria-expanded="'+op+'"><span class="ovstk">'+r.ps.slice(0,2).map(function(p){return face(p,24,false)}).join('')+'</span><span class="ovcnt">'+r.ps.length+' friends '+(op?'\u25b4':'\u25be')+'</span></button></span><button type="button" class="padd mtb" data-mt="'+k+'">Me too</button></div>'
+          +(op?'<div class="ovwho">'+r.ps.map(function(p){return '<button type="button" class="ovw1" data-cal="'+p+'">'+face(p,28,false)+'<span>'+esc(people[p].n)+'</span><b>\u203a</b></button>'}).join('')+'</div>':'');return}
       h+='<div class="ovrw mtw">'+tile(r.a,r.b)+'<span class="ovmid"><span class="mtc">'+esc(r.city)+'</span><span class="ovppl">'+r.ps.map(function(p){return '<span class="ovp">'+face(p,24,false)+'<span>'+esc(people[p].n)+'</span></span>'}).join('')+'</span></span><button type="button" class="padd mtb" data-mt="'+k+'">Me too</button></div>'});
     return h+'</div>'+(L.length>3?'<button type="button" class="ovall" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')}
   function quickTrip(c,a,b,msg){/* never two trips on the same days: say which one is already there */
@@ -506,7 +509,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   document.addEventListener('click',function(e){var t=e.target.closest('#addbia');if(!t||!bia)return;tap();t.disabled=true;
     api.requestUser(bia.id).then(function(st){bia.status=st==='friend'?'friend':'sent';log('add_bianca');if(st==='friend')reload();else renderOverlaps()},function(){t.disabled=false;toast('Could not send. Try again.')})});
   /* overlaps live at the top of Friends now, not in a tab of their own */
-  var ovAll=false;try{$('frov').appendChild($('ovlist'))}catch(e){}
+  var ovAll=false,ovOpen='';try{$('frov').appendChild($('ovlist'))}catch(e){}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -530,6 +533,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var rowA=function(list){var r0=list[0],k0=ovRs.length;list.forEach(function(r){ovRs.push(r)});
         var note=r0.ctry?'also in '+esc(CTRYN[r0.ctry]||r0.fc):r0.km?r0.km+' km from you':'';
         /* the same look as everywhere: one yellow line "City, dates", then who is there */
+        /* several friends in the same place: small faces and "4 friends"; a tap drops down all their names (nobody is cut off) */
+        if(list.length>1){var gk=fold(r0.fc)+'|'+r0.a+'|'+r0.b,op=ovOpen===gk;
+          h+='<div class="ovrw ovmany'+(op?' on':'')+'">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-ogx="'+esc(gk)+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
+            +'<span class="ovstk">'+list.slice(0,3).map(function(r){return face(r.p,24,false)}).join('')+'</span><span class="ovcnt">'+list.length+' friends</span></span>'
+            +'<button type="button" class="ovgo" data-ogx="'+esc(gk)+'" aria-expanded="'+op+'" aria-label="Show the '+list.length+' friends in '+esc(r0.fc)+'">\u203a</button></div>'
+            +(op?'<div class="ovwho">'+list.map(function(r,j){return '<button type="button" class="ovw1" data-oi="'+(k0+j)+'">'+face(r.p,28,false)+'<span>'+esc(people[r.p].n)+'</span><b>\u203a</b></button>'}).join('')+'</div>':'');
+          return}
         h+='<div class="ovrw">'+tile(r0.a<T?T:r0.a,r0.b)+'<span class="ovmid"><button type="button" class="tog" data-oi="'+k0+'">'+TOGS+esc(r0.fc)+'</button>'+(note?'<i class="ovnt">'+note+'</i>':'')
           +'<span class="ovppl">'+list.map(function(r,j){return '<button type="button" class="ovp" data-oi="'+(k0+j)+'">'+face(r.p,24,false)+'<span>'+esc(people[r.p].n)+'</span></button>'}).join('')+'</span></span>'
           /* one small arrow: tap the row to message or meet (WhatsApp, iMessage, Let's meet), nothing else on the line */
@@ -566,7 +576,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var homeOpen=false;
   ['t-cal','t-me'].forEach(function(t){var el=$(t);if(el)el.addEventListener('click',function(){homeOpen=false})});
   function openFriendCal(k){if(!people[k])return;tap();onlyMe=false;selC=null;selP=k;selD=null;sheet=null;tab='cal';jump();renderAll();top0()}
-  $('ovlist').addEventListener('click',function(e){var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
+  $('ovlist').addEventListener('click',function(e){var gx=e.target.closest('[data-ogx]');if(gx){tap();var gk=gx.getAttribute('data-ogx');ovOpen=ovOpen===gk?'':gk;renderOverlaps();return}
+    var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var ow=e.target.closest('[data-owa]');if(ow){var rw=ovRs[+ow.getAttribute('data-owa')];if(!rw)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[rw.p].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(rw)));return}var b=e.target.closest('button[data-oi]');if(b){tap();openMsg(ovRs[+b.getAttribute('data-oi')]);return}
     /* a tap anywhere on an overlap row opens it, like its arrow */
     if(!e.target.closest('button,[role=button]')){var rw=e.target.closest('.ovrw');var go=rw&&rw.querySelector('.ovgo');if(go){go.click();return}}

@@ -2220,3 +2220,14 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 /* the official WhatsApp logo in its own green, on a plain circle (no green tint behind it) */
 .ibw,.fa1,.msgr i.mwa,.ivb.ivw,.oc1,.ovact .oc1,.ovrw .oc1,#frov .ovrw .oc1{background:var(--card)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 12%,transparent)}
 .ib .walogo,.msgr i .walogo,.ivb .walogo{width:28px!important;height:28px!important}
+
+/* several friends in one place: overlapping faces, "4 friends", and the names dropping down */
+.ovstk{display:inline-flex;flex:none;margin-left:2px}.ovstk>*{flex:none;box-shadow:0 0 0 2px var(--card);border-radius:50%}.ovstk>*+*{margin-left:-8px}
+.ovcnt{flex:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--soft)}
+#frov .ovmany .ovmid .tog{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ovmany.on .ovgo{transform:rotate(90deg)}
+.ovwho{padding:2px 14px 8px 72px}
+.ovw1{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;background:none;border:0;text-align:left;font-size:14.5px;font-weight:700;color:var(--ink)}
+.ovw1 span:not(.face){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovw1 b{color:var(--soft);font-size:18px}
+.ovwho{border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.ovwho:last-child{border-bottom:0}
+.mtwho{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0;background:none;border:0;min-width:0}
