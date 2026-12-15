@@ -1207,12 +1207,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="hint">Accept to see each other\u2019s plans and find out when you\u2019re in the same city.</p><div id="invl">'
         +requests.map(function(r){return '<div class="frow rqg"><span class="tx">'+esc(r.from_name||'A friend')+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</span><button type="button" class="no" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>'}).join('')
         +'</div><button type="button" class="add hd" id="invdone">'+(requests.length?'Later':'Done')+'</button>';
-    }else if(sheet==='calimp'){
-      var hidL=calHid();
-      h+=head('From your calendar')+(calFound.length?'<p class="hint">Tick the trips to add, or \u00d7 to hide one for good.</p>':'<p class="hint">No new trips in your calendar.</p>')+'<div class="calil">'
-        +calFound.map(function(o,k){if(o.ask)return '<div role="button" tabindex="0" class="cali cask" data-ca="'+k+'"><button type="button" class="cx" data-cx="'+k+'" aria-label="Hide this trip">\u00d7</button><span class="tx"><b>Where will you be?</b><i>'+range(o.a,o.b)+(o.src?' \u00b7 '+esc(o.src):'')+'</i></span><span class="cgo">\u203a</span></div>';return '<div role="button" tabindex="0" class="cali'+(o.sure?' on':'')+'" data-ci="'+k+'"><button type="button" class="cx" data-cx="'+k+'" aria-label="Hide this trip">\u00d7</button><span class="tx"><b>'+esc(o.city)+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><span class="ck">\u2713</span></div>'}).join('')
-        +'</div>'+(calFound.length?'<button type="button" class="add hd" id="caladd">Add trips</button><button type="button" class="ghost" id="calskip">Not now</button>':'')
-        +(hidL.length?'<button type="button" class="calhb" id="calhb">Hidden trips ('+hidL.length+')<b>'+(calHidOpen?'\u2303':'\u203a')+'</b></button>'+(calHidOpen?'<div class="calil">'+hidL.map(function(o,k){return '<div class="cali chid"><span class="tx"><b>'+esc(o.city||'Where will you be?')+'</b><i>'+range(o.a,o.b)+(o.src&&fold(o.src)!==fold(o.city)?' \u00b7 '+esc(o.src):'')+'</i></span><button type="button" class="pillb" data-cuh="'+k+'">Show</button></div>'}).join('')+'</div>':''):'');
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
@@ -1370,7 +1364,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head(esc(fofName)+'\u2019s friends')+'<div class="fofl">'+fofList.map(function(x){return '<div class="pcard">'+fofAv(x,40)+'<span class="tx"><b>'+esc(x.name||'')+'</b><i>'+esc(x.home||'')+(x.common>0?' \u00b7 '+x.common+' in common':'')+'</i></span>'+fofBtn(x)+'</div>'}).join('')+'</div>';
     }else if(sheet==='start'){
       h+=head('Let\u2019s find your first overlap')+'<p class="hint">Three quick steps. Skip any of them.</p><div class="stl">'
-        +'<button type="button" data-st="cal"><span class="stn">1</span><span class="tx"><b>'+(api.calendarSupported?'Add trips from your calendar':'Add your next trip')+'</b><i>'+(api.calendarSupported?'Overlap finds them, you pick':'Where you\u2019ll be, and when')+'</i></span></button>'
+        +'<button type="button" data-st="cal"><span class="stn">1</span><span class="tx"><b>'+'Add your next trip'+'</b><i>'+'Where you\u2019ll be, and when'+'</i></span></button>'
         +(api.contactsSupported?'<button type="button" data-st="con"><span class="stn">2</span><span class="tx"><b>Friends already on Overlap</b><i>Numbers are checked, never saved</i></span></button>':'')
         +'<button type="button" data-st="inv"><span class="stn">'+(api.contactsSupported?3:2)+'</span><span class="tx"><b>Invite a friend on WhatsApp</b><i>Overlaps need two</i></span></button></div>'
         +'<button type="button" class="ghost" id="stlater">Later</button>';
@@ -1387,7 +1381,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var alv=ps==='granted'?'On':ps==='denied'?'Blocked in phone settings':ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
       var LK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       h+=head('More settings')+'<div class="f mset">'
-        +'<p class="sgl">Calendar</p><div class="sgrp">'+(api.calendarSupported?'<button type="button" class="srow" id="calrow"><span class="stx">Trips from your iPhone calendar</span><i>'+(lsGet('ov-cal-off')==='1'?'Off':api.calendarPick?(function(){var l=calIds();return l&&l.length?l.length+(l.length===1?' calendar':' calendars'):'Choose'})():'On')+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Trips from your iPhone calendar</span><i>Update the app</i></div>')+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
+        +'<p class="sgl">Calendar</p><div class="sgrp">'+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
         +'<p class="sgl">Alerts</p><div class="sgrp">'+(alid?'<button type="button" class="srow" id="'+alid+'"><span class="stx">Alerts</span><i>'+alv+'</i><b>\u203a</b></button>':'<div class="srow"><span class="stx">Alerts</span><i>'+alv+'</i></div>')+'</div>'
         +'<p class="sgl">Privacy</p><div class="sgrp">'
         +PVKEYS.map(function(k){var d=PVDEF[k],v=pvVal(k);return '<button type="button" class="srow" data-pvo="'+k+'"><span class="stx">'+d.t+'</span><i>'+(k==='contacts_sync'?cLabel():d.o.filter(function(x){return x[0]===v})[0][1])+'</i><b>\u203a</b></button>'}).join('')
@@ -1401,20 +1395,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var cw='';if(pvKey==='contacts_sync'&&cv&&!cOn()){cv=null;cw='<p class="snote snb"><b>'+(!api.contactsSupported?'This works in the iPhone app.':cPerm()==='denied'?'Overlap can\u2019t see your contacts. Allow it in iPhone Settings, Overlap, Contacts.':'Not on yet: tap On and allow your contacts.')+'</b></p>'}
       h+=head(d.t)+'<div class="f mset"><p class="snote snb" style="margin-top:0">'+d.n+'</p>'+cw+'<div class="sgrp" id="pvl">'
         +d.o.filter(function(x){return x[0]!=='close'||v10}).map(function(x,i){return '<button type="button" class="srow urow hrow'+(x[0]===cv?' on':'')+'" data-pvi="'+d.o.indexOf(x)+'"><span class="stx">'+x[1]+'<small>'+x[2]+'</small></span><span class="hck2">'+CK2+'</span></button>'}).join('')+'</div></div>';
-    }else if(sheet==='calonoff'){
-      var off=lsGet('ov-cal-off')==='1',CK4='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-      h+=head('Trips from your iPhone calendar')+'<div class="f mset"><p class="snote snb" style="margin-top:0">When you open the app, Overlap looks for flights, hotels and trips in the calendars you chose and suggests them. This happens on your phone. Nothing is sent unless you add a trip.</p><div class="sgrp" id="calonl">'
-        +'<button type="button" class="srow urow hrow'+(!off?' on':'')+'" data-co="on"><span class="stx">On<small>Suggest trips from your calendar</small></span><span class="hck2">'+CK4+'</span></button>'
-        +'<button type="button" class="srow urow hrow'+(off?' on':'')+'" data-co="off"><span class="stx">Off<small>Never read your calendar on this phone</small></span><span class="hck2">'+CK4+'</span></button></div>'
-        +(api.calendarPick&&!off?'<div class="sgrp" style="margin-top:16px"><button type="button" class="srow" id="calpickb"><span class="stx">Which calendars</span><b>\u203a</b></button></div>':'')+'</div>';
-    }else if(sheet==='calpick'){
-      var sel=calIds()||[],CK3='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-      h+=head('Which calendars?')+'<div class="f mset"><p class="snote snb" style="margin-top:0">Overlap reads only the ones you tick, on your phone, to suggest trips. Leave work calendars off.</p>';
-      if(!calList)h+='<p class="snote snb">Loading your calendars\u2026</p>';
-      else{var acc={};calList.forEach(function(c){var a=c.account||'This iPhone';(acc[a]=acc[a]||[]).push(c)});
-        Object.keys(acc).forEach(function(a){h+='<p class="sgl">'+esc(a)+'</p><div class="sgrp">'+acc[a].map(function(c){return '<button type="button" class="srow hrow'+(sel.indexOf(c.id)>=0?' on':'')+'" data-cid="'+esc(c.id)+'"><span class="cdot" style="background:'+esc(c.color||'#ccc')+'"></span><span class="stx">'+esc(c.title||'Calendar')+'</span><span class="hck2">'+CK3+'</span></button>'}).join('')+'</div>'});
-        h+='<button type="button" class="add hd" id="calpickok" style="margin-top:16px">Done</button>'}
-      h+='</div>';
     }else if(sheet==='hol'){
       /* public holidays: every country as a row, tap to tick; the chosen ones on top */
       var hs=holSel(),CK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
@@ -1596,7 +1576,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           api.unblockUser(u.getAttribute('data-unb')).then(function(){tap('success');toast('Unblocked');renderSheet();reload()},function(){u.disabled=false;toast('Could not unblock. Check your connection and try again.')})}});
       if($('edith'))$('edith').onclick=function(){setEdit=true;renderSheet();var f=$('fn');if(f)f.focus()};
       [].forEach.call(document.querySelectorAll('[data-pvo]'),function(b){b.onclick=function(){tap();pvKey=b.getAttribute('data-pvo');sheet='pv';renderSheet()}});
-      if($('calrow'))$('calrow').onclick=function(){tap();sheet='calonoff';renderSheet()};
+
       if($('holrow'))$('holrow').onclick=function(){tap();sheet='hol';renderSheet()};
       if($('holcs'))$('holcs').onclick=function(e){if(e.target.closest('[data-holx]')){tap();holAll=true;$('holcs').innerHTML=holBtns();return}var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();renderAll()};
       if($('pals'))$('pals').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;setPal(b.getAttribute('data-p'));[].forEach.call($('pals').querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)})};
@@ -1657,7 +1637,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(on)hidIds.push(id);else hidIds=hidIds.filter(function(x){return x!==id});renderFriends();
       api.setHidden(people[0].id,id,on).then(function(){toast(on?n+' can\u2019t see you now':n+' sees your plans again')},function(){b.classList.toggle('on',on);if(on)hidIds=hidIds.filter(function(x){return x!==id});else hidIds.push(id);renderFriends();toast('Could not save')})};
     if(sheet==='start'){document.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-st');tap();log('start_'+k);sheet=null;renderSheet();
-        if(k==='cal'){if(api.calendarSupported)calScan(true);else setTimeout(firstTrip,200)}else if(k==='con')findContacts();else{sheet='invite';renderSheet()}}});
+        if(k==='cal')setTimeout(firstTrip,200);else if(k==='con')findContacts();else{sheet='invite';renderSheet()}}});
       $('stlater').onclick=function(){close()}}
     if(sheet==='grp')document.querySelectorAll('[data-gset]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-gset');setGrp(gPick,g);close()}});
     if(sheet==='grp')document.querySelectorAll('[data-goff]').forEach(function(b){b.onclick=function(){var id=gPick;tap();close();setMute(id,true);toast('Switched off. You don\u2019t see each other now')}});
@@ -1723,22 +1703,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       $('cinv').onclick=function(){sheet='invite';renderSheet()};
       document.querySelectorAll('[data-creq]').forEach(function(b){b.onclick=function(){b.disabled=true;var id=b.getAttribute('data-creq');
         api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})}});
-    }
-    if($('calfrom'))$('calfrom').onclick=function(){tap();calScan(true)};
-    if(sheet==='calimp'){if($('calhb'))$('calhb').onclick=function(){tap();calHidOpen=!calHidOpen;renderSheet()};
-      document.querySelectorAll('[data-cuh]').forEach(function(b){b.onclick=function(){tap();var l=calHid(),o=l.splice(+b.getAttribute('data-cuh'),1)[0];calHidSave(l);var no=calNo();delete no[fold(o.city)+'|'+o.a];try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}o.sure=false;o.ask=!o.city;calFound.push(o);renderSheet()}});
-      var upd=function(){if(!$('caladd'))return;var n=document.querySelectorAll('.cali.on:not(.chid)').length;$('caladd').textContent=n?'Add '+(n===1?'1 trip':n+' trips'):'Add trips';$('caladd').disabled=!n};upd();
-      document.querySelectorAll('[data-ci]').forEach(function(b){b.onclick=function(e){if(e.target.closest('[data-cx]'))return;tap();b.classList.toggle('on');upd()}});
-      /* no place known: the New trip page opens with the dates filled in, only the place is missing. The event's title is never copied */
-      document.querySelectorAll('[data-ca]').forEach(function(b){b.onclick=function(e){if(e.target.closest('[data-cx]'))return;tap();var o=calFound[+b.getAttribute('data-ca')];
-        calFound.splice(+b.getAttribute('data-ca'),1);addMan=true;openRange(o.a,o.b);var f=$('fc');if(f){f.value='';f.placeholder='Where will you be?';f.dispatchEvent(new Event('input'))}[].forEach.call(document.querySelectorAll('#sheet .pc.on,#sheet [data-c].on'),function(x){x.classList.remove('on')})}});
-      /* × hides a trip for good; it goes to Hidden trips below, where Show brings it back */
-      document.querySelectorAll('[data-cx]').forEach(function(x){x.onclick=function(e){e.stopPropagation();tap();var k=+x.getAttribute('data-cx'),o=calFound[k];calHide([o]);calFound.splice(k,1);renderSheet();renderReqs()}});
-      $('caladd').onclick=function(){var pick=[],skip=[];document.querySelectorAll('[data-ci]').forEach(function(b){var o=calFound[+b.getAttribute('data-ci')];(b.classList.contains('on')?pick:skip).push(o)});
-        pick.forEach(function(o){addMine({city:o.city,a:o.a,b:o.b,e:''})});calNoAdd(pick);calHide(skip);calFound=[];tap('success');close();index();renderAll();log('cal_import',pick.length);
-        toast(pick.length===1?'1 trip added':pick.length+' trips added')};
-      /* Not now only closes: the trips come back next time; only unticked ones on Add are remembered as no */
-      $('calskip').onclick=function(){calFound=[];close();renderReqs()};
     }
     if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
       if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
@@ -1826,12 +1790,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       PRIV=PRIV||{};PRIV[k]=v;if(k==='suggestable')suggestOn=v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});
       api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved');if(k==='photo_public'&&v===false)moveAv(true);if(k==='contacts_sync'&&sheet==='pv')renderSheet();if(needC)askC()},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
-    if(sheet==='calonoff'){if($('calonl'))$('calonl').onclick=function(e){var b=e.target.closest('[data-co]');if(!b)return;tap();var off=b.getAttribute('data-co')==='off';lsSet('ov-cal-off',off?'1':'0');if(off){calFound=[];lsSet('ov-cal','0')}if($('calsync'))$('calsync').hidden=off;renderReqs();toast('Saved');renderSheet()};
-      if($('calpickb'))$('calpickb').onclick=function(){tap();sheet='calpick';calPickLoad()}}
-    if(sheet==='calpick'){[].forEach.call(document.querySelectorAll('[data-cid]'),function(b){b.onclick=function(){tap();b.classList.toggle('on')}});
-      if($('calpickok'))$('calpickok').onclick=function(){var ids=[].map.call(document.querySelectorAll('[data-cid].on'),function(b){return b.getAttribute('data-cid')});
-        try{localStorage.setItem('ov-cal-ids',JSON.stringify(ids))}catch(e){}tap('success');if(!ids.length){lsSet('ov-cal','0');close();toast('No calendar chosen. Overlap won\u2019t read your calendar.');renderAll();return}
-        lsSet('ov-cal','1');close();calScan(true)}}
     if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
     if(sheet==='activity'){addCheck();swipeDel($('actl')||document.getElementById('sheet'))}
     if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
@@ -1989,8 +1947,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
      "Zurigo", "Zürich" and "zurich" all become "Zurich". Each city's position is kept on
      this phone so nearby cities (under NEAR km) also count as an overlap. */
   var NEAR=30, GEO={};
-  /* true while the phone's calendar is being read: then no place is ever looked up on the internet */
-  var calQuiet=false;
   /* whole countries, by name in English, Italian, German, French and Spanish: "Costa Rica", "Svizzera", "Schweiz" -> CH */
   var CTRY={}, CTRYN={};
   (function(){try{var dn=['en','it','de','fr','es'].map(function(l){return new Intl.DisplayNames([l],{type:'region'})}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',bad={EU:1,EZ:1,UN:1,QO:1,XA:1,XB:1,ZZ:1,AC:1,CP:1,DG:1,EA:1,IC:1,TA:1,AQ:1,BU:1,TP:1,ZR:1,YU:1,CS:1,DD:1,SU:1,AN:1,FX:1,NT:1,HK:1,MO:1,SG:1,GI:1,VA:1,MC:1,SM:1,LU:1};
@@ -2002,7 +1958,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function ctryOf(c){return c?CTRY[fold(c)]||null:null}
   /* the country a city is in, from the world list (kept on this phone once found) */
   function ccOf(c){var x=ctryOf(c);if(x)return x;var g=GEO[c];if(g&&g[2])return g[2];
-    if(calQuiet)return null;
     if(!ccOf.busy[c]){ccOf.busy[c]=1;photon(c,1).then(function(r){if(!r[0])return;var g2=GEO[r[0].c];if(!g2||!g2[2])return;if(!GEO[c])GEO[c]=g2.slice();else GEO[c][2]=g2[2];saveGeo();renderAll()})}
     return null}
   ccOf.busy={};
@@ -2072,7 +2027,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function geo(c){
     if(GEO[c])return GEO[c];
-    if(calQuiet)return CALGEO[c]||null;
     if(!geo.busy[c]){geo.busy[c]=1;photon(c,1).then(function(r){
       if(r[0]&&!GEO[c]&&GEO[r[0].c]){GEO[c]=GEO[r[0].c];saveGeo()}
       if(GEO[c])renderAll();
@@ -2427,8 +2381,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(e.target.closest('#wfno')){tap();close()}});
     };
     var wait=[];
+    var er=function(m){try{if(api.logError)api.logError('welcome contacts: '+m,'welFriends')}catch(x){}};
     if(api.contactsSupported&&api.contactNumbers&&api.findByPhones&&!(PRIV&&PRIV.contacts_sync===false))
-      wait.push(askNums().then(function(r){conSt=r&&r.state||'';var er=function(m){try{if(api.logError)api.logError('welcome contacts: '+m,'welFriends')}catch(x){}};if(!r||r.state!=='granted'){er('state '+conSt+(r&&r.msg?' '+r.msg:''));return}contN=(r.numbers||[]).length;log('welfr_contacts',contN);return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];log('welfr_found',contFound.length);list=list.concat(contFound)},function(e){er('lookup '+String(e&&(e.message||e.code)||e).slice(0,120))})},function(e){er('read '+String(e&&(e.message||e)||'').slice(0,120))}));
+      wait.push(askNums().then(function(r){conSt=r&&r.state||'';if(!r||r.state!=='granted'){er('state '+conSt+(r&&r.msg?' '+r.msg:''));return}contN=(r.numbers||[]).length;log('welfr_contacts',contN);return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];log('welfr_found',contFound.length);list=list.concat(contFound)},function(e){er('lookup '+String(e&&(e.message||e.code)||e).slice(0,120))})},function(e){er('read '+String(e&&(e.message||e)||'').slice(0,120))}));
     Promise.all(wait).then(finish,finish);
   }
   function phoneNice(p){try{var x=parsePhoneNumberFromString(p);return x?x.formatInternational():p}catch(e){return p}}
@@ -2637,9 +2592,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
     }).join('')+'';
-    /* calendar suggestions on the calendar page itself (the requests area is hidden): found trips, or the first-time Connect */
-    var cc=$('calconn');if(cc)cc.innerHTML=calFound.length?'<div class="req calf"><span class="tx">'+(calFound.length===1?'1 trip':calFound.length+' trips')+' found in your calendar<i>'+calFound.filter(function(o){return o.city}).slice(0,3).map(function(o){return esc(o.city)}).join(', ')+'</i></span><button type="button" class="no" id="calno">Not now</button><button type="button" class="yes" id="calsee">Review</button></div>'
-      :(api.calendarSupported&&lsGet('ov-cal-off')!=='1'&&lsGet('ov-cal-card2')!=='1'&&lsGet('ov-born')!==T&&!!people[0].home?'<div class="req calf"><span class="tx">Fill Overlap from your calendar<i>Flights and hotels become trips, you choose which</i></span><button type="button" class="no" id="calaskx">Not now</button><button type="button" class="yes" id="calask">Connect</button></div>':'');
     reqHtml=rqF+reqOther;
     $('reqs').innerHTML=reqHtml;try{renderBell()}catch(e){}
     var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
@@ -2647,9 +2599,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('actreq'))$('actreq').innerHTML=actReqs();
     renderOnb();
   }
-  [$('reqs'),$('calconn')].forEach(function(el){if(el)el.addEventListener('click',function(e){if(e.target.closest('#calask')){tap();lsSet('ov-cal-card2','1');renderReqs();calScan(true);return}if(e.target.closest('#calaskx')){lsSet('ov-cal-card2','1');renderReqs();toast('You can do it later in Settings, More settings');return}if(e.target.closest('#calsee')){tap();sheet='calimp';selD=null;renderSheet()}else if(e.target.closest('#calno')){calFound=[];renderReqs()}})});
-  /* sync calendar: next to Share on the calendar page, only where the iPhone app can read the calendar */
-  if($('calsync')){$('calsync').hidden=!api.calendarSupported||lsGet('ov-cal-off')==='1';$('calsync').onclick=function(){tap();calScan(true)}}
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
   /* the bell: everything that was sent to your phone, plus what waits for an answer; a number shows what is new */
   var news=[], alertsOff=null;
@@ -2881,126 +2830,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
 
 
-  /* ---------- trips found in the phone's calendar ----------
-     flights, trains, hotels and multi-day events become trip suggestions; nothing is added without a tap */
-  var IATA={ZRH:'Zurich',GVA:'Geneva',BSL:'Basel',FLR:'Florence',PSA:'Pisa',FCO:'Rome',CIA:'Rome',MXP:'Milan',LIN:'Milan',BGY:'Milan',VCE:'Venice',TSF:'Venice',NAP:'Naples',BLQ:'Bologna',TRN:'Turin',PMO:'Palermo',CTA:'Catania',BRI:'Bari',OLB:'Olbia',CAG:'Cagliari',LHR:'London',LGW:'London',STN:'London',LCY:'London',LTN:'London',CDG:'Paris',ORY:'Paris',AMS:'Amsterdam',FRA:'Frankfurt',MUC:'Munich',BER:'Berlin',HAM:'Hamburg',VIE:'Vienna',MAD:'Madrid',BCN:'Barcelona',PMI:'Palma',MAH:'Menorca',IBZ:'Ibiza',LIS:'Lisbon',OPO:'Porto',ATH:'Athens',JMK:'Mykonos',JTR:'Santorini',CPH:'Copenhagen',ARN:'Stockholm',OSL:'Oslo',DUB:'Dublin',EDI:'Edinburgh',BRU:'Brussels',PRG:'Prague',BUD:'Budapest',WAW:'Warsaw',IST:'Istanbul',DXB:'Dubai',DOH:'Doha',JFK:'New York',EWR:'New York',LGA:'New York',BOS:'Boston',LAX:'Los Angeles',SFO:'San Francisco',MIA:'Miami',ORD:'Chicago',YYZ:'Toronto',MEX:'Mexico City',SJO:'Costa Rica',LIR:'Costa Rica',GRU:'Sao Paulo',DPS:'Bali',BKK:'Bangkok',SIN:'Singapore',HKG:'Hong Kong',NRT:'Tokyo',HND:'Tokyo',SYD:'Sydney',CPT:'Cape Town',NCE:'Nice',GOA:'Genoa',GVA2:'Geneva'};
-  var CALKW=/\b(flight|flug|volo|vol|vuelo|train|treno|zug|tren|hotel|airbnb|booking|check-?in|stay|trip|viaggio|reise|voyage|viaje|vacanza|vacanze|holiday|vacation|urlaub|ferien|vacances|vacaciones)\b/i;
-  var CALTO=/(?:\bto|\bper|\bnach|\bpour|\bpara|\bverso|\bin|\b[àa])\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'.\- ]{1,40})$/;
-  function calDay(t,allDay,end){var d=new Date(t);if(end&&allDay)d=new Date(d.getTime()-36e5*12);return iso(d.getFullYear(),d.getMonth(),d.getDate())}
-  /* the city an event points to: an airport code, "to X" in the title, the event's address, or a title that is a place */
-  /* calendar entries that are never trips: free/busy blocks, out of office, tentative holds, reminders */
-  var CALSKIP=/^(free|busy|tentative|away|ooo|out of (the )?office|ooo probably|working elsewhere|private|blocked?|hold|on hold|reserved|focus( time)?|lunch|meeting|call|wfh|home ?office|off|day off|frei|besch\u00e4ftigt|abwesend|libero|occupato|assente)\b/i;
-  function calKnownIn(t){var w=String(t).split(/[\s,\/\-–()]+/).filter(Boolean);
-    for(var n=3;n>=1;n--)for(var i=0;i+n<=w.length;i++){var c=calKnown(w.slice(i,i+n).join(' '));if(c&&fold(c).length>2)return c}return ''}
-  /* places recognised on the phone itself, with where they are: nothing read in the calendar is sent anywhere */
-  var CALGEO={};'Zurich 47.37 8.54|Geneva 46.2 6.15|Basel 47.56 7.59|Bern 46.95 7.45|Lausanne 46.52 6.63|Lucerne 47.05 8.31|Lugano 46.0 8.95|Florence 43.77 11.26|Pisa 43.72 10.4|Siena 43.32 11.33|Lucca 43.84 10.5|Rome 41.9 12.5|Milan 45.46 9.19|Como 45.81 9.08|Venice 45.44 12.33|Verona 45.44 10.99|Naples 40.85 14.27|Bologna 44.49 11.34|Turin 45.07 7.69|Genoa 44.41 8.93|Palermo 38.12 13.36|Catania 37.5 15.09|Bari 41.12 16.87|Olbia 40.92 9.5|Cagliari 39.22 9.12|London 51.51 -0.13|Edinburgh 55.95 -3.19|Manchester 53.48 -2.24|Dublin 53.35 -6.26|Paris 48.86 2.35|Lyon 45.76 4.84|Marseille 43.3 5.37|Nice 43.7 7.27|Monaco 43.74 7.42|Amsterdam 52.37 4.9|Brussels 50.85 4.35|Frankfurt 50.11 8.68|Munich 48.14 11.58|Berlin 52.52 13.4|Hamburg 53.55 9.99|Cologne 50.94 6.96|Stuttgart 48.78 9.18|Vienna 48.21 16.37|Salzburg 47.8 13.04|Innsbruck 47.27 11.4|Madrid 40.42 -3.7|Barcelona 41.39 2.17|Seville 37.39 -5.98|Valencia 39.47 -0.38|Palma 39.57 2.65|Mallorca 39.62 2.98|Menorca 39.95 4.11|Ibiza 38.91 1.43|Lisbon 38.72 -9.14|Porto 41.15 -8.61|Athens 37.98 23.73|Mykonos 37.45 25.35|Santorini 36.4 25.46|Copenhagen 55.68 12.57|Stockholm 59.33 18.07|Oslo 59.91 10.75|Prague 50.08 14.44|Budapest 47.5 19.04|Warsaw 52.23 21.01|Istanbul 41.01 28.98|Dubai 25.2 55.27|Doha 25.29 51.53|Marrakech 31.63 -8.0|New York 40.71 -74.01|Boston 42.36 -71.06|Los Angeles 34.05 -118.24|San Francisco 37.77 -122.42|Miami 25.76 -80.19|Chicago 41.88 -87.63|Toronto 43.65 -79.38|Mexico City 19.43 -99.13|Sao Paulo -23.55 -46.63|Bali -8.41 115.19|Bangkok 13.76 100.5|Singapore 1.35 103.82|Hong Kong 22.32 114.17|Tokyo 35.68 139.69|Sydney -33.87 151.21|Cape Town -33.92 18.42'.split('|').forEach(function(x){var m=x.match(/^(.+) (-?[\d.]+) (-?[\d.]+)$/);CALGEO[m[1]]=[+m[2],+m[3],'']});
-  function calKnown(t){var f=fold(t);if(!f)return '';if(CTRY[f]&&CTRYN[CTRY[f]])return CTRYN[CTRY[f]];
-    var mine=cities().concat(COMMON,KNOWN,Object.keys(CALGEO),Object.keys(GEO));return mine.filter(function(x){return fold(x)===f})[0]||SAY_ALIAS[String(t).trim().toLowerCase()]||SAY_ALIAS[f]||''}
-  /* the city in an address, read from the end ("Via Roma 1, 50123 Firenze FI, Italy" is Florence, never Rome);
-     a country counts only when it is all there is, so an unknown small town never becomes a trip to the whole country */
-  function calAddr(lo){
-    var seg=lo.split(/[,;\n]+|\s[-\u2013]\s/).map(function(x){return x.trim()}).filter(Boolean);
-    if(seg.length===1){var whole=calKnown(seg[0]);if(whole)return whole}
-    for(var i=seg.length-1;i>=0;i--){
-      var w=seg[i].split(/\s+/), k=-1;w.forEach(function(x,j){if(/\d/.test(x))k=j});
-      /* after a postcode, or before one ("London SW1A 1AA") */
-      var tries=[w.slice(k+1),w.filter(function(x){return !/\d/.test(x)})];
-      for(var t=0;t<tries.length;t++){var q=tries[t];
-        /* the first part of an address is a street or a name: only the words after a postcode count there */
-        if(i===0&&seg.length>1&&!(t===0&&k>=0&&/^([A-Z]{1,2}-)?\d{4,5}$/.test(w[k])))continue;
-        if(t===1&&/\b(via|viale|piazza|corso|rue|avenue|street|road|calle|str)\b|stra(ss|\u00df)e/i.test(seg[i]))continue;
-        if(q.length>1&&/^[A-Z]{2}$/.test(q[q.length-1]))q=q.slice(0,-1);
-        var c=calKnown(q.join(' '));if(c&&!ctryOf(c))return c}
-      /* "Hotel Arts Barcelona": the last words, when the place is written in one piece */
-      if(seg.length===1&&!/\d|\b(via|viale|piazza|corso|rue|avenue|street|road|calle|str)\b|stra(ss|\u00df)e/i.test(seg[0]))for(var n=2;n>=1;n--){var e=w.length>n?calKnown(w.slice(-n).join(' ')):'';if(e&&!ctryOf(e))return e}
-    }
-    return '';
-  }
-  function calWhere(e){var ti=String(e.title||'').trim(), lo=String(e.location||'').trim(), m;
-    var codes=((ti+' '+lo).match(/\b[A-Z]{3}\b/g)||[]).filter(function(c){return IATA[c]});if(codes.length)return IATA[codes[codes.length-1]];
-    m=ti.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').match(CALTO);
-    if(m&&CALKW.test(ti)){var to=m[1].replace(/\b(from|da|dal|von|de|desde)\b.*$/i,'').trim(),kt=calKnown(to)||calKnownIn(to);if(kt)return kt}
-    if(lo)return calAddr(lo)||calKnown(ti);
-    /* a short title is a place only if Overlap already knows it as a city or country (never "Free", "Busy", a room name...) */
-    return ti&&!CALKW.test(ti)?calKnown(ti)||calKnownIn(ti):'';
-  }
-  /* everything below runs on the phone, in one go, with lookups switched off */
-  function calTrips(evs){calQuiet=true;try{return Promise.resolve(calFind(evs))}catch(e){return Promise.reject(e)}finally{calQuiet=false}}
-  function calFind(evs){
-    var home=people[0].home||'', cand=[], today=T;
-    evs.forEach(function(e){if(!e||!e.start)return;var a=calDay(e.start,e.allDay,false), b=calDay(e.end||e.start,e.allDay,true);if(b<a)b=a;if(b<today)return;
-      var ti=String(e.title||'').trim();if(!ti||CALSKIP.test(ti))return;
-      var long=b>a, kw=CALKW.test(ti)||((ti.match(/\b[A-Z]{3}\b/g)||[]).some(function(c){return IATA[c]}));
-      /* a flight or train (even overnight) counts on the day it leaves */
-      if(kw&&e.end&&new Date(e.end)-new Date(e.start)<=30*36e5&&!e.allDay){b=a;long=false}
-      if(!long&&!kw)return;cand.push({e:e,a:a,b:b,kw:kw,sure:kw||(long&&!!calKnown(ti))})});
-    cand=cand.slice(0,40);
-    cand.forEach(function(c){c.city=calWhere(c.e)});
-      /* plainly a trip (a hotel, a holiday of several days) in a place Overlap does not know: ask where, with the dates ready */
-      var asks=cand.filter(function(c){return !c.city&&c.b>c.a&&CALKW.test(String(c.e.title||''))});
-      var list=cand.filter(function(c){return c.city});list.forEach(function(c){c.home=!!(home&&area(c.city,home))});
-      /* a connection is never a trip: a flight or train followed within 24 hours by another one to a different place
-         (Zurich > Paris > San Jose: Paris is only a stop on the way, out and back) */
-      var legs=list.filter(function(c){return c.a===c.b&&c.kw}).sort(function(x,y){return new Date(x.e.start)-new Date(y.e.start)});
-      legs.forEach(function(c,i){var nx=legs[i+1];if(nx&&new Date(nx.e.start)-new Date(c.e.start)<=864e5&&!area(nx.city,c.city))c.leg=true});
-      list=list.filter(function(c){return !c.leg});
-      /* a flight out becomes a trip only as a round trip: it runs until the next flight home, or until a hotel there ends */
-      list.forEach(function(c){if(c.a!==c.b||c.home)return;
-        var back=home&&list.filter(function(o){return o!==c&&o.home&&o.a>c.a&&o.a<=addDays(c.a,30)})[0];
-        var stay=list.filter(function(o){return o!==c&&o.a>=c.a&&o.a<=addDays(c.a,1)&&o.b>o.a&&area(o.city,c.city)})[0];
-        if(stay){c.b=stay.b;c.round=true}else if(back){c.b=back.a;c.round=true}});
-      /* sure only when it is plainly a trip: a round trip, a hotel stay of several days, or several days named after a place */
-      list.forEach(function(c){var ti=String(c.e.title||'');c.sure=!!(c.round||(c.b>c.a&&CALKW.test(ti))||(c.b>c.a&&calKnown(ti.trim())))});
-      list=list.filter(function(c){return c.a!==c.b||c.round});
-      /* trips home are only used above, to know when a trip ends */
-      list=list.filter(function(c){return !c.home});
-      /* one suggestion per city and stretch of days */
-      var out=[];list.sort(function(x,y){return x.a<y.a?-1:1}).forEach(function(c){
-        var same=out.filter(function(o){return area(o.city,c.city)&&c.a<=addDays(o.b,1)&&c.b>=addDays(o.a,-1)})[0];
-        if(same){if(c.a<same.a)same.a=c.a;if(c.b>same.b)same.b=c.b;if(c.sure)same.sure=true;return}
-        out.push({city:c.city,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60),sure:!!c.sure})});
-      /* never two trips on the same days: skip anything that touches a trip you already have (any place),
-         or another suggestion (the sure one wins), or that was turned down before */
-      var no=calNo(),kept=[];
-      out.sort(function(x,y){return (y.sure?1:0)-(x.sure?1:0)||(x.a<y.a?-1:1)}).forEach(function(o){var k=fold(o.city)+'|'+o.a;if(no[k])return;
-        if(people[0].stays.some(function(s){return s.a<=o.b&&s.b>=o.a}))return;
-        if(kept.some(function(q){return q.a<=o.b&&q.b>=o.a}))return;kept.push(o)});
-      asks.forEach(function(c){var o={city:'',ask:true,a:c.a,b:c.b,src:String(c.e.title||'').slice(0,60),sure:false};if(no['|'+o.a])return;
-        if(people[0].stays.concat(kept).some(function(q){return q.a<=o.b&&q.b>=o.a}))return;kept.push(o)});
-      return kept.sort(function(x,y){return x.a<y.a?-1:1});
-  }
-  function calSeen(){try{return JSON.parse(localStorage.getItem('ov-cal-seen')||'{}')}catch(e){return {}}}
-  function calSeenAdd(list){var m=calSeen();list.forEach(function(o){m[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-seen',JSON.stringify(m))}catch(e){}}
-  var calHidOpen=false;
-  function calHid(){try{var l=JSON.parse(localStorage.getItem('ov-cal-hid')||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
-  function calHidSave(l){try{localStorage.setItem('ov-cal-hid',JSON.stringify(l.slice(-60)))}catch(e){}}
-  function calHide(list){calNoAdd(list);var l=calHid();list.forEach(function(o){if(!l.some(function(x){return fold(x.city)===fold(o.city)&&x.a===o.a}))l.push({city:o.city,a:o.a,b:o.b,src:o.src||''})});calHidSave(l)}
-  function calNo(){try{return JSON.parse(localStorage.getItem('ov-cal-no2')||'{}')}catch(e){return {}}}
-  function calNoAdd(list){var no=calNo();list.forEach(function(o){no[fold(o.city)+'|'+o.a]=1});try{localStorage.setItem('ov-cal-no2',JSON.stringify(no))}catch(e){}}
-  /* which calendars Overlap may read: chosen by the person, kept on this phone; none until they choose */
-  function calIds(){try{var v=JSON.parse(localStorage.getItem('ov-cal-ids')||'null');return Array.isArray(v)?v:null}catch(e){return null}}
-  var calList=null;
-  function calPickLoad(){calList=null;renderSheet();api.calendarList().then(function(r){
-    if(!r||r.state!=='granted'){close();toast(r&&r.state==='denied'?'Overlap can\u2019t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendars');return}
-    calList=r.calendars||[];if(sheet==='calpick')renderSheet()},function(){close();toast('Could not read your calendars')})}
-  var calFound=[], calBusy=false;
-  /* ask: true when the person tapped "Find trips in my calendar"; otherwise a quiet check, only if they said yes before */
-  function calScan(ask){
-    if(!api.calendarSupported||calBusy||lsGet('ov-cal-off')==='1')return;if(!ask&&lsGet('ov-cal')!=='1')return;
-    /* never change the list while the person is looking at it */
-    if(!ask&&sheet==='calimp')return;
-    var ids=api.calendarPick?calIds():undefined;if(api.calendarPick&&!ids){if(ask){sheet='calpick';selD=null;calPickLoad()}return}
-    calBusy=true;if(ask)toast('Looking in your calendar…');
-    api.calendarEvents(ids).then(function(r){
-      if(!r||r.state!=='granted'){calBusy=false;if(ask)toast(r&&r.state==='denied'?'Overlap can’t see your calendar. Allow it in iPhone Settings, Overlap, Calendars.':'Could not read your calendar'+(r&&r.msg?' ('+r.msg+')':''));return}
-      lsSet('ov-cal','1');
-      return calTrips(r.events||[]).then(function(found){calBusy=false;
-        /* the card on top shows each trip only once; the sync icon always shows everything not added yet */
-        /* found on its own (no tap): only trips Overlap is sure of (a flight, train or hotel, or a multi-day event named after a city), so nobody has to say no to a wrong guess */
-        var seen=calSeen();calFound=ask?found:found.filter(function(o){return o.sure&&!seen[fold(o.city)+'|'+o.a]});if(!ask)calSeenAdd(calFound);renderReqs();
-        if(ask){if(found.length||calHid().length){calHidOpen=false;sheet='calimp';selD=null;renderSheet()}else toast('Checked '+(r.events||[]).length+' events in the next 6 months: no new trips')}});
-    },function(){calBusy=false;if(ask)toast('Could not read your calendar')});
-  }
+  /* Overlap no longer reads the phone's calendar (removed Dec 2026): anything an earlier version kept about it is erased */
+  ['ov-cal','ov-cal-off','ov-cal-card2','ov-cal-ids','ov-cal-seen','ov-cal-hid','ov-cal-no','ov-cal-no2'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
 
   /* ---------- before signing in ---------- */
 
@@ -3144,7 +2975,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   function start(s){
     uid=s.user.id;myEmail=String(s.user.email||'');
-    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(moveAv,4000);holLoad();setTimeout(function(){calScan(false)},6000);api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+    if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(moveAv,4000);holLoad();api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}

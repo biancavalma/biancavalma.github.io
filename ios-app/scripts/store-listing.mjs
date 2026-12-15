@@ -37,7 +37,7 @@ Add the city you live in and the trips you plan. Your friends do the same. When 
 • Tap a day to see where everyone is
 • "Let's meet?" sends a friend a day and a place to say yes to
 • Trips for all friends, close friends only, or just you
-• Add trips in seconds, or from your iPhone calendar
+• Add trips in seconds, typed or spoken
 • Share your plans as text in any chat
 • An alert when a friend will be in your city
 

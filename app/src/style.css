@@ -969,13 +969,6 @@ html{color-scheme:light}
 .mecard,[data-look~="a"] .mecard{border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* trips found in the phone's calendar */
 .req.calf .tx i{display:block;font-style:normal;font-weight:600;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calil{display:flex;flex-direction:column;margin:6px 0 12px}
-.cali{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--t1);text-align:left;color:var(--ink);background:none;width:100%}
-.cali .tx{flex:1;min-width:0;display:flex;flex-direction:column}
-.cali .tx b{font-size:15px;font-weight:800}
-.cali .tx i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cali .ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--t2,rgba(0,0,0,.2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:transparent;flex:none}
-.cali.on .ck{background:var(--ink);border-color:var(--ink);color:var(--onink)}
 /* an invite link shows the inviter's next plans */
 .invt{margin:14px 2px 4px;font-size:13px;font-weight:700;color:var(--soft)}
 .invpl{display:flex;flex-direction:column;margin-bottom:6px}
@@ -1972,7 +1965,6 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .mset .urow .sw{flex:none;margin-left:10px}
 .hday.hsnt{margin-top:-2px;font-size:12.5px;color:var(--soft);font-style:italic}
 #yearb.yearb{white-space:nowrap;flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 14px Nunito,sans-serif;box-shadow:none}
-#calconn .req{margin:0}#calconn .req .tx i{white-space:normal}
 .mbar .nav #yearb.yearb{width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;padding:0 14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;font-size:14px!important;line-height:32px!important}
 .mbar .nav #yearb.yearb{background:transparent!important;color:var(--soft)!important;font-size:13px!important;font-weight:700!important;padding:0 4px!important;height:28px!important;line-height:28px!important}
 .cdot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -1983,8 +1975,6 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
 #pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
 
-.cali .cx{flex:none;width:26px;height:26px;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;line-height:24px;padding:0;border:0}
-.cali.chid .tx{opacity:.75}.cali.chid .pillb{height:30px;padding:0 12px;font-size:13px}
 .calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Nunito,sans-serif}
 
 /* quick trips: the holiday question and Me too */
@@ -2243,4 +2233,3 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .pgl{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--soft);text-align:left}
 .pgn{margin:-4px 2px 10px;font-size:12.5px;font-weight:700;color:var(--soft);line-height:1.35}
 .shopt{flex-wrap:wrap}
-.cali .cgo{flex:none;width:24px;text-align:center;font-size:20px;color:var(--soft)}
