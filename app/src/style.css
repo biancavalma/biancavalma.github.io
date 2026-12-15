@@ -2201,3 +2201,7 @@ html.calfused #app .top .calstick .stick{border-bottom-left-radius:0!important;b
 html.calfused #v-cal>.calcard,html.calfused #app .top .calstick,html.calfused #app .top .calstick .stick{background:var(--card)!important}
 html.calfused #app .top .calstick{border-top-left-radius:22px!important;border-top-right-radius:22px!important;box-shadow:0 12px 0 0 var(--card)!important}
 html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
+
+/* under the WhatsApp field at sign up: say it is needed and how to write it */
+.fph{margin:5px 6px 0;font-size:12.5px;font-weight:700;color:var(--soft);line-height:1.35}
+#sayres #saygo{margin-top:12px}
