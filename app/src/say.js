@@ -15,6 +15,13 @@ function sayParse(text,today){
   t=t.replace(/(\d+)\s*(st|nd|rd|th|°|º|ª|er|ère|eme|ème)(?![a-z])/g,'$1').replace(/(\d+)\.(?=\s|$)/g,'$1');
   t=t.replace(/[a-zà-ÿ]+/g,function(w){return SAY_NUMW[w]!=null&&!SAY_MON.hasOwnProperty(w)?String(SAY_NUMW[w]):w}).replace(/\s+/g,' ');
   var T0=new Date(today+'T12:00:00'), spans=[], D=[];
+  /* a year written out (December 21, 2026 / gennaio 2027 / de enero de 2027 / dicembre '26) is part of the date right before it, never the place or the note */
+  var YR=[];
+  t=t.replace(/(?<!\d)(20\d{2})-(\d{1,2})-(\d{1,2})(?!\d)/g,function(m,y0,mo,d){return d+'/'+mo+'/'+y0});
+  var yrCut=function(re,before){t=t.replace(new RegExp(re,'g'),function(m,keep,yy,off){if(typeof off!=='number')off=arguments[arguments.length-2];
+    var y4=before?keep:arguments[arguments.length-3],k=before?'':keep;YR.push({i:off+k.length,y:y4.length===2?2000+ +y4:+y4,next:before});return k+new Array(m.length-k.length+1).join(' ')})};
+  yrCut("((?:(?<![a-zà-ÿ])"+SAY_MRX.replace('(','(?:')+"|(?<![\\d/.:])\\d{1,2}))(?:\\s*,\\s*|\\s+)(?:(?:of|del|de|di|nel|in|im|en)\\s+)?'?(20\\d{2}|(?<=')\\d{2})(?![\\d:/])",false);
+  yrCut("(?<!\\d)(20\\d{2})\\s+(?=(?:"+Object.keys(SAY_MON).join('|')+")(?![a-zà-ÿ]))",true);
   /* the first, second, last weekend of a month: l'ultimo weekend di aprile, the last weekend of April, le dernier week-end d'avril */
   var NTH={'1':1,secondo:2,second:2,'2':2,zweiten:2,zweites:2,'deuxième':2,deuxieme:2,segundo:2,terzo:3,third:3,'3':3,dritten:3,drittes:3,'troisième':3,troisieme:3,tercer:3,tercero:3,quarto:4,fourth:4,'4':4,vierten:4,viertes:4,'quatrième':4,quatrieme:4,cuarto:4,ultimo:-1,'último':-1,last:-1,letzten:-1,letztes:-1,letzte:-1,dernier:-1},nthW=null;
   var nthM=new RegExp("(?<![a-zà-ÿ\\d'])(?:l'|il\\s+|the\\s+|le\\s+|el\\s+|am\\s+|das\\s+|au\\s+)?("+Object.keys(NTH).join('|')+")\\s+(?:fine\\s*settimana|fine-settimana|weekend|week-end|wochenende|fin\\s+de\\s+semana)\\s*(?:(?:del\\s+mese\\s+di|du\\s+mois\\s+de|del\\s+mes\\s+de|di|del|of|in|im|de|en)\\s+|d')"+SAY_MRX).exec(t);
@@ -23,15 +30,15 @@ function sayParse(text,today){
   var past=/(?<![a-zà-ÿ])(?:sono\s+stat[aoie]|siamo\s+stat[ie]|sono\s+andat[aoie]|siamo\s+andat[ie]|ero|eravamo|stata|stato|scors[oa]|i\s+was|we\s+were|i\s+went|we\s+went|was|were|went|last|ich\s+war|wir\s+waren|war|waren|gewesen|letzten?|j'étais|j'etais|j'ai\s+été|j'ai\s+ete|étais|été|dernier|dernière|estuve|estuvimos|estaba|fui|fuimos|pasado)(?![a-zà-ÿ])/.test(t);
   function take(re,fn){var r=new RegExp(re,'g'),m;while((m=r.exec(t))){var a=m.index,b=a+m[0].length;if(spans.some(function(s){return a<s[1]&&b>s[0]}))continue;spans.push([a,b]);fn(m,a)}}
   // dates: 6/1, 6.1.2027 (day/month)
-  take('(?<![\\d/.])(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{2,4}))?(?![\\d/.])',function(m,a){var mo=+m[2];if(mo>=1&&mo<=12)D.push({i:a,d:+m[1],m:mo-1})});
+  take('(?<![\\d/.])(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{2,4}))?(?![\\d/.])',function(m,a){var mo=+m[2],dd=+m[1];/* 12/19/2026, the American way: only when it cannot be anything else */if(mo>12&&mo<=31&&dd<=12){dd=mo;mo=+m[1]}if(mo>=1&&mo<=12)D.push({i:a,d:dd,m:mo-1,y:m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):undefined})});
   // 6 gennaio, 6 of january, 6 de enero, 6 di gennaio
   take('(\\d{1,2})\\s+(?:of\\s+|di\\s+|de\\s+|del\\s+)?'+SAY_MRX,function(m,a){D.push({i:a,d:+m[1],m:SAY_MON[m[2]]})});
   // january 6, jan 6
   take(SAY_MRX+'\\s+(\\d{1,2})(?!\\d|\\s*[/.:]\\d)(?!\\s+(?:of\\s+|di\\s+|de\\s+)?'+SAY_MRX+')',function(m,a){D.push({i:a,d:+m[2],m:SAY_MON[m[1]]})});
   // a bare day number: dal 6 al 10 gennaio
   take('(?<![\\d:])(\\d{1,2})(?![\\d:])(?!\\s*(?:giorn|day|tag|jour|d[ií]a|nott|night|n[äa]cht|nuit|noche|settiman|week|woch|semai|seman|h\\b|ore|uhr|pm|am\\b))',function(m,a){var n=+m[1];if(n>=1&&n<=31)D.push({i:a,d:n,m:null})});
-  var whole=null;
-  take('(?:tutto(?:\\s+il\\s+mese\\s+di)?|tutto\\s+il|nel\\s+mese\\s+di|in|a|ad|im|en|nel|di|during|durante|throughout|per\\s+tutto|tutto(?:\\s+il\\s+mese\\s+di)?|tutto\\s+il|all\\s+of|the\\s+whole\\s+of|whole|all|den\\s+ganzen|ganzen|tout|todo(?:\\s+el\\s+mes\\s+de)?|todo)\\s+'+SAY_MRX,function(m){whole=SAY_MON[m[1]]});
+  var whole=null,MO=[];
+  take('(?<![a-zà-ÿ])(?:tutto(?:\\s+il\\s+mese\\s+di)?|tutto\\s+il|nel\\s+mese\\s+di|in|a|ad|im|en|nel|di|during|durante|throughout|per\\s+tutto|tutto(?:\\s+il\\s+mese\\s+di)?|tutto\\s+il|all\\s+of|the\\s+whole\\s+of|whole|all|den\\s+ganzen|ganzen|tout|todo(?:\\s+el\\s+mes\\s+de)?|todo)\\s+'+SAY_MRX,function(m,a){whole=SAY_MON[m[1]];MO.push({i:a,m:whole})});
   D.sort(function(x,y){return x.i-y.i});
   // relative days
   var rel=null;
@@ -49,28 +56,56 @@ function sayParse(text,today){
   // how long: per una settimana, for 3 days, für 5 Nächte, pendant 3 jours, durante 2 semanas, 4 notti
   var dur=null;
   take("(?:(?:per|for|für|fuer|pour|pendant|durante|por|während)\\s+)?(?:(\\d{1,2})|"+SAY_ONE+")\\s+(giorni|giorno|days?|tage?n?|jours?|d[ií]as?|notti|notte|nights?|n[äa]chte?|nuits?|noches?|settimane|settimana|weeks?|wochen?|semaines?|semanas?)(?![a-z])",function(m){var q=m[1]?+m[1]:1,u=m[2];dur=/settim|week|woch|semai|seman/.test(u)?q*7:/nott|night|n[äa]cht|nuit|noch/.test(u)?q+1:q});
+  /* a month with no day and no small word before it: "Bali January 2027", "December 2026 to January 2027" */
+  if(!D.length&&!nthW&&rel==null&&!WDS.length&&!wk)take('(?<![a-zà-ÿ])'+SAY_MRX,function(m,a){if(m[1].length>=5||MO.length||YR.some(function(q){return q.i>a&&q.i<=a+m[0].length+1}))MO.push({i:a,m:SAY_MON[m[1]]})});
+  MO.sort(function(x,y){return x.i-y.i});if(MO.length)whole=MO[0].m;
+  /* each year goes to the date it follows (or, written first, to the one after it) */
+  var tie=function(L){YR.forEach(function(q){var h=null;L.forEach(function(x){if(q.next?x.i>=q.i&&!h:x.i<q.i)h=x});if(h&&h.y==null)h.y=q.y})};
+  tie(D.length?D:MO);
+  var nthY=nthW&&YR.length?YR[0].y:null,hasY=YR.length>0||D.some(function(x){return x.y!=null});
+  /* first and last year of a stretch when one or both are written; the missing one follows from the order of the dates */
+  function span(ya,yb,mkA,mkB){var a,b;
+    if(ya!=null){a=mkA(ya);b=mkB(yb!=null?yb:ya);if(a&&b&&b<a&&yb==null)b=mkB(ya+1)}
+    else{b=mkB(yb);a=mkA(yb);if(a&&b&&a>b)a=mkA(yb-1);
+      /* "28 December to 3 January, 2026" said in December 2026: the year meant is the first one; ask to be sure */
+      if(a&&b&&!past&&b<addd(T0,0)&&a.getFullYear()<b.getFullYear()&&mkB(yb+1)>=addd(T0,0)){a=mkA(yb);b=mkB(yb+1);ask=true}}
+    return a&&b&&a<=b?[a,b]:null}
   function mk(y,mo,d){var x=new Date(y,mo,d,12);return x.getMonth()!==((mo%12)+12)%12?null:x}
   function addd(x,n){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+n,12)}
   var A=null,B=null,ask=false,y=T0.getFullYear();
   var withM=D.filter(function(x){return x.m!=null});
   /* days without a month (dal 2 al 5): this month if still to come, otherwise next month */
   if(D.length>=2&&!withM.length&&(spans.length>D.length||/(?:dal|from|du|del|vom|desde|tra|between|entre)\s+\d/.test(t))){var mm=past?(D[0].d<=T0.getDate()?T0.getMonth():T0.getMonth()-1):D[0].d>=T0.getDate()?T0.getMonth():T0.getMonth()+1;if(mm<0){mm=11;y--}D[0].m=mm%12;if(mm>11)y++;withM=[D[0]]}
+  var SP=null;
   if(nthW){
     var sat=function(yy){var x;if(nthW.n>0){var f1=new Date(yy,nthW.m,1,12);x=mk(yy,nthW.m,1+(6-f1.getDay()+7)%7+7*(nthW.n-1))}else{var l1=new Date(yy,nthW.m+1,0,12);x=addd(l1,-((l1.getDay()+1)%7))}return x};
-    A=sat(y);if(!A)return null;B=addd(A,1);
-    if(!past&&B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=sat(y+1);if(!A)return null;B=addd(A,1)}
+    A=sat(nthY||y);if(!A)return null;B=addd(A,1);
+    if(!nthY&&!past&&B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=sat(y+1);if(!A)return null;B=addd(A,1)}
   }else if(D.length>=2&&withM.length){
+    /* a list of days, "24, 25 e 26 dicembre": from the first to the last */
+    if(D.length>2&&withM.length===1&&(D[0].m!=null||D[D.length-1].m!=null)&&D.every(function(x,k){return !k||x.d>D[k-1].d}))D=[D[0],D[D.length-1]];
     var s0=D[0],e0=D[1],sm=s0.m,em=e0.m,inferred=false;
     if(sm==null){sm=em!=null?em:withM[0].m;inferred=true}
     if(em==null)em=sm;
+    var ly=e0.y;if(s0.y==null&&ly==null)D.forEach(function(x){if(x.y!=null)ly=x.y});
+    if(s0.y!=null||ly!=null){
+      /* "28 to 3 January 2027": the first day is in the month before */
+      if(inferred&&s0.d>e0.d){B=mk(ly!=null?ly:s0.y,em,e0.d);A=mk(ly!=null?ly:s0.y,em-1,s0.d);ask=true;if(!A||!B)return null}
+      else{SP=span(s0.y,ly,function(q){return mk(q,sm,s0.d)},function(q){return mk(q,em,e0.d)});if(!SP)return null;A=SP[0];B=SP[1]}
+    }else{
     A=mk(y,sm,s0.d);B=A?mk(y,em,e0.d):null;if(!A||!B)return null;
     if(B<A&&!inferred)B=mk(y+1,em,e0.d);
     if(!past&&B<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0)){A=mk(A.getFullYear()+1,sm,s0.d);B=mk(B.getFullYear()+1,em,e0.d)}
     if(B<A){if(inferred){A=mk(A.getFullYear(),sm-1,s0.d);ask=true;if(!A||B<A)return null}else B=mk(B.getFullYear()+1,em,e0.d)}
+    }
   }else if(withM.length===1&&D.length===1){
-    A=mk(y,withM[0].m,withM[0].d);if(!A)return null;
-    if(!past&&A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0))A=mk(++y,withM[0].m,withM[0].d);
+    A=mk(withM[0].y!=null?withM[0].y:y,withM[0].m,withM[0].d);if(!A)return null;
+    if(withM[0].y==null&&!past&&A<new Date(T0.getFullYear(),T0.getMonth(),T0.getDate(),0))A=mk(++y,withM[0].m,withM[0].d);
     B=dur?addd(A,dur-1):A;
+  }else if(whole!=null&&!D.length&&(hasY||MO.length>1)){
+    var m0=MO[0],m9=MO[MO.length-1],mA=function(q){return mk(q,m0.m,1)},mB=function(q){return new Date(q,m9.m+1,0,12)};
+    if(!hasY)m0.y=mB(m9.m<m0.m?y+1:y)<T0?y+1:y;
+    SP=span(m0.y,m0===m9?m0.y:m9.y,mA,mB);if(!SP)return null;A=SP[0];B=SP[1];if(!past&&A<T0&&B>=T0)A=addd(T0,0);
   }else if(whole!=null&&!D.length){A=mk(y,whole,1);B=new Date(y,whole+1,0,12);if(B<T0){A=mk(++y,whole,1);B=new Date(y,whole+1,0,12)}else if(A<T0)A=addd(T0,0);
   }else if(WDS.length>=2||(WDS.length===1&&rel!=null)){
     /* giovedì e domenica, da giovedì a domenica, thursday to sunday, domani fino a domenica */
@@ -84,7 +119,7 @@ function sayParse(text,today){
     if(dur&&wk!=='nextweek')B=addd(A,dur-1)}
   else return null;
   /* a past trip that came out in the future: the same dates one year (or, with no month said, one month) earlier */
-  if(past&&A&&B&&A>T0){var back=function(x){return withM.length||nthW?mk(x.getFullYear()-1,x.getMonth(),x.getDate()):mk(x.getFullYear(),x.getMonth()-1,x.getDate())};var A2=back(A),B2=back(B);if(A2&&B2){A=A2;B=B2}}
+  if(past&&!hasY&&A&&B&&A>T0){var back=function(x){return withM.length||nthW?mk(x.getFullYear()-1,x.getMonth(),x.getDate()):mk(x.getFullYear(),x.getMonth()-1,x.getDate())};var A2=back(A),B2=back(B);if(A2&&B2){A=A2;B=B2}}
   // what is left: the place, and the reason for the trip
   var left='';spans.sort(function(a,b){return a[0]-b[0]});var pos=0;spans.forEach(function(s){left+=t.slice(pos,s[0])+' ';pos=s[1]});left+=t.slice(pos);
   var w=left.replace(/[.]/g,' ').split(/\s+/).filter(Boolean), note='', cut=-1;
