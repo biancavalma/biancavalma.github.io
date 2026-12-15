@@ -480,7 +480,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return h+'</div>'+(L.length>3?'<button type="button" class="ovall" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')}
   function quickTrip(c,a,b,msg){/* never two trips on the same days: say which one is already there */
     var cl=people[0].stays.filter(function(s){return s.a<=b&&s.b>=a})[0];if(cl){toast('You already have '+cl.city+' on '+range(cl.a,cl.b));return}
-    var ns={city:c,a:a,b:b,e:emoFor(0,c),note:'',priv:false,close:false,nowork:false};var made=addMine(ns);index();renderAll();log('quick_trip');
+    var ns={city:c,a:a,b:b,e:emoFor(0,c),note:''};var made=addMine(ns);index();renderAll();log('quick_trip');
     undoToast(msg,function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()})}
   document.addEventListener('click',function(e){var t=e.target.closest('[data-dmt]');if(!t)return;tap();var i=+t.getAttribute('data-dmt'),fs=stayAt(i,selD);if(!fs)return;
     quickTrip(fs.city,fs.a<T?T:fs.a,fs.b,'Added '+fs.city+', with '+people[i].n);t.outerHTML='<span class="padd done mtb">Added</span>'});
@@ -1636,7 +1636,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(api.contactNamesSupported&&ivList===null){ivList=[];askPeople().then(function(r){
         if(!r||r.state!=='granted'){ivMsg=r&&r.state==='denied'?'To invite from your contacts, allow Contacts for Overlap in iPhone Settings.':'Could not read your contacts.';if($('ivlist'))$('ivlist').innerHTML=ivRows();return}
         var ppl=r.people||[],nums=[];ppl.forEach(function(c){nums.push.apply(nums,c.p)});
-        return api.numbersOnOverlap(nums.slice(0,10000)).then(function(on){var set={};(on||[]).forEach(function(n){set[n]=1});
+        /* Contacts syncing off: no number leaves the phone, the list just shows everyone */
+        return privNow().then(function(P){return P&&P.contacts_sync!==false?api.numbersOnOverlap(nums.slice(0,10000)):[]}).then(function(on){var set={};(on||[]).forEach(function(n){set[n]=1});
           var mine=String(people[0].phone||'').replace(/\D/g,'').slice(-9),seen={};
           ivList=ppl.filter(function(c){if(seen[c.n])return false;seen[c.n]=1;return !c.p.some(function(n){return set[n]||(mine&&n.replace(/\D/g,'').slice(-9)===mine)})})
             .sort(function(x,y){return x.n.localeCompare(y.n)});
@@ -2179,7 +2180,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function initials(f,size){if(f.av)return '<img class="avimg" src="'+esc(f.av)+'" alt="'+esc(f.n)+'" style="width:'+size+'px;height:'+size+'px">';return '<span class="ini" style="width:'+size+'px;height:'+size+'px">'+esc(String(f.n||'?').slice(0,2))+'</span>'}
   function pidx(id){for(var k=0;k<people.length;k++)if(people[k].id===id)return k;return -1}
-  function addMine(ns){people[0].stays.push(ns);var pr=api.addTrip(ns).then(function(id){ns.id=id;placeSoon();return id});keep(pr);return pr}
+  /* the privacy choices, read first when they are not known yet (null when they cannot be read) */
+  function privNow(){if(PRIV)return Promise.resolve(PRIV);if(!api.getPrivacy)return Promise.resolve(null);return api.getPrivacy(people[0].id).then(function(v){if(v&&!PRIV)PRIV=v;return PRIV},function(){return null})}
+  /* a trip added without the New trip page (calendar, Me too, a group plan, an invite) follows "New trips seen by";
+     when that choice cannot be read it stays private, never the other way round */
+  function visOf(ns,P){if(ns.priv!==undefined||ns.close!==undefined)return;var v=P?P.default_vis||'all':'me';ns.priv=v==='me';ns.close=v==='close'}
+  function addMine(ns){var known=ns.priv!==undefined||ns.close!==undefined||PRIV;if(known)visOf(ns,PRIV);people[0].stays.push(ns);
+    var pr=(known?api.addTrip(ns):privNow().then(function(P){visOf(ns,P);return api.addTrip(ns)})).then(function(id){ns.id=id;placeSoon();return id});keep(pr);return pr}
   function homePlace(){var h=placeInfo(people[0].home);if(h&&!h.whole&&api.setHomePlace)api.setHomePlace(people[0].id,h).catch(function(){});else placeSoon()}
   function placeSoon(){clearTimeout(placeSoon.t);placeSoon.t=setTimeout(syncPlaces,2000)}
   /* colour palettes: each person picks their own, kept on this phone */
