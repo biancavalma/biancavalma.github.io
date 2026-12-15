@@ -1178,9 +1178,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(calL.length)h+='<p class="fsl">Hidden from your calendar</p><p class="hint">They still see your plans. Turn one on to see them again.</p>'+calL.map(function(f){return swR(f,'data-calshow','Show')}).join('');
       if(offL.length||!calL.length)h+=(calL.length?'<p class="fsl">Switched off</p>':'')+'<p class="hint">You don\u2019t see each other\u2019s plans. Turn one on to see each other again.</p>'+(offL.length?offL.map(function(f){return swR(f,'data-unm','Show')}).join(''):'<p class="empty">Nobody is switched off.</p>');
     }else if(sheet==='wacheck'){
-      if(waStep===1)h+=head('Is this your WhatsApp?')+'<p class="hint">Friends will message you here. Tap below: WhatsApp should open a chat with yourself.</p><p class="wanum">'+esc(phoneNice(welPend?welPend.ph:people[0].phone||''))+'</p>'
-        +(waOpened?'<button type="button" class="add hd" id="wayes">Yes, it opened my chat</button><button type="button" class="ghost" id="wafix">No, change my number</button>':'<button type="button" class="add hd" id="waopen">Yes, open my WhatsApp</button><button type="button" class="ghost" id="wafix">No, change my number</button>');
-      else h+=head('Say hi to Bianca')+'<p class="hint">She made Overlap and would love to know you\u2019re here.</p><button type="button" class="add hd" id="wahi">Say hi on WhatsApp</button><button type="button" class="ghost" id="wanot">Not now</button>';
+      /* one tap: the number in full, yes or change it (opening WhatsApp proved nothing and blocked people on a computer) */
+      h+=head('Is this your number?')+'<p class="hint">Friends will message you here on WhatsApp.</p><p class="wanum">'+esc(phoneNice(welPend?welPend.ph:people[0].phone||''))+'</p><button type="button" class="add hd" id="wayes">Yes</button><button type="button" class="ghost" id="wafix">Change it</button>';
     }else if(sheet==='invreq'){
       h+=head(requests.length===1?esc(String(requests[0].from_name||'A friend').split(' ')[0])+' invited you':'Friends who invited you')
         +'<p class="hint">Accept to see each other\u2019s plans and find out when you\u2019re in the same city.</p><div id="invl">'
@@ -1684,11 +1683,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('plleave'))$('plleave').onclick=function(){api.leavePlan(planCode).then(function(){planData.joined=false;toast('You left the plan. Remove the trip too if you\u2019re not going.');renderSheet()},function(){toast('Could not save')})};
     }
     if(sheet==='wacheck'){$('x').onclick=function(){tap();if(welPend){sheet='hello';renderSheet();return}afterWelcome()};
-      if($('waopen'))$('waopen').onclick=function(){tap();log('wa_self');welSave();api.openExternal('https://wa.me/'+String(people[0].phone||'').replace(/\D/g,''));waOpened=true;setTimeout(renderSheet,400)};
-      if($('wayes'))$('wayes').onclick=function(){tap('success');log('wa_ok');if(people[0].user==='bianca'){afterWelcome();return}waStep=2;renderSheet()};
-      if($('wafix'))$('wafix').onclick=function(){tap();log('wa_fix');if(welPend){sheet='hello';renderSheet();return}setEdit=true;sheet='home';selD=null;renderSheet()};
-      if($('wahi'))$('wahi').onclick=function(){tap();log('hi_bianca');api.openExternal('https://wa.me/393475286289?text='+encodeURIComponent('Hi Bianca! I\u2019m on Overlap :) testing your app! My number there: '+phoneNice(people[0].phone||'')));setTimeout(afterWelcome,600)};
-      if($('wanot'))$('wanot').onclick=function(){tap();afterWelcome()}}
+      $('wayes').onclick=function(){tap('success');log('wa_ok');welSave();afterWelcome()};
+      $('wafix').onclick=function(){tap();log('wa_fix');if(welPend){sheet='hello';renderSheet();return}setEdit=true;sheet='home';selD=null;renderSheet()}}
     if(sheet==='invreq'){
       $('invl').onclick=function(e){if(e.target.closest('[data-rg]')){reqClick(e);return}var y=e.target.closest('[data-yes]'),n=e.target.closest('[data-no]');if(!y&&!n)return;reqClick(e);
         var id=(y||n).getAttribute(y?'data-yes':'data-no');requests=requests.filter(function(r){return r.id!==id});renderReqs();
@@ -2195,7 +2191,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     default_vis:{t:'New trips seen by',n:'Who sees a trip when you add it. You can still change it on each trip.',o:[['all','All friends','All your friends'],['close','Only Besties','Friends in Besties'],['me','Only me','Nobody else']]},
     contacts_sync:{t:'Contacts syncing',n:'Overlap checks which of your contacts are already on it, and tells you when one joins. Names stay on your phone; numbers are kept only as scrambled codes.',o:[[true,'On','Find friends from your contacts'],[false,'Off','Codes are deleted and nothing is checked']]},
     suggestable:{t:'Suggest me to friends of friends',n:'Friends of your friends can see you in People you may know. They see your name, photo and city, never your trips.',o:[[true,'On','Easier for friends to find you'],[false,'Off','You are not suggested']]},
-    photo_public:{t:'Profile photo',n:'Who sees your photo before you are friends, for example when they search for you.',o:[[true,'Everyone','So people recognise you'],[false,'Only friends','Others see your initials']]}
+    photo_public:{t:'Profile photo',n:'Who sees your photo before you are friends, for example when they search for you.',o:[[true,'Anyone on Overlap','So people recognise you'],[false,'Only friends','Others see your initials']]}
   };
   function pvVal(k){var P=PRIV||{};if(k==='default_vis')return P.default_vis||'all';if(k==='suggestable'&&suggestOn===false)return false;return P[k]!==false}
   /* small icons for the Settings list (shown only in the icon version) */
@@ -2328,7 +2324,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(people[0].userCol&&!people[0].user){welUser(n,saveWelcome);return}
     lsSet('ov-born',T);
     /* nothing is saved yet: the number is shown first, and saved when the person says it is theirs */
-    checkCity($('fw'),c,function(r){welPend={n:n,c:r,ph:ph};waStep=1;waOpened=false;sheet='wacheck';selD=null;renderSheet()});
+    checkCity($('fw'),c,function(r){welPend={n:n,c:r,ph:ph};sheet='wacheck';selD=null;renderSheet()});
   }
   function welSave(){var w=welPend;if(!w)return;welPend=null;
     people[0].home=w.c;people[0].full=w.n;people[0].phone=w.ph;keep(api.saveProfile(uid,{name:w.n,home:w.c,phone:w.ph}).then(homePlace));index();
@@ -2336,8 +2332,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       askAlertsOnce(true);
       /* new people start on Friends, to add the friend who invited them; a request already waiting opens first */
   }
-  /* after the welcome: check the WhatsApp number opens your own chat, then say hi to Bianca, then Friends */
-  var waStep=1, waOpened=false, welPend=null;
+  /* after the welcome form: the number is confirmed with one tap, then Friends */
+  var welPend=null;
   /* the welcome window asks for a photo: tap the face to add one */
   function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo')+'</span>'}
   function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();
@@ -2357,31 +2353,29 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);return}
       quickTrip(c,w.a,w.b,w.t+' in '+c+' added')})}
   /* right after the account is made: one full page with the friends already on Overlap,
-     the one who invited you (Bianca) first, then their contacts; "Add all" in one tap. Nobody there: no page */
+     the ones in their contacts; "Add all" in one tap. Nobody there: no page */
   function welFriends(done){
-    var list=[],bf=null,ids={},conSt='',finish=function(){
-      /* Bianca is a suggestion, never an invite: only called a friend when she is in their contacts */
-      if(bf&&!list.some(function(x){return x&&x.id===bf.id}))list.push(bf);
+    var list=[],ids={},conSt='',finish=function(){
+      /* only people in their own contacts; Bianca is suggested once, by the small card in Friends */
       people.forEach(function(p){if(p.id)ids[p.id]=1});
       list=list.filter(function(x){if(!x||!x.id||ids[x.id]||x.status==='friend'||(people[0]&&x.id===people[0].id))return false;ids[x.id]=1;return true});
       if(!list.length){done(false);return}
       var el=document.createElement('div');el.className='welfr';el.id='welfr';
       var row=function(x,k){var ini=esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?');
-        return '<div class="pcard'+(x.founder?' welinv':'')+'"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':ini)+'</span><span class="tx"><b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>'+(x.founder?'Made Overlap. Add her if you know her':'In your contacts')+'</i></span><button type="button" class="padd" data-wf="'+k+'">Add</button></div>'};
-      var n=list.filter(function(x){return !x.founder}).length;
-      el.innerHTML='<b class="welh">'+(!n?'Do you know<br>Bianca?':n===1?'1 friend is<br>already here':n+' friends are<br>already here')+'</b><i class="welp">'+(!n?'Nobody is added unless you tap Add.':'Add them and you\u2019ll see when you\u2019re in the same city.')+'</i><div class="welfl">'+list.map(row).join('')+'</div>'
+        return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':ini)+'</span><span class="tx"><b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>In your contacts</i></span><button type="button" class="padd" data-wf="'+k+'">Add</button></div>'};
+      var n=list.length;
+      el.innerHTML='<b class="welh">'+(n===1?'1 friend is<br>already here':n+' friends are<br>already here')+'</b><i class="welp">Add them and you\u2019ll see when you\u2019re in the same city.</i><div class="welfl">'+list.map(row).join('')+'</div>'
         +(conSt==='granted'&&contN<30?'<i class="welp welcn">Overlap can see only '+contN+' of your contacts. To find more friends: iPhone Settings, Overlap, Contacts, Full Access.</i>':conSt!=='granted'&&api.contactsSupported?'<i class="welp welcn">Overlap can\u2019t see your contacts, so friends in them don\u2019t show here. To find them: iPhone Settings, Overlap, Contacts, Full Access.</i>':'')
-        +(n>1?'<button type="button" class="add hd" id="wfall">Add all '+n+'</button>':n===1?'<button type="button" class="add hd" id="wfall">Add</button>':'')+'<button type="button" class="ghost" id="wfno">Not now</button>';
+        +(n>1?'<button type="button" class="add hd" id="wfall">Add all '+n+'</button>':'<button type="button" class="add hd" id="wfall">Add</button>')+'<button type="button" class="ghost" id="wfno">Not now</button>';
       document.body.appendChild(el);log('welfr',n);
       var add=function(k,b){var x=list[k];if(!x||x.sent)return Promise.resolve();x.sent=true;if(b){b.textContent='Requested';b.classList.add('done');b.disabled=true}
         return api.requestUser(x.id).then(function(){},function(){x.sent=false;if(b){b.textContent='Add';b.classList.remove('done');b.disabled=false}})};
       var close=function(){el.remove();bia=null;biaAsk=false;reload();done(true)};
       el.addEventListener('click',function(e){var b=e.target.closest('[data-wf]');if(b){tap();add(+b.getAttribute('data-wf'),b);var nb=el.querySelector('#wfno');if(nb)nb.textContent='Done';if(list.every(function(x){return x.sent}))setTimeout(close,500);return}
-        if(e.target.closest('#wfall')){tap('success');log('welfr_all',n);Promise.all(list.map(function(x,k){return x.founder?null:add(k,el.querySelector('[data-wf="'+k+'"]'))})).then(function(){setTimeout(close,400)});return}
+        if(e.target.closest('#wfall')){tap('success');log('welfr_all',n);Promise.all(list.map(function(x,k){return add(k,el.querySelector('[data-wf="'+k+'"]'))})).then(function(){setTimeout(close,400)});return}
         if(e.target.closest('#wfno')){tap();close()}});
     };
     var wait=[];
-    if(api.searchPeople&&!(people[0]&&people[0].user==='bianca'))wait.push(api.searchPeople('bianca').then(function(l){var b=(l||[]).filter(function(x){return x.username==='bianca'})[0];if(b&&b.status!=='sent'){b.founder=true;bf=b}},function(){}));
     if(api.contactsSupported&&api.contactNumbers&&api.findByPhones&&!(PRIV&&PRIV.contacts_sync===false))
       wait.push(api.contactNumbers().then(function(r){conSt=r&&r.state||'';var er=function(m){try{if(api.logError)api.logError('welcome contacts: '+m,'welFriends')}catch(x){}};if(!r||r.state!=='granted'){er('state '+conSt+(r&&r.msg?' '+r.msg:''));return}contN=(r.numbers||[]).length;log('welfr_contacts',contN);return api.findByPhones(r.numbers||[]).then(function(l){contFound=l||[];log('welfr_found',contFound.length);list=list.concat(contFound)},function(e){er('lookup '+String(e&&(e.message||e.code)||e).slice(0,120))})},function(e){er('read '+String(e&&(e.message||e)||'').slice(0,120))}));
     Promise.all(wait).then(finish,finish);
