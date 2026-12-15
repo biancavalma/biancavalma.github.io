@@ -3,7 +3,7 @@ document.documentElement.setAttribute('data-look','a');
 import './style.css';
 import * as api from './api.js';
 import { saintOf } from './saints.js';
-import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
+import { parsePhoneNumberFromString, getCountryCallingCode } from 'libphonenumber-js/min';
 import { norm, guess } from './places.js';
 import { sayParse } from './say.js';
 /* updates arrive at once: phones keep the old page for a few minutes, so compare with the newest build number and reload when it changed */
@@ -342,6 +342,24 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     ['41','39','44','49','33','34','43','1'].forEach(function(k){if(!k)return;c.push('+'+k+(k!=='39'&&d.charAt(0)==='0'?d.slice(1):d))});
     if(d.length>=10)c.push('+'+d);
     for(var i=0;i<c.length;i++){var v=ok(c[i]);if(v)return v}return null}
+  /* "+41 +39 347..." (our prefix left in front of a full number): the one the person typed wins */
+  function ownPrefix(v){v=String(v||'');var m=v.match(/^\s*\+[\d\s]*?\s*(\+.*)$/);if(m)return m[1];m=v.match(/^\s*\+\d{1,3}\s+00\s*(\d.*)$/);return m?'+'+m[1]:v}
+  /* your own number: the country code as typed, or the one of your city; never any other guess */
+  function myPhone(raw,cc){raw=ownPrefix(raw);if(ccTyped(raw))return bestPhone(raw);var d=raw.replace(/\D/g,'');cc=cc||ccGuess();if(!cc||!d)return null;
+    try{var pn=parsePhoneNumberFromString('+'+cc+(cc!=='39'&&d.charAt(0)==='0'?d.slice(1):d));return pn&&pn.isValid()?pn.number:null}catch(e){return null}}
+  /* a city -> the country code of its phone numbers ("Boston" -> "1"); '' when not known */
+  var cityCC={};
+  function dialOf(c){if(!c)return Promise.resolve('');var k=fold(c),dial=function(x){try{return x?String(getCountryCallingCode(String(x).toUpperCase())):''}catch(e){return ''}};
+    if(cityCC[k])return Promise.resolve(cityCC[k]);
+    var x=dial(ctryOf(c)||(GEO[c]&&GEO[c][2]));if(!x&&k===fold(tzCity()))x=ccGuess();
+    if(x){cityCC[k]=x;return Promise.resolve(x)}
+    return photon(c,1).then(function(l){var g=l[0]&&GEO[l[0].c],y=dial(g&&g[2]);if(y)cityCC[k]=y;return y},function(){return ''})}
+  /* the country code appears in the number field from the city, until the person types there */
+  function prefixFrom(city,tel){var last='',n=0,t=null;
+    var run=function(){var my=++n,c=String(city.value||'').trim();if(c.length<2)return;dialOf(c).then(function(cc){if(my!==n||!cc||!tel.isConnected)return;var v=String(tel.value||'').trim();if(v&&v!==last)return;last='+'+cc;tel.value=last+' '})};
+    city.addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,500)});
+    tel.addEventListener('input',function(){var v=ownPrefix(tel.value);if(v!==tel.value)tel.value=v});
+    run();return run}
   /* an error the person can't miss: red under the field, the field scrolled into view, and a short message on top */
   function fieldErr(id,msg){var e=$('err');if(e)e.textContent=msg;var f=$(id);if(f){f.classList.add('bad');try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}f.addEventListener('input',function o(){f.classList.remove('bad');if(e)e.textContent='';f.removeEventListener('input',o)})}else if(e){try{e.scrollIntoView({block:'center'})}catch(x){}}toast(msg)}
   function prev(s){var p=parts(s),x=new Date(p.y,p.m,p.d-1,12);return iso(x.getFullYear(),x.getMonth(),x.getDate())}
@@ -1193,7 +1211,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+='<div class="shd"><span></span>'+(notDone()?'':'<button type="button" class="x" id="x" aria-label="Close">×</button>')+'</div>'
         /* kept short: photo, title, four fields, Start */
         +'<div class="wel wel2">'+welAv()+'<div class="hd">Welcome to Overlap</div>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<button type="button" class="link wsw" id="wout">Not '+esc(myEmail)+'?</button>':'')+'</div>'
-        +'<div class="f wf2"><label for="fn" class="vh">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol&&people[0].user?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="20" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"><p class="fph" id="fph">Required, with country code, like +41</p><label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div>'
+        +'<div class="f wf2"><label for="fn" class="vh">Your name</label><input id="fn" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol&&people[0].user?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div><label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="30" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"><p class="fph" id="fph">Your WhatsApp number, required. Check the country code</p>'
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></div>'
@@ -1839,7 +1857,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='hello'){
       if(welPend){$('fn').value=welPend.n;$('fw').value=welPend.c;$('fp').value=phoneNice(welPend.ph)}
       if(!$('fw').value)$('fw').value=tzCity();
-      citySug($('fw'),$('wsug'),homeList,function(){$('err').textContent=''},true);
+      var pfx=prefixFrom($('fw'),$('fp'));
+      citySug($('fw'),$('wsug'),homeList,function(){$('err').textContent='';pfx()},true);
       $('fw').addEventListener('input',function(){$('err').textContent=''});
       $('fw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveWelcome()}});
       $('savew').onclick=saveWelcome;userLive();
@@ -2194,7 +2213,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var f=(j.features||[])[0],q=f&&f.properties||{},c=q.city||q.town||q.village||(q.osm_key==='place'?q.name:'');
         btn.textContent=old;
         if(!c){e.textContent='Could not tell your city. Tap one instead.';return}
-        GEO[c]=GEO[c]||[la,lo];saveGeo();e.textContent='';done(c);
+        GEO[c]=GEO[c]||[la,lo,q.countrycode||''];if(!GEO[c][2]&&q.countrycode)GEO[c][2]=q.countrycode;saveGeo();e.textContent='';done(c);
       }).catch(function(){btn.textContent=old;e.textContent='Could not tell your city. Tap one instead.'});
     },function(){btn.textContent=old;e.textContent='Location is off for Overlap. Tap a city instead.'},{timeout:10000,maximumAge:600000});
   }
@@ -2300,7 +2319,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!c){fieldErr('fw','Type your city or tap one above.');return}
     var raw=$('fp')&&$('fp').value;
     if(String(raw||'').replace(/\D/g,'').length<7){fieldErr('fp','Add your WhatsApp number, so friends can message you.');return}
-    var ph=bestPhone(raw);if(!ph){fieldErr('fp','We can\u2019t read this number. Write it with your country code, like +41 79 123 45 67.');return}
+    var ph=myPhone(raw,cityCC[fold(c)]);if(!ph){fieldErr('fp','Check the number and its country code, like +41 79 123 45 67.');return}
     if($('fp'))$('fp').value=phoneNice(ph);
     if(!userOk(saveWelcome))return;
     welPend={n:n,c:c,ph:ph};
@@ -2502,8 +2521,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!c){fieldErr('fh','Add the city where you live.');return}
     var raw=$('fp')&&$('fp').value;
     if(String(raw||'').replace(/\D/g,'').length<7){fieldErr('fp','Add your WhatsApp number, so friends can message you.');return}
-    var ph=bestPhone(raw);if(!ph){fieldErr('fp','We can\u2019t read this number. Write it with your country code, like +41 79 123 45 67.');return}
-    var added=!ccTyped(raw);if($('fp'))$('fp').value=phoneNice(ph);
+    var ph=myPhone(raw,cityCC[fold(c)]);if(!ph){fieldErr('fp','Check the number and its country code, like +41 79 123 45 67.');return}
+    var added=!ccTyped(ownPrefix(raw));if($('fp'))$('fp').value=phoneNice(ph);
     /* we guessed the country: show the full number and let them save again if it is right */
     if(added){fieldErr('fp','Is this right? '+phoneNice(ph)+'. Tap Save again.');return}
     if(!userOk(saveHome))return;
