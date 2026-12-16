@@ -1317,10 +1317,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="mbar2">'+langSel('mlg')+'</div>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'<button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>')+'</div>';
     }else if(sheet==='filter'){
-      /* everything one tap away: everyone and just me on top, then each city and each friend */
-      var cur=onlyMe?'me':selC||selP!==null?'x':'all';
-      /* one switch for All friends or Just me, then friends and cities as small chips */
-      h+=head('Whose calendar?')+'<div class="fchips fall">'+[['all','All friends'],['me','Just me']].map(function(o){return '<button type="button" class="fchip'+(o[0]===cur&&!selC&&selP===null?' on':'')+'" data-fo="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+      /* a full page to pick one friend or one city. All friends and Just me are the two buttons above the calendar, so not here too */
+      h+=head('Whose calendar?');
       /* design A: search, friends as small faces in alphabetical order, your next cities, then All cities */
       h+='<label class="ivsrch fsrch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="fq" type="search" placeholder="Search a friend or a city" autocomplete="off" aria-label="Search a friend or a city"></label>';
       if(people.length>1){
@@ -1328,12 +1326,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var fo=[];for(var pf=1;pf<people.length;pf++)fo.push(pf);
         /* alphabetical, so a friend is always in the same place */
         fo.sort(function(x,y){return people[x].n.localeCompare(people[y].n,undefined,{sensitivity:'base'})});
-        var FMAX=11;
+        var FMAX=17;
         h+='<p class="fsl">A friend</p><div class="fchips favs" id="favs">'+fo.map(function(pf,k){return '<button type="button" class="fchip fav'+(pf===selP?' on':'')+(k>=FMAX&&fo.length>FMAX+1?' fmore':'')+'" data-p="'+pf+'" data-n="'+esc(people[pf].n.toLowerCase())+'"><span class="fava">'+face(pf,38,false)+'</span><b>'+esc(people[pf].n.split(' ')[0])+'</b></button>'}).join('')
           +(fo.length>FMAX+1?'<button type="button" class="fav fallb" id="fallf"><span class="fava">+'+(fo.length-FMAX)+'</span><b>All</b></button>':'')+'</div>';
       }
       /* then a city: the ones you are going to first, the rest one tap away. Who is there on your trips is on Overlaps, not here */
-      var seenC={},cl=(people[0].stays||[]).filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}).map(function(x){return x.city}).concat(cities()).filter(function(c){var k=c.toLowerCase();if(seenC[k])return false;seenC[k]=1;return true}),CMAX=8;
+      var seenC={},cl=(people[0].stays||[]).filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}).map(function(x){return x.city}).concat(cities()).filter(function(c){var k=c.toLowerCase();if(seenC[k])return false;seenC[k]=1;return true}),CMAX=12;
       if(cl.length)h+='<p class="fsl">A city</p><div class="fchips fcty" id="fcty">'+cl.map(function(c,k){return '<button type="button" class="fchip'+(c===selC?' on':'')+(k>=CMAX&&cl.length>CMAX+1&&c!==selC?' fmore':'')+'" data-c="'+esc(c)+'" data-n="'+esc(c.toLowerCase())+'">'+esc(c)+'</button>'}).join('')
         +(cl.length>CMAX+1?'<button type="button" class="fchip fcall" id="fallc">All cities</button>':'')+'</div>';
       if(people.length>1||cl.length)h+='<p class="empty" id="fnone" hidden>No friend or city with that name.</p>';
@@ -1450,7 +1448,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
     }
-    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');
+    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');el.classList.toggle('full',sheet==='filter');
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
     if($('x'))$('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
@@ -1720,9 +1718,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       document.querySelectorAll('[data-creq]').forEach(function(b){b.onclick=function(){b.disabled=true;var id=b.getAttribute('data-creq');
         api.requestUser(id).then(function(st){contFound.forEach(function(x){if(x.id===id)x.status=st==='friend'?'friend':'sent'});b.textContent=st==='friend'?'Friends!':'Requested';b.classList.add('done');b.disabled=false;log('contact_add');if(st==='friend')reload()},function(){b.disabled=false;toast('Could not send that. Try again.')})}});
     }
-    if(sheet==='filter')document.querySelectorAll('[data-fo]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-fo');
-      if(f==='all'){onlyMe=false;selC=null;selP=null;close();renderAll()}
-      else if(f==='me'){onlyMe=true;selC=null;selP=null;close();renderAll()}}});
     if(sheet==='meet'){
       var upd=function(){if(!mEdited)$('mbub').value=meetText()};
       $('mbub').oninput=function(){mEdited=true};
