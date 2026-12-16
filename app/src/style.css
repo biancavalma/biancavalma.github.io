@@ -1063,15 +1063,6 @@ html{color-scheme:light}
 .calcard .mbar{gap:6px}
 .cell .mt{width:6px;height:6px;border-radius:50%;background:var(--ink);top:4px;right:5px}
 /* Friends, design B: big cards */
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.fcb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:14px;min-width:0;color:var(--ink)}
-.fcb.y{background:linear-gradient(160deg,#FFF3A8,#FFE14D);color:#2B1A1F}
-.fcb>*:nth-child(1),.fcb .fbadge+*{margin-bottom:6px}
-.fbadge{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:800;background:#2B1A1F;color:#fff;border-radius:999px;padding:3px 8px}
-.fbn{font-size:15px;font-weight:800}
-.fbc{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:21px;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fbw{font-size:12px;font-weight:800;opacity:.65}
-.fbr{font-size:12px;font-weight:700;opacity:.6;margin-top:4px}
 /* above the days: whose calendar, and what the colours mean */
 .calcap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 4px 4px;min-height:16px}
 .calcap b{font-size:13px;font-weight:800;color:var(--ink)}
@@ -1166,9 +1157,6 @@ html{color-scheme:light}
 .fpic{flex:none;display:block;border-radius:50%}
 
 /* three groups: a small pill on each friend, a simple picker, and a choice when you accept */
-.gpill{flex:none;height:26px;padding:0 11px;margin-top:2px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:12px;white-space:nowrap}
-.gpill.g-best{background:#FFDDE0;color:#B0283C}
-.frl .gpill{margin-bottom:22px}
 .rqs{display:block;margin-top:7px}
 .rqs .gseg{background:var(--t0)}
 .gpk{display:flex;flex-direction:column;gap:8px;margin-top:4px}
@@ -1180,8 +1168,6 @@ html{color-scheme:light}
 
 /* Friends: the next time you meet, in yellow; a nudge for friends with no trips */
 .fcard .tog{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--butter);color:#3d2a00;font-weight:800;font-size:12.5px;font-style:normal}
-.fcard .askp{display:inline-flex;align-self:flex-start;width:fit-content;align-items:center;margin-top:6px;height:28px;padding:0 12px;border-radius:999px;background:var(--t1);color:var(--ink);font-weight:800;font-size:12.5px}
-.gtabs.gsolo{justify-content:flex-end;border-bottom:0;margin-bottom:0}
 
 /* friends of a friend: four small tiles, the full list in its own window */
 .fofg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}
@@ -1363,7 +1349,6 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .mevis{margin-left:auto;flex:none;height:24px;line-height:24px;padding:0 10px;border-radius:999px;background:#FFDDE0;color:#B0283C;font-weight:800;font-size:11.5px;white-space:nowrap}
 .mevis.me{background:var(--t1);color:var(--ink)}
 /* Friends: closed rows show just the friend (a small overlap symbol if you meet); open shows all plans */
-.fnov{display:inline-flex;vertical-align:-2px;margin-left:6px}
 .flinks{display:flex;flex-wrap:wrap;gap:4px 16px}
 .flinks{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:0 16px}
 .frl .pl span.hit{display:inline-flex;align-items:center;gap:5px}
@@ -1445,9 +1430,8 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .ovrw .tog{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 12px;border:0;border-radius:999px;background:var(--butter);color:#3d2a00;font-family:inherit;font-weight:800;font-size:15px;font-style:normal;cursor:pointer;white-space:normal;text-align:left;line-height:1.25}
 .ovtl{background:var(--butter)}
 /* white panels like the calendar, so the page body stands apart from the pink background */
-.mecard,#friends,.nfs{background:var(--card)!important;border-radius:26px!important;box-shadow:0 2px 14px rgba(120,60,100,.07)!important}
+.mecard,.nfs{background:var(--card)!important;border-radius:26px!important;box-shadow:0 2px 14px rgba(120,60,100,.07)!important}
 .mecard{padding:16px 14px 10px!important}
-#friends{padding:4px 14px}
 .nfs{padding:2px 12px}
 #friends:empty{display:none}
 .metabs{margin:12px 0 2px}
@@ -1638,12 +1622,6 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .wanum{font-size:22px;font-weight:800;text-align:center;margin:14px 0 18px;color:var(--ink);letter-spacing:.3px}
 
 /* Friends with 6 or more: slim rows */
-#friends.slim .frl{padding:7px 2px;align-items:center}
-#friends.slim .frl .fcard:not(.open){align-items:center;gap:10px}
-#friends.slim .fcard:not(.open) .tx{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
-#friends.slim .fcard:not(.open) .tx>i{margin:0;overflow:hidden;text-overflow:ellipsis}
-#friends.slim .fcard:not(.open) .tx>i::before{content:'\00b7  '}
-#friends.slim .frl .gpill{margin:0;height:22px;padding:0 9px;font-size:11px}
 
 /* Overlaps | Friends: Overlaps chosen stays yellow, Friends chosen takes the palette's soft tint */
 .frcnt button[data-fv="fr"].on{background:var(--t1);color:var(--t3)}
@@ -1703,8 +1681,6 @@ input.bad{box-shadow:inset 0 0 0 2px #D32F5E!important}
 .mwhob{width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .mwhob span{flex:1;min-width:0}
 .mcal{font-style:normal;font-size:13px;font-weight:800;color:var(--soft);flex:none}
-.gtabs .gtoff{flex:none!important;margin-left:auto!important;color:var(--soft)!important;background:none!important;box-shadow:none!important;border-bottom-color:transparent!important;font-weight:700!important}
-.gtabs .gtoff i{font-style:normal;margin-left:3px}
 /* the mic shows inside the Where and when box */
 .sayi{position:relative}.sayi .saymic{display:flex!important;width:34px;height:34px}
 .sayi textarea#say{padding-right:50px!important}
@@ -1892,15 +1868,10 @@ html.native #splash .sppins{display:block}
 .prevb,.clrow .prevb{background:transparent!important;padding:2px 0!important;font-size:12px!important;font-weight:600!important;color:var(--soft)!important}
 
 /* Friends list: lower rows and smaller photos; no dot when there is no city; Besties and Everyone labels finer */
-#friends.slim .frl{padding:3px 2px!important}
-#friends.slim .fcard:not(.open) .tx>i:empty{display:none}
-#friends.slim .fcard:not(.open) .tx b.fn{font-size:15px}
-#friends .frl .gpill{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
-#friends.slim .frl .gpill{height:20px!important;padding:0 7px!important;font-size:10.5px!important}
 /* the same everywhere: Share as a small grey icon, Besties / Everyone / Only Besties / Only me labels thin and light */
 .meshr2{width:34px!important;height:34px!important;padding:0!important;justify-content:center;background:transparent!important;box-shadow:none!important;color:var(--soft)!important;border-radius:50%!important}
 .meshr2 svg{width:19px!important;height:19px!important}
-.gpill,.gpill.g-best,.mevis,.mevis.me{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
+.mevis,.mevis.me{background:transparent!important;border:0.5px solid color-mix(in srgb,var(--pink) 40%,var(--card))!important;color:color-mix(in srgb,var(--pink) 70%,var(--soft))!important;font-weight:600!important;box-shadow:none!important}
 .mevis,.mevis.me{height:20px!important;line-height:19px!important;padding:0 8px!important;font-size:10.5px!important}
 
 /* Settings: one list for Deleted trips, Past invitations, More settings and About Overlap; Sign out on its own below */
@@ -2253,3 +2224,16 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .wml button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;background:none;padding:0;text-align:left;font:inherit;font-size:13.5px;font-weight:800;color:var(--ink);flex:none;white-space:nowrap}.wml i{display:block;font-style:normal;font-weight:600;font-size:12px;color:var(--soft)}
 #ovmap{margin-top:10px}
 @supports not (color:color-mix(in srgb,red,blue)){.wmap{background:var(--t0)}.wmland{fill:var(--t1);stroke:none}.wmt,.wmp b{background:var(--card)}}
+/* Friends: Besties as faces, everyone else as a list */
+#friends{gap:0}
+.flh{margin:2px 4px 7px;font-size:14px;font-weight:800;color:var(--soft)}
+.fg,.flc{background:var(--card);border-radius:22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(42,20,32,.04)}
+.fg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px;padding:14px 6px 12px}.flc{padding:6px 14px}
+.fgi{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;min-width:0;color:var(--ink);font-family:inherit}
+.fga{position:relative;line-height:0;margin-bottom:5px}.fga img,.fga svg{border-radius:50%}.fga em{position:absolute;right:-5px;bottom:-3px;background:var(--card);border-radius:12px;padding:3px 4px;line-height:0}.fga em svg{width:16px;height:auto;margin:0;border-radius:0}
+.fgi b,.fgi i,.flt b,.flt i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fgi b{font-size:12.5px;font-weight:800}.fgi i{font-style:normal;font-size:11px;font-weight:600;color:var(--soft)}
+.fln{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;background:none;padding:0;text-align:left;font-family:inherit;color:var(--ink)}
+.flt{flex:1;min-width:0}.flt b{display:block;font-size:16px;font-weight:800}.flt i,.flo i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--soft)}
+.flo{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;flex:none;max-width:46%}.flo i{font-size:11.5px}
+.ftl{display:flex;flex-direction:column;margin:4px 0 8px}.ftl button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;border-top:1px solid var(--t1);background:none;padding:0 4px;text-align:left;font-family:inherit;color:var(--ink);font-size:15px}.ftl button:first-child{border-top:0}.ftl b{font-weight:800;flex:1;min-width:0}.ftl i{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}
