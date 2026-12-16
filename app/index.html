@@ -64,6 +64,7 @@
   <div id="v-ov" style="display:flex;flex-direction:column;gap:12px">
     <div class="card alerts" id="alerts" hidden></div>
     <div id="ovlist"></div>
+    <div class="wmap" id="ovmap" role="group" aria-label="Map of your overlaps" hidden></div>
     <button type="button" class="add hd" id="add2">Add trip</button>
   </div>
 
@@ -105,12 +106,13 @@
       <button type="button" class="addf2" id="reord" aria-label="Order your friends"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
     </div>
     <div class="qfr" id="qfr" hidden></div>
-    <div class="frhead"><div class="frcnt" id="frcnt"></div><button type="button" class="frmap" id="frmap" hidden aria-label="See the map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3.5 6.2v13.3L9 17.3l6 2.4 5.500-2.200V4.200L15 6.400 9 4zM9 4v13.300M15 6.400v13.300"/></svg>Map</button></div>
+    <div class="frcnt" id="frcnt"></div>
     <div id="frov"></div>
     <div id="frpy" hidden></div>
     <div id="frtr" hidden></div>
     <div class="plcard" id="newbie" hidden><b>Find someone you know</b><i>Search their name above and tap Add.</i><button type="button" class="link" id="newbiex" style="margin-top:6px">Next: add my first trip</button></div>
     <div class="key" hidden><span id="keyh"></span></div>
+    <div class="wmap wmfr" id="frmapc" role="group" aria-label="Map of your friends" hidden></div>
     <div id="friends"></div>
     <div id="frgo"></div>
     <div id="frinv"></div>
