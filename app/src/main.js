@@ -909,29 +909,31 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&!fa.classList.contains('done')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
       api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})}});
   /* ---------- the map ----------
-     Friends: where each friend is today. Overlaps: the cities where you will be together.
+     Under your overlaps: the cities where you will be together with friends (chosen Dec 2026: not on Friends, where it pushed the names down).
      The outline is in the app itself (world.js) and only places this phone already knows are used: opening the map asks no one for anything. */
-  var WM=null,mapOf={};
+  var WM=null,mapSig='';
   function mapXY(c){var cc=ctryOf(c),g=GEO[c];if(cc)return WM&&WM.MID[cc]||null;if(!g||g[0]==null)return null;
     var a=Math.max(-58,Math.min(78,g[0]));return [(+g[1]+180)/.36,500-1000/(2*Math.PI)*Math.log(Math.tan(Math.PI/4+a*Math.PI/360))]}
-  function mapPts(mapV){var by={},o=[];
+  function mapPts(){var by={},o=[];
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
-    if(mapV==='fr'){for(var i=1;i<people.length;i++){var w=where(i,T);if(w)put(w,i)}}
-    else overlaps().forEach(function(r){if(r.b>=T)put(r.city,r.p,r)});
+    /* the same overlaps as the list above it: never the days you both just live in the same city */
+    overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
-  /* the map sits in the page: under your overlaps (chosen Dec 2026: not on Friends, where it pushed the names down). Built again only when what it shows has changed, so it stays where you moved it */
-  function mapShow(){var me=people[0];if(!me)return;
-    [['ov','ovmap','frov']].forEach(function(m){var el=$(m[1]),par=$(m[2]);if(!el)return;
-      var on=tab==='fr'&&par&&!par.hidden&&!q,l=on&&people.length>1?mapPts(m[0]):[];
-      el.hidden=!l.length;if(!l.length)return;
-      if(!WM){if(!mapShow.ask){mapShow.ask=1;import('./world.js').then(function(w){WM=w;mapShow()}).catch(function(){mapShow.ask=0})}return}
-      var sig=el.clientWidth+JSON.stringify(mapPts(m[0]).map(function(x){return [x.k,x.ps.map(function(p){return people[p].id+(people[p].av||'')}),x.rs.map(function(z){return z.a+z.b}),x.xy]}));
-      if(mapOf[m[0]]===sig)return;mapOf[m[0]]=sig;mapRun(m[0],el)})}
-  function mapRun(mapV,box){
-    var mapK=null;
-    box.innerHTML='<svg class="wmsvg" aria-hidden="true"><path class="wmland" d="'+WM.WORLD+'"/></svg><div class="wmpins"></div><p class="wmt">'+(mapV==='fr'?'Where friends are today':'Where you overlap')+'</p><div class="wmz"><button type="button" class="wmin" aria-label="Closer">+</button><button type="button" class="wmout" aria-label="Further away">\u2212</button></div><div class="wmcard" hidden></div>';
+  /* built again only when what it shows has changed, and it stays where you moved it */
+  function mapShow(){var el=$('ovmap');if(!el||!people[0])return;
+    var l=tab==='fr'&&!$('frov').hidden&&people.length>1&&!mapShow.off?mapPts():[];
+    el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
+    if(!WM){if(!mapShow.ask){mapShow.ask=1;import('./world.js').then(function(w){WM=w;mapShow()}).catch(function(){mapShow.off=1;mapShow()})}return}
+    var sig=el.clientWidth+'x'+el.clientHeight+JSON.stringify(l.map(function(x){return [x.k,x.ps.map(function(p){return [p,people[p].id,people[p].n,people[p].av]}),x.rs.map(function(z){return z.p+z.a+z.b}),x.xy]}));
+    if(mapSig===sig)return;mapSig=sig;mapRun(el,l)}
+  window.addEventListener('resize',function(){mapShow()});
+  function mapRun(box,all){
+    var was=box._map||{};
+    box.innerHTML='<svg class="wmsvg" aria-hidden="true"><path class="wmland" d="'+WM.WORLD+'"/></svg><div class="wmpins"></div><p class="wmt">Where you overlap</p><div class="wmz"><button type="button" class="wmin" aria-label="Closer">+</button><button type="button" class="wmout" aria-label="Further away">\u2212</button></div><div class="wmcard" hidden></div>';
     var Q=function(c){return box.querySelector(c)},pins=Q('.wmpins'),svg=Q('.wmsvg');
-    var W=box.clientWidth,H=box.clientHeight,all=mapPts(mapV),pts=all.filter(function(x){return x.xy}),off=all.filter(function(x){return !x.xy});
+    var W=box.clientWidth,H=box.clientHeight,pts=all.filter(function(x){return x.xy}),off=all.filter(function(x){return !x.xy});
+    /* sel: the keys of the places whose card is open, usually one */
+    var sel=(was.sel||[]).filter(function(k){return all.some(function(x){return x.k===k})});
     var kMin=W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
     var clamp=function(){k=Math.max(kMin,Math.min(kMax,k));var hw=W/2/k,hh=H/2/k;cx=hw>=500?500:Math.max(hw,Math.min(1000-hw,cx));cy=hh*2>=735?462:Math.max(95+hh,Math.min(830-hh,cy))};
     var fit=function(l,most){var xs=l.map(function(p){return p.xy[0]}),ys=l.map(function(p){return p.xy[1]}),a=Math.min.apply(0,xs),b=Math.max.apply(0,xs),c=Math.min.apply(0,ys),d=Math.max.apply(0,ys);
@@ -941,13 +943,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var cl=[];pts.forEach(function(p){var x=(p.xy[0]-cx)*k+W/2,y=(p.xy[1]-cy)*k+H/2,g=cl.filter(function(q){return Math.abs(q.x-x)<54&&Math.abs(q.y-y)<46})[0];if(g)g.l.push(p);else cl.push({x:x,y:y,l:[p]})});
       shown=cl;pins.innerHTML=cl.map(function(g,i){var ps=[];g.l.forEach(function(p){p.ps.forEach(function(f){if(ps.indexOf(f)<0)ps.push(f)})});var one=g.l.length===1,n=ps.length;
         if(g.x<-30||g.x>W+30||g.y<-30||g.y>H+30)return '';
-        return '<button type="button" class="wmp'+(mapV==='ov'?' ov':'')+(one&&g.l[0].k===mapK?' on':'')+'" data-g="'+i+'" style="left:'+g.x.toFixed(1)+'px;top:'+g.y.toFixed(1)+'px" aria-label="'+esc(one?g.l[0].city:g.l.length+' places')+', '+(n===1?'1 friend':n+' friends')+'"><span class="wmf">'+face(ps[0],34,false)+(n>1?'<i>'+n+'</i>':'')+'</span><b>'+esc(one?g.l[0].city:g.l.length+' places')+'</b></button>'}).join('')};
-    var go=function(){clamp();if(!raf)raf=requestAnimationFrame(draw)};
-    var card=function(){var g=all.filter(function(x){return x.k===mapK})[0],el=Q('.wmcard');box.classList.toggle('sel',!!g);el.hidden=!g&&!off.length;
-      el.innerHTML=g?'<div class="wmc"><b>'+esc(g.city)+'</b><button type="button" data-mx="1" aria-label="Close">\u00d7</button></div><div class="wml">'+g.ps.map(function(p){var rs=g.rs.filter(function(r){return r.p===p});return '<button type="button" data-mp="'+p+'">'+face(p,32,false)+'<span>'+esc(people[p].n.split(' ')[0])+(rs.length?'<i>'+rs.slice(0,1).map(function(r){return range(r.a<T?T:r.a,r.b)}).join('')+(rs.length>1?' +'+(rs.length-1):'')+'</i>':'')+'</span></button>'}).join('')+'</div>'
+        return '<button type="button" class="wmp'+(g.l.some(function(p){return sel.indexOf(p.k)>=0})?' on':'')+'" data-g="'+i+'" style="left:'+g.x.toFixed(1)+'px;top:'+g.y.toFixed(1)+'px" aria-label="'+esc(one?g.l[0].city:g.l.length+' places')+', '+(n===1?'1 friend':n+' friends')+'"><span class="wmf">'+face(ps[0],34,false)+(n>1?'<i>'+n+'</i>':'')+'</span><b>'+esc(one?g.l[0].city:g.l.length+' places')+'</b></button>'}).join('')};
+    var go=function(){clamp();box._map={k:k,cx:cx,cy:cy,sel:sel};if(!raf)raf=requestAnimationFrame(draw)};
+    var card=function(){var gs=all.filter(function(x){return sel.indexOf(x.k)>=0}),el=Q('.wmcard');el.hidden=!gs.length&&!off.length;
+      var ps=[],rs=[];gs.forEach(function(g){g.ps.forEach(function(p){if(ps.indexOf(p)<0)ps.push(p)});rs=rs.concat(g.rs)});
+      el.innerHTML=gs.length?'<div class="wmc"><b>'+gs.map(function(g){return esc(g.city)}).join(', ')+'</b><button type="button" aria-label="Close">\u00d7</button></div><div class="wml">'+ps.map(function(p){var l=rs.filter(function(r){return r.p===p});return '<button type="button" data-mp="'+p+'">'+face(p,32,false)+'<span>'+esc(people[p].n.split(' ')[0])+'<i>'+range(l[0].a<T?T:l[0].a,l[0].b)+(l.length>1?' +'+(l.length-1):'')+'</i></span></button>'}).join('')+'</div>'
         :'<p class="hint">Not on the map: '+off.map(function(x){return '<button type="button" class="linkb" data-mk="'+esc(x.k)+'">'+esc(x.city)+'</button>'}).join(', ')+'</p>'};
     var zoom=function(f,x,y){if(x==null){x=W/2;y=H/2}var wx=cx+(x-W/2)/k,wy=cy+(y-H/2)/k;k*=f;k=Math.max(kMin,Math.min(kMax,k));cx=wx-(x-W/2)/k;cy=wy-(y-H/2)/k;go()};
-    if(pts.length)fit(pts,9);else{k=kMin;cx=500;cy=462;clamp()}
+    if(was.k){k=was.k;cx=was.cx;cy=was.cy;clamp()}else if(pts.length)fit(pts,9);else{k=kMin;cx=500;cy=462;clamp()}
     card();draw();
     Q('.wmin').onclick=function(){tap();zoom(1.8)};Q('.wmout').onclick=function(){tap();zoom(1/1.8)};
     /* one finger moves the map, two fingers zoom; a touch that barely moved is a tap */
@@ -959,18 +962,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var nx=(p.x+q.x)/2,ny=(p.y+q.y)/2;cx-=(nx-mx)/k;cy-=(ny-my)/k;zoom((Math.hypot(p.x-q.x,p.y-q.y)||1)/d0,nx-rc.left,ny-rc.top)};
     var pick=function(b){tap();var g=shown[+b.getAttribute('data-g')];if(!g)return;
       if(g.l.length>1&&k<kMax*.98){fit(g.l,kMax);go();return}
-      mapK=g.l.length>1?g.l[0].k:g.l[0].k===mapK?null:g.l[0].k;
+      /* still together when fully zoomed in: one card for all of them */
+      var ks=g.l.map(function(p){return p.k});sel=ks.join()===sel.join()?[]:ks;
       /* the chosen place moves up, clear of its card */
-      if(mapK){cx=g.l[0].xy[0];cy=g.l[0].xy[1]+H*.16/k}card();go()};
+      if(sel.length){cx=g.l[0].xy[0];cy=g.l[0].xy[1]+H*.16/k}card();go()};
     box.onpointerup=function(e){if(!P[e.pointerId])return;delete P[e.pointerId];if(moved||ids().length)return;
-      var t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest?t.closest('.wmp'):null;if(b)pick(b);else if(mapK){mapK=null;card();go()}};
+      var t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest?t.closest('.wmp'):null;if(b)pick(b);else if(sel.length){sel=[];card();go()}};
     box.onpointercancel=function(e){delete P[e.pointerId]};
     /* keyboard and VoiceOver */
     box.onclick=function(e){if(e.detail)return;var b=e.target.closest('.wmp');if(b)pick(b)};
     box.onwheel=function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0025),e.clientX-box.getBoundingClientRect().left,e.clientY-box.getBoundingClientRect().top)};
     Q('.wmcard').onclick=function(e){var b=e.target.closest('button');if(!b)return;
       if(b.hasAttribute('data-mp')){openFriendCal(+b.getAttribute('data-mp'));return}
-      tap();mapK=b.getAttribute('data-mk')||null;card();go()};
+      tap();sel=b.hasAttribute('data-mk')?[b.getAttribute('data-mk')]:[];card();go()};
+    /* moving the map down must not also pull the page to refresh */
+    box.ontouchstart=function(e){e.stopPropagation()};
   }
   /* three counters at the top of Friends, like a profile: tap one and the list below changes */
   var frView=lsGet('ov-frview')||'ov';
@@ -1828,10 +1834,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('fhid'))$('fhid').onclick=function(){tap();sheet='muted';renderSheet()};
       if($('fallf'))$('fallf').onclick=function(){tap();[].forEach.call(document.querySelectorAll('.fav.fmore'),function(b){b.classList.remove('fmore')});this.remove()};
       if($('fallc'))$('fallc').onclick=function(){tap();[].forEach.call(document.querySelectorAll('#fcty .fmore'),function(b){b.classList.remove('fmore')});this.remove()};
-      if($('fq'))$('fq').oninput=function(){var q=this.value.trim().toLowerCase(),n=0;
+      if($('fq'))$('fq').oninput=function(){var q=this.value.trim().toLowerCase(),fq=fold(q),n=0;
         /* a search looks through every friend and every city; clearing it brings back the short lists */
         [['#favs','fallf'],['#fcty','fallc']].forEach(function(g){var box=document.querySelector(g[0]),m=0;if(!box)return;
-          [].forEach.call(box.querySelectorAll('[data-n]'),function(b){var ok=!q||b.getAttribute('data-n').indexOf(q)>=0;b.hidden=!ok;if(ok)m++});
+          [].forEach.call(box.querySelectorAll('[data-n]'),function(b){var nm=b.getAttribute('data-n'),ok=!q||nm.indexOf(q)>=0||(!!fq&&fold(nm).indexOf(fq)>=0);b.hidden=!ok;if(ok)m++});
           box.classList.toggle('fq',!!q);if($(g[1]))$(g[1]).hidden=!!q;n+=m;box.hidden=!m;box.previousElementSibling.hidden=!m});
         if($('fnone'))$('fnone').hidden=!!n||!q};
       [].forEach.call(document.querySelectorAll('.fchips'),function(pk){pk.onclick=function(e){var b=e.target.closest('.fchip');if(!b||!(b.hasAttribute('data-c')||b.hasAttribute('data-p')))return;tap();
