@@ -2224,16 +2224,17 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .wml button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;background:none;padding:0;text-align:left;font:inherit;font-size:13.5px;font-weight:800;color:var(--ink);flex:none;white-space:nowrap}.wml i{display:block;font-style:normal;font-weight:600;font-size:12px;color:var(--soft)}
 #ovmap{margin-top:10px}
 @supports not (color:color-mix(in srgb,red,blue)){.wmap{background:var(--t0)}.wmland{fill:var(--t1);stroke:none}.wmt,.wmp b{background:var(--card)}}
-/* Friends: Besties as faces, everyone else as a list */
+/* Friends: one list, like a followers page */
 #friends{gap:0}
-.flh{margin:2px 4px 7px;font-size:14px;font-weight:800;color:var(--soft)}
-.fg,.flc{background:var(--card);border-radius:22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(42,20,32,.04)}
-.fg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px;padding:14px 6px 12px}.flc{padding:6px 14px}
-.fgi{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;min-width:0;color:var(--ink);font-family:inherit}
-.fga{position:relative;line-height:0;margin-bottom:5px}.fga img,.fga svg{border-radius:50%}.fga em{position:absolute;right:-5px;bottom:-3px;background:var(--card);border-radius:12px;padding:3px 4px;line-height:0}.fga em svg{width:16px;height:auto;margin:0;border-radius:0}
-.fgi b,.fgi i,.flt b,.flt i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fgi b{font-size:12.5px;font-weight:800}.fgi i{font-style:normal;font-size:11px;font-weight:600;color:var(--soft)}
-.fln{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;background:none;padding:0;text-align:left;font-family:inherit;color:var(--ink)}
+.flc{padding:6px 14px;background:var(--card);border-radius:22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(42,20,32,.04)}
+.flt b,.flt i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fln{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;background:none;padding:0;text-align:left;font-family:inherit;color:var(--ink)}
 .flt{flex:1;min-width:0}.flt b{display:block;font-size:16px;font-weight:800}.flt i,.flo i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--soft)}
 .flo{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;flex:none;max-width:46%}.flo i{font-size:11.5px}
 .ftl{display:flex;flex-direction:column;margin:4px 0 8px}.ftl button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;border-top:1px solid var(--t1);background:none;padding:0 4px;text-align:left;font-family:inherit;color:var(--ink);font-size:15px}.ftl button:first-child{border-top:0}.ftl b{font-weight:800;flex:1;min-width:0}.ftl i{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}
+.fbar{display:flex;align-items:center;gap:6px;min-height:38px;margin:0 2px 8px}.fbar>b{flex:1;font-size:17px;font-weight:800;padding-left:4px}
+.ftab{height:34px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--soft);font-family:inherit;font-size:14px;font-weight:800}.ftab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(42,20,32,.08)}
+.fedit{margin-left:auto;height:34px;padding:0 6px;border:0;background:none;color:var(--ink);font-family:inherit;font-size:14px;font-weight:800}.fedit.on{padding:0 16px;border-radius:999px;background:var(--ink);color:var(--onink)}
+.fnote{margin:-4px 6px 10px;font-size:13px;font-weight:600;color:var(--soft)}
+.fck{flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid var(--t1);display:flex;align-items:center;justify-content:center;color:transparent}.fck.on{background:#FFD84D;border-color:#FFD84D;color:#2B1A1F}
+#frmapc{height:calc(100vh - 340px);min-height:330px}
