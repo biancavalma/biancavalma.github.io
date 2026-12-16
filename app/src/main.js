@@ -909,7 +909,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&!fa.classList.contains('done')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
       api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})}});
   /* ---------- the map ----------
-     Under your overlaps: the cities where you will be together with friends. Friends, Map: where everyone is today.
+     Under your overlaps: the cities where you will be together with friends. Friends, Map: where everyone is on the day you choose, from the trips and home cities they share.
      The outline is in the app itself (world.js) and only places this phone already knows are used: opening the map asks no one for anything. */
   var WM=null,mapSig={};
   function mapXY(c){var cc=ctryOf(c),g=GEO[c];if(cc)return WM&&WM.MID[cc]||null;if(!g||g[0]==null)return null;
@@ -917,7 +917,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function mapPts(fr){var by={},o=[];
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
     /* the same overlaps as the list above it: never the days you both just live in the same city */
-    if(fr)people.forEach(function(p,i){var w=i&&where(i,T);if(w)put(w,i)});
+    if(fr)people.forEach(function(p,i){var w=i&&where(i,mapD);if(w)put(w,i)});
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
@@ -925,13 +925,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&tab==='fr'&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
-    if(!WM){if(!mapShow.ask){mapShow.ask=1;import('./world.js').then(function(w){WM=w;mapShow()}).catch(function(){mapShow.off=1;mapShow()})}return}
+    if(!WM){if(!mapShow.ask){mapShow.ask=1;import('./world.js').then(function(w){WM=w;mapShow()}).catch(function(){mapShow.off=1;renderFriends()})}return}
     var sig=el.clientWidth+'x'+el.clientHeight+JSON.stringify(l.map(function(x){return [x.k,x.ps.map(function(p){return [p,people[p].id,people[p].n,people[p].av]}),x.rs.map(function(z){return z.p+z.a+z.b}),x.xy]}));
     if(mapSig[el.id]===sig)return;mapSig[el.id]=sig;mapRun(el,l,fr)}
   window.addEventListener('resize',function(){mapShow()});
   function mapRun(box,all,fr){
     var was=box._map||{};
-    box.innerHTML='<svg class="wmsvg" aria-hidden="true"><path class="wmland" d="'+WM.WORLD+'"/></svg><div class="wmpins"></div><p class="wmt">'+(fr?'Where friends are today':'Where you overlap')+'</p><div class="wmz"><button type="button" class="wmin" aria-label="Closer">+</button><button type="button" class="wmout" aria-label="Further away">\u2212</button></div><div class="wmcard" hidden></div>';
+    box.innerHTML='<svg class="wmsvg" aria-hidden="true"><path class="wmland" d="'+WM.WORLD+'"/></svg><div class="wmpins"></div>'+(fr?'':'<p class="wmt">Where you overlap</p>')+'<div class="wmz"><button type="button" class="wmin" aria-label="Closer">+</button><button type="button" class="wmout" aria-label="Further away">\u2212</button></div><div class="wmcard" hidden></div>';
     var Q=function(c){return box.querySelector(c)},pins=Q('.wmpins'),svg=Q('.wmsvg');
     var W=box.clientWidth,H=box.clientHeight,pts=all.filter(function(x){return x.xy}),off=all.filter(function(x){return !x.xy});
     /* sel: the keys of the places whose card is open, usually one */
@@ -1006,8 +1006,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);if(q){$('q').value='';q='';renderQfr();renderFriends()}renderFrCnt();if(frView==='fr')renderFriends();top0()});
   $('frinv').addEventListener('click',function(e){if(e.target.closest('#frinvb')){tap();sheet='invite';selD=null;renderSheet()}});
   $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
-  /* one plain list like a followers page: face, name, where they are, when you meet next; All, Besties or Map on top, and Edit Besties to choose them */
-  var fView='all',fEdit=false;
+  /* one plain list like a followers page: face, name, where they are, when you meet next; Besties, All friends or Map on top, and Edit to choose the Besties. mapD: the day the map shows */
+  var fView='',fEdit=false,mapD=T;
   function renderFriends(){
     var h='',v=q.toLowerCase(),rows=[],nextOv={};
     overlaps(true).forEach(function(r){if(!r.both&&r.b>=T&&!nextOv[r.p])nextOv[r.p]=r});
@@ -1021,23 +1021,27 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var say=function(x){var m=x.tg&&meet(x.tg);return ' data-fsheet="'+x.i+'" aria-label="'+esc(x.n+(x.c?', '+x.c:'')+(m?', you meet in '+m.c+', '+m.d:''))+'"'};
     var nB=people.filter(function(p,k){return k>0&&grpOf(p.id)==='best'}).length;
     /* choosing Besties: the same list with a tick on each row, like picking close friends */
-    var ed=fEdit&&!v&&v10,vw=v?'all':fView;
+    if(tab!=='fr')fEdit=false;
+    var ed=fEdit&&v10,vw=v?'all':fView||(v10&&nB?'best':'all');if(mapD<T)mapD=T;
     var list=function(l){return '<div class="flc">'+l.map(function(x){var m=x.tg&&meet(x.tg);return '<button type="button" class="fln"'+(ed?' data-fb="'+esc(x.id)+'" role="checkbox" aria-checked="'+x.best+'" aria-label="'+esc(x.n)+', Bestie"':say(x))+'>'+face(x.i,48,false)+'<span class="flt"><b>'+esc(x.n)+'</b><i>'+esc(x.c)+'</i></span>'+(ed?'<span class="fck'+(x.best?' on':'')+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>':m?'<span class="flo">'+TOGS+'<span>'+esc(m.c)+'<i>'+m.d+'</i></span></span>':'')+'</button>'}).join('')+'</div>'};
-    if(v)h=rows.length?list(rows):'';
-    else if(rows.length){
+    if(v&&!ed)h=rows.length?list(rows):'';
+    else if(rows.length||ed){
       h=ed?'<div class="fbar"><b>Tap your Besties</b><button type="button" class="fedit on" data-fe="0">Done</button></div><p class="fnote">Besties also see the trips you mark Only Besties.</p>'
-        :'<div class="fbar">'+[['all','All'],['best','Besties'+(nB?' '+nB:'')],['map','Map']].filter(function(o){return v10||o[0]!=='best'}).map(function(o){return '<button type="button" class="ftab'+(vw===o[0]?' on':'')+'" data-fw="'+o[0]+'">'+o[1]+'</button>'}).join('')+(v10&&vw!=='map'?'<button type="button" class="fedit" data-fe="1">Edit Besties</button>':'')+'</div>';
+        :'<div class="fbar">'+[['best','Besties'+(nB?' '+nB:'')],['all','All friends'],['map','Map']].filter(function(o){return v10||o[0]!=='best'}).map(function(o){return '<button type="button" class="ftab'+(vw===o[0]?' on':'')+'" data-fw="'+o[0]+'">'+o[1]+'</button>'}).join('')+(v10&&vw!=='map'?'<button type="button" class="fedit" data-fe="1" aria-label="Edit Besties">Edit</button>':'')+'</div>';
       var l=!ed&&vw==='best'?rows.filter(function(x){return x.best}):rows;
-      if(ed||vw!=='map')h+=l.length?list(l):'<p class="empty">No Besties yet. Tap Edit Besties to choose them.</p>'}
+      if(ed||vw!=='map')h+=l.length?list(l):'<p class="empty">'+(v?'No friend or city matches that.':'No Besties yet. Tap Edit to choose them.')+'</p>';
+      /* the map has its own day: one day back or on, or any date from the phone's own picker */
+      else h+=mapShow.off?'<p class="empty">The map did not load. Close Overlap and open it again.</p>'
+        :'<div class="mday"><button type="button" data-md1="-1" aria-label="Day before"'+(mapD<=T?' disabled':'')+'>\u2039</button><label><b>'+(mapD===T?'Today, ':DW[(new Date(parts(mapD).y,parts(mapD).m,parts(mapD).d).getDay()+6)%7].slice(0,3)+', ')+day(mapD)+'</b><input type="date" id="mapdi" aria-label="Choose the day" min="'+T+'" max="'+addDays(T,365)+'" value="'+mapD+'"></label><button type="button" data-md1="1" aria-label="Day after"'+(mapD>=addDays(T,365)?' disabled':'')+'>\u203a</button>'+(mapD===T?'':'<button type="button" class="mtod" data-md1="0">Today</button>')+'</div>'}
     var off=allF.filter(function(f){return MUTE[f.id]||CALH[f.id]});
     if(off.length&&!v&&!ed&&vw!=='map')h+='<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>';
     if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
-    if(v.length>=2)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
+    if(v.length>=2&&!ed)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
     /* People you may know lives on Friends, at the top, open and closed with a tap */
-    var py=q?'':fewPy();
+    var py=q||ed||vw==='map'?'':fewPy();
     $('friends').innerHTML=(py+h)||'<p class="empty">No friend or city matches that.</p>';
     mapShow();
-    if(v.length>=2)findPeople(q);
+    if(v.length>=2&&!ed)findPeople(q);
     /* suggestions reload when your friends change, so someone you just accepted leaves the list */
     if((pymk===null||pymkN!==people.length)&&people.length>1)loadPymk();
     renderPy();
@@ -1080,8 +1084,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&$('friends').contains(fa)&&fa.closest('.pymk')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
       api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send, try again.')});return}
     var fw=e.target.closest('[data-fw]');if(fw){tap();fView=fw.getAttribute('data-fw');renderFriends();return}
-    var fe=e.target.closest('[data-fe]');if(fe){tap();fEdit=fe.getAttribute('data-fe')==='1';renderFriends();return}
-    var fb=e.target.closest('[data-fb]');if(fb){tap();var bid=fb.getAttribute('data-fb');setGrp(bid,grpOf(bid)==='best'?'friends':'best');return}
+    var fe=e.target.closest('[data-fe]');if(fe){tap();fEdit=fe.getAttribute('data-fe')==='1';if(q){$('q').value='';q='';renderQfr();renderFrCnt()}renderFriends();return}
+    var fb=e.target.closest('[data-fb]');if(fb){var bid=fb.getAttribute('data-fb');setGrp(bid,grpOf(bid)==='best'?'friends':'best');return}
+    var md=e.target.closest('[data-md1]');if(md){tap();var mn=+md.getAttribute('data-md1');mapD=mn?addDays(mapD,mn):T;renderFriends();return}
     if(e.target.closest('#offb')){tap();sheet='muted';selD=null;renderSheet();return}
     var sg=e.target.closest('[data-setg]');
     if(sg){var id=sg.getAttribute('data-gid2'),n=String(sg.getAttribute('data-n')||'').split(' ')[0],on=sg.getAttribute('data-setg')==='best',was=closeIds.indexOf(id)>=0;if(on===was)return;tap();
@@ -1103,11 +1108,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var fp=e.target.closest('[data-cal]');if(fp){openFriendCal(+fp.getAttribute('data-cal'));return}
     var fs=e.target.closest('[data-fsheet]');if(fs){e.stopPropagation();tap();selF=+fs.getAttribute('data-fsheet');sheet='friend';selD=null;renderSheet();return}
   });
+  $('friends').addEventListener('change',function(e){if(e.target.id!=='mapdi')return;var d=e.target.value;mapD=d>=T&&d<=addDays(T,365)?d:T;renderFriends()});
   /* the white + next to search: invite, or find friends in the contacts */
   $('invite').onclick=function(){tap();sheet=api.contactNamesSupported||!api.contactsSupported?'invite':'addfr';selD=null;renderSheet()};
   $('q').addEventListener('input',function(){q=this.value.trim();renderFriends();renderFrCnt();renderQfr()});
   /* typing a name shows your matching friends on top, whatever tab is open; a tap opens their calendar */
-  function renderQfr(){var el=$('qfr'),v=fold(q||'');if(!v){el.hidden=true;el.innerHTML='';return}
+  function renderQfr(){var el=$('qfr'),v=fold(q||'');if(!v||fEdit){el.hidden=true;el.innerHTML='';return}
     var m=[];people.forEach(function(p,i){if(i<1)return;if([p.n,p.full,p.user,p.home].some(function(x){return x&&fold(String(x)).indexOf(v)>=0}))m.push(i)});
     m.sort(function(a,b){return people[a].n.localeCompare(people[b].n)});
     el.hidden=!m.length;el.innerHTML=m.slice(0,6).map(function(i){var c=tripAt(i,T);return '<button type="button" data-qcal="'+i+'">'+face(i,36,false)+'<span><b>'+esc(people[i].n)+'</b><i>'+esc(c?'In '+c:(people[i].home||''))+'</i></span><em>Calendar \u203a</em></button>'}).join('')}
@@ -2611,7 +2617,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function grpPut(id,g){closeIds=closeIds.filter(function(x){return x!==id});workIds=workIds.filter(function(x){return x!==id});if(g==='best')closeIds.push(id);else if(g==='work')workIds.push(id)}
   function grpSeg(id,cur,attr,small){return '<span class="gseg g3'+(small?' gsm':'')+'">'+['friends','best'].map(function(g){return '<button type="button" '+attr+'="'+g+'" data-gid2="'+esc(id)+'"'+(cur===g?' class="on"':'')+'>'+GRPN[g]+'</button>'}).join('')+'</span>'}
   function setGrp(id,g,after){var was=grpOf(id);if(was===g)return;tap();grpPut(id,g);var k=pidx(id),n=k>0?people[k].n.split(' ')[0]:'';renderFriends();if(after)after();
-    api.setGroup(people[0].id,id,g).then(function(){toast(n+' is in '+GRPN[g])},function(){grpPut(id,was);renderFriends();if(after)after();toast('Could not save')})}
+    api.setGroup(people[0].id,id,g).then(function(){if(!fEdit)toast(n+' is in '+GRPN[g])},function(){grpPut(id,was);renderFriends();if(after)after();toast('Could not save')})}
   var reqOther='';
   document.addEventListener('click',function(e){var b=e.target.closest('[data-cinv]');if(!b)return;tap();
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Take back';setTimeout(function(){if(b.isConnected&&!b.disabled){b.classList.remove('sure');b.textContent='Requested'}},3500);return}
