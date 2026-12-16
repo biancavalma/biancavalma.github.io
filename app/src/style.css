@@ -2207,7 +2207,7 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .fchips[hidden],.fsl[hidden],#fnone[hidden]{display:none}
 
 /* the map, in the page: under your overlaps */
-.wmap{position:relative;height:max(290px,36vh);border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--t1) 22%,var(--card));box-shadow:0 1px 3px rgba(42,20,32,.06);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.wmap{position:relative;height:max(255px,32vh);border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--t1) 22%,var(--card));box-shadow:0 1px 3px rgba(42,20,32,.06);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .wmap[hidden]{display:none}
 .wmsvg{position:absolute;inset:0;width:100%;height:100%}.wmland{fill:var(--t1);fill:color-mix(in srgb,var(--pink) 26%,var(--card));stroke:color-mix(in srgb,var(--pink) 45%,var(--card));stroke-width:1;vector-effect:non-scaling-stroke}
 .wmpins{position:absolute;inset:0}
@@ -2226,9 +2226,7 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 @supports not (color:color-mix(in srgb,red,blue)){.wmap{background:var(--t0)}.wmland{fill:var(--t1);stroke:none}.wmt,.wmp b{background:var(--card)}}
 /* Friends: one list, like a followers page */
 #friends{gap:0}
-.flc{padding:6px 14px;background:var(--card);border-radius:22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(42,20,32,.04)}
 .flt b,.flt i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fln{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;background:none;padding:0;text-align:left;font-family:inherit;color:var(--ink)}
 .flt{flex:1;min-width:0}.flt b{display:block;font-size:16px;font-weight:800}.flt i,.flo i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--soft)}
 .flo{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;flex:none;max-width:46%}.flo i{font-size:11.5px}
 .ftl{display:flex;flex-direction:column;margin:4px 0 8px}.ftl button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;border-top:1px solid var(--t1);background:none;padding:0 4px;text-align:left;font-family:inherit;color:var(--ink);font-size:15px}.ftl button:first-child{border-top:0}.ftl b{font-weight:800;flex:1;min-width:0}.ftl i{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}
@@ -2236,9 +2234,15 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .ftab{height:34px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--soft);font-family:inherit;font-size:14px;font-weight:800}.ftab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(42,20,32,.08)}
 .fedit{margin-left:auto;height:34px;padding:0 6px;border:0;background:none;color:var(--ink);font-family:inherit;font-size:14px;font-weight:800}.fedit.on{padding:0 16px;border-radius:999px;background:var(--ink);color:var(--onink)}
 .fnote{margin:-4px 6px 10px;font-size:13px;font-weight:600;color:var(--soft)}
-.fck{flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid var(--t1);display:flex;align-items:center;justify-content:center;color:transparent}.fck.on{background:#FFD84D;border-color:#FFD84D;color:#2B1A1F}
+.btk{flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid var(--t1);display:flex;align-items:center;justify-content:center;color:transparent}.btk.on{background:#FFD84D;border-color:#FFD84D;color:#2B1A1F}
 .mday{margin-left:auto;display:flex;align-items:center;flex:none}.mday button{width:30px;height:40px;padding:0;border:0;background:none;color:var(--ink);font-size:22px;font-weight:700;font-family:inherit}.mday button:disabled{opacity:.25}
 .mday label{position:relative;display:flex;align-items:center;justify-content:center;min-width:50px;height:34px;font-size:14px;white-space:nowrap}.mday label b{font-weight:800}.mday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px}.mday input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #frmapc{height:calc(100vh - 345px);min-height:320px}
 #friends .flc{margin-bottom:0}#friends .ovall{margin-bottom:6px}#frgo{margin-top:8px}
 .fbar.mp{gap:0;margin-right:-4px}.fbar.mp .ftab{padding:0 11px}.ftab,.fedit{white-space:nowrap;flex:none}@media(max-width:359px){.mday button{width:22px}.mday label{min-width:44px;font-size:13px}.fbar{gap:0}.ftab{padding:0 9px;font-size:13px}.fbar.mp .ftab{padding:0 7px;font-size:12.5px}.mday{margin-right:0}}
+/* the same box as Overlaps: same card, lines, row height and arrow */
+.flc{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(42,20,32,.04)}
+.fln{display:flex;align-items:center;gap:12px;width:100%;min-height:57px;border:0;border-radius:0;background:none;padding:8px 12px 8px 20px;text-align:left;font-family:inherit;color:var(--ink)}.fln+.fln{border-top:1px solid #F2EDEF}
+.flt b{font-size:15px}
+.fln .ovgo{display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-sizing:border-box}.fln .flo+.ovgo{margin-left:0}
+#frgo .ovrw{height:57px;box-sizing:border-box}

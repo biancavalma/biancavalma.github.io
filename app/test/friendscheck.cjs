@@ -16,7 +16,7 @@ const { chromium, devices } = require('playwright');
   await p.fill('#q', ''); await p.waitForTimeout(300); say(await vis('#frov') && !(await vis('#friends')), 'clearing the box goes back to Overlaps');
   await p.fill('#q', 'Paola'); await p.waitForTimeout(300); await p.click('[data-fv=ov]'); await p.waitForTimeout(300);
   say(await vis('#frov') && (await p.inputValue('#q')) === '', 'tapping Overlaps ends the search');
-  await p.click('[data-fv=fr]'); await p.waitForTimeout(500); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
+  await p.click('[data-fv=fr]'); await p.waitForTimeout(500); await p.click('[data-fw=all]'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
   say(await going() && await vis('#friends'), 'Friends: the list, then where friends are going');
   const n = await p.locator('#frgo [data-mt]').count(); await p.locator('#frgo [data-mt]').first().click(); await p.waitForTimeout(500);
   say(await p.evaluate(() => !!window.__added), 'Me too still adds the trip (' + n + ' rows)');
