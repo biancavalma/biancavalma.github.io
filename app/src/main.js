@@ -908,6 +908,61 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('frpy').addEventListener('click',function(e){if(e.target.closest('[data-pymkt]')){tap();lsSet('ov-pymk',lsGet('ov-pymk')==='1'?'':'1');renderPy();return}
     var fa=e.target.closest('[data-fadd]');if(fa&&!fa.disabled&&!fa.classList.contains('done')){tap();var fid=fa.getAttribute('data-fadd');fa.disabled=true;
       api.requestUser(fid).then(function(st){(pymk||[]).forEach(function(x){if(x.id===fid)x.status=st==='friend'?'friend':'sent'});fa.textContent=st==='friend'?'Friends!':'Requested';fa.classList.add('done');fa.disabled=false;log('pymk_add');if(st==='friend')reload()},function(){fa.disabled=false;toast('Could not send. Try again.')})}});
+  /* ---------- the map ----------
+     Friends: where each friend is today. Overlaps: the cities where you will be together.
+     The outline is in the app itself (world.js) and only places this phone already knows are used: opening the map asks no one for anything. */
+  var mapV='ov',mapK=null,WM=null;
+  function mapXY(c){var cc=ctryOf(c),g=GEO[c];if(cc)return WM&&WM.MID[cc]||null;if(!g||g[0]==null)return null;
+    var a=Math.max(-58,Math.min(78,g[0]));return [(+g[1]+180)/.36,500-1000/(2*Math.PI)*Math.log(Math.tan(Math.PI/4+a*Math.PI/360))]}
+  function mapPts(){var by={},o=[];
+    var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
+    if(mapV==='fr'){for(var i=1;i<people.length;i++){var w=where(i,T);if(w)put(w,i)}}
+    else overlaps().forEach(function(r){if(r.b>=T)put(r.city,r.p,r)});
+    o.forEach(function(x){x.xy=mapXY(x.city)});return o}
+  function mapStart(){if(WM)return mapRun();import('./world.js').then(function(m){WM=m;if(sheet==='map')mapRun()}).catch(function(){toast('The map did not load. Try again.')})}
+  function mapRun(){
+    var box=$('wmap'),pins=$('wmpins'),svg=$('wmsvg');if(!box)return;$('wmland').setAttribute('d',WM.WORLD);
+    var W=box.clientWidth,H=box.clientHeight,all=mapPts(),pts=all.filter(function(x){return x.xy}),off=all.filter(function(x){return !x.xy});
+    var kMin=W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
+    var clamp=function(){k=Math.max(kMin,Math.min(kMax,k));var hw=W/2/k,hh=H/2/k;cx=hw>=500?500:Math.max(hw,Math.min(1000-hw,cx));cy=hh*2>=735?462:Math.max(95+hh,Math.min(830-hh,cy))};
+    var fit=function(l,most){var xs=l.map(function(p){return p.xy[0]}),ys=l.map(function(p){return p.xy[1]}),a=Math.min.apply(0,xs),b=Math.max.apply(0,xs),c=Math.min.apply(0,ys),d=Math.max.apply(0,ys);
+      k=Math.min((W-90)/Math.max(b-a,.01),(H-130)/Math.max(d-c,.01),most);cx=(a+b)/2;cy=(c+d)/2;clamp()};
+    var draw=function(){raf=0;svg.setAttribute('viewBox',[(cx-W/2/k)*10,(cy-H/2/k)*10,W/k*10,H/k*10].join(' '));
+      /* places too close to tap apart share one pin; tapping it moves closer */
+      var cl=[];pts.forEach(function(p){var x=(p.xy[0]-cx)*k+W/2,y=(p.xy[1]-cy)*k+H/2,g=cl.filter(function(q){return Math.abs(q.x-x)<54&&Math.abs(q.y-y)<46})[0];if(g)g.l.push(p);else cl.push({x:x,y:y,l:[p]})});
+      shown=cl;pins.innerHTML=cl.map(function(g,i){var ps=[];g.l.forEach(function(p){p.ps.forEach(function(f){if(ps.indexOf(f)<0)ps.push(f)})});var one=g.l.length===1,n=ps.length;
+        if(g.x<-30||g.x>W+30||g.y<-30||g.y>H+30)return '';
+        return '<button type="button" class="wmp'+(mapV==='ov'?' ov':'')+(one&&g.l[0].k===mapK?' on':'')+'" data-g="'+i+'" style="left:'+g.x.toFixed(1)+'px;top:'+g.y.toFixed(1)+'px" aria-label="'+esc(one?g.l[0].city:g.l.length+' places')+', '+(n===1?'1 friend':n+' friends')+'"><span class="wmf">'+face(ps[0],34,false)+(n>1?'<i>'+n+'</i>':'')+'</span><b>'+esc(one?g.l[0].city:g.l.length+' places')+'</b></button>'}).join('')};
+    var go=function(){clamp();if(!raf)raf=requestAnimationFrame(draw)};
+    var card=function(){var g=pts.concat(off).filter(function(x){return x.k===mapK})[0],h='';
+      if(g){h='<div class="wmc"><b>'+esc(g.city)+'</b>'+(mapV==='fr'?'<button type="button" data-mc="'+esc(g.city)+'">See calendar</button>':'')+'</div><div class="wml">'+g.ps.map(function(p){var rs=g.rs.filter(function(r){return r.p===p});return '<button type="button" data-mp="'+p+'">'+face(p,32,false)+'<span>'+esc(people[p].n)+(rs.length?'<i>'+rs.map(function(r){return range(r.a<T?T:r.a,r.b)}).join(', ')+'</i>':'')+'</span></button>'}).join('')+'</div>'}
+      else h='<p class="hint">'+(all.length?'Tap a place to see who is there.':mapV==='fr'?'No friends to show yet.':'No overlaps yet. Add a trip and look again.')+(off.length?' Not on the map: '+off.map(function(x){return '<button type="button" class="linkb" data-mk="'+esc(x.k)+'">'+esc(x.city)+'</button>'}).join(', ')+'.':'')+'</p>';
+      $('wmcard').innerHTML=h;var nh=box.clientHeight;if(nh!==H){H=nh;go()}};
+    var zoom=function(f,x,y){if(x==null){x=W/2;y=H/2}var wx=cx+(x-W/2)/k,wy=cy+(y-H/2)/k;k*=f;k=Math.max(kMin,Math.min(kMax,k));cx=wx-(x-W/2)/k;cy=wy-(y-H/2)/k;go()};
+    if(pts.length)fit(pts,9);else{k=kMin;cx=500;cy=462;clamp()}
+    card();draw();
+    $('wmin').onclick=function(){tap();zoom(1.8)};$('wmout').onclick=function(){tap();zoom(1/1.8)};
+    /* one finger moves the map, two fingers zoom; a touch that barely moved is a tap */
+    var P={},moved=false,rc;var ids=function(){return Object.keys(P)};
+    box.onpointerdown=function(e){if(e.target.closest('.wmz'))return;if(!ids().length)moved=false;rc=box.getBoundingClientRect();P[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};try{box.setPointerCapture(e.pointerId)}catch(x){}};
+    box.onpointermove=function(e){var p=P[e.pointerId];if(!p)return;var l=ids();
+      if(l.length===1){if(!moved&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<7)return;moved=true;cx-=(e.clientX-p.x)/k;cy-=(e.clientY-p.y)/k;p.x=e.clientX;p.y=e.clientY;go();return}
+      var q=P[l[0]===String(e.pointerId)?l[1]:l[0]],d0=Math.hypot(p.x-q.x,p.y-q.y)||1,mx=(p.x+q.x)/2,my=(p.y+q.y)/2;p.x=e.clientX;p.y=e.clientY;moved=true;
+      var nx=(p.x+q.x)/2,ny=(p.y+q.y)/2;cx-=(nx-mx)/k;cy-=(ny-my)/k;zoom((Math.hypot(p.x-q.x,p.y-q.y)||1)/d0,nx-rc.left,ny-rc.top)};
+    var pick=function(b){tap();var g=shown[+b.getAttribute('data-g')];if(!g)return;
+      if(g.l.length>1&&k<kMax*.98){fit(g.l,kMax);go();return}
+      mapK=g.l.length>1?g.l[0].k:g.l[0].k===mapK?null:g.l[0].k;card();go()};
+    box.onpointerup=function(e){if(!P[e.pointerId])return;delete P[e.pointerId];if(moved||ids().length)return;
+      var t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest?t.closest('.wmp'):null;if(b)pick(b);else if(mapK){mapK=null;card();go()}};
+    box.onpointercancel=function(e){delete P[e.pointerId]};
+    /* keyboard and VoiceOver */
+    box.onclick=function(e){if(e.detail)return;var b=e.target.closest('.wmp');if(b)pick(b)};
+    box.onwheel=function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0025),e.clientX-box.getBoundingClientRect().left,e.clientY-box.getBoundingClientRect().top)};
+    $('wmcard').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-mp')){openFriendCal(+b.getAttribute('data-mp'));return}
+      if(b.hasAttribute('data-mk')){tap();mapK=b.getAttribute('data-mk');card();go();return}
+      if(b.hasAttribute('data-mc')){tap();onlyMe=false;selC=b.getAttribute('data-mc');selP=null;selD=null;sheet=null;tab='cal';jump();renderAll();top0()}};
+  }
   /* three counters at the top of Friends, like a profile: tap one and the list below changes */
   var frView=lsGet('ov-frview')||'ov';
   function renderFrCnt(){var me=people[0];if(!me||!$('frcnt'))return;
@@ -921,6 +976,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var srch=!!q,vw=srch?'fr':frView;
     /* one bar with two halves, the chosen one in yellow, like a switch */
     $('frcnt').innerHTML=[['ov','Overlaps',nov],['fr',nfr===1?'Friend':'Friends',nfr]].map(function(o){return '<button type="button" data-fv="'+o[0]+'"'+(vw===o[0]?' class="on"':'')+'>'+(o[0]==='ov'?TOGS:'')+'<b>'+o[2]+'</b><span>'+o[1]+'</span></button>'}).join('');
+    var mb=$('frmap');if(mb){mb.hidden=srch||people.length<2;mb.setAttribute('aria-label',vw==='ov'?'See your overlaps on a map':'See your friends on a map')}
     $('frov').hidden=vw!=='ov';$('friends').hidden=vw!=='fr';$('frgo').hidden=vw!=='fr'||srch;$('frtr').hidden=true;renderPy();
     /* few friends: an invite instead of an empty feeling */
     /* no invite row on Friends: inviting lives in the add friends button at the top */
@@ -932,6 +988,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+(who.length?' hit':'')+'" data-ed="'+o.i+'">'+(who.length?TOGS:'')+esc(s.city)+', '+range(s.a,s.b)+(who.length?' \u00b7 +'+who.length:'')+'</button></span></div>'});
       $('frtr').innerHTML=h+'</div>'}}
   $('frcnt').addEventListener('click',function(e){var b=e.target.closest('[data-fv]');if(!b)return;tap();frView=b.getAttribute('data-fv');lsSet('ov-frview',frView);if(q){$('q').value='';q='';renderQfr();renderFriends()}renderFrCnt();if(frView==='fr')renderFriends();top0()});
+  $('frmap').onclick=function(){tap();mapV=frView==='fr'?'fr':'ov';mapK=null;sheet='map';selD=null;renderSheet()};
   $('frinv').addEventListener('click',function(e){if(e.target.closest('#frinvb')){tap();sheet='invite';selD=null;renderSheet()}});
   $('frtr').addEventListener('click',function(e){var b=e.target.closest('[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'))}});
   function renderFriends(){
@@ -1316,6 +1373,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="mbubw"><textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea></div>'
         +'<div class="mbar2">'+langSel('mlg')+'</div>'
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'<button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>')+'</div>';
+    }else if(sheet==='map'){
+      h+=head(mapV==='fr'?'Where friends are today':'Where you overlap')+'<div class="wmap" id="wmap" aria-label="World map"><svg id="wmsvg" aria-hidden="true"><path id="wmland"/></svg><div id="wmpins"></div><div class="wmz"><button type="button" id="wmin" aria-label="Closer">+</button><button type="button" id="wmout" aria-label="Further away">\u2212</button></div></div><div class="wmcard" id="wmcard"></div>';
     }else if(sheet==='filter'){
       /* a full page to pick one friend or one city. All friends and Just me are the two buttons above the calendar, so not here too */
       h+=head('Whose calendar?');
@@ -1448,7 +1507,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
     }
-    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');el.classList.toggle('full',sheet==='filter');
+    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');el.classList.toggle('full',sheet==='filter'||sheet==='map');el.classList.toggle('mapsh',sheet==='map');if(sheet==='map')mapStart();
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
     if($('x'))$('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
