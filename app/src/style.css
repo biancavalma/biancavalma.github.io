@@ -2237,8 +2237,8 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .fedit{margin-left:auto;height:34px;padding:0 6px;border:0;background:none;color:var(--ink);font-family:inherit;font-size:14px;font-weight:800}.fedit.on{padding:0 16px;border-radius:999px;background:var(--ink);color:var(--onink)}
 .fnote{margin:-4px 6px 10px;font-size:13px;font-weight:600;color:var(--soft)}
 .fck{flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid var(--t1);display:flex;align-items:center;justify-content:center;color:transparent}.fck.on{background:#FFD84D;border-color:#FFD84D;color:#2B1A1F}
-.mday{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 2px 8px;position:relative}.mday button{width:44px;height:40px;border:0;background:none;color:var(--ink);font-size:24px;font-weight:700;font-family:inherit}.mday button:disabled{opacity:.25}
-.mday label{position:relative;display:flex;align-items:center;justify-content:center;min-width:132px;height:38px;padding:0 14px;border-radius:999px;background:var(--card);font-size:15px;box-shadow:0 1px 3px rgba(42,20,32,.08)}.mday label b{font-weight:800}.mday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px}.mday input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.mday .mtod{position:absolute;right:0;width:auto;padding:0 6px;font-size:14px;font-weight:800}
-#frmapc{height:calc(100vh - 390px);min-height:320px}
-.ftab,.fedit{white-space:nowrap;flex:none}@media(max-width:359px){.fbar{gap:0}.ftab{padding:0 9px;font-size:13px}}
+.mday{margin-left:auto;display:flex;align-items:center;flex:none}.mday button{width:30px;height:40px;padding:0;border:0;background:none;color:var(--ink);font-size:22px;font-weight:700;font-family:inherit}.mday button:disabled{opacity:.25}
+.mday label{position:relative;display:flex;align-items:center;justify-content:center;min-width:50px;height:34px;font-size:14px;white-space:nowrap}.mday label b{font-weight:800}.mday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px}.mday input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#frmapc{height:calc(100vh - 345px);min-height:320px}
+#friends .flc{margin-bottom:0}#friends .ovall{margin-bottom:6px}#frgo{margin-top:8px}
+.fbar.mp{gap:0;margin-right:-4px}.fbar.mp .ftab{padding:0 11px}.ftab,.fedit{white-space:nowrap;flex:none}@media(max-width:359px){.mday button{width:22px}.mday label{min-width:44px;font-size:13px}.fbar{gap:0}.ftab{padding:0 9px;font-size:13px}.fbar.mp .ftab{padding:0 7px;font-size:12.5px}.mday{margin-right:0}}
