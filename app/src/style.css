@@ -2246,3 +2246,9 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .flt b{font-size:15px}
 .fln .ovgo{display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-sizing:border-box}.fln .flo+.ovgo{margin-left:0}
 #frgo .ovrw{height:57px;box-sizing:border-box}
+/* Overlaps and Friends line up: the first box starts at the same height, and in each row the two columns have the same two lines */
+#frov,#friends{margin-top:0}
+#ovlist>.ovhd:first-child,#friends>.fbar{box-sizing:border-box;height:36px;min-height:36px;margin:0 2px 8px!important;display:flex;align-items:center}
+#ovlist>.ovhd:first-child{padding-left:2px}
+.flt b,.flo{font-size:15px}.flt b,.flo>span{line-height:19px}.flt i,.flo i{font-size:12.5px;line-height:16px}
+#ovlist .ovls>.ovrw{min-height:57px;box-sizing:border-box}#frmapc{margin-top:-8px}
