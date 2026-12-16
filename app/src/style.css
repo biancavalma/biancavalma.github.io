@@ -1849,12 +1849,6 @@ html.native #splash .sppins{display:block}
 .fav.on .fava{box-shadow:0 0 0 2.5px var(--ink)}
 .fav.fmore,.fav[hidden],.fchip[hidden]{display:none}
 .fallb .fava{background:var(--t1);color:var(--soft);font-weight:800;font-size:12px}
-.fslr{display:flex;justify-content:space-between;align-items:center}
-.fslr button{font:inherit;color:var(--pink,#C2577F);background:none;border:0;padding:0}
-.fcl{flex-direction:column;flex-wrap:nowrap;gap:0}
-.fcl .fcr{display:flex;justify-content:space-between;height:auto;padding:10px 2px;border-radius:0;background:none;border-top:1px solid var(--t1);font-size:14px}
-.fcl .fcr i{font-style:normal;font-weight:600;font-size:12px;color:var(--soft)}
-.fcl .fcr.on span{text-decoration:underline}
 
 /* Filters: friends hidden from your calendar, one small row at the end */
 .fhid{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:8px 14px;border-radius:999px;background:color-mix(in srgb,#FDD94F 18%,var(--card));color:var(--soft);font:inherit;font-size:13px;font-weight:700;border:0;text-align:left}
@@ -1954,14 +1948,12 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .favs .fav.on .fava{box-shadow:0 0 0 2.5px var(--card),0 0 0 4.5px #D4537E}
 .favs .fav.on b{color:#D4537E!important}
 .favs .fav b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fcl .fcr.on{background:color-mix(in srgb,var(--pink) 14%,var(--card))!important;color:var(--ink)!important}
 #fallc{color:var(--soft)!important;font-size:13px!important;background:transparent!important}
 /* the chosen filter at the top of the calendar: soft tint, never black */
 #pills .fsel,#pills .fsel.on{background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
 
 .urow{height:auto!important;min-height:52px;padding-top:6px;padding-bottom:6px}
 .urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
-#fallcl{margin-top:-14px}#fallcl .fcl{margin-top:0}
 .mset .urow .sw{flex:none;margin-left:10px}
 .hday.hsnt{margin-top:-2px;font-size:12.5px;color:var(--soft);font-style:italic}
 #yearb.yearb{white-space:nowrap;flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 14px Nunito,sans-serif;box-shadow:none}
@@ -2241,3 +2233,8 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 .ovwht .ovw1{min-height:52px}
 .ovwht .ovw1 span.ovwt{display:flex;flex-direction:column;gap:1px;white-space:normal;line-height:1.25}
 .ovwt i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--soft)}
+/* Whose calendar?: cities as small chips under the friends */
+.fcty .fchip{padding:0 13px}.fcty .fchip.on{background:var(--ink)!important;color:var(--onink)!important}
+.fcty .fchip.fmore{display:none}.fcty.fq .fchip.fmore:not([hidden]){display:inline-flex}.favs.fq .fav.fmore:not([hidden]){display:flex}
+.fcty .fcall{background:none!important;color:var(--soft);text-decoration:underline;box-shadow:none!important}
+.fchips[hidden],.fsl[hidden],#fnone[hidden]{display:none}
