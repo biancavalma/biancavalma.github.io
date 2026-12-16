@@ -919,9 +919,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(mapV==='fr'){for(var i=1;i<people.length;i++){var w=where(i,T);if(w)put(w,i)}}
     else overlaps().forEach(function(r){if(r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
-  /* the map sits in the page: under your overlaps, and above your friends. Built again only when what it shows has changed, so it stays where you moved it */
+  /* the map sits in the page: under your overlaps (chosen Dec 2026: not on Friends, where it pushed the names down). Built again only when what it shows has changed, so it stays where you moved it */
   function mapShow(){var me=people[0];if(!me)return;
-    [['ov','ovmap','frov'],['fr','frmapc','friends']].forEach(function(m){var el=$(m[1]),par=$(m[2]);if(!el)return;
+    [['ov','ovmap','frov']].forEach(function(m){var el=$(m[1]),par=$(m[2]);if(!el)return;
       var on=tab==='fr'&&par&&!par.hidden&&!q,l=on&&people.length>1?mapPts(m[0]):[];
       el.hidden=!l.length;if(!l.length)return;
       if(!WM){if(!mapShow.ask){mapShow.ask=1;import('./world.js').then(function(w){WM=w;mapShow()}).catch(function(){mapShow.ask=0})}return}
@@ -935,7 +935,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var kMin=W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
     var clamp=function(){k=Math.max(kMin,Math.min(kMax,k));var hw=W/2/k,hh=H/2/k;cx=hw>=500?500:Math.max(hw,Math.min(1000-hw,cx));cy=hh*2>=735?462:Math.max(95+hh,Math.min(830-hh,cy))};
     var fit=function(l,most){var xs=l.map(function(p){return p.xy[0]}),ys=l.map(function(p){return p.xy[1]}),a=Math.min.apply(0,xs),b=Math.max.apply(0,xs),c=Math.min.apply(0,ys),d=Math.max.apply(0,ys);
-      k=Math.min((W-110)/Math.max(b-a,.01),(H-110)/Math.max(d-c,.01),most);cx=(a+b)/2;cy=(c+d)/2;clamp()};
+      k=Math.min((W-170)/Math.max(b-a,.01),(H-110)/Math.max(d-c,.01),most);cx=(a+b)/2+26/k;cy=(c+d)/2;clamp()};
     var draw=function(){raf=0;svg.setAttribute('viewBox',[(cx-W/2/k)*10,(cy-H/2/k)*10,W/k*10,H/k*10].join(' '));
       /* places too close to tap apart share one pin; tapping it moves closer */
       var cl=[];pts.forEach(function(p){var x=(p.xy[0]-cx)*k+W/2,y=(p.xy[1]-cy)*k+H/2,g=cl.filter(function(q){return Math.abs(q.x-x)<54&&Math.abs(q.y-y)<46})[0];if(g)g.l.push(p);else cl.push({x:x,y:y,l:[p]})});
