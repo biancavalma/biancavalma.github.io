@@ -196,9 +196,9 @@ input,textarea{font-size:var(--inp)}
 .whenrow .when{margin:0}
 .chg{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
 
-/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default. Since Dec 2026 it is grey with pink (chosen by Bianca after trying beige): grey pages and map, pale pink trips, yellow only for overlaps, nothing close to red */
+/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default. Since Dec 2026 it is grey with pink (chosen by Bianca after trying beige): grey pages and map, pale pink trips, yellow only for overlaps; text and weekend numbers keep the old Lampone plum and dark pink, as she asked */
 :root[data-pal="neutro"]{--bg:#F3F6FA;--ink:#1B2533;--soft:#66758A;--pill:#E2EAF4;--pink:#8FB0D8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1B2533;--brand:#9EBBE0;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1B2533}
-:root,:root[data-pal="lampone"]{--bg:#F4F4F5;--ink:#1C1C1E;--soft:#6C6C72;--pill:#E9E9EC;--pink:#F3A3C6;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1C1C1E;--brand:#F3A3C6;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1C1C1E}
+:root,:root[data-pal="lampone"]{--bg:#F4F4F5;--ink:#2A1420;--soft:#7E6272;--pill:#E9E9EC;--pink:#F3A3C6;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#F3A3C6;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
 
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .pals button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:16px;background:var(--pill);font-size:11.5px;font-weight:800;color:var(--ink)}
@@ -886,7 +886,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 
 /* Lino and Neutro set their own soft shades and trip colour */
 html[data-pal="neutro"]{--t1:#E4ECF6;--t0:#F8FAFD;--t2:#C7D6EA;--t3:#4F6E96;--tink:#1B2533;--trip:#DCE6F3;--tripink:#34507A}
-html:not([data-pal="neutro"]){--t0:#FAFAFB;--t1:#E9E9EC;--t2:#C2C2C8;--t3:#6C6C72;--tink:#1C1C1E;--trip:#FBE3EF;--tripink:#5E3A4E;--land:#E3E3E7;--shore:#CFCFD5}
+html:not([data-pal="neutro"]){--t0:#FAFAFB;--t1:#E9E9EC;--t2:#C2C2C8;--t3:color-mix(in srgb,#FF8FB8 72%,#2A1420);--tink:color-mix(in srgb,#FF8FB8 40%,#2A1420);--trip:#FBE3EF;--tripink:#2A1420;--land:#E3E3E7;--shore:#CFCFD5}
 html[data-pal="neutro"] body,html:not([data-pal="neutro"]) body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
