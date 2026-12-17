@@ -196,9 +196,9 @@ input,textarea{font-size:var(--inp)}
 .whenrow .when{margin:0}
 .chg{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
 
-/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default */
+/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default. Since Dec 2026 it holds Bianca's own colours, shown as Sabbia: beige pages and trips, pink and yellow accents; the old key stays so everyone who had Lampone gets them */
 :root[data-pal="neutro"]{--bg:#F3F6FA;--ink:#1B2533;--soft:#66758A;--pill:#E2EAF4;--pink:#8FB0D8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1B2533;--brand:#9EBBE0;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1B2533}
-:root,:root[data-pal="lampone"]{--bg:#FFF6F9;--ink:#2A1420;--soft:#7E6272;--pill:#FDE3EC;--pink:#FF8FB8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#2A1420;--brand:#FF8FB8;--brand2:#FFD23F;--brand3:#FFE14D;--face:#2A1420}
+:root,:root[data-pal="lampone"]{--bg:#FAF6EF;--ink:#2E2721;--soft:#736D66;--pill:#F8E3E3;--pink:#EE6F98;--butter:#FFF09A;--mint:#FFD54A;--mintink:#5A4700;--on:#2E2721;--brand:#EE6F98;--brand2:#FFD54A;--brand3:#FFD54A;--face:#2E2721}
 
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .pals button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:16px;background:var(--pill);font-size:11.5px;font-weight:800;color:var(--ink)}
@@ -886,7 +886,8 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 
 /* Lino and Neutro set their own soft shades and trip colour */
 html[data-pal="neutro"]{--t1:#E4ECF6;--t0:#F8FAFD;--t2:#C7D6EA;--t3:#4F6E96;--tink:#1B2533;--trip:#DCE6F3;--tripink:#34507A}
-html[data-pal="neutro"] body{background:var(--bg)}
+html:not([data-pal="neutro"]){--t0:#FCFAF5;--t1:#F0E7DA;--t2:#C9BFB1;--t3:#7C6F62;--tink:#2E2721;--trip:#EFE6D8;--tripink:#5C4A33;--land:#EFE6D8;--shore:#DFD2BD}
+html[data-pal="neutro"] body,html:not([data-pal="neutro"]) body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
 html{color-scheme:light}
@@ -1215,7 +1216,7 @@ html{color-scheme:light}
 .plc + .langs, .plc ~ .iic{margin-top:6px}
 
 .iic.five{gap:4px;justify-content:space-between}.iic.five button{min-width:0;flex:1}
-.plc{box-shadow:none;background:linear-gradient(135deg,#FFF6F9,#FDE6EF);border:0}
+.plc{box-shadow:none;background:linear-gradient(135deg,#FAF6EF,#F3EADC);border:0}
 .plh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.plh img,.plh svg{border-radius:50%;flex:none}
 .plh b{display:block;font-size:20px;line-height:1.1}.plh i{display:block;font-style:normal;font-weight:700;font-size:13.5px;color:var(--soft)}
 .plcs{margin-top:0}.plcs .mechip{background:#FBD3E2}
@@ -2209,7 +2210,7 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 /* the map, in the page: under your overlaps */
 .wmap{position:relative;height:max(255px,32vh);border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--t1) 22%,var(--card));box-shadow:0 1px 3px rgba(42,20,32,.06);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .wmap[hidden]{display:none}
-.wmsvg{position:absolute;inset:0;width:100%;height:100%}.wmland{fill:var(--t1);fill:color-mix(in srgb,var(--pink) 26%,var(--card));stroke:color-mix(in srgb,var(--pink) 45%,var(--card));stroke-width:1;vector-effect:non-scaling-stroke}
+.wmsvg{position:absolute;inset:0;width:100%;height:100%}.wmland{fill:var(--t1);fill:var(--land,color-mix(in srgb,var(--pink) 26%,var(--card)));stroke:var(--shore,color-mix(in srgb,var(--pink) 45%,var(--card)));stroke-width:1;vector-effect:non-scaling-stroke}
 .wmpins{position:absolute;inset:0}
 .wmt{position:absolute;left:14px;top:11px;margin:0;font-size:13px;font-weight:800;color:var(--soft);padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--card) 86%,transparent);pointer-events:none}
 .wmp{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;margin:-20px 0 0;transform:translateX(-50%);border:0;background:none;padding:0;color:var(--ink);font-family:inherit}
