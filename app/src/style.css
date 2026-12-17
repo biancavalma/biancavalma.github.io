@@ -1931,8 +1931,9 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 
 /* See overlaps: the soft yellow of overlaps, next to Your calendar */
 #pills .pillb.fov{background:#FFF1B3!important;color:#5A4500!important;border:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:7px;font-weight:800}
-/* the overlap symbol: the middle is white, never orange */
-.fovd{display:inline-block;width:18px;height:12px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 6 18 12'%3E%3Ccircle cx='9' cy='12' r='6' fill='%23ff8fc0'/%3E%3Ccircle cx='15' cy='12' r='6' fill='%23ffd23f'/%3E%3Cpath d='M12 6.8A6 6 0 0 1 12 17.2A6 6 0 0 1 12 6.8' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+#pills .fovd{position:relative;width:16px;height:11px;flex:none}
+#pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
+#pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
 
 .calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Nunito,sans-serif}
 
