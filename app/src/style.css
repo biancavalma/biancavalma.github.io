@@ -196,9 +196,9 @@ input,textarea{font-size:var(--inp)}
 .whenrow .when{margin:0}
 .chg{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13px}
 
-/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default. Since Dec 2026 it holds Bianca's own colours, shown as Sabbia: beige pages and trips, pink and yellow accents; the old key stays so everyone who had Lampone gets them */
+/* palettes: each person picks one in settings (data-pal on <html>); lampone is the default. Since Dec 2026 it is grey with pink (chosen by Bianca after trying beige): grey pages and map, pale pink trips, yellow only for overlaps, nothing close to red */
 :root[data-pal="neutro"]{--bg:#F3F6FA;--ink:#1B2533;--soft:#66758A;--pill:#E2EAF4;--pink:#8FB0D8;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1B2533;--brand:#9EBBE0;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1B2533}
-:root,:root[data-pal="lampone"]{--bg:#FAF6EF;--ink:#2E2721;--soft:#736D66;--pill:#F8E3E3;--pink:#EE6F98;--butter:#FFF09A;--mint:#FFD54A;--mintink:#5A4700;--on:#2E2721;--brand:#EE6F98;--brand2:#FFD54A;--brand3:#FFD54A;--face:#2E2721}
+:root,:root[data-pal="lampone"]{--bg:#F4F4F5;--ink:#1C1C1E;--soft:#6C6C72;--pill:#E9E9EC;--pink:#F3A3C6;--butter:#FFF09A;--mint:#FFE14D;--mintink:#5A4700;--on:#1C1C1E;--brand:#F3A3C6;--brand2:#FFD23F;--brand3:#FFE14D;--face:#1C1C1E}
 
 .pals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .pals button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:16px;background:var(--pill);font-size:11.5px;font-weight:800;color:var(--ink)}
@@ -886,7 +886,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 
 /* Lino and Neutro set their own soft shades and trip colour */
 html[data-pal="neutro"]{--t1:#E4ECF6;--t0:#F8FAFD;--t2:#C7D6EA;--t3:#4F6E96;--tink:#1B2533;--trip:#DCE6F3;--tripink:#34507A}
-html:not([data-pal="neutro"]){--t0:#FCFAF5;--t1:#F0E7DA;--t2:#C9BFB1;--t3:#7C6F62;--tink:#2E2721;--trip:#EFE6D8;--tripink:#5C4A33;--land:#EFE6D8;--shore:#DFD2BD}
+html:not([data-pal="neutro"]){--t0:#FAFAFB;--t1:#E9E9EC;--t2:#C2C2C8;--t3:#6C6C72;--tink:#1C1C1E;--trip:#FBE3EF;--tripink:#5E3A4E;--land:#E3E3E7;--shore:#CFCFD5}
 html[data-pal="neutro"] body,html:not([data-pal="neutro"]) body{background:var(--bg)}
 .cell.mine .blab{color:var(--tripink,inherit)}
 
@@ -1216,7 +1216,7 @@ html{color-scheme:light}
 .plc + .langs, .plc ~ .iic{margin-top:6px}
 
 .iic.five{gap:4px;justify-content:space-between}.iic.five button{min-width:0;flex:1}
-.plc{box-shadow:none;background:linear-gradient(135deg,#FAF6EF,#F3EADC);border:0}
+.plc{box-shadow:none;background:linear-gradient(135deg,#F7F7F8,#FBE9F1);border:0}
 .plh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.plh img,.plh svg{border-radius:50%;flex:none}
 .plh b{display:block;font-size:20px;line-height:1.1}.plh i{display:block;font-style:normal;font-weight:700;font-size:13.5px;color:var(--soft)}
 .plcs{margin-top:0}.plcs .mechip{background:#FBD3E2}
@@ -1931,9 +1931,8 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 
 /* See overlaps: the soft yellow of overlaps, next to Your calendar */
 #pills .pillb.fov{background:#FFF1B3!important;color:#5A4500!important;border:0!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:7px;font-weight:800}
-#pills .fovd{position:relative;width:16px;height:11px;flex:none}
-#pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
-#pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
+/* the overlap symbol: the middle is white, never orange */
+.fovd{display:inline-block;width:18px;height:12px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 6 18 12'%3E%3Ccircle cx='9' cy='12' r='6' fill='%23ff8fc0'/%3E%3Ccircle cx='15' cy='12' r='6' fill='%23ffd23f'/%3E%3Cpath d='M12 6.8A6 6 0 0 1 12 17.2A6 6 0 0 1 12 6.8' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
 
 .calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Nunito,sans-serif}
 

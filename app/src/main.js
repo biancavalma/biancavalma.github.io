@@ -269,7 +269,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var ov=overlaps(true).filter(function(r){return r.a.slice(0,4)===y||r.b.slice(0,4)===y}).length;
     return '<p class="mestat"><b>'+y+'</b> \u00b7 '+st.length+(st.length===1?' trip':' trips')+' \u00b7 '+Object.keys(cc).length+(Object.keys(cc).length===1?' country':' countries')+(ov?' \u00b7 '+ov+(ov===1?' overlap':' overlaps'):'')+'</p>'}
   var meOpen={}, mePast=false;
-  var TOGS='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>';
+  var TOGS='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f"/><path d="M12 6.8A6 6 0 0 1 12 17.2A6 6 0 0 1 12 6.8" fill="#fff"/></svg>';
   var CALIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;var meOv=lsGet('ov-meov')==='1';
@@ -2211,7 +2211,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function homePlace(){var h=placeInfo(people[0].home);if(h&&!h.whole&&api.setHomePlace)api.setHomePlace(people[0].id,h).catch(function(){});else placeSoon()}
   function placeSoon(){clearTimeout(placeSoon.t);placeSoon.t=setTimeout(syncPlaces,2000)}
   /* colour palettes: each person picks their own, kept on this phone */
-  var PALS={"lampone": ["Sabbia", "#FAF6EF", "#EE6F98", "#FFD54A"], "neutro": ["Cielo", "#F3F6FA", "#9EBBE0", "#FFE14D"]};
+  var PALS={"lampone": ["Lampone", "#F4F4F5", "#F3A3C6", "#FFE14D"], "neutro": ["Cielo", "#F3F6FA", "#9EBBE0", "#FFE14D"]};
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
@@ -2501,7 +2501,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return Promise.all([document.fonts&&document.fonts.ready||Promise.resolve(),ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))),me.av?ld(me.av,true):Promise.resolve(null)]).then(function(a){
       var logo=a[1],av=a[2];
       var rr=function(X,Y,w,h,rad){x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.closePath()};
-      var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#FAF6EF');g.addColorStop(1,'#F3EADC');x.fillStyle=g;x.fillRect(0,0,W,H);
+      var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#F7F7F8');g.addColorStop(1,'#FBE9F1');x.fillStyle=g;x.fillRect(0,0,W,H);
       var nm=(me.full||me.n||'').split(' ')[0];
       x.save();x.beginPath();x.arc(170,190,80,0,7);x.closePath();x.clip();
       if(av){try{var s0=Math.min(av.width,av.height);x.drawImage(av,(av.width-s0)/2,(av.height-s0)/2,s0,s0,90,110,160,160)}catch(e){av=null}}
