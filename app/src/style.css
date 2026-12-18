@@ -2271,3 +2271,6 @@ body.shcmp{padding-bottom:46vh}
 #sheet.cmp.big{max-height:calc(100vh - 70px - env(safe-area-inset-top,0px))!important;height:calc(100vh - 70px - env(safe-area-inset-top,0px))}
 .mbub{color:var(--ink)!important}
 #fbody .pk+label+#fc,#fbody .pk~#fc{margin-top:14px}
+/* the city is a clear box to tap, like a button, under the calendar */
+#fbody #fc{display:block;width:100%;box-sizing:border-box;margin-top:16px;min-height:56px;font-size:18px;font-weight:800;color:var(--ink);background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%237E6272' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") no-repeat 16px center;border:2px solid var(--pink);border-radius:18px;padding:0 16px 0 48px}
+#fbody #fc::placeholder{color:var(--soft);font-weight:800}
