@@ -1561,7 +1561,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* fill it in yourself: the sentence box goes away, the form opens; it reacts on touch down, before the keyboard closes and moves the button */
         var manOpen=function(e){if(e){e.preventDefault();e.stopPropagation()}if(!$('fbody').hidden)return;tap();var sw=$('sayw');if(sw)sw.hidden=true;var sr=$('sayres');if(sr)sr.hidden=true;fOpen();var h=document.querySelector('#sheet .shd .hd');if(h)h.textContent='New trip';if(ra&&rb)setTimeout(function(){try{$('fc').focus()}catch(x){}},30)};
         $('sayman').addEventListener('pointerdown',manOpen);$('sayman').addEventListener('touchstart',manOpen,{passive:false});$('sayman').onclick=function(e){manOpen(e)};
-        if(addMan){addMan=false;manOpen()}else setTimeout(function(){try{$('say').focus()}catch(e){}},250);
+        /* not everyone wants to speak or type: the calendar and the place show right under the box, with no keyboard at the start */
+        if(addMan){addMan=false;manOpen()}else fOpen();
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayPlus(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
           if(!sayR){box.innerHTML=v.length>3?'<p class="sayl sayno">Add where and when, like \u201cVenice 12 to 15 Dec\u201d</p>':'';return}
           if(!sayR.ask){fOpen();if(!sayFull)$('fbody').classList.add('saydone');sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
