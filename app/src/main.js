@@ -1181,6 +1181,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(i===0){
           h+=(away?'<div class="rowmine"><button type="button" class="row mine" id="mine">':'<div class="row">')+face(0,36,false)+(away&&DINV==='c'?'<span class="dinvc" data-dinv="1" role="button" aria-label="Invite friends to this trip">+</span>':'')+'<span class="tx"><b>You</b><i>'+(away?ec(0,c,stayAt(0,selD)):esc(c)+', home')+'</i></span>'+(away?'</button><span class="dacts"><button type="button" id="dedit" aria-label="Edit this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>'+(DINV==='a'?'<i></i><button type="button" id="dinv" data-dinv="1" aria-label="Invite friends to this trip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M19 8v6M16 11h6"/></svg></button>':'')+'<i></i><button type="button" id="dtrip" aria-label="Remove this trip">'+TRASH+'</button></span></div>'+(DINV==='b'?dinvLine():'')
             :'</div>');
+          /* your other trips on this same day (two trips on the same dates are allowed): each one listed, tap to open it */
+          if(away){var my0=stayAt(0,selD);people[0].stays.forEach(function(y,yi){if(y===my0||!(y.a<=selD&&y.b>=selD)||(y.b===selD&&y.a<selD)||(y.a===selD&&my0&&my0.b===selD))return;
+            h+='<div class="rowmine"><button type="button" class="row mine" data-myt="'+yi+'">'+face(0,36,false)+'<span class="tx"><b>You</b><i>'+ec(0,y.city,y)+'</i></span></button></div>'})}
           /* friends you invited on this trip who have not answered yet: in grey, waiting */
           var my=away&&stayAt(0,selD);if(my&&my.id)guests.filter(function(x){return x.trip_id===my.id&&x.status==='pending'}).forEach(function(x){var k=pidx(x.to_user),f=k>0?people[k]:allF.filter(function(y){return y.id===x.to_user})[0];if(!f)return;
             h+='<div class="row dinv">'+(k>0?face(k,36,false):initials(f,36))+'<span class="tx"><b>'+esc(f.n)+'</b><i>Invited, waiting for an answer</i></span><span class="dinvp">Requested</span></div>'});
@@ -1508,6 +1511,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* invite to this trip: open the trip with the With list already open */
     if(sheet==='day')document.querySelectorAll('#sheet [data-dinv]').forEach(function(el){el.onclick=function(e){e.stopPropagation();dInv()}});
     function dInv(){tap();$('mine').click();setTimeout(function(){var w=document.querySelector('#sheet [data-lr="w"]');if(!w)return;var sm=document.querySelector('#sheet .sumchg,#sumchg');if(w.offsetParent===null&&sm)sm.click();if(!w.classList.contains('open'))w.click();try{w.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},120)}
+    if(sheet==='day')document.querySelectorAll('#sheet [data-myt]').forEach(function(b){b.onclick=function(){tap();openEdit(+b.getAttribute('data-myt'))}});
     if(sheet==='day'&&$('mine'))$('mine').onclick=function(){
       
       var s=stayAt(0,selD);
