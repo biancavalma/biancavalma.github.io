@@ -1187,6 +1187,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           /* friends you invited on this trip who have not answered yet: in grey, waiting */
           var my=away&&stayAt(0,selD);if(my&&my.id)guests.filter(function(x){return x.trip_id===my.id&&x.status==='pending'}).forEach(function(x){var k=pidx(x.to_user),f=k>0?people[k]:allF.filter(function(y){return y.id===x.to_user})[0];if(!f)return;
             h+='<div class="row dinv">'+(k>0?face(k,36,false):initials(f,36))+'<span class="tx"><b>'+esc(f.n)+'</b><i>Invited, waiting for an answer</i></span><span class="dinvp">Requested</span></div>'});
+          /* a clear, wide Add a trip right under your own line, starting on this day (a lone + was not understood) */
+          if(selD>=T)h+='<div class="dplusw"><button type="button" class="dplus wide" id="addday"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a trip from '+range(selD,selD)+'</button></div>';
           return;
         }
         if(!ovDay||ovDay.d!==selD)ovDay={d:selD,l:overlaps(true,selD)};var ov=ovDay.l.filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;
@@ -1208,7 +1210,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* everyone else stays folded under one line; tap it and they drop down */
       if(nOth){var oo=false;h+='<button type="button" class="dothb'+(oo?' on':'')+'" id="dothb" aria-expanded="'+oo+'"><span>Where the others are</span><i>'+nOth+'</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="doth" id="doth"'+(oo?'':' hidden')+'>'+othH+'</div>'}
       if(!any)h+='<p class="empty">Nobody has shared plans for this day.</p>';
-      if(selD>=T)h+='<div class="dplusw"><button type="button" class="dplus" id="addday" aria-label="Add a trip from this day"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>';
     }else if(sheet==='mineday'){
       var hs=people[0].home;
       h+=head('You on '+day(selD))

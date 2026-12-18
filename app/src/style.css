@@ -878,7 +878,8 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .msgr i.msms{background:#34C759;color:#fff}
 .pedit.rsb{background:var(--ink);color:var(--onink);border:0;opacity:1}
 /* the same black + as the main screen, to add a trip from the day you tapped */
-.dplusw{display:flex;justify-content:flex-end;margin-top:10px}
+.dplusw{display:flex;justify-content:center;margin:10px 0 6px}
+.dplus.wide{width:100%;height:52px;border-radius:26px;gap:8px;font:inherit;font-weight:900;font-size:16.5px;box-shadow:none}
 .dplus{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--onink);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 6px 16px rgba(42,20,32,.22)}
 :root{--t2:color-mix(in srgb,var(--soft) 50%,#fff)}
 
