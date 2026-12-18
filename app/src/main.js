@@ -659,7 +659,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
-      var k=D[s].key;if(k==='z')return people[0].home;if(k.charAt(0)==='m'){var st0=D[s].st;return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
+      var k=D[s].key;if(k==='z')return people[0].home;if(k.charAt(0)==='m'){var st0=D[s].st,d0=D[s].d,also=people[0].stays.filter(function(y){return y!==st0&&y.a<=d0&&y.b>=d0&&!(y.b===d0&&y.a<d0)&&!(y.a===d0&&st0.b===d0)}).map(function(y){return y.city}).filter(function(c,j,l){return c!==st0.city&&l.indexOf(c)===j});
+        /* two of your trips on the same days: both names, never one hiding the other */
+        if(also.length)return st0.city+' + '+also.join(' + ');return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
       /* with one friend selected, every band says the city, never their name */
       if(selP!==null&&(k.charAt(0)==='f'||k.charAt(0)==='h'))return where(selP,D[s].d)||'';
       /* overlaps carry no names in the grid: the colour says how many, tapping the day says who */
@@ -1218,7 +1220,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button>'+(api.canShare?'':'<button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>')+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'')+'</div>';
     }else if(sheet==='bin'){
       var bl=binList();
-      h+=head('Deleted trips')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
+      /* a restored trip that shares days with another one: said here, where you tapped, not in a toast that can be hidden */
+      h+=head('Deleted trips')+(binMsg?'<p class="clash binmsg">'+binMsg+'</p>':'')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
         +'<button type="button" class="ghost" id="binback">Back to settings</button>';
     }else if(sheet==='plan'&&planTrip){
       /* make a link for a trip: anyone who opens it sees the plan and can say "I'm in" */
@@ -1727,11 +1730,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('mcopy'))$('mcopy').onclick=function(){var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
       if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(MT())};
     }
-    if(sheet==='home'&&$('binb'))$('binb').onclick=function(){tap();sheet='bin';renderSheet()};
+    if(sheet==='home'&&$('binb'))$('binb').onclick=function(){binMsg='';tap();sheet='bin';renderSheet()};
     if(sheet==='pinv'){$('pinvback').onclick=function(){sheet='home';renderSheet()}}
     if(sheet==='bin'){$('binback').onclick=function(){sheet='home';renderSheet()};
-      document.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-rs'),bl=binList(),t=bl[k];if(!t)return;
-        addMine({city:t.city,a:t.a,b:t.b,e:t.e,note:t.note,priv:t.priv,close:t.close,nowork:t.nowork});bl.splice(k,1);binSave(bl);index();renderAll();tap();toast('Trip restored');sheet='bin';renderSheet()}})}
+      document.querySelectorAll('[data-rs]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-rs'),bl=binList(),t=bl[k];if(!t)return;var rc=clashes(t.a,t.b,[]);
+        addMine({city:t.city,a:t.a,b:t.b,e:t.e,note:t.note,priv:t.priv,close:t.close,nowork:t.nowork});bl.splice(k,1);binSave(bl);index();renderAll();tap();binMsg=rc.length?'<b>'+esc(t.city)+' is back.</b> '+clashTxt(rc)+' Both show in your calendar.':'';toast('Trip restored');sheet='bin';renderSheet()}})}
     if(sheet==='plan'&&planTrip){
       var plLink=function(){return location.origin+'/?e='+encodeURIComponent(planCode)};
       if(planCode&&!planData)api.planInfo(planCode).then(function(d){if(d&&sheet==='plan'){planData=d;renderSheet()}});
@@ -2296,6 +2299,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       inp.value=b.getAttribute('data-c');run();if(pick)pick()};
     run();
   }
+  /* your trips that share real days with a..b (arriving the day you leave another place is not a clash) */
+  function clashes(a,b,skip){return people[0].stays.filter(function(x){return skip.indexOf(x)<0&&((x.a<b&&x.b>a)||(x.a===a&&x.b===b))}).sort(function(x,y){return x.a<y.a?-1:1})}
+  function clashTxt(cls){return 'These dates overlap with your '+cls.slice(0,2).map(function(x){return esc(x.city)+' trip ('+range(x.a,x.b)+')'}).join(' and ')+(cls.length>2?' and '+(cls.length-2)+' more':'')+'.'}
+  var binMsg='';
   function saveTrip(){
     var c=cap($('fc').value), a=ra||'', b=rb||a;
     if(!c){$('err').textContent='Add a city.';return}
@@ -2303,11 +2310,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!ISO.test(b)||b<a){$('err').textContent='The last day is before the first one.';return}
     /* a clash is only real days shared: arriving on the day you leave another place is a normal travel day */
     var eid=edit!==null&&people[0].stays[edit]?people[0].stays[edit].id:null;
-    var cls=people[0].stays.filter(function(x,j){return j!==edit&&!(eid&&x.id===eid)&&((x.a<b&&x.b>a)||(x.a===a&&x.b===b))}).sort(function(x,y){return x.a<y.a?-1:1}),clash=cls[0];
+    var cls=clashes(a,b,people[0].stays.filter(function(x,j){return j===edit||(eid&&x.id===eid)})),clash=cls[0];
     if(clash&&!saveTrip.ok){
       /* say every trip it clashes with, close the keyboard so nothing covers it, and make it blink so a second tap on Add is never silent */
       try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
-      $('err').innerHTML='<span class="clash">These dates overlap with your '+cls.slice(0,2).map(function(x){return esc(x.city)+' trip ('+range(x.a,x.b)+')'}).join(' and ')+(cls.length>2?' and '+(cls.length-2)+' more':'')+'.<span class="clb"><button type="button" id="clyes">Save anyway</button><button type="button" id="clno">Change dates</button></span></span>';
+      $('err').innerHTML='<span class="clash">'+clashTxt(cls)+'<span class="clb"><button type="button" id="clyes">Save anyway</button><button type="button" id="clno">Change dates</button></span></span>';
       var cb=$('err').firstChild;cb.classList.remove('blink');void cb.offsetWidth;cb.classList.add('blink');
       $('clyes').onclick=function(){saveTrip.ok=true;saveTrip();saveTrip.ok=false};
       try{$('err').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
