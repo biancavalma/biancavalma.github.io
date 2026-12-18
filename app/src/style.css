@@ -2253,3 +2253,4 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 #ovlist>.ovhd:first-child{padding-left:2px}
 .flt b,.flo{font-size:15px}.flt b,.flo>span{line-height:19px}.flt i,.flo i{font-size:12.5px;line-height:16px}
 #ovlist .ovls>.ovrw{min-height:57px;box-sizing:border-box}#frmapc{margin-top:-8px}
+@keyframes clblink{0%,100%{transform:none}30%{transform:scale(1.03)}}.clash.blink{animation:clblink .35s ease 2}
