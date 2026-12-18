@@ -680,7 +680,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* one continuous band; each day keeps its own yellow and its own count */
       var sq=x.isH&&selP===null, bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
       var band=k==='z'?' homed':k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
-      var cls=(x.two&&d>=T&&chgMode()==='B'&&k?'split ':'')+(chgMode()==='B'&&i>1&&D[i-2].two&&D[i-2].d>=T&&D[i-2].two.a===D[i-2].d?'afsplit ':'')+'cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs?' sel':'');
+      var cls=(x.two&&d>=T&&chgMode()==='B'&&k?'split ':'')+(chgMode()==='B'&&i>1&&D[i-2].two&&D[i-2].d>=T&&D[i-2].two.a===D[i-2].d?'afsplit ':'')+'cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs||d===rsB?' sel':'')+(rsB&&d>=selD&&d<=rsB?' rng':'');
       if(k&&!bp&&lab[i-1])cls+=' haslab';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
@@ -797,6 +797,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* Somewhere else on the holiday question opens the form straight away, dates filled in, the city box ready */
   var addMan=false;
+  /* tap a day, then a later day: the two become the first and last day of a new trip (like booking a stay) */
+  var rsB=null;
   function openRange(a,d){
     gs=null;showBar();pkHide=true;
     edit=null;trip=null;ra=a;rb=d;var p=parts(a);ry=p.y;rm=p.m;
@@ -808,9 +810,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(Date.now()-swiped<400)return;
     var c=e.target.closest('.cell');if(!c)return;
     var d=c.getAttribute('data-d');if(!d)return;
-    /* tapping a day only shows who is where; trips are added with the + button */
+    /* tapping a day shows who is where in a small window; tapping a later day picks the dates of a new trip */
     if(selP!==null&&people[selP]){friendDay(selP,d);return}
-    gs=null;showBar();selD=d;sheet='day';renderGrid();renderSheet();
+    if(sheet==='day'&&selD&&!rsB&&d>=selD&&d>=T){rsB=d;renderGrid();renderSheet();return}
+    gs=null;showBar();rsB=null;selD=d;sheet='day';renderGrid();renderSheet();
+    /* keep the day you tapped in view above the small window */
+    requestAnimationFrame(function(){var c2=document.querySelector('#grid .cell[data-d="'+d+'"]');if(!c2)return;var r=c2.getBoundingClientRect(),lim=innerHeight*0.5;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim+20,behavior:'smooth'})});
   });
   /* the calendar opens on this month; past months stay above in grey, scroll up to see them */
   function top0(sm){if(tab==='cal')toToday(sm);else window.scrollTo(0,0)}
@@ -1132,7 +1137,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   /* the account is finished only with name, home city, username and number: until then the welcome cannot be closed */
   function notDone(){var m=people[0];return !!(ready&&m&&!(m.home&&m.full&&(m.user||!m.userCol)&&(m.phone||!m.phoneCol)))}
-  function close(){if(notDone()&&sheet==='hello')return;var sh0=$('sheet');if(sh0){sh0.style.minHeight='';sh0.classList.remove('ivq','ivkb','ivc')}meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=notDone()?'hello':null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
+  function close(){if(notDone()&&sheet==='hello')return;rsB=null;var sh0=$('sheet');if(sh0){sh0.style.minHeight='';sh0.classList.remove('ivq','ivkb','ivc')}meetK='';justSent=false;fMore=false;setEdit=false;pkHide=false;gs=null;showBar();sheet=notDone()?'hello':null;selD=null;trip=null;edit=null;selF=null;renderGrid();renderSheet()}
   /* computers: Esc closes the open window */
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet&&!document.querySelector('.crop,.picov,#welfr')){e.preventDefault();close()}});
   $('veil').onclick=function(){var ae=document.activeElement;if(sheet&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$('sheet').contains(ae)){ae.blur();return}close()};
@@ -1165,7 +1170,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderSheet(){var shE=$('sheet');if(shE)shE.classList.remove('full');
     if(!sheet&&wantFT){wantFT=false;if(!people[0].stays.length&&!$('welfr'))setTimeout(function(){tab='cal';renderAll();firstTripQ()},350)}
     var el=$('sheet');
-    $('veil').hidden=!sheet;el.hidden=!sheet;pageLock(!!sheet);if(!sheet){el.style.bottom='';el.style.maxHeight='';el.style.minHeight=''}
+    /* the day window is small and leaves the calendar free to tap, so a second day can be picked */
+    var cmp=sheet==='day';el.classList.toggle('cmp',cmp);document.body.classList.toggle('shcmp',cmp);
+    $('veil').hidden=!sheet||cmp;el.hidden=!sheet;pageLock(!!sheet&&!cmp);if(!sheet){el.style.bottom='';el.style.maxHeight='';el.style.minHeight=''}
     var k=sKey();
     if(!k){sHist=[];sLast=null}
     else{if(!sBack&&sLast&&(sLast.s!==k.s||sLast.more!==k.more||sLast.edit!==k.edit)){if(justSent&&k.s==='mtg')sHist=[];else sHist.push(sLast)}sBack=false;sLast=k}
@@ -1174,7 +1181,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var h='<div class="in">', me=people[0];
     if(sheet==='day'){ovDay=null;
       var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0, liveH='', nLive=0, liveC='';
-      h+=head(wd+' '+day(selD))+holHtml(selD)+saintHtml(selD);dayOv={};
+      if(rsB){h+=head(range(selD,rsB))+'<div class="dplusw"><button type="button" class="dplus wide" id="addrng">Add a trip, '+range(selD,rsB)+'</button></div><p class="dhint">Or tap another day to start again</p></div>';el.innerHTML=h;$('addrng').onclick=function(){tap();var a=selD,b=rsB;rsB=null;addMan=true;openRange(a,b)};var xb=el.querySelector('#x');if(xb)xb.onclick=function(){tap();close()};return}
+      h+=head(wd+' '+day(selD))+(selD>=T&&selP===null?'<p class="dhint">Tap a later day to add a trip</p>':'')+holHtml(selD)+saintHtml(selD);dayOv={};
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
@@ -1187,8 +1195,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           /* friends you invited on this trip who have not answered yet: in grey, waiting */
           var my=away&&stayAt(0,selD);if(my&&my.id)guests.filter(function(x){return x.trip_id===my.id&&x.status==='pending'}).forEach(function(x){var k=pidx(x.to_user),f=k>0?people[k]:allF.filter(function(y){return y.id===x.to_user})[0];if(!f)return;
             h+='<div class="row dinv">'+(k>0?face(k,36,false):initials(f,36))+'<span class="tx"><b>'+esc(f.n)+'</b><i>Invited, waiting for an answer</i></span><span class="dinvp">Requested</span></div>'});
-          /* a clear, wide Add a trip right under your own line, starting on this day (a lone + was not understood) */
-          if(selD>=T)h+='<div class="dplusw"><button type="button" class="dplus wide" id="addday"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a trip from '+range(selD,selD)+'</button></div>';
           return;
         }
         if(!ovDay||ovDay.d!==selD)ovDay={d:selD,l:overlaps(true,selD)};var ov=ovDay.l.filter(function(r){return r.p===i&&r.a<=selD&&selD<=r.b})[0];if(ov)dayOv[i]=ov;

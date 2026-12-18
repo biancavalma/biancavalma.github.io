@@ -2256,3 +2256,9 @@ html.calfused #app .top .calstick .stick{border-radius:22px 22px 0 0!important}
 #ovlist .ovls>.ovrw{min-height:57px;box-sizing:border-box}#frmapc{margin-top:-8px}
 @keyframes clblink{0%,100%{transform:none}30%{transform:scale(1.03)}}.clash.blink{animation:clblink .35s ease 2}
 .binmsg{display:block;margin:0 0 12px;line-height:1.35}
+
+/* small day window: the calendar stays free above it (Dec 2026) */
+#sheet.cmp{max-height:44vh!important;overflow-y:auto}
+body.shcmp{padding-bottom:46vh}
+.cell.rng .n{background:var(--ink);color:var(--onink,#fff)!important;border-radius:50%}
+.dhint{margin:-4px 0 10px;font-size:13.5px;color:var(--soft);font-weight:700}
