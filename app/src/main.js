@@ -96,7 +96,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var HEART='<svg width="12" height="12" viewBox="0 0 24 24" style="fill:var(--face)" aria-hidden="true"><path d="M12 21s-8-5.2-8-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg>';
 
   var n0=new Date(), T=iso(n0.getFullYear(),n0.getMonth(),n0.getDate());
-  var setEdit=false, onlyMe=true, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
+  /* the app opens on the overlaps view (friends and yellow days); Just my calendar is one tap away */
+  var setEdit=false, onlyMe=false, tab='cal', selC=null, selP=null, selD=null, q='', vy=n0.getFullYear(), vm=n0.getMonth(), sheet=null, trip=null;
   var MWHAT=[['\u2615','Coffee'],['\ud83e\udd50','Breakfast'],['\ud83c\udf5d','Lunch'],['\ud83c\udf79','Aperitivo'],['\ud83c\udf7d\ufe0f','Dinner'],['\ud83c\udf78','Drinks'],['\ud83d\udeb6\u200d\u2640\ufe0f','A walk'],['\ud83e\uddd8\u200d\u2640\ufe0f','Yoga'],['\u2728','Anything']], meetW=-1, mSorry=null, selM=null, selT=null, UP=[], uid=null, myCode='', requests=[], booted=false, tripInv=[], guests=[], invOk=false, wfSel=[], meetups=[], closeIds=[], digestOn=null, v10=false, visSel='all', meetF=0, meetD='', meetC='', meetA='', meetB='';
 
   function index(){
