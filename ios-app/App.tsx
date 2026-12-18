@@ -19,7 +19,7 @@ const ORIGIN = new URL(APP_URL).origin;
 // the library's combined iOS/Android/Windows prop types cancel out under React 19's types; the props below are all iOS ones it supports
 type WebViewHandle = { injectJavaScript: (js: string) => void; reload: () => void };
 const WebView = RNWebView as unknown as React.ComponentType<Record<string, unknown> & { ref?: React.Ref<WebViewHandle> }>;
-const BG = '#F4F4F5';
+const BG = '#FFF6F9';
 const INK = '#2A1420';
 const PINK = '#FF8FB8';
 const NIGHT = '#26262A';

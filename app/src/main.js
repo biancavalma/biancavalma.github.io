@@ -2221,7 +2221,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function homePlace(){var h=placeInfo(people[0].home);if(h&&!h.whole&&api.setHomePlace)api.setHomePlace(people[0].id,h).catch(function(){});else placeSoon()}
   function placeSoon(){clearTimeout(placeSoon.t);placeSoon.t=setTimeout(syncPlaces,2000)}
   /* colour palettes: each person picks their own, kept on this phone */
-  var PALS={"lampone": ["Lampone", "#F4F4F5", "#F3A3C6", "#FFE14D"], "neutro": ["Cielo", "#F3F6FA", "#9EBBE0", "#FFE14D"]};
+  var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "neutro": ["Cielo", "#F3F6FA", "#9EBBE0", "#FFE14D"]};
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
@@ -2523,7 +2523,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return Promise.all([document.fonts&&document.fonts.ready||Promise.resolve(),ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))),me.av?ld(me.av,true):Promise.resolve(null)]).then(function(a){
       var logo=a[1],av=a[2];
       var rr=function(X,Y,w,h,rad){x.beginPath();x.moveTo(X+rad,Y);x.arcTo(X+w,Y,X+w,Y+h,rad);x.arcTo(X+w,Y+h,X,Y+h,rad);x.arcTo(X,Y+h,X,Y,rad);x.arcTo(X,Y,X+w,Y,rad);x.closePath()};
-      var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#F7F7F8');g.addColorStop(1,'#FBE9F1');x.fillStyle=g;x.fillRect(0,0,W,H);
+      var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#FFF6F9');g.addColorStop(1,'#FDE6EF');x.fillStyle=g;x.fillRect(0,0,W,H);
       var nm=(me.full||me.n||'').split(' ')[0];
       x.save();x.beginPath();x.arc(170,190,80,0,7);x.closePath();x.clip();
       if(av){try{var s0=Math.min(av.width,av.height);x.drawImage(av,(av.width-s0)/2,(av.height-s0)/2,s0,s0,90,110,160,160)}catch(e){av=null}}
