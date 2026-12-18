@@ -2276,7 +2276,7 @@ body.shcmp{padding-bottom:46vh}
 #fbody #fc::placeholder{color:var(--soft);font-weight:800}
 /* night mode: follows the phone (Automatic = dark from sunset to sunrise) */
 @media (prefers-color-scheme:dark){
-html:not([data-pal="neutro"]){color-scheme:dark;--bg:#1A1116;--card:#251920;--ink:#F7E9EF;--soft:#B89BAB;--pill:#34232D;--pink:#FF8FB8;--brand:#FF8FB8;--t0:#2B1D25;--t1:#4A2C3B;--t2:#7E6272;--t3:#FF9EC3;--tink:#FFC6DB;--trip:#3B3129;--tripink:#F7E9EF;--ovy:#5E5020;--butter:#4D4320;--mint:#FFE14D;--mintink:#2A1420;--land:#3A2E35;--shore:#4C3D45;--on:#2A1420;--onink:#2A1420;--x-warn:#4A3E1C}
+html:not([data-pal="neutro"]){color-scheme:dark;--bg:#1A1116;--card:#251920;--ink:#F7E9EF;--soft:#B89BAB;--pill:#34232D;--pink:#FF8FB8;--brand:#FF8FB8;--t0:#2B1D25;--t1:#4A2C3B;--t2:#7E6272;--t3:#FF9EC3;--tink:#FFC6DB;--trip:#55453A;--tripink:#F7E9EF;--ovy:#5E5020;--butter:#4D4320;--mint:#FFE14D;--mintink:#2A1420;--land:#3A2E35;--shore:#4C3D45;--on:#2A1420;--onink:#2A1420;--x-warn:#4A3E1C}
 html:not([data-pal="neutro"]) body{background:var(--bg)!important;color:var(--ink)}
 /* yellow overlap days stay yellow at night, with dark numbers on them */
 html:not([data-pal="neutro"]) .cell.hit .n,html:not([data-pal="neutro"]) .cell.hit .blab{color:#2A1420!important}
@@ -2288,4 +2288,17 @@ html:not([data-pal="neutro"]) .cell.hit.soft{background:#D9C98E!important}
 html:not([data-pal="neutro"]) .pills .pillb.fme{background:var(--pill)!important;color:var(--ink)!important;border-color:transparent!important}
 html:not([data-pal="neutro"]) .frcnt button.on{background:#FFE680!important;color:#3D3000!important}
 html:not([data-pal="neutro"]) #tadd{background:var(--pink)!important;color:#2A1420!important}
+/* readable greys at night: past days and weekday letters */
+html:not([data-pal="neutro"]) .dows span,html:not([data-pal="neutro"]) .cell.past .n{color:#A88E9C!important}
+html:not([data-pal="neutro"]) .cell.hit .chg2{color:#2A1420!important;opacity:.8}
+html:not([data-pal="neutro"]) :is(#ovlist,#frgo) .mtb{background:var(--pill)!important;color:var(--ink)!important}
+/* today: a pink circle instead of a white one */
+html:not([data-pal="neutro"]) .cell.today:not(.hit) .n{background:var(--pink)!important;color:#2A1420!important;box-shadow:none!important}
+/* softer yellows that read as yellow, not mud */
+html:not([data-pal="neutro"]) .cell.hit.lv1,html:not([data-pal="neutro"]) .cell.hit.soft{background:#E8D58A!important}
+html:not([data-pal="neutro"]) .cell.hit.lv2{background:#F0D66C!important}
+html:not([data-pal="neutro"]) #sheet .tog{color:#F7DA5A!important}
+html:not([data-pal="neutro"]) .acchip,html:not([data-pal="neutro"]) #sheet em.acchip{color:#F7DA5A!important}
+html:not([data-pal="neutro"]) .cell.sel .n,html:not([data-pal="neutro"]) .cell.hit.sel .n{background:#2A1420!important;color:#F7DA5A!important;box-shadow:0 0 0 2px #F7DA5A!important}
+html:not([data-pal="neutro"]) .cell.rng .n{background:var(--pink)!important;color:#2A1420!important;box-shadow:none!important}
 }
