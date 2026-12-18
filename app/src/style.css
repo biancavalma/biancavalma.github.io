@@ -2264,3 +2264,4 @@ body.shcmp{padding-bottom:46vh}
 /* the close button of the small day window is a quiet one, like the light buttons above the calendar */
 #sheet.cmp .shd .x{background:var(--pill)!important;color:var(--ink)!important;box-shadow:none!important}
 .dhint{margin:-4px 0 10px;font-size:13.5px;color:var(--soft);font-weight:700}
+.ovall.ovallt{margin:0;padding:4px 2px;font-weight:800;color:var(--soft)}

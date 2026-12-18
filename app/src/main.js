@@ -573,8 +573,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var gh=groups(home), BX='<div class="ovfs">';
       var hdr=function(cls,t){h+='<div class="ovhd"><p class="ovh'+cls+'">'+t+'</p></div>'};
       /* the first three trips, See all for the rest */
-      h='';hdr('','Coming up');
-      if(away.length){var tl=trips(away);h+='<div class="ovls">';(ovAll?tl:tl.slice(0,3)).forEach(rowT);h+='</div>'+(tl.length>3?'<button type="button" class="ovall" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')}
+      /* See all sits on the right of Coming up, so the map below starts higher */
+      var tl=away.length?trips(away):[];
+      h='<div class="ovhd"><p class="ovh">Coming up</p>'+(tl.length>3?'<button type="button" class="ovall ovallt" id="ovall">'+(ovAll?'Show less':'See all')+'</button>':'')+'</div>';
+      if(away.length){h+='<div class="ovls">';(ovAll?tl:tl.slice(0,3)).forEach(rowT);h+='</div>'}
       else h+=soloHome();
     }
     /* Overlaps shows only overlaps; where friends are going and the holiday question live under Friends */
