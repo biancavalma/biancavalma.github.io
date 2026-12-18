@@ -2270,3 +2270,4 @@ body.shcmp{padding-bottom:46vh}
 .msgr i.mtoo{background:var(--pink);color:var(--ink)}
 #sheet.cmp.big{max-height:calc(100vh - 70px - env(safe-area-inset-top,0px))!important;height:calc(100vh - 70px - env(safe-area-inset-top,0px))}
 .mbub{color:var(--ink)!important}
+#fbody .pk+label+#fc,#fbody .pk~#fc{margin-top:14px}
