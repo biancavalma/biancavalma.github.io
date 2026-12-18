@@ -2312,8 +2312,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* one place at a time (Dec 2026): the new trip takes a..b, the others make room. Cut short, split in two around it, or, if fully covered, moved to Deleted trips */
   function makeRoom(a,b,own){var me=people[0];clashes(a,b,own?[own]:[]).forEach(function(x){var L=x.a<a,R=x.b>b;
     if(!L&&!R){var i=me.stays.indexOf(x);if(i>=0)me.stays.splice(i,1);binAdd(x);if(x.id)keep(api.deleteTrip(x.id));return}
-    if(L&&R){var rest={city:x.city,a:b,b:x.b,e:x.e,note:x.note,priv:x.priv,close:x.close,nowork:x.nowork};x.b=a;if(x.id)keep(api.updateTrip(x.id,x));addMine(rest);return}
-    if(L)x.b=a;else x.a=b;if(x.id)keep(api.updateTrip(x.id,x))})}
+    if(L&&R){var rest={city:x.city,a:b,b:x.b,e:x.e,note:x.note,priv:x.priv,close:x.close,nowork:x.nowork};x.b=addDays(a,-1);if(x.id)keep(api.updateTrip(x.id,x));addMine(rest);return}
+    /* the old trip ends the day before: ending on the first day would make it a travel day, and a travel day shows the place you leave */
+    if(L)x.b=addDays(a,-1);else x.a=b;if(x.id)keep(api.updateTrip(x.id,x))})}
   var binMsg='',binAsk=-1;
   function saveTrip(){
     var c=cap($('fc').value), a=ra||'', b=rb||a;

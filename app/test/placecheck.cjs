@@ -17,10 +17,10 @@ await add('Oslo 4 to 6 February 2027');const t=await p.innerText('#err');ok('ask
 await p.locator('#sheet button:visible',{hasText:/^Add$/}).first().click();await p.waitForTimeout(300);ok('second tap blinks it',await p.locator('.clash.blink').count()===1);
 await p.click('#clno');await p.waitForTimeout(300);ok('Change dates keeps the sheet',await p.locator('#sheet').isVisible());await closeSheet();
 await add('Oslo 4 to 6 February 2027');await p.click('#clyes');await p.waitForTimeout(900);ok('Replace saves',!await p.locator('#sheet').isVisible());
-ok('3 Feb is Genoa',/Genoa/.test(await day('2027-02-03'))&&!/Oslo/.test(await day('2027-02-03')));ok('5 Feb is only Oslo: '+await day('2027-02-05'),/Oslo/.test(await day('2027-02-05'))&&!/Genoa/.test(await day('2027-02-05')));
+ok('4 Feb is only Oslo: '+await day('2027-02-04'),/Oslo/.test(await day('2027-02-04'))&&!/Genoa/.test(await day('2027-02-04')));ok('3 Feb is Genoa',/Genoa/.test(await day('2027-02-03'))&&!/Oslo/.test(await day('2027-02-03')));ok('5 Feb is only Oslo: '+await day('2027-02-05'),/Oslo/.test(await day('2027-02-05'))&&!/Genoa/.test(await day('2027-02-05')));
 /* 2. a weekend inside a long trip splits it */
 await add('Paris 10 to 24 February 2027');await add('Lyon 15 to 17 February 2027');await p.click('#clyes');await p.waitForTimeout(900);
-ok('Paris before',/Paris/.test(await day('2027-02-12')));ok('Lyon in the middle, alone',/Lyon/.test(await day('2027-02-16'))&&!/Paris/.test(await day('2027-02-16')));ok('Paris after',/Paris/.test(await day('2027-02-20')));
+ok('15 Feb is only Lyon: '+await day('2027-02-15'),/Lyon/.test(await day('2027-02-15'))&&!/Paris/.test(await day('2027-02-15')));ok('17 Feb is only Lyon',/Lyon/.test(await day('2027-02-17'))&&!/Paris/.test(await day('2027-02-17')));ok('Paris before',/Paris/.test(await day('2027-02-12')));ok('Lyon in the middle, alone',/Lyon/.test(await day('2027-02-16'))&&!/Paris/.test(await day('2027-02-16')));ok('Paris after',/Paris/.test(await day('2027-02-20')));
 /* 3. fully covered: goes to Deleted trips */
 await add('Bern 2 to 3 March 2027');await add('Basel 1 to 4 March 2027');await p.click('#clyes');await p.waitForTimeout(900);ok('Bern replaced',!/Bern/.test(await day('2027-03-02'))&&/Basel/.test(await day('2027-03-02')));
 /* 4. restore Bern: asks, Keep does nothing, Replace puts it back */
