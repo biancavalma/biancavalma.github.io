@@ -2240,12 +2240,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function holSel(){try{var v=JSON.parse(localStorage.getItem('ov-hol')||'null');if(Array.isArray(v))return v}catch(e){}
     var h=people[0]&&people[0].home,g=h&&GEO[fold(h)],cc=g&&g[2]?String(g[2]).toUpperCase():(h&&ctryOf(h));return cc&&HOLC.some(function(x){return x[0]===cc})?[cc]:[]}
   function holSave(l){try{localStorage.setItem('ov-hol',JSON.stringify(l))}catch(e){}}
-  function holLoad(){var sel=holSel(),y=n0.getFullYear(),jobs=[];HOL={};
+  /* holidays follow your home country: wait until your profile (and home) has loaded, otherwise none would show */
+  var holTry=0;
+  function holLoad(){var sel=holSel(),y=n0.getFullYear(),jobs=[];if(!sel.length&&holTry++<20){setTimeout(holLoad,1500);return}HOL={};
     sel.forEach(function(cc){[y,y+1].forEach(function(yr){var k='ov-hd-'+cc+yr,c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
       if(c&&Date.now()-c.t<30*864e5){holAdd(cc,c.l);return}
       jobs.push(fetch('https://date.nager.at/api/v3/PublicHolidays/'+yr+'/'+cc).then(function(r){return r.ok?r.json():[]}).then(function(l){
         l=(l||[]).filter(function(x){return x.global!==false}).map(function(x){return [x.date,x.name]});try{localStorage.setItem(k,JSON.stringify({t:Date.now(),l:l}))}catch(e){}holAdd(cc,l)},function(){}))})});
-    if(jobs.length)Promise.all(jobs).then(function(){try{renderAll()}catch(e){}})}
+    if(jobs.length)Promise.all(jobs).then(function(){try{renderAll()}catch(e){}});else if(Object.keys(HOL).length&&booted)try{renderAll()}catch(e){}}
   function holAdd(cc,l){(l||[]).forEach(function(x){var a=HOL[x[0]]||(HOL[x[0]]=[]),f=a.filter(function(o){return o.n===x[1]})[0];if(f){if(f.c.indexOf(cc)<0)f.c.push(cc)}else a.push({n:x[1],c:[cc]})})}
   /* saint of the day, small under the holiday; switched on in Public holidays (kept on this phone) */
   function saintsOn(){try{return localStorage.getItem('ov-saints')==='1'}catch(e){return false}}
