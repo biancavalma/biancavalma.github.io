@@ -2265,3 +2265,8 @@ body.shcmp{padding-bottom:46vh}
 #sheet.cmp .shd .x{background:var(--pill)!important;color:var(--ink)!important;box-shadow:none!important}
 .dhint{margin:-4px 0 10px;font-size:13.5px;color:var(--soft);font-weight:700}
 .ovall.ovallt{margin:0;padding:4px 2px;font-weight:800;color:var(--soft)}
+/* message actions: WhatsApp green and Me too pink, none grey */
+.msgr i.mwa{background:#DDF5E6!important;color:#1E6B3D!important;box-shadow:none!important}
+.msgr i.mtoo{background:var(--pink);color:var(--ink)}
+#sheet.cmp.big{max-height:calc(100vh - 70px - env(safe-area-inset-top,0px))!important;height:calc(100vh - 70px - env(safe-area-inset-top,0px))}
+.mbub{color:var(--ink)!important}

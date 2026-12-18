@@ -1375,7 +1375,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="mwhat" id="mwhat"><button type="button" data-mw="-1"'+(meetW<0?' class="on"':'')+'>General</button>'+MWHAT.map(function(w,i){if(['Coffee','Lunch','Drinks','Dinner'].indexOf(w[1])<0)return '';return '<button type="button" data-mw="'+i+'"'+(i===meetW?' class="on"':'')+'>'+w[1]+'</button>'}).join('')+'</div></div>')
         +'<div class="mbubw"><textarea class="mbub" id="mbub" rows="4" maxlength="600" aria-label="Message">'+esc(meetText())+'</textarea></div>'
         +'<div class="mbar2">'+langSel('mlg')+'</div>'
-        +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'<button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>')+'</div>';
+        +'<div class="msgr"><button type="button" id="mwa"><i class="mwa">'+WA+'</i>WhatsApp</button><button type="button" id="msms"><i class="msms">'+CHAT+'</i>Messages</button>'+(api.canShare?'<button type="button" id="mmore"><i>'+MOREI+'</i>More</button>':'<button type="button" id="mcopy"><i>'+COPYI+'</i>Copy</button>')+''+(meetPlain&&meetC&&stayAt(meetF,meetA)?'<button type="button" id="mtoo"><i class="mtoo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i>Me too</button>':'')+'</div>';
     }else if(sheet==='filter'){
       /* a full page to pick one friend or one city. All friends and Just me are the two buttons above the calendar, so not here too */
       h+=head('Whose calendar?');
@@ -1733,8 +1733,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day')document.querySelectorAll('#sheet .dfs').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('button'))return;var g=r.querySelector('.ovgo');if(g)g.click()})});
     if(sheet==='day')document.querySelectorAll('[data-meet]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-meet'),r=overlaps(true,selD).filter(function(x){return x.p===k&&x.a<=selD&&selD<=x.b})[0];if(!r)return;
       meetF=k;meetD=selD;meetC=r.km?(r.fc||r.city):r.city;meetA=r.a;meetB=r.b;meetW=-1;meetPlain=false;sheet='meet';renderSheet()}});
-    if(sheet==='day'&&$('livb'))$('livb').onclick=function(){tap();var d=$('livd');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
-    if(sheet==='day'&&$('dothb'))$('dothb').onclick=function(){tap();var d=$('doth');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden)};
+    /* opening a list in the small day window makes it full height, so the list is easy to read */
+    var dayBig=function(){var a=$('livd'),b=$('doth'),big=(a&&!a.hidden)||(b&&!b.hidden);$('sheet').classList.toggle('big',!!big)}
+    $('sheet').classList.remove('big');
+    if(sheet==='day'&&$('livb'))$('livb').onclick=function(){tap();var d=$('livd');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden);dayBig()};
+    if(sheet==='day'&&$('dothb'))$('dothb').onclick=function(){tap();var d=$('doth');d.hidden=!d.hidden;this.classList.toggle('on',!d.hidden);this.setAttribute('aria-expanded',!d.hidden);dayBig()};
     if(sheet==='day')document.querySelectorAll('[data-dwa]').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-dwa'),r=dayOv[k];if(!r)return;tap();log('ov_msg');api.openExternal('https://wa.me/'+String(people[k].phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(waText(r)))}});
     if(sheet==='day')document.querySelectorAll('[data-dm]').forEach(function(b){b.onclick=function(){tap();openMsg(dayOv[+b.getAttribute('data-dm')])}});
     if(sheet==='msg'&&msgR&&$('mlg'))$('mlg').onclick=function(){tap();plang=PLO[(PLO.indexOf(plang)+1)%PLO.length];lsSet('ov-plang',plang);this.textContent=PL[plang].n;$('mbub').value=waText(msgR,plang)};
@@ -1796,6 +1799,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('mov'))$('mov').onclick=function(){var b=this;if(b.disabled)return;tap();b.disabled=true;var mr2=meetR(),d=meetD||(mr2?(mr2.a<T?T:mr2.a):(meetA<T?T:meetA)),w=meetW>=0&&MWHAT[meetW]?MWHAT[meetW][1]:'';
         api.proposeMeetup(people[meetF].id,d,meetC,w).then(function(){log('meet_app');toast('Sent to '+people[meetF].n.split(' ')[0]+' in Overlap');close();reload()},function(){b.disabled=false;toast('Could not send. Try again.')})};
       $('mwa').onclick=function(){log('ov_msg');api.openExternal('https://wa.me/'+mph.replace(/\D/g,'')+'?text='+encodeURIComponent(MT()));close()};
+      /* Me too: add the same place and dates to your own calendar */
+      if($('mtoo'))$('mtoo').onclick=function(){tap();log('me_too');var c=meetC,a=meetA,b=meetB;addMan=true;openRange(a,b);var f=$('fc');if(f){f.value=c;f.dispatchEvent(new Event('input',{bubbles:true}))}};
       $('msms').onclick=function(){log('ov_msg');api.openExternal('sms:'+mph+'&body='+encodeURIComponent(MT()));close()};
       if($('mcopy'))$('mcopy').onclick=function(){var mt=MT();log('ov_msg');try{navigator.clipboard.writeText(mt).then(function(){toast('Copied')},function(){toast('Could not copy')})}catch(e){toast('Could not copy')}};
       if($('mmore'))$('mmore').onclick=function(){log('ov_msg');api.shareText(MT())};
