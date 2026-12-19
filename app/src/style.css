@@ -2324,3 +2324,6 @@ html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 #sheet .f.saying > #fbody{display:none}
 #sayw.sayc .saybk,#sheet .f:not(.saying) .saybk{display:none}
 .saybk{display:block;margin:14px auto 4px;border:0;background:none;color:var(--soft);font:800 14px Nunito,sans-serif;text-decoration:underline}
+
+.foft{position:relative}
+.pymkx{position:absolute;top:5px;right:5px;width:22px;height:22px;font-size:14px!important;border:0;border-radius:50%;background:var(--pill);color:var(--soft);font:800 16px/1 Nunito,sans-serif;display:grid;place-items:center;padding:0}
