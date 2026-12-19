@@ -2364,3 +2364,17 @@ body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqp
 .hqc.pop{position:fixed}
 .hqc.pop .hqh{padding-right:40px}
 .pop .hd,.welqc .welh{font-family:Nunito,"Trebuchet MS",sans-serif!important}
+
+/* the menu sits flat along the bottom, full width, with the + on the right */
+[data-look~="a"] .tabs,.tabs{position:fixed!important;left:0!important;right:0!important;width:100vw!important;box-sizing:border-box!important;bottom:0!important;border-radius:0!important;margin:0!important;max-width:none!important;background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:none!important;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))!important;transform:none!important;opacity:1!important}
+.tabs .tab{flex:1}
+.tabs .tadd{width:48px;height:48px;margin-left:6px}
+[data-look~="a"] .wrap,.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+/* Map page */
+.mph{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 0}.mph b{font-size:17px;font-weight:800}
+.mpick{position:relative;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}.mpick input{position:absolute;inset:0;opacity:0;width:100%}
+.dstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.dstrip::-webkit-scrollbar{display:none}
+.dstrip button{flex:none;min-width:56px;padding:7px 8px;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);font-size:12px;font-weight:700;color:var(--soft);font-family:inherit}
+.dstrip button b{display:block;font-size:18px;font-weight:800;color:var(--ink);margin-top:1px}
+.dstrip button.on{background:var(--ink);border-color:var(--ink);color:color-mix(in srgb,#fff 75%,transparent)}.dstrip button.on b{color:#fff}
+.mapbig{height:calc(100vh - 330px);min-height:360px}

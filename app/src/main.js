@@ -235,12 +235,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var tries=0;(function check(){if(!uid){if(++tries<20)setTimeout(check,500);return}api.hasPhoneApp().then(function(has){$('getapp').hidden=has})})();
     $('getappx').onclick=function(){$('getapp').hidden=true;try{localStorage.setItem('ov-getapp-x',String(Date.now()))}catch(e){}};
   })();
-  var TI={"ov": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"12\" r=\"6.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><circle cx=\"15\" cy=\"12\" r=\"6.5\" style=\"fill:#FFE36E\"/><path d=\"M12 6.23a6.5 6.5 0 0 1 0 11.54a6.5 6.5 0 0 1 0-11.54z\" style=\"fill:var(--brand)\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"4.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"5.5\" rx=\"2.7\" style=\"fill:var(--brand)\"/><circle cx=\"8\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"16\" cy=\"15.2\" r=\"1.4\" style=\"fill:var(--brand3)\"/></svg>", "fr": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" style=\"fill:#FFE36E\"/><circle cx=\"8.7\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><circle cx=\"15.3\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><path d=\"M8 14c1.2 1.8 2.8 2.5 4 2.5s2.8-.7 4-2.5\" fill=\"none\" style=\"stroke:var(--face)\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"};
+  var TI={"map":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 6.6 8.6 4.6v14.8L3 21.4z\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><path d=\"M8.6 4.6l6.8 2v14.8l-6.8-2z\" style=\"fill:var(--brand)\"/><path d=\"M15.4 6.6 21 4.6v14.8l-5.6 2z\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><path d=\"M12 6.2a3.2 3.2 0 0 1 3.2 3.2c0 2.3-3.2 5.6-3.2 5.6s-3.2-3.3-3.2-5.6A3.2 3.2 0 0 1 12 6.2z\" style=\"fill:#FFE36E;stroke:#fff;stroke-width:1\"/></svg>","ov": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"12\" r=\"6.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><circle cx=\"15\" cy=\"12\" r=\"6.5\" style=\"fill:#FFE36E\"/><path d=\"M12 6.23a6.5 6.5 0 0 1 0 11.54a6.5 6.5 0 0 1 0-11.54z\" style=\"fill:var(--brand)\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"4.5\" style=\"fill:color-mix(in srgb,var(--brand) 40%,#fff)\"/><rect x=\"3\" y=\"5\" width=\"18\" height=\"5.5\" rx=\"2.7\" style=\"fill:var(--brand)\"/><circle cx=\"8\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.4\" style=\"fill:color-mix(in srgb,var(--brand) 60%,var(--ink))\"/><circle cx=\"16\" cy=\"15.2\" r=\"1.4\" style=\"fill:var(--brand3)\"/></svg>", "fr": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" style=\"fill:#FFE36E\"/><circle cx=\"8.7\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><circle cx=\"15.3\" cy=\"10.2\" r=\"1.3\" style=\"fill:var(--face)\"/><path d=\"M8 14c1.2 1.8 2.8 2.5 4 2.5s2.8-.7 4-2.5\" fill=\"none\" style=\"stroke:var(--face)\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"};
   function renderTabs(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
-    var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':'Friends'}
-    ['ov','cal','fr','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
+    var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':tab==='map'?'Map':'Friends'}
+    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
@@ -248,12 +248,23 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var nov=ovk.filter(function(k){return seen.indexOf(k)<0}).length;
     
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
+    $('t-map').innerHTML='<span class="ti">'+TI.map+'</span><span class="tl">Map</span>';
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
     var m0=people[0],phd=!!(ready&&m0&&m0.id&&!m0.av&&m0.avCol!==false);
     $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+(phd?'<b class="medot" aria-label="Add your photo"></b>':'')+'</span><span class="tl">You</span>';
   }
   $('t-ov').onclick=function(){tab='ov';renderAll();top0()};
   $('t-me').onclick=function(){tab='me';renderAll();top0()};
+  /* Map: where friends are on one day, picked from the strip of days or any date */
+  $('t-map').onclick=function(){tab='map';renderAll();top0()};
+  function renderMap(){if(tab!=='map')return;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
+    var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    $('dstrip').innerHTML=L.map(function(d){var x=new Date(d+'T12:00:00');return '<button type="button" data-mday="'+d+'"'+(d===mapD?' class="on"':'')+'>'+(d===T?'Today':DN[x.getDay()])+'<b>'+x.getDate()+'</b></button>'}).join('');
+    var di=$('mapdi');di.min=T;di.max=addDays(T,365);di.value=mapD;
+    var on=$('dstrip').querySelector('.on');if(on&&renderMap.d!==mapD){renderMap.d=mapD;try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+    var n=mapPts('day').length;$('mpem').hidden=n>0||people.length>1;$('mpem').textContent='Add friends to see where they are.'}
+  $('dstrip').addEventListener('click',function(e){var b=e.target.closest('[data-mday]');if(!b)return;tap();mapD=b.getAttribute('data-mday');renderMap();mapShow()});
+  $('mapdi').addEventListener('change',function(e){var d=e.target.value;mapD=d>=T&&d<=addDays(T,365)?d:T;renderMap();mapShow()});
   /* your own page: who you are and your plans in words, like a friend's card */
   /* one small line: this year's trips, countries and overlaps */
   /* no overlaps yet: your next trips and your year, so the app is useful on your own */
@@ -955,13 +966,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
     /* the same overlaps as the list above it: never the days you both just live in the same city */
     if(fr==='go')mtList().forEach(function(r){r.ps.forEach(function(p){put(r.city,p)})});
-    else if(fr)people.forEach(function(p,i){var w=i&&where(i,mapD);if(w)put(w,i)});
+    else if(fr)people.forEach(function(p,i){var w=i&&where(i,fr==='day'||fr===true?mapD:T);if(w)put(w,i)});
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map','day');mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
   function mapOne(el,on,fr){if(!el)return;
-    var l=on&&tab==='fr'&&people.length>1&&!mapShow.off?mapPts(fr):[];
+    var l=on&&(tab==='fr'||el.id==='mapc'&&tab==='map')&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
     if(!WM){if(!mapShow.ask){mapShow.ask=1;import('./world.js').then(function(w){WM=w;mapShow()}).catch(function(){mapShow.off=1;renderFriends()})}return}
     var sig=el.clientWidth+'x'+el.clientHeight+JSON.stringify(l.map(function(x){return [x.k,x.ps.map(function(p){return [p,people[p].id,people[p].n,people[p].av]}),x.rs.map(function(z){return z.p+z.a+z.b}),x.xy]}));
@@ -3211,7 +3222,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderPh(){var h='';/* the photo reminder lives on You now: a dot on the tab, the + silhouette on the page */['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
-  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq()}
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow()}
   $('keyh').innerHTML=HEART;
   /* check for a newer version first (the splash covers this), then start */
   if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();

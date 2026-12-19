@@ -55,6 +55,7 @@
     <button type="button" class="tab" id="t-cal">Calendar</button>
     <button type="button" class="tab" id="t-ov" hidden>Overlaps</button>
     <button type="button" class="tab" id="t-fr">Friends</button>
+    <button type="button" class="tab" id="t-map">Map</button>
     <button type="button" class="tab" id="t-me">You</button>
     <button type="button" class="tadd" id="tadd" aria-label="Add trip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
@@ -97,6 +98,7 @@
     <button type="button" class="add hd" id="add">Add trip</button>
   </div>
 
+  <div id="v-map" hidden style="display:flex;flex-direction:column;gap:10px"><div class="mph"><b>Where friends are</b><label class="mpick">Pick a date<input type="date" id="mapdi" aria-label="Pick a date"></label></div><div class="dstrip" id="dstrip"></div><div class="wmap mapbig" id="mapc" role="group" aria-label="Map of where friends are"></div><p class="hint mpem" id="mpem" hidden></p></div>
   <div id="v-fr" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="srow">
       <label class="search">
