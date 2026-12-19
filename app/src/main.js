@@ -529,7 +529,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var ovAll=false,ovOpen='';try{$('frov').appendChild($('ovlist'));$('frov').appendChild($('ovmap'))}catch(e){}
   /* under the list on Friends: where your Besties, or all friends, are going; the holiday question only under All friends */
   function renderGo(){var v=frV();$('frgo').hidden=frView!=='fr'||!!q||fEdit||v==='map';
-    $('frgo').innerHTML=people[0].home&&people.length>1&&v!=='map'?mtHtml()+(v==='all'?qkHtml():''):''}
+    /* no Where besties are going list: the box above and the map below are enough */
+    $('frgo').innerHTML=people[0].home&&people.length>1&&v==='all'?qkHtml():''}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -950,7 +951,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('frgomap'),!$('friends').hidden&&!$('frgo').hidden&&!!$('frgo').innerHTML,'go')}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&tab==='fr'&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
