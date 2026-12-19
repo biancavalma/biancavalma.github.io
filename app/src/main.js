@@ -1207,7 +1207,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(sheet==='day'){ovDay=null;
       var p=parts(selD), wd=DW[(new Date(p.y,p.m,p.d).getDay()+6)%7], any=false, ovH='', othH='', nOth=0, liveH='', nLive=0, liveC='';
       if(rsB){h+=head(range(selD,rsB))+'<div class="dplusw"><button type="button" class="dplus wide" id="addrng">Add a trip, '+range(selD,rsB)+'</button></div><p class="dhint">Or tap another day to start again</p></div>';el.innerHTML=h;$('addrng').onclick=function(){tap();var a=selD,b=rsB;rsB=null;addMan=true;openRange(a,b)};var xb=el.querySelector('#x');if(xb)xb.onclick=function(){tap();close()};return}
-      h+=head(wd+' '+day(selD))+(selD>=T&&selP===null?'<p class="dhint">Tap a later day to add a trip</p>':'')+holHtml(selD)+saintHtml(selD);dayOv={};
+      h+=head(wd+' '+day(selD))+holHtml(selD)+saintHtml(selD);dayOv={};
       people.forEach(function(x,i){
         var c=where(i,selD);if(!c)return;any=true;
         var away=!!tripAt(i,selD);
