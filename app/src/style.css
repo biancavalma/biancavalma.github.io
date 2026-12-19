@@ -2299,3 +2299,12 @@ html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 #friends .fbar .fpen{height:auto;padding:4px 0 4px 4px;color:var(--soft);display:inline-flex;align-items:center}
 #friends .fbar .fsa+.fpen{margin-left:-4px}
 #friends .fbar .ftab+.fpen{margin-left:auto}
+/* Settings with more contrast (Dec 2026): white cards with a soft edge, dark text, clearer small links */
+.sgrp,#sheet .pcard{background:var(--card)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--pink) 22%,var(--card)),0 2px 8px rgba(42,20,32,.06)!important}
+.srow{color:var(--ink)!important;text-decoration:none!important;border-bottom-color:color-mix(in srgb,var(--pink) 22%,var(--card))!important}
+.srow i{color:var(--soft)!important;font-style:normal}
+.srow b{color:var(--soft)}
+.sout,.srow.sout{color:#C2185B!important}
+.pedit{color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pink) 45%,var(--card))!important}
+.delsm{color:var(--soft)!important}
+#sheet .hint a{color:var(--soft)!important}
