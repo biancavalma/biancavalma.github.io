@@ -2344,3 +2344,11 @@ html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 .solo:not(.pop) .popx{display:none}
 .popx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--pill);color:var(--ink);font-size:19px;line-height:30px;text-align:center;padding:0;border:0}
 .hqc.pop .hqx{width:30px;height:30px;border-radius:50%;background:var(--pill);color:var(--ink);font-size:19px}
+
+.emt,.homeq{position:relative}
+.emt:not(.pop) .popx,.homeq:not(.pop) .popx{display:none}
+.emt.pop{text-align:center}
+.welqc{padding-top:22px!important}
+.welqc .welh{display:block;font-size:20px;padding-right:36px;margin-bottom:4px}
+.welqc .welp{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-bottom:12px}
+body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqpop){display:none}

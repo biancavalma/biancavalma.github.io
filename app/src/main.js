@@ -854,21 +854,25 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function ftChips(w){var me=people[0],cs=myCities();COMMON.forEach(function(c){if(cs.length<4&&!area(c,me.home)&&cs.indexOf(c)<0)cs.push(c)});
     return '<button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button>'}
   /* no trips yet: just the pins and one button, Add your first trip */
-  function emptyTrips(){
-    return '<div class="emt">'+pinsSvg(true)+'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'
+  function emptyTrips(pop){
+    return '<div class="emt'+(pop?' pop':'')+'"><button type="button" class="popx" data-popx="ov-emtx" aria-label="Close">\u00d7</button>'+pinsSvg(true)+'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'
     +'<button type="button" class="add hd" data-emt="trip">Add your first trip</button></div>'}
   /* the Christmas answers on the empty calendar and on You */
   document.addEventListener('click',function(e){var t=e.target.closest('.emtq [data-hq],.emtq [data-hqo]');if(!t)return;tap();var w=holWins()[0];if(!w)return;
     if(t.hasAttribute('data-hqo')){addMan=true;openRange(w.a,w.b);return}
     var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderAll();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added')});
+  /* every question window closes with its X; after that it stays as a normal card on the page */
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-popx]');if(!b)return;tap();lsSet(b.getAttribute('data-popx'),'1');renderAll()});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-emt]');if(!b)return;tap();if(b.getAttribute('data-emt')==='trip')openAdd(null);else{sheet='invite';selD=null;renderSheet()}});
-  function renderList(){renderList0();var e=$('emtcal');if(!e)return;
-    var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;e.hidden=!on;e.innerHTML=on?emptyTrips():''}
+  function renderList(){QP.home='';QP.emt='';renderList0();var e=$('emtcal');if(!e){qPop('x','');return}
+    var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;var asPop=on&&!lsGet('ov-emtx');e.hidden=!on||asPop;e.innerHTML=on&&!asPop?emptyTrips():'';qPop('emt',asPop&&tab==='cal'?emptyTrips(true):'')}
+  /* question windows live at page level, above everything, one at a time */
+  var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||''):'';if(el.innerHTML!==o)el.innerHTML=o}
   function renderList0(){
     var st=UP.filter(match), title, h='', homes='', cnt=0;
     if(!people[0].home&&!people[0].stays.length){
       LT=LB='';
-      $('list').innerHTML='<div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button>';
+      var hq='<div class="homeq"><button type="button" class="popx" data-popx="ov-homex" aria-label="Close">\u00d7</button><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>';if(lsGet('ov-homex')){$('list').innerHTML=hq;qPop('home','')}else{$('list').innerHTML='';qPop('home',tab==='cal'?hq.replace('class="homeq"','class="homeq pop"'):'')}
       return;
     }
     if(selP!==null&&selC)title=(selP===0?'You':esc(people[selP].n))+' in '+esc(selC);
@@ -2489,8 +2493,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
     /* answers: home, the cities you or your friends know, topped up with the usual big cities, then Somewhere else */
     var chips=ftChips(w);
-    var el=document.createElement('div');el.className='welfr';el.id='welfr';
-    el.innerHTML='<b class="welh">Where are you for '+esc(w.t)+'?</b><i class="welp">'+range(w.a,w.b)+'. Tap one, you can change it later.</i><div class="welfl hqch welch">'+chips+'</div><button type="button" class="ghost" id="ftno">Not now</button>';
+    var el=document.createElement('div');el.className='welq';el.id='welfr';
+    el.innerHTML='<div class="hqc pop welqc"><button type="button" class="popx" id="ftno" aria-label="Not now">\u00d7</button><b class="welh">Where are you for '+esc(w.t)+'?</b><i class="welp">'+range(w.a,w.b)+'. Tap one, you can change it later.</i><div class="welfl hqch welch">'+chips+'</div></div>';
     document.body.appendChild(el);log('first_trip_q',w.k);
     var close=function(){el.remove();renderAll()};
     el.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqo],#ftno');if(!t)return;tap();close();
