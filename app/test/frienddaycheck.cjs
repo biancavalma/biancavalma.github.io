@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({ ...devices['iPhone 15'], viewport: { width: 393, height: 852 }, timezoneId: 'Europe/Zurich' }), p = await c.newPage(), dir = process.argv[2]; let bad = 0;
   const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', t); };
-  p.on('pageerror', (e) => say(false, e.message)); await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  p.on('pageerror', (e) => say(false, e.message)); await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); await c.addInitScript(()=>{['xmas','ny','eas','aug'].forEach(k=>[2026,2027,2028].forEach(y=>localStorage.setItem('ov-hq-'+k+y,'1')));});
   const go = async (who = 'Mariechen') => { await p.goto('http://localhost:5199/?ios&noreq'); await p.waitForTimeout(2000); if (await p.locator('#sheet #x').isVisible()) { await p.click('#sheet #x'); await p.waitForTimeout(400); }
     await p.click('#t-fr'); await p.fill('#q', who); await p.waitForTimeout(400); await p.locator('[data-qcal]').first().click(); await p.waitForTimeout(900); };
   const txt = () => p.locator('#sheet').innerText();

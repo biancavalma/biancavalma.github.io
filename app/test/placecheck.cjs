@@ -3,7 +3,7 @@
 const {chromium,devices}=require('playwright');
 (async()=>{const S=process.argv[2];let bad=0;const ok=(n,v)=>{console.log((v?'ok   ':'FAIL ')+n);if(!v)bad++};const b=await chromium.launch();
 const open=async u=>{const c=await b.newContext({...devices['iPhone SE'],viewport:{width:375,height:600},timezoneId:'Europe/Zurich'}),p=await c.newPage();p.on('pageerror',e=>ok(e.message,false));await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
- await p.addInitScript(()=>{localStorage.setItem('ov-phno',String(Date.now()))});await p.goto('http://localhost:5199/?noreq&nofr'+(u||''));await p.waitForTimeout(2200);return p};
+ await p.addInitScript(()=>{localStorage.setItem('ov-phno',String(Date.now()));['xmas','ny','eas','aug'].forEach(k=>[2026,2027,2028].forEach(y=>localStorage.setItem('ov-hq-'+k+y,'1')));});await p.goto('http://localhost:5199/?noreq&nofr'+(u||''));await p.waitForTimeout(2200);return p};
 let p=await open();
 const mine=()=>p.evaluate(()=>window.__ovMine?window.__ovMine():null);
 const trips=async()=>(await p.evaluate(()=>[...document.querySelectorAll('#v-me .trow b, #v-me [data-trip] b')].map(x=>x.textContent))).join();

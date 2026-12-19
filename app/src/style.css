@@ -2336,3 +2336,11 @@ html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 .upb{order:1;flex:none;width:28px;height:28px;border-radius:50%;background:var(--pill);color:var(--on);display:grid;place-items:center;padding:0;margin-right:6px}
 
 .tab .tme{position:relative}.medot{position:absolute;top:-1px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E5266A;border:2px solid #fff}
+
+/* questions as small windows that open over the page and close with the X */
+.pop{position:fixed!important;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:70;margin:0!important;background:#fff!important;border-radius:22px!important;padding:20px 18px 16px!important;box-shadow:0 0 0 100vmax rgba(42,20,32,.38),0 14px 36px rgba(42,20,32,.25)!important;animation:popin .22s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-46%)}to{opacity:1;transform:translateY(-50%)}}
+.solo{position:relative}
+.solo:not(.pop) .popx{display:none}
+.popx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--pill);color:var(--ink);font-size:19px;line-height:30px;text-align:center;padding:0;border:0}
+.hqc.pop .hqx{width:30px;height:30px;border-radius:50%;background:var(--pill);color:var(--ink);font-size:19px}

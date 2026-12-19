@@ -258,7 +258,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   /* one small line: this year's trips, countries and overlaps */
   /* no overlaps yet: your next trips and your year, so the app is useful on your own */
   function soloHome(){var me=people[0],nx=me.stays.filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
-    if(!nx.length)return '<div class="solo"><div class="soh"><span>No trips yet</span><b class="hd">Where are you going next?</b></div><button type="button" class="add hd" id="soadd">Add a trip</button></div>';
+    if(!nx.length)return '<div class="solo'+(lsGet('ov-solox')?'':' pop')+'"><button type="button" class="popx" id="soxx" aria-label="Close">\u00d7</button><div class="soh"><span>No trips yet</span><b class="hd">Where are you going next?</b></div><button type="button" class="add hd" id="soadd">Add a trip</button></div>';
     var f=nx[0],dd=Math.round((new Date(f.a)-new Date(T))/864e5),when=f.a<=T?'Now, until '+day(f.b):dd===1?'Next trip tomorrow':'Next trip in '+dd+' days';
     var y=String(n0.getFullYear()),yr=me.stays.filter(function(s){return s.a.slice(0,4)===y||s.b.slice(0,4)===y}),cc={},days=0;
     yr.forEach(function(s){var c=ctryOf(s.city)||(GEO[fold(s.city)]&&GEO[fold(s.city)][2])||fold(s.city);cc[c]=1;var a=s.a.slice(0,4)<y?y+'-01-01':s.a,b=s.b.slice(0,4)>y?y+'-12-31':s.b;days+=Math.round((new Date(b)-new Date(a))/864e5)+1});
@@ -468,7 +468,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var cnt={};for(var i=1;i<people.length;i++){var h=people[i].home;if(h)cnt[h]=(cnt[h]||0)+1}
     Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}).forEach(add);return out.slice(0,3)}
   function qkHtml(){var W=holWins();if(!W.length)return '';var me=people[0],cs=myCities();
-    return W.map(function(w){return '<div class="hqc"><div class="hqh"><span><b>Where are you for '+esc(w.t)+'?</b><i>'+range(w.a,w.b)+'</i></span><button type="button" class="hqx" data-hqx="'+w.k+'" aria-label="Not now">×</button></div>'
+    return W.map(function(w){return '<div class="hqc pop"><div class="hqh"><span><b>Where are you for '+esc(w.t)+'?</b><i>'+range(w.a,w.b)+'</i></span><button type="button" class="hqx" data-hqx="'+w.k+'" aria-label="Not now">×</button></div>'
       +'<div class="hqch"><button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button></div></div>'}).join('')}
   /* 2: where friends are going, with Me too: one tap copies their city and days into your plans */
   var mtAll=false;
@@ -498,11 +498,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     undoToast(msg,function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()})}
   document.addEventListener('click',function(e){var t=e.target.closest('[data-dmt]');if(!t)return;tap();var i=+t.getAttribute('data-dmt'),fs=stayAt(i,selD);if(!fs)return;
     quickTrip(fs.city,fs.a<T?T:fs.a,fs.b,'Added '+fs.city+', with '+people[i].n);t.outerHTML='<span class="padd done mtb">Added</span>'});
-  document.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqx],[data-hqo],[data-mt],#mtall');if(!t||!$('frgo').contains(t))return;tap();
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-hq],[data-hqx],[data-hqo],[data-mt],#mtall');if(!t||!($('frgo').contains(t)||($('hqpop')&&$('hqpop').contains(t))))return;tap();
     if(t.id==='mtall'){mtAll=!mtAll;renderOverlaps();return}
     if(t.hasAttribute('data-hqx')){lsSet('ov-hq-'+t.getAttribute('data-hqx'),'1');renderOverlaps();return}
     var w=holWins().filter(function(x){return x.k===(t.getAttribute('data-hq')||t.getAttribute('data-hqo'))})[0];
-    if(t.hasAttribute('data-hqo')){if(w){addMan=true;openRange(w.a,w.b)}return}
+    if(t.hasAttribute('data-hqo')){if(w){hqLater=true;renderHq();addMan=true;openRange(w.a,w.b)}return}
     if(t.hasAttribute('data-hq')){if(!w)return;var c=t.getAttribute('data-hc');lsSet('ov-hq-'+w.k,'1');if(!c){toast('Got it: '+w.t+' at home in '+people[0].home);renderOverlaps();return}quickTrip(c,w.a,w.b,w.t+' in '+c+' added');return}
     if(t.hasAttribute('data-mt')){var r=mtList()[+t.getAttribute('data-mt')];if(!r)return;quickTrip(r.city,r.a,r.b,'Added '+r.city+', with '+people[r.ps[0]].n)}});
   /* with only a few friends, their friends are shown open at the top, ready to add */
@@ -531,7 +531,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* under the list on Friends: where your Besties, or all friends, are going; the holiday question only under All friends */
   function renderGo(){var v=frV();$('frgo').hidden=frView!=='fr'||!!q||fEdit||v==='map';
     /* no Where besties are going list: the box above and the map below are enough */
-    $('frgo').innerHTML=people[0].home&&people.length>1&&v==='all'?qkHtml():''}
+    $('frgo').innerHTML='';renderHq()}
+  var hqLater=false;
+  /* the holiday question is a small window over any page, closed with its X */
+  function renderHq(){var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -590,7 +593,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if($('ovinv'))$('ovinv').onclick=function(){sheet='invite';renderSheet()};
   }
   
-  $('ovlist').addEventListener('click',function(e){if(e.target.closest('[data-home]')){sheet=homeSheet();selD=null;renderSheet()}})
+  $('ovlist').addEventListener('click',function(e){if(e.target.closest('#soxx')){tap();lsSet('ov-solox','1');renderOverlaps();return}if(e.target.closest('[data-home]')){sheet=homeSheet();selD=null;renderSheet()}})
   $('ovlist').addEventListener('click',function(e){var b=e.target.closest('.soit[data-ed]');if(b){tap();openEdit(+b.getAttribute('data-ed'));return}if(e.target.closest('#soadd')){tap();$('add').click()}});;
   $('add2').onclick=function(){$('add').click()};
   $('tadd').onclick=function(){tap();$('add').click()};
@@ -3204,7 +3207,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderPh(){var h='';/* the photo reminder lives on You now: a dot on the tab, the + silhouette on the page */['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
-  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq()}
   $('keyh').innerHTML=HEART;
   /* check for a newer version first (the splash covers this), then start */
   if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();
