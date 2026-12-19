@@ -249,7 +249,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
-    $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+'</span><span class="tl">You</span>';
+    var m0=people[0],phd=!!(ready&&m0&&m0.id&&!m0.av&&m0.avCol!==false);
+    $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+(phd?'<b class="medot" aria-label="Add your photo"></b>':'')+'</span><span class="tl">You</span>';
   }
   $('t-ov').onclick=function(){tab='ov';renderAll();top0()};
   $('t-me').onclick=function(){tab='me';renderAll();top0()};
@@ -3200,7 +3201,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function phHtml(){var m=people[0];if(topCard&&tab==='fr')return '';if(!ready||!m||!m.id||m.av||m.avCol===false||!m.full)return '';if(lsGet('ov-born')===T)return '';var t=+(lsGet('ov-phno')||0);if(Date.now()-t<3*864e5)return '';
     return '<div class="phr"><label class="avpick phl">'+face(0,44,false)+'<span class="avplus">+</span><input class="avin" type="file" accept="image/*" hidden></label><span class="phx"><b>Add your photo</b><i>So friends know it’s you</i></span>'
       +'<label class="avpick padd phb">Add<input class="avin" type="file" accept="image/*" hidden></label><button type="button" class="phn" id="phno" aria-label="Not now">×</button></div>'}
-  function renderPh(){var h=phHtml();['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
+  function renderPh(){var h='';/* the photo reminder lives on You now: a dot on the tab, the + silhouette on the page */['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
   function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet()}
