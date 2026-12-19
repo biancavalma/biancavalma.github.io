@@ -2269,12 +2269,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
   /* public holidays: a small dark dot on the day, the name in the day sheet; which countries is chosen in Settings (kept on this phone) */
   var HOLC=[['IT','Italy'],['CH','Switzerland'],['DE','Germany'],['AT','Austria'],['FR','France'],['ES','Spain'],['PT','Portugal'],['GB','UK'],['NL','Netherlands'],['BE','Belgium'],['IE','Ireland'],['LU','Luxembourg'],['LI','Liechtenstein'],['DK','Denmark'],['SE','Sweden'],['NO','Norway'],['FI','Finland'],['IS','Iceland'],['PL','Poland'],['CZ','Czechia'],['SK','Slovakia'],['HU','Hungary'],['SI','Slovenia'],['HR','Croatia'],['GR','Greece'],['MT','Malta'],['RO','Romania'],['BG','Bulgaria'],['EE','Estonia'],['LV','Latvia'],['LT','Lithuania'],['US','USA'],['CA','Canada'],['MX','Mexico'],['BR','Brazil'],['AR','Argentina'],['AU','Australia'],['NZ','New Zealand'],['JP','Japan'],['ZA','South Africa']], HOL={}, holAll=false;
-  function holSel(){try{var v=JSON.parse(localStorage.getItem('ov-hol')||'null');if(Array.isArray(v))return v}catch(e){}
-    var h=people[0]&&people[0].home,g=h&&GEO[fold(h)],cc=g&&g[2]?String(g[2]).toUpperCase():(h&&ctryOf(h));return cc&&HOLC.some(function(x){return x[0]===cc})?[cc]:[]}
+  /* holidays: the countries chosen in Settings; if none, the country you live in, and the one your phone's clock is set to */
+  var TZC={'Europe/Zurich':'CH','Europe/Rome':'IT','Europe/Berlin':'DE','Europe/Paris':'FR','Europe/London':'GB','Europe/Madrid':'ES','Europe/Vienna':'AT','Europe/Amsterdam':'NL','Europe/Brussels':'BE','Europe/Lisbon':'PT','Europe/Dublin':'IE','Europe/Stockholm':'SE','Europe/Oslo':'NO','Europe/Copenhagen':'DK','Europe/Warsaw':'PL','Europe/Prague':'CZ','Europe/Athens':'GR','Europe/Monaco':'MC','Europe/Luxembourg':'LU','America/New_York':'US','America/Chicago':'US','America/Los_Angeles':'US','America/Denver':'US','America/Toronto':'CA'};
+  function holSel(){try{var v=JSON.parse(localStorage.getItem('ov-hol')||'null');if(Array.isArray(v)&&v.length)return v}catch(e){}
+    var h=people[0]&&people[0].home,g=h&&GEO[fold(h)],cc=g&&g[2]?String(g[2]).toUpperCase():(h&&ctryOf(h)),tz='';try{tz=TZC[Intl.DateTimeFormat().resolvedOptions().timeZone]||''}catch(e){}
+    return [cc,tz].filter(function(c,i,a){return c&&a.indexOf(c)===i&&HOLC.some(function(x){return x[0]===c})})}
   function holSave(l){try{localStorage.setItem('ov-hol',JSON.stringify(l))}catch(e){}}
   /* holidays follow your home country: wait until your profile (and home) has loaded, otherwise none would show */
   var holTry=0;
-  function holLoad(){var sel=holSel(),y=n0.getFullYear(),jobs=[];if(!sel.length&&holTry++<20){setTimeout(holLoad,1500);return}HOL={};
+  function holLoad(){var sel=holSel(),y=n0.getFullYear(),jobs=[];if((!sel.length||!(people[0]&&people[0].home))&&holTry++<20){setTimeout(holLoad,1500);return}HOL={};
     sel.forEach(function(cc){[y,y+1].forEach(function(yr){var k='ov-hd-'+cc+yr,c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
       if(c&&Date.now()-c.t<30*864e5){holAdd(cc,c.l);return}
       jobs.push(fetch('https://date.nager.at/api/v3/PublicHolidays/'+yr+'/'+cc).then(function(r){return r.ok?r.json():[]}).then(function(l){
