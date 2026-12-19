@@ -608,7 +608,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!e.target.closest('button,[role=button]')){var rw=e.target.closest('.ovrw');var go=rw&&rw.querySelector('.ovgo');if(go){go.click();return}}
     var m=e.target.closest('[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=null;meetW=-1;selD=null;meetPlain=false;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
-  $('t-fr').onclick=function(){tab='fr';renderAll();top0()};
+  $('t-fr').onclick=function(){tab='fr';frView='ov';renderAll();top0()};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
   /* the welcome card goes once someone is added or the page is left */
@@ -1014,7 +1014,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     box.ontouchstart=function(e){e.stopPropagation()};
   }
   /* three counters at the top of Friends, like a profile: tap one and the list below changes */
-  var frView=lsGet('ov-frview')||'ov';
+  /* Friends always opens on Overlaps */
+  var frView='ov';
   function renderFrCnt(){var me=people[0];if(!me||!$('frcnt'))return;
     var up=me.stays.map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     /* the count is moments, not people: one place and stretch of days with friends there counts once */
@@ -1042,7 +1043,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* one plain list like a followers page: face, name, where they are, when you meet next; Besties, All friends or Map on top, and Edit to choose the Besties. mapD: the day the map shows */
   var fView='',fEdit=false,mapD=T,fAll=false;
   /* the tab that is open: Besties first, unless there are none yet */
-  function frV(){return fView||(v10&&people.some(function(p,k){return k>0&&grpOf(p.id)==='best'})?'best':'all')}
+  /* All friends first and by default, Besties next to it */
+  function frV(){return fView||'all'}
   function renderFriends(){
     var h='',v=q.toLowerCase(),rows=[],nextOv={};
     overlaps(true).forEach(function(r){if(!r.both&&r.b>=T&&!nextOv[r.p])nextOv[r.p]=r});
@@ -1066,7 +1068,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* See all sits at the top right, as on Overlaps (no Map tab: the map is under the list) */
       var l0=vw==='best'?rows.filter(function(x){return x.best}):rows;
       h=ed?'<div class="fbar"><b>Tap your Besties</b><button type="button" class="fedit on" data-fe="0">Done</button></div><p class="fnote">Besties also see the trips you mark Only Besties.</p>'
-        :'<div class="fbar'+(vw==='map'?' mp':'')+'">'+[['best','Besties'+(nB?' '+nB:'')],['all','All friends']].filter(function(o){return v10||o[0]!=='best'}).map(function(o){return '<button type="button" class="ftab'+(vw===o[0]?' on':'')+'" data-fw="'+o[0]+'">'+o[1]+'</button>'}).join('')+(!v&&l0.length>3&&vw!=='map'?'<button type="button" class="ovall ovallt fsa" id="fall3">'+(fAll?'Show less':'See all')+'</button>':'')+(v10&&vw!=='map'?'<button type="button" class="fedit fpen" data-fe="1" aria-label="Edit Besties"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>':'')+(vw==='map'?mday:'')+'</div>';
+        :'<div class="fbar'+(vw==='map'?' mp':'')+'">'+[['all','All friends'],['best','Besties'+(nB?' '+nB:'')]].filter(function(o){return v10||o[0]!=='best'}).map(function(o){return '<button type="button" class="ftab'+(vw===o[0]?' on':'')+'" data-fw="'+o[0]+'">'+o[1]+'</button>'}).join('')+(!v&&l0.length>3&&vw!=='map'?'<button type="button" class="ovall ovallt fsa" id="fall3">'+(fAll?'Show less':'See all')+'</button>':'')+(v10&&vw!=='map'?'<button type="button" class="fedit fpen" data-fe="1" aria-label="Edit Besties"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>':'')+(vw==='map'?mday:'')+'</div>';
       var l=!ed&&vw==='best'?rows.filter(function(x){return x.best}):rows;
       /* three at first, like on Overlaps: the ones you meet soonest. See all is alphabetical */
       var cut=!ed&&!v&&!fAll&&l.length>3?l.slice().sort(function(x,y){var p=x.tg?x.tg.a:'9',k=y.tg?y.tg.a:'9';return p<k?-1:p>k?1:0}).slice(0,3):l;
