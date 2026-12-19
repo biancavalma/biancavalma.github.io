@@ -2274,3 +2274,14 @@ body.shcmp{padding-bottom:46vh}
 /* the city is a clear box to tap, like a button, under the calendar */
 #fbody #fc{display:block;width:100%;box-sizing:border-box;margin-top:16px;min-height:56px;font-size:18px;font-weight:800;color:var(--ink);background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%237E6272' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") no-repeat 16px center;border:2px solid var(--pink);border-radius:18px;padding:0 16px 0 48px}
 #fbody #fc::placeholder{color:var(--soft);font-weight:800}
+
+/* calendar look B (Dec 2026): home days a soft grey shade, trips a pink line, overlaps light yellow; small grey city names */
+html:not([data-pal="neutro"]) #grid .cell.homed{background:#F5F3F4;border-radius:0}
+html:not([data-pal="neutro"]) #grid .cell.homed:not(.hp){border-top-left-radius:14px;border-bottom-left-radius:14px}
+html:not([data-pal="neutro"]) #grid .cell.homed:not(.hn){border-top-right-radius:14px;border-bottom-right-radius:14px}
+html:not([data-pal="neutro"]) #grid .cell.mine:not(.chit){background:transparent!important;box-shadow:inset 0 -3px 0 #F3B7CF}
+html:not([data-pal="neutro"]) #grid .cell.hit,html:not([data-pal="neutro"]) #grid .cell.hit.lv1,html:not([data-pal="neutro"]) #grid .cell.hit.lv2,html:not([data-pal="neutro"]) #grid .cell.hit.lv3,html:not([data-pal="neutro"]) #grid .cell.hit.soft{background:#FFF0A8!important}
+html:not([data-pal="neutro"]) #grid .cell .blab{font:700 10px/1.1 Nunito,sans-serif!important;color:#9A8592!important;opacity:1}
+html:not([data-pal="neutro"]) #grid .cell .dav{transform:scale(.85)}
+html:not([data-pal="neutro"]) #grid .cell.past{opacity:.6}
+html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
