@@ -2364,3 +2364,5 @@ body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqp
 .hqc.pop{position:fixed}
 .hqc.pop .hqh{padding-right:40px}
 .pop .hd,.welqc .welh{font-family:Nunito,"Trebuchet MS",sans-serif!important}
+
+.mdrow{display:flex;align-items:center;justify-content:space-between;margin:14px 4px 2px}.mdrow>b{font-size:14px;font-weight:800;color:var(--soft)}

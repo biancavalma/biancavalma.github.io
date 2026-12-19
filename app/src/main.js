@@ -531,7 +531,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* under the list on Friends: where your Besties, or all friends, are going; the holiday question only under All friends */
   function renderGo(){var v=frV();$('frgo').hidden=frView!=='fr'||!!q||fEdit||v==='map';
     /* no Where besties are going list: the box above and the map below are enough */
-    $('frgo').innerHTML='';renderHq()}
+    /* the map under the list shows where friends are on one day: Today, or any day you pick */
+    if(mapD<T)mapD=T;var md='<span class="mday"><button type="button" data-md1="-1" aria-label="Day before"'+(mapD<=T?' disabled':'')+'>\u2039</button><label><b>'+(mapD===T?'Today':day(mapD))+'</b><input type="date" id="mapdi" aria-label="Choose the day" min="'+T+'" max="'+addDays(T,365)+'" value="'+mapD+'"></label><button type="button" data-md1="1" aria-label="Day after"'+(mapD>=addDays(T,365)?' disabled':'')+'>\u203a</button></span>';
+    $('frgo').innerHTML=people.length>1?'<div class="mdrow"><b>Where '+(v==='best'?'besties':'friends')+' are</b>'+md+'</div>':'';renderHq()}
+  $('frgo').addEventListener('click',function(e){var b=e.target.closest('[data-md1]');if(!b)return;tap();mapD=addDays(mapD,+b.getAttribute('data-md1'));renderFriends()});
+  $('frgo').addEventListener('change',function(e){if(e.target.id!=='mapdi')return;var d=e.target.value;mapD=d>=T&&d<=addDays(T,365)?d:T;renderFriends()});
   var hqLater=false;
   /* the holiday question is a small window over any page, closed with its X */
   function renderHq(){var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
@@ -955,11 +959,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
     /* the same overlaps as the list above it: never the days you both just live in the same city */
     if(fr==='go')mtList().forEach(function(r){r.ps.forEach(function(p){put(r.city,p)})});
-    else if(fr)people.forEach(function(p,i){var w=i&&where(i,mapD);if(w)put(w,i)});
+    else if(fr)people.forEach(function(p,i){if(fr==='day'&&frV()==='best'&&i&&grpOf(p.id)!=='best')return;var w=i&&where(i,mapD);if(w)put(w,i)});
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','day')}}
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&tab==='fr'&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
