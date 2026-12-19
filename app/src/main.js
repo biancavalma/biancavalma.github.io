@@ -941,7 +941,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
      Under your overlaps: the cities where you will be together with friends. Friends, Map: where everyone is on the day you choose, from the trips and home cities they share.
      The outline is in the app itself (world.js) and only places this phone already knows are used: opening the map asks no one for anything. */
   var WM=null,mapSig={};
-  function mapXY(c){var cc=ctryOf(c),g=GEO[c];if(cc)return WM&&WM.MID[cc]||null;if(!g||g[0]==null)return null;
+  /* countries the map outline has no midpoint for (Germany, Vietnam, Serbia...): their centre by latitude and longitude */
+  var CMID={DE:[51.1,10.4],RS:[44,20.9],VN:[14.1,108.3],YE:[15.6,48.5],ZW:[-19,29.2],HK:[22.3,114.2],MO:[22.2,113.5],PS:[31.9,35.2],VA:[41.9,12.45],TT:[10.7,-61.2],VU:[-15.4,166.9],KN:[17.3,-62.7],LC:[13.9,-61],VC:[13.2,-61.2],MH:[7.1,171.2],TV:[-7.1,177.6],GI:[36.1,-5.35],GF:[4,-53],RE:[-21.1,55.5],MQ:[14.6,-61],GP:[16.2,-61.6],CW:[12.2,-69],ST:[0.2,6.6],AX:[60.2,20],TC:[21.7,-71.8],VG:[18.4,-64.6],VI:[18.3,-64.9],MP:[15.1,145.7],CK:[-21.2,-159.8],YT:[-12.8,45.2],BQ:[12.2,-68.3]};
+  function llXY(la,lo){var a=Math.max(-58,Math.min(78,la));return [(+lo+180)/.36,500-1000/(2*Math.PI)*Math.log(Math.tan(Math.PI/4+a*Math.PI/360))]}
+  function mapXY(c){var cc=ctryOf(c),g=GEO[c];if(cc)return WM&&WM.MID[cc]||(CMID[cc]?llXY(CMID[cc][0],CMID[cc][1]):null);if(!g||g[0]==null)return null;
     var a=Math.max(-58,Math.min(78,g[0]));return [(+g[1]+180)/.36,500-1000/(2*Math.PI)*Math.log(Math.tan(Math.PI/4+a*Math.PI/360))]}
   function mapPts(fr){var by={},o=[];
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
