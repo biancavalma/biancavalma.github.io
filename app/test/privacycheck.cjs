@@ -13,7 +13,8 @@ const { chromium } = require('playwright');
     const p = await open('vis=' + v);
     /* Me too adds a trip without the New trip page: it must follow the choice too */
     await p.click('#t-fr'); await p.click('[data-fv=fr]'); await p.waitForTimeout(400);
-    const city = await p.locator('#frgo .mtc').first().textContent();
+    for (let g = 0; g < 4 && !(await p.locator('#frgo [data-mt]').count()); g++) { await p.locator('#frgo .ovgo').nth(g).click(); await p.waitForTimeout(300); }
+    const city = await p.locator('#frgo .ovtrip.on .tog').first().textContent();
     await p.locator('#frgo [data-mt]').first().click(); await p.waitForTimeout(400);
     const t = await p.evaluate(() => window.__added);
     say(t && t.city === city && !!t.priv === priv && !!t.close === close, 'Me too trip with "' + v + '": ' + JSON.stringify(t && { city: t.city, priv: t.priv, close: t.close }));

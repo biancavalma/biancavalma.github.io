@@ -483,13 +483,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var by={},out=[];L.forEach(function(r){var k=fold(r.city)+'|'+r.a+'|'+r.b;if(!by[k]){by[k]={city:r.city,a:r.a,b:r.b,ps:[],busy:r.busy};out.push(by[k])}if(by[k].ps.indexOf(r.p)<0)by[k].ps.push(r.p)});return out}
   function mtHtml(){var L=mtList();if(!L.length)return '';var MS=function(m){return MN[m].slice(0,3)};
     var tile=function(a,b){var x=parts(a),y=parts(b);return '<span class="ovtl"><b>'+(a===b?x.d:x.d+'–'+y.d)+'</b><i>'+(x.m===y.m?MS(x.m):MS(x.m)+'–'+MS(y.m))+'</i></span>'};
-    var h='<div class="ovhd"><p class="ovh">Where '+(frV()==='best'?'besties':'friends')+' are going</p></div><div class="ovls">';
-    (mtAll?L:L.slice(0,3)).forEach(function(r){var k=L.indexOf(r);
-      if(r.ps.length>1){var gk='mt|'+fold(r.city)+'|'+r.a+'|'+r.b,op=ovOpen===gk;
-        h+='<div class="ovrw mtw ovmany'+(op?' on':'')+'">'+tile(r.a,r.b)+'<span class="ovmid"><span class="mtc">'+esc(r.city)+'</span><button type="button" class="mtwho" data-ogx="'+esc(gk)+'" aria-expanded="'+op+'"><span class="ovstk">'+r.ps.slice(0,2).map(function(p){return face(p,24,false)}).join('')+'</span><span class="ovcnt">'+r.ps.length+' friends '+(op?'\u25b4':'\u25be')+'</span></button></span>'+(r.busy?'':'<button type="button" class="padd mtb" data-mt="'+k+'">Me too</button>')+'</div>'
-          +(op?'<div class="ovwho">'+r.ps.map(function(p){return '<button type="button" class="ovw1" data-cal="'+p+'">'+face(p,28,false)+'<span>'+esc(people[p].n)+'</span><b>\u203a</b></button>'}).join('')+'</div>':'');return}
-      h+='<div class="ovrw mtw">'+tile(r.a,r.b)+'<span class="ovmid"><span class="mtc">'+esc(r.city)+'</span><span class="ovppl">'+r.ps.map(function(p){return '<span class="ovp">'+face(p,24,false)+'<span>'+esc(people[p].n)+'</span></span>'}).join('')+'</span></span>'+(r.busy?'':'<button type="button" class="padd mtb" data-mt="'+k+'">Me too</button>')+'</div>'});
-    return h+'</div>'+(L.length>3?'<button type="button" class="ovall" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')}
+    /* the same rows as Overlaps: dates, city, up to three faces, how many, and a chevron that opens who is going (See all on the right of the title) */
+    var h='<div class="ovhd"><p class="ovh">Where '+(frV()==='best'?'besties':'friends')+' are going</p>'+(L.length>3?'<button type="button" class="ovall ovallt" id="mtall">'+(mtAll?'Show less':'See all')+'</button>':'')+'</div><div class="ovls">';
+    (mtAll?L:L.slice(0,3)).forEach(function(r){var k=L.indexOf(r),gk='mt|'+fold(r.city)+'|'+r.a+'|'+r.b,op=ovOpen===gk,n=r.ps.length;
+      h+='<div class="ovrw ovmany ovtrip'+(op?' on':'')+'">'+tile(r.a,r.b)
+        +'<span class="ovmid"><button type="button" class="tog" data-ogx="'+esc(gk)+'">'+esc(r.city)+'</button><span class="ovstk">'+r.ps.slice(0,3).map(function(p){return face(p,24,false)}).join('')+'</span><span class="ovcnt">'+(n===1?esc(people[r.ps[0]].n.split(' ')[0]):n+' friends')+'</span></span>'
+        +'<button type="button" class="ovgo" data-ogx="'+esc(gk)+'" aria-expanded="'+op+'" aria-label="Who is going to '+esc(r.city)+'">\u203a</button></div>'
+        +(op?'<div class="ovwho ovwht">'+r.ps.map(function(p){return '<button type="button" class="ovw1" data-cal="'+p+'">'+face(p,32,false)+'<span class="ovwt">'+esc(people[p].n)+'<i>'+range(r.a,r.b)+'</i></span><b>\u203a</b></button>'}).join('')+(r.busy?'':'<button type="button" class="padd mtb" data-mt="'+k+'" style="margin:6px 0 4px 12px">Me too</button>')+'</div>':'')});
+    return h+'</div>'}
   function quickTrip(c,a,b,msg){/* never two trips on the same days: say which one is already there */
     var cl=people[0].stays.filter(function(s){return s.a<=b&&s.b>=a})[0];if(cl){toast('You already have '+cl.city+' on '+range(cl.a,cl.b));return}
     var ns={city:c,a:a,b:b,e:emoFor(0,c),note:''};var made=addMine(ns);index();renderAll();log('quick_trip');
@@ -944,11 +945,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function mapPts(fr){var by={},o=[];
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
     /* the same overlaps as the list above it: never the days you both just live in the same city */
-    if(fr)people.forEach(function(p,i){var w=i&&where(i,mapD);if(w)put(w,i)});
+    if(fr==='go')mtList().forEach(function(r){r.ps.forEach(function(p){put(r.city,p)})});
+    else if(fr)people.forEach(function(p,i){var w=i&&where(i,mapD);if(w)put(w,i)});
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true)}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('frgomap'),!$('friends').hidden&&!$('frgo').hidden&&!!$('frgo').innerHTML,'go')}}
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&tab==='fr'&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;

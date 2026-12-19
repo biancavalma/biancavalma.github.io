@@ -18,6 +18,7 @@ const { chromium, devices } = require('playwright');
   say(await vis('#frov') && (await p.inputValue('#q')) === '', 'tapping Overlaps ends the search');
   await p.click('[data-fv=fr]'); await p.waitForTimeout(500); await p.click('[data-fw=all]'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
   say(await going() && await vis('#friends'), 'Friends: the list, then where friends are going');
+  for (let g = 0; g < 4 && !(await p.locator('#frgo [data-mt]').count()); g++) { await p.locator('#frgo .ovgo').nth(g).click(); await p.waitForTimeout(300); }
   const n = await p.locator('#frgo [data-mt]').count(); await p.locator('#frgo [data-mt]').first().click(); await p.waitForTimeout(500);
   say(await p.evaluate(() => !!window.__added), 'Me too still adds the trip (' + n + ' rows)');
   if (await p.locator('#mtall').count()) { const x = await p.locator('#frgo .ovrw').count(); await p.click('#mtall'); say(await p.locator('#frgo .ovrw').count() !== x, 'See all works'); }

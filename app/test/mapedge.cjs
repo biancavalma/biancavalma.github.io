@@ -25,6 +25,6 @@ const title=await p.locator('#ovmap .wmc b').innerText().catch(()=>'');ok('place
 // nothing known: names below, still usable
 p=await open({});await fr(p);const off=await p.locator('#ovmap [data-mk]').count();ok('unknown places are listed',off>0);await p.locator('#ovmap [data-mk]').first().click();await p.waitForTimeout(200);ok('and open their card',await p.locator('#ovmap [data-mp]').count()>0);ok('no errors',!p.errs.length);
 // outline cannot load
-p=await open(base,{noworld:1});await fr(p);ok('no outline: no empty box',!await p.locator('#ovmap').isVisible());ok('list still there',await p.locator('.ovtrip').count()===3);
+p=await open(base,{noworld:1});await fr(p);ok('no outline: no empty box',!await p.locator('#ovmap').isVisible());ok('list still there',await p.locator('#ovlist .ovtrip').count()===3);
 p=await open(base,{dark:1});await fr(p);if(process.argv[2])await p.screenshot({path:process.argv[2]+'/m_dark.png'});
 await b.close();process.exit(bad?1:0)})()
