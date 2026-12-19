@@ -2287,3 +2287,5 @@ html:not([data-pal="neutro"]) #grid .cell .blab{font:700 10px/1.1 Nunito,sans-se
 html:not([data-pal="neutro"]) #grid .cell .dav{transform:scale(.85)}
 html:not([data-pal="neutro"]) #grid .cell.past{opacity:.6}
 html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
+
+#app .clrow{display:none!important}

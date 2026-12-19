@@ -824,9 +824,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   });
   /* the calendar opens on this month; past months stay above in grey, scroll up to see them */
   function top0(sm){if(tab==='cal')toToday(sm);else window.scrollTo(0,0)}
-  function toToday(smooth){if(NB>0){NB=0;NM=12;vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;renderGrid();window.scrollTo(0,0);return}var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon'),gd=m&&m.querySelector('.grid');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}if(gd){window.scrollTo({top:Math.max(0,gd.getBoundingClientRect().top+window.scrollY-stickH()+2),behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
+  function toToday(smooth){if(!hidePast&&NB===0){hidePast=true;trimPast()}if(NB>0){hidePast=true;NB=0;NM=12;vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;renderGrid();window.scrollTo(0,0);return}var c=document.querySelector('#grid .cell.today');if(!c)return;var m=c.closest('.mon'),gd=m&&m.querySelector('.grid');if(m&&m===document.querySelector('#grid .mon')){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}if(gd){window.scrollTo({top:Math.max(0,gd.getBoundingClientRect().top+window.scrollY-stickH()+2),behavior:smooth?'smooth':'auto'});return}window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-6),behavior:smooth?'smooth':'auto'})}
   /* the calendar starts at this month; the small grey button next to the legend opens earlier months */
   $('prevb').onclick=function(){tap();var f=$('grid').querySelector('.mon'),y0=f?f.getBoundingClientRect().top:0;NB+=6;NM+=6;renderGrid();var f2=f&&$('grid').querySelector('.mon[data-y="'+f.getAttribute('data-y')+'"][data-m="'+f.getAttribute('data-m')+'"]');if(f2)window.scrollTo(0,f2.getBoundingClientRect().top+window.scrollY-y0-Math.min(window.innerHeight*.45,320))}
+  /* the calendar opens on this week: earlier weeks stay hidden until you scroll up past the top (no legend, no Earlier months button) */
+  var hidePast=true;
+  function trimPast(){var g=document.querySelector('#grid .mon.cur .grid');if(!g)return;var k=[].slice.call(g.children),t=g.querySelector('.cell.today');var cut=hidePast&&NB===0&&t?Math.floor(k.indexOf(t)/7)*7:0;k.forEach(function(e,i){e.style.display=i<cut?'none':''})}
+  renderGrid=(function(o){return function(){var r=o.apply(this,arguments);try{trimPast()}catch(e){}return r}})(renderGrid);
+  function morePast(){var t=document.querySelector('#grid .cell.today'),y0=t?t.getBoundingClientRect().top:0;
+    if(hidePast&&NB===0){hidePast=false;trimPast()}else{NB+=6;NM+=6;renderGrid()}
+    var t2=document.querySelector('#grid .cell.today');if(t2)window.scrollBy(0,t2.getBoundingClientRect().top-y0)}
+  (function(){var y=null,done=false;
+    window.addEventListener('touchstart',function(e){if(tab!=='cal'||sheet||window.scrollY>2){y=null;return}y=e.touches[0].clientY;done=false},{passive:true});
+    window.addEventListener('touchmove',function(e){if(y===null||done)return;if(e.touches[0].clientY-y>70){done=true;morePast()}},{passive:true});
+    var wt=0;window.addEventListener('wheel',function(e){if(tab!=='cal'||sheet||window.scrollY>2||e.deltaY>=0)return;var n=Date.now();if(n-wt>700){wt=n;morePast()}},{passive:true});
+  })();
   $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
   var swiped=0;
 
