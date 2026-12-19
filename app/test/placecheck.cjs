@@ -7,7 +7,7 @@ const open=async u=>{const c=await b.newContext({...devices['iPhone SE'],viewpor
 let p=await open();
 const mine=()=>p.evaluate(()=>window.__ovMine?window.__ovMine():null);
 const trips=async()=>(await p.evaluate(()=>[...document.querySelectorAll('#v-me .trow b, #v-me [data-trip] b')].map(x=>x.textContent))).join();
-const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);await p.fill('#say',t);await p.waitForTimeout(300);await p.click('#saygo');await p.waitForTimeout(600);await p.locator('#sheet button:visible',{hasText:/^Add$/}).first().click();await p.waitForTimeout(900)};
+const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);if(await p.locator('#saypill').isVisible())await p.click('#saypill');await p.fill('#say',t);await p.waitForTimeout(300);await p.click('#saygo');await p.waitForTimeout(600);await p.locator('#sheet button:visible',{hasText:/^Add$/}).first().click();await p.waitForTimeout(900)};
 const day=d=>p.evaluate(d=>{const x=document.querySelector('[data-d="'+d+'"]');return x?x.getAttribute('aria-label'):''},d);
 const seen=()=>p.evaluate(()=>{const e=document.querySelector('#sheet .clash');if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight});
 const closeSheet=async()=>{if(await p.locator('#sheet').isVisible()){await p.locator('#sheet #x').first().click().catch(()=>{});await p.waitForTimeout(500)}};
