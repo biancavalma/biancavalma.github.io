@@ -2289,3 +2289,13 @@ html:not([data-pal="neutro"]) #grid .cell.past{opacity:.6}
 html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 
 #app .clrow{display:none!important}
+
+/* Friends header mirrors Overlaps' Coming up: small grey words, See all on the right, a small pencil to choose Besties */
+#friends .fbar:not(:has(.fedit.on)){height:auto!important;min-height:0!important;margin:6px 4px 13px!important;gap:14px;align-items:center}
+#friends .fbar .ftab,#friends .fbar .fsa{line-height:1.2!important;padding:4px 0!important;margin:0}
+#friends .fbar .ftab{height:auto;padding:4px 0!important;font-size:13px!important;font-weight:800;color:var(--soft);background:none!important;box-shadow:none!important;opacity:.6}
+#friends .fbar .ftab.on{color:var(--soft);opacity:1}
+#friends .fbar .fsa{margin-left:auto!important}
+#friends .fbar .fpen{height:auto;padding:4px 0 4px 4px;color:var(--soft);display:inline-flex;align-items:center}
+#friends .fbar .fsa+.fpen{margin-left:-4px}
+#friends .fbar .ftab+.fpen{margin-left:auto}
