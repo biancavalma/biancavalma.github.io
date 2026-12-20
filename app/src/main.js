@@ -2809,7 +2809,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'Meet in '+m[2]+'?',x,false)}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){push(P(m[1]),m[1],m[2],x,false)}
       else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2].replace(/^invites you to /,'Trip invite: ').replace(/^joined your (.+?) trip$/,'Joined $1').replace(/^is in$/,'Joined'),x,false)}
-      else if(m=t.match(/^(.+) joined Overlap$/)){var jk=P(m[1]);if(jk<=0&&x.from_user)jk=pidx(x.from_user);if(jk>0)push(jk,m[1],'Joined Overlap',x,false);else{push(-1,m[1],'Joined Overlap',x,false);var lj=out[out.length-1];if(lj&&lj.id===x.id&&x.from_user)lj.add=x.from_user}}
+      else if(m=t.match(/^(.+) joined Overlap$/)){var jk=P(m[1]);if(jk<=0&&x.from_user)jk=pidx(x.from_user);if(jk>0)push(jk,m[1],'Joined Overlap',x,false);else{push(-1,m[1],'Joined Overlap',x,false);var lj=out[out.length-1];if(lj&&lj.id===x.id&&x.from_user){lj.add=x.from_user;if(x.body&&!/^New on Overlap/.test(x.body))lj.note=x.body}}}
       else if(m=t.match(/^Now friends with (.+)$/)){push(P(m[1]),m[1],'New friend',x,false)}
       else if(m=t.match(/^(.+) accepted$/)){if(m[1]==='Your friend'&&k<1)return;push(P(m[1]),m[1],'New friend',x,false)}
       else push(-1,'',t,x,false)});
@@ -2850,7 +2850,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     all.forEach(function(o){var d=new Date(o.at),ds=iso(d.getFullYear(),d.getMonth(),d.getDate());(ds===T?g.t:(Date.now()-d.getTime())<7*864e5?g.w:g.e).push(o)});
     var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=actVerb(o),act=o.ov&&o.k>0?' data-nmeet="'+o.k+'" data-npl="'+esc((o.pl&&o.pl[0])||'')+'"':o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
       var av=o.k>0?face(o.k,42,false):'<span class="acav">'+(nm?esc(ivIni(nm)):'•')+'</span>';
-      var tx='<span class="actx"><b>'+(nm?esc(nm)+' ':'')+esc(nm?v[0]:o.t)+'</b>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+'</span>';
+      var tx='<span class="actx"><b>'+(nm?esc(nm)+' ':'')+esc(nm?v[0]:o.t)+'</b>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+(o.note?'<em class="acnote">'+esc(o.note)+'</em>':'')+'</span>';
       var sw=function(inner){return '<div class="acsw" data-nids="'+o.ids.join(',')+'"><button type="button" class="acdel">Delete</button>'+inner+'</div>'};
       if(o.add)return sw('<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>');
       return sw('<button type="button" class="acrow"'+act+'>'+av+tx+'<i class="actm">'+actTime(o.at)+'</i></button>')};

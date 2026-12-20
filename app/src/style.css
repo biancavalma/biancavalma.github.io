@@ -2378,3 +2378,6 @@ body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqp
 .dstrip button b{display:block;font-size:18px;font-weight:800;color:var(--ink);margin-top:1px}
 .dstrip button.on{background:var(--ink);border-color:var(--ink);color:color-mix(in srgb,#fff 75%,transparent)}.dstrip button.on b{color:#fff}
 .mapbig{height:calc(100vh - 330px);min-height:360px}
+
+/* who a new member is: city and who brought them */
+.acnote{display:block;font-style:normal;color:var(--soft);font-size:13.5px;font-weight:600;margin-top:2px}
