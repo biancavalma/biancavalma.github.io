@@ -2469,3 +2469,5 @@ html #grid .cell.cell.homed{background:#fff!important}
 .mefl .mefrb{display:flex;align-items:center;gap:5px;padding:8px 14px!important;border-radius:12px;background:#F1F0F2!important;font-size:14.5px!important;color:#5E5A60!important}
 .mefl .mefrb b{font-size:15px}
 .mefl .mefrb::after{content:'\203A';font-size:17px;line-height:1;color:#9A969C;margin-left:2px}
+/* Restore in Deleted trips: white text on the dark button, in every palette */
+.pedit.rsb{background:#222!important;color:#fff!important;box-shadow:none!important}
