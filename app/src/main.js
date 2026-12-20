@@ -302,8 +302,10 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(mePast&&!nPast)mePast=false;
     var mine=mePast?all.filter(function(o){return o.s.b<T}).sort(function(x,y){return x.s.a>y.s.a?-1:1}):all.filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     /* back-to-back trips to the same place show as one (e.g. Costa Rica 26 Dec + 27 Dec to 5 Jan) */
-    (function(){var asc=mine.slice().sort(function(x,y){return x.s.a<y.s.a?-1:1}),out=[];
-      asc.forEach(function(o){var l=out[out.length-1];if(l&&String(l.s.city||'').trim().toLowerCase()===String(o.s.city||'').trim().toLowerCase()&&o.s.a<=addDays(l.s.b,1)&&!!l.s.priv===!!o.s.priv&&!!l.s.close===!!o.s.close){l.grp.push(o.s);if(o.s.b>l.s.b)l.s.b=o.s.b}else out.push({s:Object.assign({},o.s),i:o.i,grp:[o.s]})});
+    (function(){var asc=mine.slice().sort(function(x,y){return x.s.a<y.s.a?-1:x.s.a>y.s.a?1:x.s.b<y.s.b?-1:1}),out=[];
+      /* never join two trips when another place sits between them (Florence 10, Venice 11, Florence 12 stay three) */
+      var between=function(l,o){return asc.some(function(q){return q.s!==o.s&&l.grp.indexOf(q.s)<0&&q.s.a<=o.s.a&&q.s.b>=l.s.b&&String(q.s.city||'').trim().toLowerCase()!==String(o.s.city||'').trim().toLowerCase()})};
+      asc.forEach(function(o){var l=out[out.length-1];if(l&&!between(l,o)&&String(l.s.city||'').trim().toLowerCase()===String(o.s.city||'').trim().toLowerCase()&&o.s.a<=addDays(l.s.b,1)&&!!l.s.priv===!!o.s.priv&&!!l.s.close===!!o.s.close){l.grp.push(o.s);if(o.s.b>l.s.b)l.s.b=o.s.b}else out.push({s:Object.assign({},o.s),i:o.i,grp:[o.s]})});
       mine=mePast?out.reverse():out})();
     /* no photo yet: a grey silhouette with + like Instagram, and one line saying why; both open the photo picker */
     var noPh=!me.av&&me.avCol!==false;
@@ -2418,9 +2420,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* one place at a time (Dec 2026): the new trip takes a..b, the others make room. Cut short, split in two around it, or, if fully covered, moved to Deleted trips */
   function makeRoom(a,b,own){var me=people[0];clashes(a,b,own?[own]:[]).forEach(function(x){var L=x.a<a,R=x.b>b;
     if(!L&&!R){var i=me.stays.indexOf(x);if(i>=0)me.stays.splice(i,1);binAdd(x);if(x.id)keep(api.deleteTrip(x.id));return}
-    if(L&&R){var rest={city:x.city,a:b,b:x.b,e:x.e,note:x.note,priv:x.priv,close:x.close,nowork:x.nowork};x.b=addDays(a,-1);if(x.id)keep(api.updateTrip(x.id,x));addMine(rest);return}
-    /* the old trip ends the day before: ending on the first day would make it a travel day, and a travel day shows the place you leave */
-    if(L)x.b=addDays(a,-1);else x.a=b;if(x.id)keep(api.updateTrip(x.id,x))})}
+    if(L&&R){var rest={city:x.city,a:addDays(b,1),b:x.b,e:x.e,note:x.note,priv:x.priv,close:x.close,nowork:x.nowork};x.b=addDays(a,-1);if(x.id)keep(api.updateTrip(x.id,x));addMine(rest);return}
+    /* the old trip ends the day before and starts again the day after, so the new place keeps all its days */
+    if(L)x.b=addDays(a,-1);else x.a=addDays(b,1);if(x.id)keep(api.updateTrip(x.id,x))})}
   var binMsg='',binAsk=-1;
   function saveTrip(){
     var c=cap($('fc').value), a=ra||'', b=rb||a;
