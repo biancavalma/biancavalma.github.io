@@ -256,7 +256,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   $('t-ov').onclick=function(){tab='ov';renderAll();top0()};
   $('t-me').onclick=function(){tab='me';renderAll();top0()};
   /* friends open from You; the arrow at the top goes back */
-  document.addEventListener('click',function(e){if(e.target.closest('#mefrb')){tap();tab='fr';frView='fr';renderAll();top0()}});
+  document.addEventListener('click',function(e){var b=e.target.closest('#mefrb,#mebsb');if(b){tap();tab='fr';frView='fr';fView=b.id==='mebsb'?'best':'all';renderAll();top0()}});
   $('frback').onclick=function(){tap();tab='me';renderAll();top0()};
   /* Map: all friends on a day, or only the places where you overlap */
   var mapOv=false;
@@ -303,18 +303,25 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var mine=mePast?all.filter(function(o){return o.s.b<T}).sort(function(x,y){return x.s.a>y.s.a?-1:1}):all.filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     /* no photo yet: a grey silhouette with + like Instagram, and one line saying why; both open the photo picker */
     var noPh=!me.av&&me.avCol!==false;
-    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i><button type="button" class="mefrb" id="mefrb"><b>'+(people.length-1)+'</b> '+(people.length===2?'friend':'friends')+'</button>'+(noPh?'<label class="mesilp">Add a photo so friends know it\u2019s you<input class="avin" type="file" accept="image/*" hidden></label>':'')+'</div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
+    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="igst"><span><b>'+all.length+'</b>'+(all.length===1?'trip':'trips')+'</span><button type="button" class="mefrb" id="mefrb"><b>'+(people.length-1)+'</b>'+(people.length===2?'friend':'friends')+'</button><button type="button" class="mefrb" id="mebsb"><b>'+people.slice(1).filter(function(q){return grpOf(q.id)==='best'}).length+'</b>besties</button></div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
 +'</div>'
+      /* name under the photo, like Instagram */
+      +'<div class="ignm"><b>'+esc(me.full||me.n||'You')+'</b><span>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</span>'+(noPh?'<label class="mesilp">Add a photo so friends know it\u2019s you<input class="avin" type="file" accept="image/*" hidden></label>':'')+'</div>'
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
         +(mePast?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>See overlaps</button>')+'</div><div class="mechips">';
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
     var ovs=mePast||!meOv?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
-    mine.forEach(function(o){var s=o.s,w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home&&(!r.city||area(r.city,s.city))}),lab=esc(s.city)+', '+range(s.a,s.b),dup=people[0].stays.filter(function(m){return m!==s&&m.a<=s.b&&m.b>=s.a&&m.a!==s.b&&m.b!==s.a})[0],vis=(dup?'<span class="mevis dup">Same days as '+esc(dup.city)+'</span>':'')+(s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'');
+    /* trips grouped by month like an agenda: the days on the left, the city next to them (20 Dec 2026) */
+    var lastMon='',y0=parts(T).y;
+    mine.forEach(function(o){var s=o.s,pa=parts(s.a),pb=parts(s.b),mk=pa.y+'-'+pa.m;
+      if(mk!==lastMon){lastMon=mk;h+='<div class="mmh">'+MN[pa.m]+(pa.y!==y0?' '+pa.y:'')+'</div>'}
+      var dd=s.a===s.b?String(pa.d):pa.m===pb.m&&pa.y===pb.y?pa.d+'\u2013'+pb.d:pa.d+'\u2013'+pb.d+' '+MN[pb.m].slice(0,3);
+      var w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home&&(!r.city||area(r.city,s.city))}),lab='<i class="mdy">'+dd+'</i><span class="mcy">'+esc(s.city)+'</span>',dup=people[0].stays.filter(function(m){return m!==s&&m.a<=s.b&&m.b>=s.a&&m.a!==s.b&&m.b!==s.a})[0],vis=(dup?'<span class="mevis dup">Same days as '+esc(dup.city)+'</span>':'')+(s.priv?'<span class="mevis me">Only me</span>':s.close?'<span class="mevis">Only Besties</span>':'');
       if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
       var who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});var op=!!meOpen[o.i];
-      h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button>'+vis+'</span>';
+      h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog" data-mo="'+o.i+'">'+lab.replace('<span class="mcy">','<span class="mcy">'+TOGS)+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button>'+vis+'</span>';
       if(op){h+='<div class="meppl">';
         w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,24,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
         h+='<span class="fmorel" data-ed="'+o.i+'" role="button">Edit trip \u203a</span></div>'}

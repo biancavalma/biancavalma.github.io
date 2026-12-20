@@ -2431,3 +2431,21 @@ html #grid .cell.cell.homed{background:#fff!important}
 /* the sheet glides up with the keyboard instead of jumping */
 #sheet{transition:bottom .3s ease,max-height .3s ease}
 #sheet .sheet,#sheet{scroll-behavior:smooth}
+
+/* You page like an Instagram profile (20 Dec 2026): photo with trips, friends and besties, name below, trips by month */
+.merow{align-items:center!important}
+.igst{display:flex;flex:1;justify-content:space-around;margin-left:6px}
+.igst>*{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;margin:0;font:inherit;font-size:13px;font-weight:700;color:#77737A}
+.igst b{font-size:19px;font-weight:800;line-height:1.15;color:var(--ink)}
+.meshr2{align-self:flex-start}
+.ignm{margin:10px 2px 2px}.ignm b{display:block;font-size:16px;font-weight:800}.ignm span{font-size:13.5px;color:#77737A;font-weight:600}
+.ignm .mesilp{display:block;margin-top:4px}
+.mecard .mechips{display:block!important;margin-top:2px}
+.mmh{font-size:12.5px;font-weight:800;color:#9A969C;margin:14px 2px 2px}
+.mecard .meit{display:block}
+.mecard .metr,.mecard .mehit{display:flex!important;align-items:center;gap:8px;width:100%}
+.mecard .mechip:not(.mtg){all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:14px;flex:1;min-width:0;padding:9px 2px;font-size:15.5px;font-weight:800;color:var(--ink);cursor:pointer}
+.mecard .mechip .mdy{font-style:normal;font-weight:700;color:#77737A;font-size:13.5px;min-width:72px;flex:none}
+.mecard .mechip .mcy{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mecard .mechip.hit{background:#FFF3B8;border-radius:10px;padding:9px 8px;margin:2px 0}
+.mecard .mevis{flex:none}
