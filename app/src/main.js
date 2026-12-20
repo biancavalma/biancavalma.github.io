@@ -571,7 +571,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     $('frgo').innerHTML='';renderHq()}
   var hqLater=false;
   /* the holiday question is a small window over any page, closed with its X */
-  function renderHq(){var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
+  /* the privacy policy changed on 20 Dec 2026: say it once, in a small window */
+  function renderPP(){if(typeof qPop!=='function')return;qPop('pp',ready&&!api.PP_SEEN&&people[0]&&people[0].home&&!lsGet('ov-pp1220')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-pp1220" aria-label="Close">\u00d7</button><div class="hd">We updated our privacy policy</div><p class="hint">Overlap is now invite only, and we explain how we keep it safe.</p><a class="add hd" href="https://biancavalma.github.io/privacy.html" target="_blank" rel="noopener" data-popx="ov-pp1220">Read it</a></div>':'')}
+  function renderHq(){renderPP();var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -904,7 +906,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderList(){QP.home='';QP.emt='';renderList0();var e=$('emtcal');if(!e){qPop('x','');return}
     var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;var asPop=on&&!lsGet('ov-emtx');e.hidden=!on||asPop;e.innerHTML=on&&!asPop?emptyTrips():'';qPop('emt',asPop&&tab==='cal'?emptyTrips(true):'')}
   /* question windows live at page level, above everything, one at a time */
-  var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||QP.photo||''):'';if(el.innerHTML!==o)el.innerHTML=o}
+  var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||QP.photo||QP.pp||''):'';if(el.innerHTML!==o)el.innerHTML=o}
   function renderList0(){
     var st=UP.filter(match), title, h='', homes='', cnt=0;
     if(!people[0].home&&!people[0].stays.length){
