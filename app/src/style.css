@@ -2427,3 +2427,7 @@ html #grid .cell.cell.homed{background:#fff!important}
 .dstrip button{min-width:44px!important;padding:4px 6px!important;border-radius:11px!important;font-size:10.5px!important}
 .dstrip button b{font-size:15px!important;margin-top:0!important}
 #mapc .wmt{display:none!important}
+
+/* the sheet glides up with the keyboard instead of jumping */
+#sheet{transition:bottom .3s ease,max-height .3s ease}
+#sheet .sheet,#sheet{scroll-behavior:smooth}
