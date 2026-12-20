@@ -2383,3 +2383,27 @@ body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqp
 .acnote{display:block;font-style:normal;color:var(--soft);font-size:13.5px;font-weight:600;margin-top:2px}
 
 .ivcode{margin:10px 2px 4px;font-size:14px;color:var(--soft);font-weight:700}.ivcode b{color:var(--ink);letter-spacing:.12em;font-size:16px;margin-left:4px}.ivcode small{display:block;font-size:12.5px;font-weight:600;margin-top:2px}
+
+/* look B (20 Dec 2026): less colour. Light grey page, white cards, grey trips, yellow only for overlaps;
+   the bottom menu has plain line icons without names, the current page in black */
+.tabs .tl{display:none!important}
+.tabs .tab{color:#9A9A9A!important;padding:8px 0!important}
+.tabs .tab .ti{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;transform:none!important;filter:none!important}
+.tabs .tab .ti svg{display:block!important;stroke:currentColor!important}
+.tabs .tab.on{color:#222!important}.tabs .tab.on .ti svg{stroke-width:2.3!important}
+.tabs .tme img,.tabs .tme>svg{filter:grayscale(1);opacity:.75}.tabs .tab.on .tme img,.tabs .tab.on .tme>svg{filter:none;opacity:1}
+.tabs .tab.on .tme{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #222;border-radius:50%}
+.tabs{background:#fff!important}
+:root,:root[data-pal]{--bg:#F6F6F7!important}
+html,body,.top,.stick{background:#F6F6F7!important}
+body::before,body::after{display:none!important}
+.frcnt{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #E6E6E8!important;border-radius:0!important;padding:0!important}
+.frcnt button{border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8A8A8A!important}
+.frcnt button.on{color:#222!important;box-shadow:inset 0 -2.5px 0 #222!important;background:transparent!important}
+.card,.flc,.ovls,.wmap{box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+#q{background:transparent!important;box-shadow:none!important;border:0!important}
+.wmap,.wmf{background:#fff!important}
+.pillb.fsel{background:#fff!important;color:#222!important}
+html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz){background:#EDEDEF!important}
+html #grid .cell.cell.homed{background:#fff!important}
+.cell.we:not(.past) .n,.dows span{color:#9A9A9A!important}

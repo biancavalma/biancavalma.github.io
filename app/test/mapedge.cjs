@@ -23,7 +23,7 @@ for(let i=0;i<11;i++){await p.click('[data-fv=fr]');await p.waitForTimeout(80);a
 p=await open({Florence:[43.77,11.25,'IT'],Zurich:[43.78,11.26,'IT'],Lisbon:[43.765,11.245,'PT']});await fr(p);let n=0;while(n++<14&&!await p.locator('#ovmap .wmc').count()){const q=p.locator('#ovmap .wmp').filter({hasText:'places'}).first();if(!await q.count())break;const f=await q.locator('.wmf').boundingBox();await p.mouse.click(f.x+f.width/2,f.y+f.height/2);await p.waitForTimeout(250)}
 const title=await p.locator('#ovmap .wmc b').innerText().catch(()=>'');ok('places on top of each other share one card: '+title,/,/.test(title));
 // nothing known: names below, still usable
-p=await open({});await fr(p);const off=await p.locator('#ovmap [data-mk]').count();ok('unknown places are listed',off>0);await p.locator('#ovmap [data-mk]').first().click();await p.waitForTimeout(200);ok('and open their card',await p.locator('#ovmap [data-mp]').count()>0);ok('no errors',!p.errs.length);
+p=await open({});await fr(p);ok('no Not on the map line',await p.locator('#ovmap [data-mk]').count()===0);ok('no errors',!p.errs.length);
 // outline cannot load
 p=await open(base,{noworld:1});await fr(p);ok('no outline: no empty box',!await p.locator('#ovmap').isVisible());ok('list still there',await p.locator('#ovlist .ovtrip').count()===3);
 p=await open(base,{dark:1});await fr(p);if(process.argv[2])await p.screenshot({path:process.argv[2]+'/m_dark.png'});
