@@ -240,30 +240,37 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
     var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':tab==='map'?'Map':'Friends'}
-    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
+    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t||t==='me'&&tab==='fr'?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
-    if(!seen||tab==='fr'||!people.length||people.length<2&&!ovk.length){if(people.length>1||ovk.length||tab==='fr'){seen=ovk.slice();try{localStorage.setItem('ov-ovseen',JSON.stringify(seen))}catch(e){}}else seen=seen||[]}
+    if(!seen||tab==='map'&&mapOv||!people.length||people.length<2&&!ovk.length){if(people.length>1||ovk.length||tab==='map'&&mapOv){seen=ovk.slice();try{localStorage.setItem('ov-ovseen',JSON.stringify(seen))}catch(e){}}else seen=seen||[]}
     var nov=ovk.filter(function(k){return seen.indexOf(k)<0}).length;
     
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
-    $('t-map').innerHTML='<span class="ti">'+TI.map+'</span><span class="tl">Map</span>';
+    $('t-map').innerHTML='<span class="ti">'+TI.map+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Map</span>';
     $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
     var m0=people[0],phd=!!(ready&&m0&&m0.id&&!m0.av&&m0.avCol!==false);
     $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+(phd?'<b class="medot" aria-label="Add your photo"></b>':'')+'</span><span class="tl">You</span>';
   }
   $('t-ov').onclick=function(){tab='ov';renderAll();top0()};
   $('t-me').onclick=function(){tab='me';renderAll();top0()};
+  /* friends open from You; the arrow at the top goes back */
+  document.addEventListener('click',function(e){if(e.target.closest('#mefrb')){tap();tab='fr';frView='fr';renderAll();top0()}});
+  $('frback').onclick=function(){tap();tab='me';renderAll();top0()};
+  /* Map: all friends on a day, or only the places where you overlap */
+  var mapOv=false;
+  $('mpseg').addEventListener('click',function(e){var b=e.target.closest('[data-mov]');if(!b)return;tap();mapOv=b.getAttribute('data-mov')==='1';renderAll()});
   /* Map: where friends are on one day, picked from the strip of days or any date */
   $('t-map').onclick=function(){tab='map';renderAll();top0()};
-  function renderMap(){document.body.classList.toggle('onmap',tab==='map');if(tab!=='map')return;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
+  function renderMap(){document.body.classList.toggle('onmap',tab==='map');if(tab!=='map')return;
+    [].forEach.call($('mpseg').children,function(b){b.classList.toggle('on',(b.getAttribute('data-mov')==='1')===mapOv)});$('dstrip').hidden=mapOv;var mb=$('mpseg').querySelector('[data-mov="1"]');if(!mb.querySelector('svg,i,span'))mb.innerHTML=TOGS+'Overlaps';document.querySelector('#v-map .mpick').hidden=mapOv;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
     var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     $('dstrip').innerHTML=L.map(function(d){var x=new Date(d+'T12:00:00');return '<button type="button" data-mday="'+d+'"'+(d===mapD?' class="on"':'')+'>'+(d===T?'Today':DN[x.getDay()])+'<b>'+x.getDate()+'</b></button>'}).join('');
     var di=$('mapdi');di.min=T;di.max=addDays(T,365);di.value=mapD;
     var on=$('dstrip').querySelector('.on');if(on&&renderMap.d!==mapD){renderMap.d=mapD;try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
     mapFit();
-    var n=mapPts('day').length;$('mpem').hidden=n>0||people.length>1;$('mpem').textContent='Add friends to see where they are.'}
+    var n=mapPts(mapOv?false:'day').length;$('mpem').hidden=n>0||people.length>1;$('mpem').textContent='Add friends to see where they are.'}
   function mapFit(){var m=$('mapc');if(!m||tab!=='map')return;var tb=document.querySelector('.tabs'),top=m.getBoundingClientRect().top+(window.scrollY||0),bar=tb?tb.getBoundingClientRect().height:80;
     var h=Math.max(260,Math.round(window.innerHeight-top-bar));if(m.style.height!==h+'px'){m.style.height=h+'px';try{window.dispatchEvent(new Event('ovmapresize'))}catch(e){}}}
   window.addEventListener('resize',function(){if(tab==='map'){mapFit();mapShow()}});
@@ -296,7 +303,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var mine=mePast?all.filter(function(o){return o.s.b<T}).sort(function(x,y){return x.s.a>y.s.a?-1:1}):all.filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     /* no photo yet: a grey silhouette with + like Instagram, and one line saying why; both open the photo picker */
     var noPh=!me.av&&me.avCol!==false;
-    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i>'+(noPh?'<label class="mesilp">Add a photo so friends know it\u2019s you<input class="avin" type="file" accept="image/*" hidden></label>':'')+'</div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
+    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i><button type="button" class="mefrb" id="mefrb"><b>'+(people.length-1)+'</b> '+(people.length===2?'friend':'friends')+'</button>'+(noPh?'<label class="mesilp">Add a photo so friends know it\u2019s you<input class="avin" type="file" accept="image/*" hidden></label>':'')+'</div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
 +'</div>'
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
@@ -974,7 +981,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map','day');mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map',mapOv?false:'day');mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&(tab==='fr'||el.id==='mapc'&&tab==='map')&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
@@ -989,7 +996,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var W=box.clientWidth,H=box.clientHeight,pts=all.filter(function(x){return x.xy}),off=all.filter(function(x){return !x.xy});
     /* sel: the keys of the places whose card is open, usually one */
     var sel=(was.sel||[]).filter(function(k){return all.some(function(x){return x.k===k})});
-    var kMin=fr==='day'?Math.max(W/1000,H/735):W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
+    var kMin=box.id==='mapc'?Math.max(W/1000,H/735):W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
     var clamp=function(){k=Math.max(kMin,Math.min(kMax,k));var hw=W/2/k,hh=H/2/k;cx=hw>=500?500:Math.max(hw,Math.min(1000-hw,cx));cy=hh*2>=735?462:Math.max(95+hh,Math.min(830-hh,cy))};
     var fit=function(l,most){var xs=l.map(function(p){return p.xy[0]}),ys=l.map(function(p){return p.xy[1]}),a=Math.min.apply(0,xs),b=Math.max.apply(0,xs),c=Math.min.apply(0,ys),d=Math.max.apply(0,ys);
       k=Math.min((W-170)/Math.max(b-a,.01),(H-110)/Math.max(d-c,.01),most);cx=(a+b)/2+26/k;cy=(c+d)/2;clamp()};
@@ -1042,7 +1049,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var ovM=function(lim){var seen={};overlaps().forEach(function(r){if(r.b<T||(lim&&r.a>lim))return;var ms=stayAt(0,r.a<T?T:r.a);seen[fold(r.city||'')+'|'+(ms?ms.a:r.a)]=1});return Object.keys(seen).length};
     /* no number next to Overlaps: kept simple (chosen Dec 2026); ovM stays for anything that needs the count */
     var nov='',nfr=people.length-1;
-    if(frView!=='ov'&&frView!=='fr')frView='ov';
+    /* Friends is opened from You and shows the friends; overlaps live on the Map (20 Dec 2026) */
+    frView='fr';
     /* searching shows people whichever half is open; clearing the box goes back to it */
     var srch=!!q,vw=srch?'fr':frView;
     /* one bar with two halves, the chosen one in yellow, like a switch */

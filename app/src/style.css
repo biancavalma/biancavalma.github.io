@@ -2410,3 +2410,20 @@ html #grid .cell.cell.homed{background:#fff!important}
 /* Map page: the map fills the screen down to the menu, edge to edge */
 #v-map .mapbig{margin:0 -16px!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
 .onmap .wrap{padding-bottom:0!important}.onmap{overflow:hidden}
+/* 20 Dec 2026: Calendar, Map, You and a wide Add trip; Friends opens from You */
+.tabs #t-fr{display:none!important}
+.tabs .tadd{width:auto!important;flex:none!important;height:46px!important;padding:0 18px 0 14px!important;border-radius:999px!important;display:flex!important;align-items:center;gap:6px;font:800 15px/1 inherit;font-family:inherit}
+.tabs .tadd span{font-weight:800;font-size:15px;white-space:nowrap}
+.mefrb{display:inline-block;margin-top:6px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);text-align:left}.mefrb b{color:var(--ink);font-weight:800}
+.frback{display:flex;align-items:center;gap:2px;align-self:flex-start;background:none;border:0;padding:2px 0;font:inherit;font-size:15px;font-weight:800;color:var(--ink)}
+#frcnt{display:none!important}
+/* Map: the switch and a smaller strip of days */
+.mpseg{display:flex;background:#ECECEE;border-radius:999px;padding:3px}
+.mpseg button{border:0;background:transparent;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:800;color:#77737A;display:flex;align-items:center;gap:5px}
+.mpseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mpseg button[data-mov="1"].on{background:#FFE36E}
+.mpseg .fovd{width:9px;height:9px}
+.dstrip{gap:6px!important}
+.dstrip button{min-width:44px!important;padding:4px 6px!important;border-radius:11px!important;font-size:10.5px!important}
+.dstrip button b{font-size:15px!important;margin-top:0!important}
+#mapc .wmt{display:none!important}

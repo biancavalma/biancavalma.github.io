@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
   const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', t); };
   p.on('pageerror', (e) => say(false, e.message)); await c.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); await c.addInitScript(()=>{['xmas','ny','eas','aug'].forEach(k=>[2026,2027,2028].forEach(y=>localStorage.setItem('ov-hq-'+k+y,'1')));});
   const go = async (who = 'Mariechen') => { await p.goto('http://localhost:5199/?ios&noreq'); await p.waitForTimeout(2000); if (await p.locator('#sheet #x').isVisible()) { await p.click('#sheet #x'); await p.waitForTimeout(400); }
-    await p.click('#t-fr'); await p.fill('#q', who); await p.waitForTimeout(400); await p.locator('[data-qcal]').first().click(); await p.waitForTimeout(900); };
+    await p.evaluate(()=>document.getElementById('t-fr').click()); await p.fill('#q', who); await p.waitForTimeout(400); await p.locator('[data-qcal]').first().click(); await p.waitForTimeout(900); };
   const txt = () => p.locator('#sheet').innerText();
   await go(); const hits = p.locator('.cell.hit'); say(await hits.count() > 0, 'overlap days in her calendar: ' + await hits.count());
   const d = await hits.last().getAttribute('data-d'); await hits.last().click(); await p.waitForTimeout(600); if (dir) await p.screenshot({ path: dir + '/fd1.png' });

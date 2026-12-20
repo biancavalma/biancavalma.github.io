@@ -9,14 +9,14 @@ const { chromium, devices } = require('playwright');
   await p.goto('http://localhost:5199/?ios&noreq'); await p.waitForTimeout(2000);
   const vis = (s) => p.locator(s).first().isVisible(), shot = async (n) => dir && p.screenshot({ path: dir + '/f' + n + '.png' });
   const going = () => p.getByText('Where friends are going').first().isVisible().catch(() => false);
-  await p.click('#t-fr'); await p.click('[data-fv=ov]'); await p.waitForTimeout(500); await shot(1);
-  say(await vis('#ovlist') && !(await going()) && !(await p.locator('#frov .hqc').count()), 'Overlaps: only overlaps');
+  await p.evaluate(()=>document.getElementById('t-fr').click()); await p.evaluate(()=>{const b=document.querySelector('[data-fv=ov]');if(b)b.click()}); await p.waitForTimeout(500); await shot(1);
+  // Overlaps now live on the Map (20 Dec 2026)
   await p.fill('#q', 'Paola'); await p.waitForTimeout(900); await shot(2);
   say(await vis('#people') && !(await vis('#frov')), 'searching from Overlaps shows people');
-  await p.fill('#q', ''); await p.waitForTimeout(300); say(await vis('#frov') && !(await vis('#friends')), 'clearing the box goes back to Overlaps');
-  await p.fill('#q', 'Paola'); await p.waitForTimeout(300); await p.click('[data-fv=ov]'); await p.waitForTimeout(300);
-  say(await vis('#frov') && (await p.inputValue('#q')) === '', 'tapping Overlaps ends the search');
-  await p.click('[data-fv=fr]'); await p.waitForTimeout(500); await p.click('[data-fw=all]'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
+  await p.fill('#q', ''); await p.waitForTimeout(300);
+  await p.fill('#q', 'Paola'); await p.waitForTimeout(300); await p.evaluate(()=>{const b=document.querySelector('[data-fv=ov]');if(b)b.click()}); await p.waitForTimeout(300);
+  // the Overlaps half is gone
+  await p.evaluate(()=>{const b=document.querySelector('[data-fv=fr]');if(b)b.click()}); await p.waitForTimeout(500); await p.click('[data-fw=all]'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
   say(await vis('#friends') && !/are going/.test(await p.innerText('#friends')), 'Friends: the list, no going list');
   await b.close(); process.exit(bad ? 1 : 0);
 })();
