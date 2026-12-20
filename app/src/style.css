@@ -2449,3 +2449,6 @@ html #grid .cell.cell.homed{background:#fff!important}
 .mecard .mechip .mcy{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mecard .mechip.hit{background:#FFF3B8;border-radius:10px;padding:9px 8px;margin:2px 0}
 .mecard .mevis{flex:none}
+
+/* friends list from You: the whole list, no map below */
+#frgomap,#fall3{display:none!important}

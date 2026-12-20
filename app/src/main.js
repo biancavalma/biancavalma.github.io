@@ -988,7 +988,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map',mapOv?false:'day');mapOne($('frgomap'),!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map',mapOv?false:'day');mapOne($('frgomap'),false&&!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&(tab==='fr'||el.id==='mapc'&&tab==='map')&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
@@ -1103,10 +1103,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* See all sits at the top right, as on Overlaps (no Map tab: the map is under the list) */
       var l0=vw==='best'?rows.filter(function(x){return x.best}):rows;
       h=ed?'<div class="fbar"><b>Tap your Besties</b><button type="button" class="fedit on" data-fe="0">Done</button></div><p class="fnote">Besties also see the trips you mark Only Besties.</p>'
-        :'<div class="fbar'+(vw==='map'?' mp':'')+'">'+[['all','All friends'],['best','Besties'+(nB?' '+nB:'')]].filter(function(o){return v10||o[0]!=='best'}).map(function(o){return '<button type="button" class="ftab'+(vw===o[0]?' on':'')+'" data-fw="'+o[0]+'">'+o[1]+'</button>'}).join('')+(!v&&l0.length>3&&vw!=='map'?'<button type="button" class="ovall ovallt fsa" id="fall3">'+(fAll?'Show less':'See all')+'</button>':'')+(v10&&vw!=='map'?'<button type="button" class="fedit fpen" data-fe="1" aria-label="Edit Besties"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>':'')+(vw==='map'?mday:'')+'</div>';
+        :'<div class="fbar'+(vw==='map'?' mp':'')+'">'+[['all','All friends'],['best','Besties'+(nB?' '+nB:'')]].filter(function(o){return v10||o[0]!=='best'}).map(function(o){return '<button type="button" class="ftab'+(vw===o[0]?' on':'')+'" data-fw="'+o[0]+'">'+o[1]+'</button>'}).join('')+(!v&&l0.length>3&&vw!=='map'?'<button type="button" class="ovall ovallt fsa" id="fall3" hidden>'+(fAll?'Show less':'See all')+'</button>':'')+(v10&&vw!=='map'?'<button type="button" class="fedit fpen" data-fe="1" aria-label="Edit Besties"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>':'')+(vw==='map'?mday:'')+'</div>';
       var l=!ed&&vw==='best'?rows.filter(function(x){return x.best}):rows;
       /* three at first, like on Overlaps: the ones you meet soonest. See all is alphabetical */
-      var cut=!ed&&!v&&!fAll&&l.length>3?l.slice().sort(function(x,y){var p=x.tg?x.tg.a:'9',k=y.tg?y.tg.a:'9';return p<k?-1:p>k?1:0}).slice(0,3):l;
+      var cut=false&&!ed&&!v&&!fAll&&l.length>3?l.slice().sort(function(x,y){var p=x.tg?x.tg.a:'9',k=y.tg?y.tg.a:'9';return p<k?-1:p>k?1:0}).slice(0,3):l;
       if(ed||vw!=='map')h+=l.length?list(cut):'<p class="empty">'+(v?'No friend or city matches that.':'No Besties yet. Tap Edit to choose them.')+'</p>';
       else if(mapShow.off)h+='<p class="empty">The map did not load. Close Overlap and open it again.</p>'}
     var off=allF.filter(function(f){return MUTE[f.id]||CALH[f.id]});

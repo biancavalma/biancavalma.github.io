@@ -16,7 +16,7 @@ const { chromium, devices } = require('playwright');
   await p.fill('#q', ''); await p.waitForTimeout(300);
   await p.fill('#q', 'Paola'); await p.waitForTimeout(300); await p.evaluate(()=>{const b=document.querySelector('[data-fv=ov]');if(b)b.click()}); await p.waitForTimeout(300);
   // the Overlaps half is gone
-  await p.evaluate(()=>{const b=document.querySelector('[data-fv=fr]');if(b)b.click()}); await p.waitForTimeout(500); await p.click('[data-fw=all]'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
+  await p.evaluate(()=>{const b=document.querySelector('[data-fv=fr]');if(b)b.click()}); await p.waitForTimeout(500); await p.evaluate(()=>{const b=document.querySelector('[data-fw=all]');if(b)b.click()}); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('frgo').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); await shot(3);
   say(await vis('#friends') && !/are going/.test(await p.innerText('#friends')), 'Friends: the list, no going list');
   await b.close(); process.exit(bad ? 1 : 0);
 })();
