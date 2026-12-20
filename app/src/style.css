@@ -2452,3 +2452,14 @@ html #grid .cell.cell.homed{background:#fff!important}
 
 /* friends list from You: the whole list, no map below */
 #frgomap,#fall3{display:none!important}
+
+/* You page, 20 Dec 2026 evening: name next to the photo, friends and besties in grey, compact trip rows */
+.mecard .meinfo{display:flex!important;flex-direction:column;flex:1;min-width:0}
+.mefl{display:flex;align-items:center;gap:6px;margin:8px 2px 2px;flex-wrap:wrap}
+.mefl .mefrb{margin:0;font-size:14px;color:#8A868C;font-weight:600}.mefl .mefrb b{color:#5E5A60;font-weight:800}
+.mefl span{color:#B5B1B7}
+.mefl .mesilp{flex-basis:100%;margin-top:6px}
+.mecard .meit{border-bottom:1px solid #F0EFF1}.mecard .meit:last-child{border-bottom:0}
+.mecard .mechip:not(.mtg){justify-content:space-between;gap:10px;padding:8px 2px;font-size:15px}
+.mecard .mechip .mdy{min-width:0;text-align:right;font-size:13.5px}
+.mecard .mechip.hit{padding:8px 8px;margin:3px 0}
