@@ -1454,6 +1454,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* Invite friends (design 1): the pins, contacts not on Overlap yet each with Send, then WhatsApp, Messages and Share */
       h+=head('Invite friends')
         +'<div class="ivbar ivtopbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button><button type="button" id="icopy"><span class="ivb ivc">'+ICOPY+'</span>Copy link</button></div>'
+        +(myShort()?'<p class="ivcode">Your invite code <b>'+esc(myShort())+'</b><small>Overlap is invite only for now. It\u2019s already in your invite message.</small></p>':'')
         +(api.contactNamesSupported?'<div class="ivonl" id="ivonl">'+onovRows()+'</div>':'')
         +(api.contactNamesSupported?'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+'<label class="ivsrch" id="ivsl"'+(ivOpen?'':' hidden')+'><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'+'<div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>':'')
         /* People you may know stays on the Friends page only */
@@ -1730,7 +1731,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='invite'){
       /* just the App Store link: almost everyone has an iPhone, so no Android link */
-      var invMsg=(IM[plang]||IM.en)[0]+'\n'+api.APPSTORE;
+      var invMsg=(IM[plang]||IM.en)[0]+'\n'+api.APPSTORE+(myShort()?'\n'+(IC[plang]||IC.en)+myShort():'');
       /* just the App Store link, nothing else */
       if($('icopy'))$('icopy').onclick=function(){tap();log('inv_copy');try{navigator.clipboard.writeText(api.APPSTORE).then(function(){toast('Link copied')},function(){toast('Could not copy')})}catch(x){toast('Could not copy')}};
       if($('ishare'))$('ishare').onclick=function(){tap();if(api.canShare)api.shareText(invMsg);else{try{navigator.clipboard.writeText(invMsg).then(function(){toast('Invite copied. Paste it in any chat')})}catch(x){}}};
@@ -2646,6 +2647,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
     var o=document.createElement('div');o.className='picov';o.innerHTML='<img src="'+src+'" alt="My plans"><p>Press and hold the image to save or share it</p><button type="button" class="add hd">Done</button>';
     document.body.appendChild(o);o.querySelector('button').onclick=function(){o.remove()}}
+  /* Overlap is invite only: every invite carries the inviter's code (first 6 letters of their link code) */
+  var IC={en:'Invite code: ',it:'Codice invito: ',de:'Einladungscode: ',fr:'Code d\u2019invitation : ',es:'C\u00f3digo de invitaci\u00f3n: '};
+  function myShort(){return String(myCode||'').slice(0,6).toUpperCase()}
   var IM={en:['Join me on Overlap, so we know when we are in the same city!','Get the app: ','Then add me in Friends: @','Android: '],
         it:['Unisciti a me su Overlap, così sappiamo quando siamo nella stessa città!','Scarica l\u2019app: ','Poi aggiungimi in Friends: @','Android: '],
         de:['Komm zu Overlap, dann sehen wir, wann wir in derselben Stadt sind!','Hol dir die App: ','Dann füg mich unter Friends hinzu: @','Android: '],
@@ -2670,7 +2674,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       l.push((pemo?emoFor(0,s.city)+' ':'')+s.city+': '+r);
     });
     if(st.length&&shHome())l.push('',w.oth.replace('{c}',me.home));
-    if(api.APPSTORE)l.push('',w.j+': '+api.APPSTORE);
+    if(api.APPSTORE)l.push('',w.j+': '+api.APPSTORE);if(myShort())l.push((IC[lg]||IC.en)+myShort());
     return l.join('\n');
   }
   $('share').onclick=function(){sheet='share';selD=null;renderSheet()};
@@ -3041,13 +3045,27 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       gEmail=em;try{localStorage.setItem('ov-email',em)}catch(e){}
       if(em===api.REVIEW_EMAIL){showPassword();return}
       $('gsend').disabled=true;$('gsend').textContent='Sending…';
-      api.sendCode(em).then(function(){showCode()},function(e){
+      api.sendCode(em,invite||lsGet('ov-inv')).then(function(r){if(r==='new')showInvCode();else showCode()},function(e){
         $('gsend').disabled=false;$('gsend').textContent='Send me a code';
         $('err').textContent=/rate|seconds/i.test(e&&e.message||'')?'Too many tries. Wait a minute and try again.':'Could not send the code. Try again.'+(e&&e.message?' ('+String(e.message).slice(0,120)+')':'');
       });
     };
     $('gsend').onclick=go;
     $('gem').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}});
+  }
+  /* Overlap is invite only for now: a new email needs the code from a friend's invite message */
+  function showInvCode(){
+    gate('<div class="hd">Overlap is invite only for now</div><p class="hint">Enter the invite code a friend sent you. It\u2019s at the end of their invite message.</p>'
+      +'<div class="f"><label for="ginv">Invite code</label><input id="ginv" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ABC123" enterkeyhint="go"></div>'
+      +'<p class="err" id="err"></p><button type="button" class="add hd" id="gok">Continue</button>'
+      +'<p class="hint" style="margin-top:8px">No code? Ask a friend who uses Overlap to invite you.</p><button type="button" class="link" id="gback">Use a different email</button>');
+    var go=function(){var c=String($('ginv').value||'').replace(/[^0-9a-zA-Z]/g,'');if(c.length<6){$('err').textContent='The code has 6 letters and numbers.';return}
+      $('gok').disabled=true;$('gok').textContent='Checking\u2026';
+      api.sendCode(gEmail,c).then(function(r){if(r==='new'){$('gok').disabled=false;$('gok').textContent='Continue';$('err').textContent='Could not check the code. Try again.';return}lsSet('ov-inv',c);showCode()},function(e){
+        $('gok').disabled=false;$('gok').textContent='Continue';
+        $('err').textContent=e&&e.code==='bad_code'?'That code doesn\u2019t work. Check it with your friend.':/rate|seconds/i.test(e&&e.message||'')?'Too many tries. Wait a minute and try again.':'Could not send the code. Try again.'})};
+    $('gok').onclick=go;$('ginv').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}});
+    $('gback').onclick=function(){showEmail()};setTimeout(function(){try{$('ginv').focus()}catch(x){}},50);
   }
   function showPassword(){
     gate('<div class="hd">Test account</div><div class="f"><label for="gpw">Password</label><input id="gpw" type="password" autocomplete="current-password" enterkeyhint="go"></div>'
@@ -3135,6 +3153,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the app can stay open for days: when it comes back, today moves on too */
       var t2=new Date(),T2=iso(t2.getFullYear(),t2.getMonth(),t2.getDate());if(T2!==T){n0=t2;T=T2;renderAll()}
       reload()})}
+    var sc=!invite&&lsGet('ov-inv');if(sc&&api.acceptShort){lsSet('ov-inv','');api.acceptShort(sc).then(function(r){if(r)setTimeout(function(){toast(r==='friend'?'You\u2019re friends on Overlap now':'Request sent to your friend')},1500)},function(){})}
     var acc=(invite?api.acceptCode(invite).then(function(r){setTimeout(function(){toast(r==='friend'?'You\u2019re friends on Overlap now':'Request sent. You\u2019ll see each other\u2019s plans once it\u2019s accepted.')},1500)},function(){}):Promise.resolve()).then(function(){return api.claimInvites?api.claimInvites().catch(function(){}):0});
     var shown=false;
     function show(d){

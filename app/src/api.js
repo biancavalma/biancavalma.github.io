@@ -33,9 +33,22 @@ export async function session() {
   return data.session;
 }
 
-export async function sendCode(email) {
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+/* Overlap is invite only: an existing account just gets its code; a new one needs a friend's invite code (inv).
+   Returns 'new' when the email has no account yet and no code was given. */
+export async function sendCode(email, inv) {
+  const first = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (!first.error) return 'sent';
+  if (!/signup|not allowed|otp_disabled|not found/i.test(first.error.message || '') && first.error.code !== 'otp_disabled') throw first.error;
+  if (!inv) return 'new';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { inv } } });
+  if (error) { if (/database|invite_only|saving new user/i.test(error.message || '')) { const e = new Error('bad_code'); e.code = 'bad_code'; throw e; } throw error; }
+  return 'sent';
+}
+
+export async function acceptShort(code) {
+  const { data, error } = await sb.rpc('accept_short', { code });
   if (error) throw error;
+  return data;
 }
 
 export async function verifyCode(email, token) {
