@@ -572,7 +572,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var hqLater=false;
   /* the holiday question is a small window over any page, closed with its X */
   /* the privacy policy changed on 20 Dec 2026: say it once, in a small window */
-  function renderPP(){if(typeof qPop!=='function')return;qPop('pp',ready&&!api.PP_SEEN&&people[0]&&people[0].home&&!lsGet('ov-pp1220')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-pp1220" aria-label="Close">\u00d7</button><div class="hd">We updated our privacy policy</div><p class="hint">Overlap is now invite only, and we explain how we keep it safe.</p><a class="add hd" href="https://biancavalma.github.io/privacy.html" target="_blank" rel="noopener" data-popx="ov-pp1220">Read it</a></div>':'')}
+  function renderPP(){if(typeof qPop!=='function')return;qPop('pp',ready&&!api.PP_SEEN&&people[0]&&people[0].home&&!lsGet('ov-pp1220')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-pp1220" aria-label="Close">\u00d7</button><div class="hd">We updated our privacy policy</div><p class="hint">Overlap is now invite only, and we explain how we keep it safe.</p><a class="add hd" href="https://biancavalma.github.io/privacy.html" data-popx="ov-pp1220">Read it</a></div>':'')}
   function renderHq(){renderPP();var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
