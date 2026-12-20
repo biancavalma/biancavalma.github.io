@@ -257,12 +257,16 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   $('t-me').onclick=function(){tab='me';renderAll();top0()};
   /* Map: where friends are on one day, picked from the strip of days or any date */
   $('t-map').onclick=function(){tab='map';renderAll();top0()};
-  function renderMap(){if(tab!=='map')return;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
+  function renderMap(){document.body.classList.toggle('onmap',tab==='map');if(tab!=='map')return;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
     var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     $('dstrip').innerHTML=L.map(function(d){var x=new Date(d+'T12:00:00');return '<button type="button" data-mday="'+d+'"'+(d===mapD?' class="on"':'')+'>'+(d===T?'Today':DN[x.getDay()])+'<b>'+x.getDate()+'</b></button>'}).join('');
     var di=$('mapdi');di.min=T;di.max=addDays(T,365);di.value=mapD;
     var on=$('dstrip').querySelector('.on');if(on&&renderMap.d!==mapD){renderMap.d=mapD;try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+    mapFit();
     var n=mapPts('day').length;$('mpem').hidden=n>0||people.length>1;$('mpem').textContent='Add friends to see where they are.'}
+  function mapFit(){var m=$('mapc');if(!m||tab!=='map')return;var tb=document.querySelector('.tabs'),top=m.getBoundingClientRect().top+(window.scrollY||0),bar=tb?tb.getBoundingClientRect().height:80;
+    var h=Math.max(260,Math.round(window.innerHeight-top-bar));if(m.style.height!==h+'px'){m.style.height=h+'px';try{window.dispatchEvent(new Event('ovmapresize'))}catch(e){}}}
+  window.addEventListener('resize',function(){if(tab==='map'){mapFit();mapShow()}});
   $('dstrip').addEventListener('click',function(e){var b=e.target.closest('[data-mday]');if(!b)return;tap();mapD=b.getAttribute('data-mday');renderMap();mapShow()});
   $('mapdi').addEventListener('change',function(e){var d=e.target.value;mapD=d>=T&&d<=addDays(T,365)?d:T;renderMap();mapShow()});
   /* your own page: who you are and your plans in words, like a friend's card */
@@ -985,7 +989,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var W=box.clientWidth,H=box.clientHeight,pts=all.filter(function(x){return x.xy}),off=all.filter(function(x){return !x.xy});
     /* sel: the keys of the places whose card is open, usually one */
     var sel=(was.sel||[]).filter(function(k){return all.some(function(x){return x.k===k})});
-    var kMin=W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
+    var kMin=fr==='day'?Math.max(W/1000,H/735):W/1000,kMax=60,k,cx,cy,raf=0,shown=[];
     var clamp=function(){k=Math.max(kMin,Math.min(kMax,k));var hw=W/2/k,hh=H/2/k;cx=hw>=500?500:Math.max(hw,Math.min(1000-hw,cx));cy=hh*2>=735?462:Math.max(95+hh,Math.min(830-hh,cy))};
     var fit=function(l,most){var xs=l.map(function(p){return p.xy[0]}),ys=l.map(function(p){return p.xy[1]}),a=Math.min.apply(0,xs),b=Math.max.apply(0,xs),c=Math.min.apply(0,ys),d=Math.max.apply(0,ys);
       k=Math.min((W-170)/Math.max(b-a,.01),(H-110)/Math.max(d-c,.01),most);cx=(a+b)/2+26/k;cy=(c+d)/2;clamp()};

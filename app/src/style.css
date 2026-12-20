@@ -2391,7 +2391,6 @@ body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqp
 .tabs .tab .ti{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;transform:none!important;filter:none!important}
 .tabs .tab .ti svg{display:block!important;stroke:currentColor!important}
 .tabs .tab.on{color:#222!important}.tabs .tab.on .ti svg{stroke-width:2.3!important}
-.tabs .tme img,.tabs .tme>svg{filter:grayscale(1);opacity:.75}.tabs .tab.on .tme img,.tabs .tab.on .tme>svg{filter:none;opacity:1}
 .tabs .tab.on .tme{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #222;border-radius:50%}
 .tabs{background:#fff!important}
 :root,:root[data-pal]{--bg:#F6F6F7!important}
@@ -2407,3 +2406,7 @@ body::before,body::after{display:none!important}
 html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz){background:#EDEDEF!important}
 html #grid .cell.cell.homed{background:#fff!important}
 .cell.we:not(.past) .n,.dows span{color:#9A9A9A!important}
+
+/* Map page: the map fills the screen down to the menu, edge to edge */
+#v-map .mapbig{margin:0 -16px!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
+.onmap .wrap{padding-bottom:0!important}.onmap{overflow:hidden}
