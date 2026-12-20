@@ -133,3 +133,4 @@ export const numbersOnOverlap = async (n) => (window.__numsSent = (window.__nums
 export const adminUsage = async () => [{name:'Bianca',days_ago:0,trips:13,upcoming:11,friends:17},{name:'Niccolo',days_ago:1,trips:0,upcoming:0,friends:1},{name:'Flora',days_ago:1,trips:2,upcoming:1,friends:3},{name:'Alex Review',days_ago:18,trips:1,upcoming:0,friends:1}];
 
 export const getPrivacy = async () => ({suggestable:true,searchable:true,contact_findable:true,photo_public:!/photooff/.test(location.search),default_vis:P.get('vis')||'all',contacts_sync:!P.has('syncoff')}), setPrivacy = async () => {};
+export const PP_SEEN = true; /* tests skip the one-time privacy notice */
