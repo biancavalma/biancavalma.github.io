@@ -2458,3 +2458,5 @@ html #grid .cell.cell.homed{background:#fff!important}
 .mefl .mefrb::after{content:'\203A';font-size:17px;line-height:1;color:#9A969C;margin-left:2px}
 /* Restore in Deleted trips: white text on the dark button, in every palette */
 .pedit.rsb{background:#222!important;color:#fff!important;box-shadow:none!important}
+.mpem{text-align:center;margin:18px 0!important;color:#77737A}
+#v-map{position:relative}#v-map .mpem{position:absolute;left:0;right:0;top:50%;z-index:3;pointer-events:none}

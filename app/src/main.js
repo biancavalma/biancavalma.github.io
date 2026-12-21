@@ -259,23 +259,24 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   document.addEventListener('click',function(e){var b=e.target.closest('#mefrb,#mebsb');if(b){tap();tab='fr';frView='fr';fView=b.id==='mebsb'?'best':'all';renderAll();top0()}});
   $('frback').onclick=function(){tap();tab='me';renderAll();top0()};
   /* Map: all friends on a day, or only the places where you overlap */
-  var mapOv=false;
+  var mapOv=false,mapOvAll=true;
   $('mpseg').addEventListener('click',function(e){var b=e.target.closest('[data-mov]');if(!b)return;tap();mapOv=b.getAttribute('data-mov')==='1';renderAll()});
   /* Map: where friends are on one day, picked from the strip of days or any date */
   $('t-map').onclick=function(){tab='map';renderAll();top0()};
   function renderMap(){document.body.classList.toggle('onmap',tab==='map');if(tab!=='map')return;
-    [].forEach.call($('mpseg').children,function(b){b.classList.toggle('on',(b.getAttribute('data-mov')==='1')===mapOv)});$('dstrip').hidden=mapOv;var mb=$('mpseg').querySelector('[data-mov="1"]');if(!mb.querySelector('svg,i,span'))mb.innerHTML=TOGS+'Overlaps';document.querySelector('#v-map .mpick').hidden=mapOv;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
+    [].forEach.call($('mpseg').children,function(b){b.classList.toggle('on',(b.getAttribute('data-mov')==='1')===mapOv)});$('dstrip').hidden=false;var mb=$('mpseg').querySelector('[data-mov="1"]');if(!mb.querySelector('svg,i,span'))mb.innerHTML=TOGS+'Overlaps';document.querySelector('#v-map .mpick').hidden=false;if(mapD<T)mapD=T;var L=[];for(var i=0;i<14;i++)L.push(addDays(T,i));if(L.indexOf(mapD)<0)L.push(mapD);
     var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    $('dstrip').innerHTML=L.map(function(d){var x=new Date(d+'T12:00:00');return '<button type="button" data-mday="'+d+'"'+(d===mapD?' class="on"':'')+'>'+(d===T?'Today':DN[x.getDay()])+'<b>'+x.getDate()+'</b></button>'}).join('');
+    var allOn=mapOv&&mapOvAll;
+    $('dstrip').innerHTML=(mapOv?'<button type="button" data-mday="all"'+(allOn?' class="on"':'')+'>All<b style="font-size:13px">dates</b></button>':'')+L.map(function(d){var x=new Date(d+'T12:00:00');return '<button type="button" data-mday="'+d+'"'+(d===mapD&&!allOn?' class="on"':'')+'>'+(d===T?'Today':DN[x.getDay()])+'<b>'+x.getDate()+'</b></button>'}).join('');
     var di=$('mapdi');di.min=T;di.max=addDays(T,365);di.value=mapD;
     var on=$('dstrip').querySelector('.on');if(on&&renderMap.d!==mapD){renderMap.d=mapD;try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
     mapFit();
-    var n=mapPts(mapOv?false:'day').length;$('mpem').hidden=n>0||people.length>1;$('mpem').textContent='Add friends to see where they are.'}
+    var n=mapPts(mapOv?'ovday':'day').length;$('mpem').hidden=n>0;$('mpem').textContent=people.length<2?'Add friends to see where they are.':mapOv?(mapOvAll?'No overlaps coming up yet.':'No overlaps on this day.'):'No friends to show on this day.'}
   function mapFit(){var m=$('mapc');if(!m||tab!=='map')return;var tb=document.querySelector('.tabs'),top=m.getBoundingClientRect().top+(window.scrollY||0),bar=tb?tb.getBoundingClientRect().height:80;
     var h=Math.max(260,Math.round(window.innerHeight-top-bar));if(m.style.height!==h+'px'){m.style.height=h+'px';try{window.dispatchEvent(new Event('ovmapresize'))}catch(e){}}}
   window.addEventListener('resize',function(){if(tab==='map'){mapFit();mapShow()}});
-  $('dstrip').addEventListener('click',function(e){var b=e.target.closest('[data-mday]');if(!b)return;tap();mapD=b.getAttribute('data-mday');renderMap();mapShow()});
-  $('mapdi').addEventListener('change',function(e){var d=e.target.value;mapD=d>=T&&d<=addDays(T,365)?d:T;renderMap();mapShow()});
+  $('dstrip').addEventListener('click',function(e){var b=e.target.closest('[data-mday]');if(!b)return;tap();var v=b.getAttribute('data-mday');if(v==='all'){mapOvAll=true}else{mapD=v;mapOvAll=false}renderMap();mapShow()});
+  $('mapdi').addEventListener('change',function(e){var d=e.target.value;mapOvAll=false;mapD=d>=T&&d<=addDays(T,365)?d:T;renderMap();mapShow()});
   /* your own page: who you are and your plans in words, like a friend's card */
   /* one small line: this year's trips, countries and overlaps */
   /* no overlaps yet: your next trips and your year, so the app is useful on your own */
@@ -995,10 +996,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* the same overlaps as the list above it: never the days you both just live in the same city */
     if(fr==='go')mtList().forEach(function(r){r.ps.forEach(function(p){put(r.city,p)})});
     else if(fr)people.forEach(function(p,i){var w=i&&where(i,fr==='day'||fr===true?mapD:T);if(w)put(w,i)});
+    else if(fr==='ovday')overlaps(true).forEach(function(r){if(!r.both&&r.b>=T&&(mapOvAll||r.a<=mapD&&r.b>=mapD))put(r.city,r.p,r)});
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
-  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map',mapOv?false:'day');mapOne($('frgomap'),false&&!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
+  function mapShow(){if(people[0]){mapOne($('ovmap'),!$('frov').hidden,false);mapOne($('frmapc'),!$('friends').hidden&&!q&&!fEdit&&fView==='map',true);mapOne($('mapc'),tab==='map',mapOv?'ovday':'day');mapOne($('frgomap'),false&&!$('friends').hidden&&!q&&!fEdit&&frV()!=='map'&&frView==='fr','go')}}
   function mapOne(el,on,fr){if(!el)return;
     var l=on&&(tab==='fr'||el.id==='mapc'&&tab==='map')&&people.length>1&&!mapShow.off?mapPts(fr):[];
     el.hidden=!l.length;if(!l.length||!el.clientWidth)return;
@@ -1052,7 +1054,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     box.onclick=function(e){if(e.detail)return;var b=e.target.closest('.wmp');if(b)pick(b)};
     box.onwheel=function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0025),e.clientX-box.getBoundingClientRect().left,e.clientY-box.getBoundingClientRect().top)};
     Q('.wmcard').onclick=function(e){var b=e.target.closest('button');if(!b)return;
-      if(b.hasAttribute('data-mp')){if(fr){tap();selF=+b.getAttribute('data-mp');sheet='friend';selD=null;renderSheet()}else openFriendCal(+b.getAttribute('data-mp'));return}
+      if(b.hasAttribute('data-mp')){if(fr&&fr!=='ovday'){tap();selF=+b.getAttribute('data-mp');sheet='friend';selD=null;renderSheet()}else openFriendCal(+b.getAttribute('data-mp'));return}
       tap();sel=b.hasAttribute('data-mk')?[b.getAttribute('data-mk')]:[];card();go()};
     /* moving the map down must not also pull the page to refresh */
     box.ontouchstart=function(e){e.stopPropagation()};
