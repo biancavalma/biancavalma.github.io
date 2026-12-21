@@ -702,6 +702,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h|'+(where(0,d)||'')):st?'m|'+fold(st.city):(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
       /* days with no trip are days at home: said in the calendar, so it is not left to guess */
       if(!key&&d>=T&&selP===null&&!selC&&people[0].home&&people[0].stays.length)key='z';
+      /* a friend's calendar also shows where they live on days they are not travelling (21 Dec 2026) */
+      if(!key&&d>=T&&selP!==null&&people[selP]&&people[selP].home)key='z';
       /* a travel day: one trip ends and another starts on the same day, so the day shows both places, not just one */
       var pv=selP!==null?selP:0,cov=(people[pv].stays||[]).filter(function(x){return x.a<=d&&x.b>=d}),shown=selP!==null?stayAt(selP,d):st,two=null;
       if(cov.length>1&&shown)two=cov.filter(function(x){return x!==shown&&x.city!==shown.city&&(x.a===d||x.b===d||shown.a===d||shown.b===d)})[0]||null;
@@ -709,7 +711,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     /* each band gets one short label: your city, or one friend's name (+ how many more) */
     function label(s,e){
-      var k=D[s].key;if(k==='z')return people[0].home;if(k.charAt(0)==='m'){var st0=D[s].st,d0=D[s].d,also=people[0].stays.filter(function(y){return y!==st0&&y.a<=d0&&y.b>=d0&&!(y.b===d0&&y.a<d0)&&!(y.a===d0&&st0.b===d0)}).map(function(y){return y.city}).filter(function(c,j,l){return c!==st0.city&&l.indexOf(c)===j});
+      var k=D[s].key;if(k==='z')return people[selP!==null&&people[selP]?selP:0].home;if(k.charAt(0)==='m'){var st0=D[s].st,d0=D[s].d,also=people[0].stays.filter(function(y){return y!==st0&&y.a<=d0&&y.b>=d0&&!(y.b===d0&&y.a<d0)&&!(y.a===d0&&st0.b===d0)}).map(function(y){return y.city}).filter(function(c,j,l){return c!==st0.city&&l.indexOf(c)===j});
         /* two of your trips on the same days: both names, never one hiding the other */
         if(also.length)return st0.city+' + '+also.join(' + ');return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
       /* with one friend selected, every band says the city, never their name */
