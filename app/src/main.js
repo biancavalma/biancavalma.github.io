@@ -896,7 +896,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return '<button type="button" class="hqhome" data-hq="'+w.k+'" data-hc="">At home in '+esc(me.home)+'</button>'+cs.map(function(c){return '<button type="button" data-hq="'+w.k+'" data-hc="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'<button type="button" class="hqo" data-hqo="'+w.k+'">Somewhere else</button>'}
   /* no trips yet: just the pins and one button, Add your first trip */
   function emptyTrips(pop){
-    return '<div class="emt'+(pop?' pop':'')+'"><button type="button" class="popx" data-popx="ov-emtx" aria-label="Close">\u00d7</button>'+pinsSvg(true)+'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'
+    return '<div class="emt'+(pop?' pop':'')+'"><button type="button" class="popx" data-popx="ov-emtx" aria-label="Close">\u00d7</button>'+pinsSvg(true)+(function(){
+      /* give a little to get: where friends are going this month, without saying who (21 Dec 2026) */
+      var by={},end=addDays(T,30);people.forEach(function(p,i){if(!i||p.hidden)return;p.stays.forEach(function(st){if(st.priv||st.b<T||st.a>end||!st.city)return;var k=String(st.city).trim();(by[k]=by[k]||{})[i]=1})});
+      var top=Object.keys(by).map(function(k){return [k,Object.keys(by[k]).length]}).sort(function(x,y){return y[1]-x[1]})[0];
+      return top&&top[1]>0?'<div class="hd">'+top[1]+' '+(top[1]===1?'friend':'friends')+' will be in '+esc(top[0])+' this month</div><p>Add your trips to see who, and where you\u2019ll meet.</p>'
+        :'<div class="hd">Where are you off to next?</div><p>Add a trip. We\u2019ll show you which friends will be there too.</p>'})()
     +'<button type="button" class="add hd" data-emt="trip">Add your first trip</button></div>'}
   /* the Christmas answers on the empty calendar and on You */
   document.addEventListener('click',function(e){var t=e.target.closest('.emtq [data-hq],.emtq [data-hqo]');if(!t)return;tap();var w=holWins()[0];if(!w)return;
