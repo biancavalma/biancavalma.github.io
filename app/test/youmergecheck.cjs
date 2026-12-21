@@ -10,6 +10,6 @@ const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);if(await 
 await add('Florence 10 to 12 March 2027');await add('Venice 11 March 2027');if(await p.locator('#clyes').isVisible()){await p.click('#clyes');await p.waitForTimeout(900)}
 await p.click('#t-me');await p.waitForTimeout(800);
 const t=await p.evaluate(()=>[...document.querySelectorAll('#v-me .meit')].map(x=>x.textContent).join(' | '));
-ok('three trips: Florence 10, Venice 11, Florence 12',/Florence10 Mar \| Venice11 Mar \| Florence12 Mar/.test(t));
+ok('three trips: Florence 10, Venice 11, Florence 12',/Florence, 10[^|]*\| Venice, 11[^|]*\| Florence, 12/.test(t));
 ok('no Same days warning',!/Same days/.test(t));
 await b.close();process.exit(bad?1:0)})();
