@@ -90,7 +90,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       +'<circle cx="9.5" cy="23" r="2.6" style="fill:var(--brand2)" opacity=".6"/><circle cx="30.5" cy="23" r="2.6" style="fill:var(--brand2)" opacity=".6"/></svg>';
     var t=lab(i);
     return '<svg role="img" aria-label="'+esc(people[i].n)+'" width="'+size+'" height="'+size+'" viewBox="0 0 40 40" style="flex:none;display:block">'
-      +'<circle cx="20" cy="20" r="'+(ring?18.5:20)+'" fill="'+COL[i%COL.length]+'"'+(ring?' stroke="var(--ring)" stroke-width="3"':'')+'/>'
+      +'<circle cx="20" cy="20" r="'+(ring?18.5:20)+'" fill="'+COL[i%COL.length]+'" style="fill:color-mix(in srgb,'+COL[i%COL.length]+' 50%,#EDEDF0)"'+(ring?' stroke="var(--ring)" stroke-width="3"':'')+'/>'
       +'<text x="20" y="'+(t.length>1?26.5:27.5)+'" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="'+(t.length>1?18:22)+'" style="fill:var(--face)">'+esc(t)+'</text></svg>';
   }
   var HEART='<svg width="12" height="12" viewBox="0 0 24 24" style="fill:var(--face)" aria-hidden="true"><path d="M12 21s-8-5.2-8-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg>';
