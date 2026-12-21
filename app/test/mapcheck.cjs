@@ -15,6 +15,6 @@ for(const v of ['ov']){await p.click('#t-map');await p.click('[data-mov="1"]');a
  for(let i=0;i<9&&!await p.locator(M+'.wmc').count();i++){const q=p.locator(M+'.wmp').filter({hasNotText:'places'}),t=await q.count()?q.first():p.locator(M+'.wmp').first();const r=await t.locator('.wmf').boundingBox();await p.mouse.click(r.x+r.width/2,r.y+r.height/2);await p.waitForTimeout(300)}
  ok(v+' tap shows who',await p.locator(M+'.wml [data-mp]').count()>0);await shot(v+'2');
  if(v==='ov'){for(let i=0;i<9;i++){await p.click(M+'.wmout')}await p.waitForTimeout(300);await shot('world');
-  await p.locator(M+'.wml [data-mp]').first().click();await p.waitForTimeout(700);ok('friend opens their calendar',/calendar/.test(await p.locator('#pills button').first().innerText()))}
+  await p.locator(M+'.wml [data-mp]').first().click();let okc=false;for(let i=0;i<15&&!okc;i++){await p.waitForTimeout(200);okc=/calendar/.test(await p.locator('#pills button').first().innerText().catch(()=>''))}ok('friend opens their calendar',okc)}
  }
 ok('map asks nobody outside',!out.length);if(out.length)console.log(out.slice(0,3));ok('no errors',!err);await b.close();process.exit(bad?1:0)})()

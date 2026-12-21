@@ -272,8 +272,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var on=$('dstrip').querySelector('.on');if(on&&renderMap.d!==mapD){renderMap.d=mapD;try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
     mapFit();
     var n=mapPts(mapOv?'ovday':'day').length;$('mpem').hidden=n>0;$('mpem').textContent=people.length<2?'Add friends to see where they are.':mapOv?(mapOvAll?'No overlaps coming up yet.':'No overlaps on this day.'):'No friends to show on this day.'}
-  function mapFit(){var m=$('mapc');if(!m||tab!=='map')return;var tb=document.querySelector('.tabs'),top=m.getBoundingClientRect().top+(window.scrollY||0),bar=tb?tb.getBoundingClientRect().height:80;
-    var h=Math.max(260,Math.round(window.innerHeight-top-bar));if(m.style.height!==h+'px'){m.style.height=h+'px';try{window.dispatchEvent(new Event('ovmapresize'))}catch(e){}}}
+  /* the map ends exactly where the menu starts, so its card is never under the menu */
+  function mapFit(){var m=$('mapc');if(!m||tab!=='map')return;var tb=document.querySelector('.tabs'),mt=m.getBoundingClientRect().top,bt=tb?tb.getBoundingClientRect().top:window.innerHeight-80;
+    var h=Math.max(260,Math.floor(bt-mt));if(!mapFit.raf){mapFit.raf=requestAnimationFrame(function(){mapFit.raf=0;var m2=$('mapc'),t2=document.querySelector('.tabs');if(!m2||tab!=='map'||!t2)return;var h2=Math.max(260,Math.floor(t2.getBoundingClientRect().top-m2.getBoundingClientRect().top));if(m2.style.height!==h2+'px'){m2.style.height=h2+'px';try{window.dispatchEvent(new Event('ovmapresize'))}catch(e){}mapShow()}})}if(m.style.height!==h+'px'){m.style.height=h+'px';try{window.dispatchEvent(new Event('ovmapresize'))}catch(e){}}}
   window.addEventListener('resize',function(){if(tab==='map'){mapFit();mapShow()}});
   $('dstrip').addEventListener('click',function(e){var b=e.target.closest('[data-mday]');if(!b)return;tap();var v=b.getAttribute('data-mday');if(v==='all'){mapOvAll=true}else{mapD=v;mapOvAll=false}renderMap();mapShow()});
   $('mapdi').addEventListener('change',function(e){var d=e.target.value;mapOvAll=false;mapD=d>=T&&d<=addDays(T,365)?d:T;renderMap();mapShow()});
