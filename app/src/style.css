@@ -2077,7 +2077,9 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #sheet .pk{background:transparent;padding:4px 0}
 #sheet .when{font-weight:800;color:var(--ink)}
 #sheet .when.hint{font-weight:500;color:var(--soft)}
-#sheet #save{display:none!important}
+/* Add sits at the bottom, just above the keyboard (Dec 2026) */
+#sheet .topsave{display:none!important}
+#sheet #save.off{background:var(--t1);color:var(--soft)}
 .topsave{height:36px;padding:0 16px;margin-right:8px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:800;font-size:15px}
 .topsave.off{background:var(--t1);color:var(--soft)}
 .lrows{margin-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}

@@ -1721,7 +1721,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var lrVal=function(){if($('lrn'))$('lrn').textContent=($('fnote')&&$('fnote').value.trim())||'Add';
         if($('lrw'))$('lrw').textContent=wfSel&&wfSel.length?wfSel.length+(wfSel.length===1?' friend':' friends'):'Just me';
         if($('lrv'))$('lrv').textContent={all:'All friends',close:'Only Besties',me:'Only me'}[visSel]||'All friends';
-        var ok=!!(String(($('fc')&&$('fc').value)||'').trim()&&ra&&rb);if($('topsave'))$('topsave').classList.toggle('off',!ok)};
+        var ok=!!(String(($('fc')&&$('fc').value)||'').trim()&&ra&&rb);if($('topsave'))$('topsave').classList.toggle('off',!ok);if($('save'))$('save').classList.toggle('off',!ok)};
       lrVal();clearInterval(window.__lrT);window.__lrT=setInterval(function(){if(sheet==='add'&&document.querySelector('.lrows'))lrVal();else clearInterval(window.__lrT)},500);
       document.querySelectorAll('#sheet [data-lr]').forEach(function(b){b.onclick=function(){tap();var pnl=$('lrp'+b.getAttribute('data-lr'));pnl.hidden=!pnl.hidden;b.classList.toggle('open',!pnl.hidden);if(!pnl.hidden&&b.getAttribute('data-lr')==='n'){try{$('fnote').focus()}catch(e){}}}});
       if($('deltrip'))$('deltrip').onclick=function(){if($('del'))$('del').click()};

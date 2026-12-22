@@ -7,14 +7,14 @@ const open=async u=>{const c=await b.newContext({...devices['iPhone SE'],viewpor
 let p=await open();
 const mine=()=>p.evaluate(()=>window.__ovMine?window.__ovMine():null);
 const trips=async()=>(await p.evaluate(()=>[...document.querySelectorAll('#v-me .trow b, #v-me [data-trip] b')].map(x=>x.textContent))).join();
-const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);if(await p.locator('#saypill').isVisible())await p.click('#saypill');await p.fill('#say',t);await p.waitForTimeout(300);await p.click('#saygo');await p.waitForTimeout(600);await p.locator('#sheet button:visible',{hasText:/^Add$/}).first().click();await p.waitForTimeout(900)};
+const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);if(await p.locator('#saypill').isVisible())await p.click('#saypill');await p.fill('#say',t);await p.waitForTimeout(300);await p.click('#saygo');await p.waitForTimeout(600);await p.locator('#sheet #save').click();await p.waitForTimeout(900)};
 const day=d=>p.evaluate(d=>{const x=document.querySelector('[data-d="'+d+'"]');return x?x.getAttribute('aria-label'):''},d);
 const seen=()=>p.evaluate(()=>{const e=document.querySelector('#sheet .clash');if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight});
 const closeSheet=async()=>{if(await p.locator('#sheet').isVisible()){await p.locator('#sheet #x').first().click().catch(()=>{});await p.waitForTimeout(500)}};
 /* 1. the Instinct steps: Rome 3 to 5, then Milan 4 to 6 */
 await add('Genoa 3 to 5 February 2027');ok('Genoa saved',!await p.locator('#sheet').isVisible());
 await add('Oslo 4 to 6 February 2027');const t=await p.innerText('#err');ok('asks first: '+t.split('\n')[0],/You.re in Genoa on 3 to 5 Feb/.test(t));ok('on screen',await seen());ok('no Save anyway',!/Save anyway/.test(t));
-await p.locator('#sheet button:visible',{hasText:/^Add$/}).first().click();await p.waitForTimeout(300);ok('second tap blinks it',await p.locator('.clash.blink').count()===1);
+await p.locator('#sheet #save').click();await p.waitForTimeout(300);ok('second tap blinks it',await p.locator('.clash.blink').count()===1);
 await p.click('#clno');await p.waitForTimeout(300);ok('Change dates keeps the sheet',await p.locator('#sheet').isVisible());await closeSheet();
 await add('Oslo 4 to 6 February 2027');await p.click('#clyes');await p.waitForTimeout(900);ok('Replace saves',!await p.locator('#sheet').isVisible());
 ok('4 Feb is only Oslo: '+await day('2027-02-04'),/Oslo/.test(await day('2027-02-04'))&&!/Genoa/.test(await day('2027-02-04')));ok('3 Feb is Genoa',/Genoa/.test(await day('2027-02-03'))&&!/Oslo/.test(await day('2027-02-03')));ok('5 Feb is only Oslo: '+await day('2027-02-05'),/Oslo/.test(await day('2027-02-05'))&&!/Genoa/.test(await day('2027-02-05')));
