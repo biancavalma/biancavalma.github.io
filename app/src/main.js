@@ -246,6 +246,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
     if(!seen||tab==='map'&&mapOv||!people.length||people.length<2&&!ovk.length){if(people.length>1||ovk.length||tab==='map'&&mapOv){seen=ovk.slice();try{localStorage.setItem('ov-ovseen',JSON.stringify(seen))}catch(e){}}else seen=seen||[]}
     var nov=ovk.filter(function(k){return seen.indexOf(k)<0}).length;
+    /* no badge before you add a trip of your own: it only adds noise on day one */
+    if(!people[0]||!people[0].stays.length){if(ovk.length)try{localStorage.setItem('ov-ovseen',JSON.stringify(ovk))}catch(e){}nov=0}
     
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
     $('t-map').innerHTML='<span class="ti">'+TI.map+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Map</span>';
@@ -317,7 +319,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       +'<div class="mefl"><button type="button" class="mefrb" id="mefrb"><b>'+(people.length-1)+'</b> '+(people.length===2?'friend':'friends')+'</button><span>\u00b7</span><button type="button" class="mefrb" id="mebsb"><b>'+people.slice(1).filter(function(q){return grpOf(q.id)==='best'}).length+'</b> besties</button>'+'</div>'
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
-        +(mePast?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>See overlaps</button>')+'</div><div class="mechips">';
+        +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>See overlaps</button>')+'</div><div class="mechips">';
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
     var ovs=mePast||!meOv?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
@@ -334,14 +336,14 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
         w.forEach(function(r){var fs=UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a&&u.city===r.fc})[0]||UP.filter(function(u){return u.p===r.p&&u.a<=r.b&&u.b>=r.a})[0];h+='<span class="meov"'+(fs?' data-ft="'+UP.indexOf(fs)+'" role="button"':'')+'>'+face(r.p,24,false)+'<b>'+esc(people[r.p].n)+'</b> in '+esc(r.fc)+', '+range(r.a<s.a?s.a:r.a,r.b>s.b?s.b:r.b)+(r.km?' \u00b7 '+r.km+' km':'')+'</span>'});
         h+='<span class="fmorel" data-ed="'+o.i+'" role="button">Edit trip \u203a</span></div>'}
       h+='</div>'});
-    var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T});
+    var mm=meetups.filter(function(m){return m.status!=='no'&&m.day>=T&&pidx(m.from_user===me.id?m.to_user:m.from_user)>0});
     if(mm.length){h+='</div><p class="mest" style="margin-top:16px">Meetings</p><div class="mechips">';
       mm.forEach(function(m){var o=m.from_user===me.id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<button type="button" class="mechip mtg'+(m.status==='yes'?' ok':'')+'" data-mtg="'+esc(m.id)+'">'+face(k,22,false)+' '+esc(people[k].n)+' \u00b7 '+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'<i>'+(m.status==='yes'?'Confirmed':m.from_user===me.id?'Waiting':'To answer')+'</i></button>'});}
     h+='</div></div>';
     el.innerHTML=h;
     /* no photo yet: a small window with X, like the other questions (20 Dec 2026) */
-    qPop('photo',noPh&&tab==='me'&&!lsGet('ov-phx')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-phx" aria-label="Close">\u00d7</button><div class="hd">Add your photo</div><p class="hint">So friends know it\u2019s you.</p><label class="add hd">Choose a photo<input class="avin" type="file" accept="image/*" hidden></label></div>':'');
+    qPop('photo',noPh&&tab==='me'&&people[0].stays.length&&!lsGet('ov-phx')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-phx" aria-label="Close">\u00d7</button><div class="hd">Add your photo</div><p class="hint">So friends know it\u2019s you.</p><label class="add hd">Choose a photo<input class="avin" type="file" accept="image/*" hidden></label></div>':'');
     $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
     if($('meovb'))$('meovb').onclick=function(){tap();lsSet('ov-meov',lsGet('ov-meov')==='1'?'':'1');renderMe()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
@@ -913,7 +915,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   document.addEventListener('click',function(e){var b=e.target.closest('[data-popx]');if(!b)return;tap();lsSet(b.getAttribute('data-popx'),'1');renderAll()});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-emt]');if(!b)return;tap();if(b.getAttribute('data-emt')==='trip')openAdd(null);else{sheet='invite';selD=null;renderSheet()}});
   function renderList(){QP.home='';QP.emt='';renderList0();var e=$('emtcal');if(!e){qPop('x','');return}
-    var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;var asPop=on&&!lsGet('ov-emtx');e.hidden=!on||asPop;e.innerHTML=on&&!asPop?emptyTrips():'';qPop('emt',asPop&&tab==='cal'?emptyTrips(true):'')}
+    var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;var asPop=false;/* no popup on top of the empty state: it said the same thing twice (Dec 2026) */e.hidden=!on||asPop;e.innerHTML=on&&!asPop?emptyTrips():'';qPop('emt',asPop&&tab==='cal'?emptyTrips(true):'')}
   /* question windows live at page level, above everything, one at a time */
   var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||QP.photo||QP.pp||''):'';if(el.innerHTML!==o)el.innerHTML=o}
   function renderList0(){
@@ -1131,11 +1133,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else if(mapShow.off)h+='<p class="empty">The map did not load. Close Overlap and open it again.</p>'}
     var off=allF.filter(function(f){return MUTE[f.id]||CALH[f.id]});
     if(off.length&&!v&&!ed&&vw!=='map')h+='<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>';
-    if(people.length<2&&!allF.length)h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
+    if(people.length<2&&!allF.length&&!($('newbie')&&!$('newbie').hidden))h='<div class="card list"><div class="hd">No friends here yet</div><p class="hint">People whose plans you can see show up here, with where they are and where they are going next.</p></div>';
     if(v.length>=2&&!ed)h+='<p class="fsub">People on Overlap</p><div id="people"><p class="empty">Searching\u2026</p></div>';
     /* People you may know lives on Friends, at the top, open and closed with a tap */
     var py=q||ed||vw==='map'?'':fewPy();
-    $('friends').innerHTML=(py+h)||'<p class="empty">No friend or city matches that.</p>';
+    $('friends').innerHTML=(py+h)||(people.length<2?'':'<p class="empty">No friend or city matches that.</p>');
     renderGo();mapShow();
     if(v.length>=2&&!ed)findPeople(q);
     /* suggestions reload when your friends change, so someone you just accepted leaves the list */
@@ -1658,7 +1660,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* not everyone wants to speak or type: the calendar and the place show right under the box, with no keyboard at the start */
         if(addMan){addMan=false;manOpen()}else fOpen();
         var sayShow=function(keep){var v=$('say').value.trim(),box=$('sayres');if(!keep){sayR=v?sayPlus(v,T):null;if(sayR)sayR.city=sayCity(sayR.city)}
-          if(!sayR){box.innerHTML=v.length>3?'<p class="sayl sayno">Add where and when, like \u201cVenice 12 to 15 Dec\u201d</p>':'';return}
+          if(!sayR){box.innerHTML='<p class="sayl sayno">To dictate, tap the mic and say where and when, like \u201cVenice 12 to 15 Dec\u201d</p>';return}
           if(!sayR.ask){var sf=$('sayw')&&$('sayw').parentNode;if(sf)sf.classList.remove('saying');fOpen();if(!sayFull)$('fbody').classList.add('saydone');sayFill();$('fc').value=sayR.city;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}ra=sayR.a;rb=sayR.b;var p1=parts(ra);ry=p1.y;rm=p1.m;renderPick()}
           var n=Math.round((new Date(sayR.b+'T12:00:00')-new Date(sayR.a+'T12:00:00'))/864e5)+1;
           var wn=sayR.withN||[],vl={all:'All friends',close:'Only Besties',me:'Only me'}[visSel]||'All friends';
@@ -2514,6 +2516,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       api.setUsername(uid,tries[k]).then(function(){people[0].user=tries[k];if(btn){btn.disabled=false;btn.textContent='Start'}again()},function(e){if(e&&e.code==='23505')go(k+1);else{if(btn){btn.disabled=false;btn.textContent='Start'}$('err').textContent='Overlap could not be reached. Check your connection and tap again.'}})};
     go(0)}
   function saveWelcome(){
+    /* a brand new account: no 'we updated our privacy policy', and old notices start as read */
+    lsSet('ov-pp1220','1');if(!lsGet('ov-fresh'))lsSet('ov-fresh',String(Date.now()));
     var n=String($('fn').value||'').trim().slice(0,40), c=cap($('fw').value);
     /* photo optional at sign-up (was required, Dec 2026) */
     if(false){var wa=document.querySelector('#sheet .welav');if(wa){wa.classList.remove('need');void wa.offsetWidth;wa.classList.add('need')}var wt=document.querySelector('#sheet .welavt');if(wt)wt.textContent='Add a photo to start';$('err').textContent='Add a photo first, so friends know it\u2019s you.';try{wa.scrollIntoView({block:'center'})}catch(e){}return}
@@ -2541,7 +2545,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var welPend=null;
   /* the welcome window asks for a photo: tap the face to add one */
   function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo')+'</span>'}
-  function afterWelcome(){sheet=null;renderSheet();tab='fr';renderAll();var nb=$('newbie');if(nb)nb.hidden=false;top0();
+  function afterWelcome(){sheet=null;renderSheet();tab='fr';var nb=$('newbie');if(nb)nb.hidden=false;renderAll();top0();
     /* one step at a time: friends already here, then the first trip, then the calendar with it */
     welFriends(function(){if(showReqs()){wantFT=!people[0].stays.length;return}if(people[0].stays.length)return;tab='cal';renderAll();var nb=$('newbie');if(nb)nb.hidden=true;setTimeout(firstTripQ,250)})}
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
@@ -2823,7 +2827,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function newsSeen(){return +(lsGet('ov-news-seen')||0)}
   function renderBell(){var b=$('bell');if(!b)return;var t=b.querySelector('.tbi');if(!t)return;
     var waiting=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
-    var fresh=(news||[]).filter(function(x){return x.id>newsSeen()}).length, n=Math.max(waiting,fresh);
+    var fT=+(lsGet('ov-fresh')||0),fresh=(news||[]).filter(function(x){return x.id>newsSeen()&&!(fT&&new Date(x.created_at).getTime()<fT+120000)}).length, n=Math.max(waiting,fresh);
     var d=t.querySelector('.bdot');if(!n){if(d)d.remove();return}
     if(!d){d=document.createElement('span');d.className='bdot';t.appendChild(d)}d.textContent=n>9?'9+':String(n)}
   function ago(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'Just now':m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var dd=Math.round(h/24);if(dd<7)return dd===1?'Yesterday':dd+' days ago';return day(String(iso).slice(0,10))}
@@ -3101,7 +3105,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     gate('<div class="hd">Overlap is invite only for now</div><p class="hint">Enter the invite code a friend sent you. It\u2019s at the end of their invite message.</p>'
       +'<div class="f"><label for="ginv">Invite code</label><input id="ginv" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ABC123" enterkeyhint="go"></div>'
       +'<p class="err" id="err"></p><button type="button" class="add hd" id="gok">Continue</button>'
-      +'<p class="hint" style="margin-top:8px">No code? Ask Bianca for one at <a href="mailto:hello.overlap.app@gmail.com?subject=Overlap%20invite%20code">hello.overlap.app@gmail.com</a></p><button type="button" class="link" id="gback">Use a different email</button>');
+      +'<p class="hint" style="margin-top:8px">No code? Ask Bianca!</p><button type="button" class="link" id="gback">Use a different email</button>');
     var go=function(){var c=String($('ginv').value||'').replace(/[^0-9a-zA-Z]/g,'');if(c.length<6){$('err').textContent='The code has 6 letters and numbers.';return}
       $('gok').disabled=true;$('gok').textContent='Checking\u2026';
       api.sendCode(gEmail,c).then(function(r){if(r==='new'){$('gok').disabled=false;$('gok').textContent='Continue';$('err').textContent='Could not check the code. Try again.';return}lsSet('ov-inv',c);showCode()},function(e){

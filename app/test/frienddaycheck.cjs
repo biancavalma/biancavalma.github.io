@@ -16,6 +16,6 @@ const { chromium, devices } = require('playwright');
     await x.nth(1).click().catch(() => x.first().click()); await p.waitForTimeout(600); if (dir) await p.screenshot({ path: dir + '/fd' + f + '.png' }); t = await txt();
     say(t.includes('Message ' + who) && !(await p.locator('#mdays').count()) && !/Where the others/.test(t) && (await p.inputValue('#mbub')).includes(who), name + ': plain message, only her'); }
   await p.goto('http://localhost:5199/?ios&noreq'); await p.waitForTimeout(2000); if (await p.locator('#sheet #x').isVisible()) { await p.click('#sheet #x'); await p.waitForTimeout(400); }
-  await p.locator('.cell.mine').nth(1).click(); await p.waitForTimeout(500); say(/Where the others are|You/.test(await txt()) && !(await p.locator('#mbub').count()), 'your own calendar opens the day as before');
+  await p.locator('.cell.mine:not(.past):visible').first().click(); await p.waitForTimeout(500); say(/Where the others are|You/.test(await txt()) && !(await p.locator('#mbub').count()), 'your own calendar opens the day as before');
   await b.close(); process.exit(bad ? 1 : 0);
 })();
