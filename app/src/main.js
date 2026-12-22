@@ -3101,7 +3101,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     gate('<div class="hd">Overlap is invite only for now</div><p class="hint">Enter the invite code a friend sent you. It\u2019s at the end of their invite message.</p>'
       +'<div class="f"><label for="ginv">Invite code</label><input id="ginv" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ABC123" enterkeyhint="go"></div>'
       +'<p class="err" id="err"></p><button type="button" class="add hd" id="gok">Continue</button>'
-      +'<p class="hint" style="margin-top:8px">No code? Ask a friend who uses Overlap to invite you.</p><button type="button" class="link" id="gback">Use a different email</button>');
+      +'<p class="hint" style="margin-top:8px">No code? Ask Bianca for one at <a href="mailto:hello.overlap.app@gmail.com?subject=Overlap%20invite%20code">hello.overlap.app@gmail.com</a></p><button type="button" class="link" id="gback">Use a different email</button>');
     var go=function(){var c=String($('ginv').value||'').replace(/[^0-9a-zA-Z]/g,'');if(c.length<6){$('err').textContent='The code has 6 letters and numbers.';return}
       $('gok').disabled=true;$('gok').textContent='Checking\u2026';
       api.sendCode(gEmail,c).then(function(r){if(r==='new'){$('gok').disabled=false;$('gok').textContent='Continue';$('err').textContent='Could not check the code. Try again.';return}lsSet('ov-inv',c);showCode()},function(e){
