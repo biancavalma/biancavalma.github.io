@@ -2457,6 +2457,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     function run(){
       var v=fold(inp.value), all=local(), exact=all.some(function(c){return fold(c)===v}), base=all.filter(function(c){return !v||exact||fold(c).indexOf(v)===0}).map(function(c){return {c:c}});
       var cn=v.length>2&&CTRY[v]&&CTRYN[CTRY[v]];if(cn){base=base.filter(function(o){return fold(o.c)!==fold(cn)});base.unshift({c:cn,w:'Country'})}
+      var alv=SAY_ALIAS[String(inp.value).trim().toLowerCase()]||SAY_ALIAS[v];if(alv&&!base.some(function(o){return fold(o.c)===fold(alv)}))base.unshift({c:alv});
       chips(base);clearTimeout(tm);
       if(v.length<2||exact)return;
       var my=++n;
@@ -2481,8 +2482,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* the old trip ends the day before and starts again the day after, so the new place keeps all its days */
     if(L)x.b=addDays(a,-1);else x.a=addDays(b,1);if(x.id)keep(api.updateTrip(x.id,x))})}
   var binMsg='',binAsk=-1;
+  var alKeep='';
   function saveTrip(){
     var c=cap($('fc').value), a=ra||'', b=rb||a;
+    /* a city written in another language (Atene, Parigi, Monaco di Baviera): ask once if it means the English name (Dec 2026) */
+    var al=c&&(SAY_ALIAS[String(c).trim().toLowerCase()]||SAY_ALIAS[fold(c)]);
+    if(al&&al!==c&&alKeep!==c){var er=$('err');er.innerHTML='<span class="alq">Did you mean <b>'+esc(al)+'</b>?</span><span class="alb"><button type="button" class="padd" id="alyes">Yes, '+esc(al)+'</button><button type="button" class="ghost nn" id="alno">Keep \u201c'+esc(c)+'\u201d</button></span>';
+      $('alyes').onclick=function(){tap();$('fc').value=al;er.textContent='';try{tcSum()}catch(e){}saveTrip()};$('alno').onclick=function(){tap();alKeep=c;er.textContent='';saveTrip()};return}
     /* something missing: open the card that needs it instead of a message (Dec 2026) */
     if(!c){if(document.querySelector('#sheet .tcard')){tcOpen('w');try{$('fc').focus()}catch(e){}return}$('err').textContent='Add a city.';return}
     if(!ISO.test(a)){if(document.querySelector('#sheet .tcard')){tcOpen('d');return}$('err').textContent='Tap the day you arrive in the calendar.';return}

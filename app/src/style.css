@@ -2577,3 +2577,5 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 /* five bars: Where, When, Notes, Who, Privacy (Dec 2026) */
 #sheet .tcard #lrpn,#sheet .tcard #lrpv{display:block!important;padding:0!important;border:0!important}
 #sheet .tcard[data-tc="p"] .lrow{display:none!important}
+#sheet #err .alq{display:block;color:var(--ink);font-size:16px;margin:0 0 8px}
+#sheet #err .alb{display:flex;gap:10px;align-items:center;justify-content:center}
