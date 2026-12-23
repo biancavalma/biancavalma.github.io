@@ -1393,7 +1393,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         
         /* editing a trip: note, friends and who sees it fold under one line, so only place and dates show at first */
         /* like Apple Calendar and Instagram: note, friends and who sees it as simple rows, each opens on tap */
-        +'<div class="tcard" data-tc="p"><button type="button" class="tch"><span>Who</span><b id="tcp"></b></button><div class="tcb"><h3 class="tch3">Who\u2019s coming?</h3><div class="lrows"><button type="button" class="lrow" data-lr="n">Note<span id="lrn"></span></button><div class="lrp" id="lrpn" hidden>'
+        +'<div class="tcard" data-tc="p"><button type="button" class="tch"><span>Who</span><b id="tcp"></b></button><div class="tcb"><h3 class="tch3">Who\u2019s coming?</h3><div class="lrows"><button type="button" class="lrow" data-lr="n">Notes<span id="lrn"></span></button><div class="lrp" id="lrpn" hidden>'
         +'<div class="xtra fnw"><input id="fnote" type="text" maxlength="200" placeholder="Add a note: wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st?(st.priv?'me':st.close?'close':'all'):((PRIV&&PRIV.default_vis)||'all');if(visSel==='close'&&!v10)visSel='all';
           var wfH=withFriends();
@@ -2477,8 +2477,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var binMsg='',binAsk=-1;
   function saveTrip(){
     var c=cap($('fc').value), a=ra||'', b=rb||a;
-    if(!c){$('err').textContent='Add a city.';return}
-    if(!ISO.test(a)){$('err').textContent='Tap the day you arrive in the calendar.';return}
+    /* something missing: open the card that needs it instead of a message (Dec 2026) */
+    if(!c){if(document.querySelector('#sheet .tcard')){tcOpen('w');try{$('fc').focus()}catch(e){}return}$('err').textContent='Add a city.';return}
+    if(!ISO.test(a)){if(document.querySelector('#sheet .tcard')){tcOpen('d');return}$('err').textContent='Tap the day you arrive in the calendar.';return}
     if(!ISO.test(b)||b<a){$('err').textContent='The last day is before the first one.';return}
     /* a clash is only real days shared: arriving on the day you leave another place is a normal travel day */
     var eid=edit!==null&&people[0].stays[edit]?people[0].stays[edit].id:null;

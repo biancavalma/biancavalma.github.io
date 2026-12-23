@@ -2573,3 +2573,4 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 /* every Add button is the same dark colour (Dec 2026) */
 #sheet #save.off,#sheet #save{background:var(--ink)!important;color:#fff!important}
 .padd,.ivr .padd,.foft .padd{background:var(--ink)!important;color:#fff!important;border:0!important}
+#sheet .tcard[data-tc="p"] .tgl:has(#fcal){display:none!important}
