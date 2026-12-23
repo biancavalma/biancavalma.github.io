@@ -2483,10 +2483,19 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 .onbyd span.y{background:#FFF0A8}
 .onbyc .add{width:100%;margin-top:14px}
 /* full-screen welcome and invitation: big title, main button at the bottom */
-.sheet.onbi{display:flex;flex-direction:column;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
-.sheet.onbi > div:last-child{display:flex;flex-direction:column;flex:1 0 auto}
-.sheet.onbi > div:last-child > *{flex:none}
-.sheet.onbi #invdone{margin-top:auto!important}
+.sheet.onbi{top:50%!important;bottom:auto!important;left:16px!important;right:16px!important;transform:translateY(-50%)!important;border-radius:24px!important;max-height:80vh!important;padding:22px 18px 18px!important;box-shadow:0 0 0 100vmax rgba(42,20,32,.58),0 14px 40px rgba(0,0,0,.2)!important}
+.sheet.onbi .shd .hd{font-size:22px!important}
 .sheet.onbf.full .wel{padding-top:6vh}
-.sheet.onbf .shd .hd,.sheet.onbf .wel .hd{font-size:30px!important;line-height:1.15}
-.sheet.onbf .shd{margin-top:28px}
+/* welcome (Dec 2026): title first, a big grey photo that asks to be filled, bigger fields */
+.welb{text-align:center}
+.welb .hd{font-size:32px!important;line-height:1.15;margin:4px 0 4px!important}
+.welb .welsub{color:var(--soft);font-size:16px;margin:0 0 22px}
+.welb .welav{width:96px;height:96px;margin:0 auto}
+.welb .welav .avplus{width:30px;height:30px;font-size:20px}
+.welb .welavt{display:inline-block;margin:10px 0 18px;padding:7px 14px;border-radius:999px;background:var(--pill);color:var(--ink);font-weight:800;font-size:13.5px}
+.sheet.onbf .wf2 input,.sheet.onbf .wf2 .ufield{height:56px;font-size:17px}
+.sheet.onbf #savew{height:56px;font-size:17px;margin-top:14px}
+#sheet #wsug button.loc,#sheet #hsug button.loc,.sug button.loc{box-shadow:none!important;background:var(--pill)!important;display:inline-flex;align-items:center;gap:6px}
+.welb .welav{width:96px!important;height:96px!important;position:relative;display:block!important;margin:0 auto!important}
+.welb .welav svg,.welb .welav img{width:96px!important;height:96px!important;display:block}
+.welb .welav .avplus{right:0;bottom:0}
