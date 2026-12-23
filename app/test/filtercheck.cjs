@@ -11,7 +11,7 @@ await p.fill('#fq',name.toLowerCase());ok('search finds '+name,await vis('#favs 
 const n=await p.locator('#fcty [data-c]').count(),last=await p.locator('#fcty [data-c]').nth(n-1).getAttribute('data-c');await p.fill('#fq',last.toLowerCase());ok('search finds the last city '+last,await vis('#fcty [data-c="'+last+'"]')===1);
 await p.fill('#fq','zzzz');ok('nothing found says so',await vis('#fnone')===1);await p.fill('#fq','');ok('clearing brings back both',await vis('#favs')===1&&await vis('#fcty')===1&&await vis('#fnone')===0);
 if(await vis('#fallc')){await p.click('#fallc');ok('All cities shows every city',await vis('#fcty [data-c]')===n)}
-await p.locator('#favs [data-p]').nth(4).click();await p.waitForTimeout(900);ok('friend calendar',(await p.locator('#pills button').first().innerText()).includes(name));await shot('friend');
-await open();await p.locator('#fcty [data-c]').first().click();await p.waitForTimeout(900);ok('city calendar',(await p.locator('#pills button').first().innerText()).includes(city));await shot('city');
-await open();ok('chosen city is marked',await vis('#fcty .on')===1);await p.click('#sheet #x');await p.waitForTimeout(500);await p.click('#pills .fclr');await p.waitForTimeout(500);ok('back to all',/All friends/.test(await p.locator('#pills button').first().innerText()));
+await p.locator('#favs [data-p]').nth(4).click();await p.waitForTimeout(900);ok('friend calendar',(await p.locator('#pills .stc.on').first().innerText()).includes(name.split(' ')[0]));await shot('friend');
+await open();await p.locator('#fcty [data-c]').first().click();await p.waitForTimeout(900);ok('city calendar',(await p.locator('#pills .stc.on').first().innerText()).includes(city));await shot('city');
+await open();ok('chosen city is marked',await vis('#fcty .on')===1);await p.click('#sheet #x');await p.waitForTimeout(500);await p.click('#pills .sta');await p.waitForTimeout(500);ok('back to all',await p.locator('#pills .sta.on').count()===1);
 ok('no errors',!err);await b.close();process.exit(bad?1:0)})()

@@ -675,13 +675,21 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var on=onlyMe||selC||selP!==null;
     /* the soft yellow key on top of the calendar: not needed when you look at your own calendar */
     if($('clg'))$('clg').hidden=!!(onlyMe||selP===0);
-    $('pills').innerHTML='<button type="button" class="pillb on fsel" data-f="menu">'+lab+' <span class="car">\u25be</span></button>'
-      /* your own calendar first; a soft yellow See overlaps brings in your friends */
-      +(onlyMe&&!selC&&selP===null?'<button type="button" class="pillb fov" data-f="all"><i class="fovd"></i>With friends</button>'
-        :on?'<button type="button" class="pillb fclr" data-f="all" aria-label="Show everyone">\u00d7</button>':'<button type="button" class="pillb fme" data-f="me">Just my calendar</button>');
+    /* whose calendar (Dec 2026): a row of faces like stories. Search first, then All, Just me, besties, everyone */
+    var me0=onlyMe||selP===0, all0=!on;
+    var circ=function(f,inner,lab,sel,cls,extra){return '<button type="button" class="pillb stc'+(sel?' on':'')+(cls?' '+cls:'')+'" data-f="'+f+'"'+(extra||'')+'><span class="stf">'+inner+'</span><span class="stl">'+lab+'</span></button>'};
+    var ord=people.map(function(q,i){return i}).slice(1).sort(function(a,b){var ba=grpOf(people[a].id)==='best'?0:1,bb=grpOf(people[b].id)==='best'?0:1;return ba-bb||String(people[a].n).localeCompare(String(people[b].n))});
+    if(selP!==null&&selP>0){ord=ord.filter(function(i){return i!==selP});ord.unshift(selP)}
+    $('pills').innerHTML=circ('menu','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>','Search',false,'sts')
+      +circ('all','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3.3 3.3-5.1 6.2-5.1s5.3 1.8 6.2 5.1"/><path d="M15.2 5.4a3.2 3.2 0 0 1 0 6.2M17.6 14.7c1.9.6 3.1 2.3 3.6 4.8"/></svg>','All',all0,'sta')
+      +circ('me',people[0].av?face(0,52,false):'<b>Me</b>','Just me',me0,'stm')
+      +(selC?circ('menu','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',esc(selC),true,'stcity'):'')
+      +ord.map(function(i){return circ('p',face(i,52,false),esc(String(people[i].n).split(' ')[0]),selP===i,'',' data-pi="'+i+'"')}).join('');
+    if(selP!==null&&selP>0){var sb=$('pills').querySelector('.stc.on');if(sb)try{$('pills').scrollLeft=0}catch(e){}}
   }
   $('pills').addEventListener('click',function(e){
     var b=e.target.closest('button.pillb');if(!b)return;var f=b.getAttribute('data-f');tap();
+    if(f==='p'){var pi=+b.getAttribute('data-pi');onlyMe=false;selC=null;selD=null;selP=selP===pi?null:pi;renderAll();return}
     if(f==='all'){onlyMe=false;selC=null;selP=null;selD=null;renderAll();return}
     /* one tap to your own calendar, easy to find for new people */
     if(f==='me'){onlyMe=true;selC=null;selP=null;selD=null;renderAll();top0();return}
