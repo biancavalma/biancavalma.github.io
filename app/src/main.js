@@ -1263,6 +1263,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* a new person who first had to answer who invited them still gets the first-trip question right after */
   var wantFT=false;
   function renderSheet(){var shE=$('sheet');if(shE)shE.classList.remove('full');
+    /* first launch and invitations: the whole screen, not a half sheet (Dec 2026) */
+    if(shE&&(sheet==='hello'||sheet==='invreq'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite'))shE.classList.add('full');
     if(!sheet&&onbS===2){onbS=3;setTimeout(onbFriends,300)}
     if(!sheet&&onbS===4){onbS=0;setTimeout(onbYellow,400)}
     if(!sheet&&wantFT){wantFT=false;if(!people[0].stays.length&&!$('welfr'))setTimeout(function(){tab='cal';renderAll();firstTripQ()},350)}
@@ -1608,7 +1610,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
     }
-    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');el.classList.toggle('full',sheet==='filter');
+    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');el.classList.toggle('full',sheet==='filter'||sheet==='hello'||sheet==='invreq'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite');el.classList.toggle('onbf',sheet==='hello'||sheet==='invreq');el.classList.toggle('onbi',sheet==='invreq');
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
     if($('x'))$('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};

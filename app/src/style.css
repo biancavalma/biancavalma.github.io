@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 .pl span.hit{background:var(--butter);color:var(--on)}
 #friends{display:flex;flex-direction:column;gap:8px}
 
-.veil{position:fixed;inset:0;background:rgba(30,20,60,.35);z-index:4}
+.veil{position:fixed;inset:0;background:rgba(30,20,60,.55);z-index:4}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(40,20,90,.25);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .sheet .in{max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
 .shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -2340,7 +2340,7 @@ html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 .tab .tme{position:relative}.medot{position:absolute;top:-1px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E5266A;border:2px solid #fff}
 
 /* questions as small windows that open over the page and close with the X */
-.pop{position:fixed!important;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:70;margin:0!important;background:#fff!important;border-radius:22px!important;padding:20px 18px 16px!important;box-shadow:0 0 0 100vmax rgba(42,20,32,.38),0 14px 36px rgba(42,20,32,.25)!important;animation:popin .22s ease-out}
+.pop{position:fixed!important;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:70;margin:0!important;background:#fff!important;border-radius:22px!important;padding:20px 18px 16px!important;box-shadow:0 0 0 100vmax rgba(42,20,32,.58),0 14px 36px rgba(42,20,32,.25)!important;animation:popin .22s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(-46%)}to{opacity:1;transform:translateY(-50%)}}
 .solo{position:relative}
 .solo:not(.pop) .popx{display:none}
@@ -2415,7 +2415,7 @@ html #grid .cell.cell.homed{background:#fff!important}
 /* 23 Dec 2026: Calendar, Friends, a round + in the middle, Map, You */
 .tabs{justify-content:space-around}
 .tabs .tab{flex:1}
-.tabs .tadd{flex:none!important;width:56px!important;height:56px!important;padding:0!important;margin:0 4px!important;border-radius:50%!important}
+.tabs .tadd{flex:none!important;width:34px!important;height:34px!important;padding:0!important;margin:0 22px!important;border-radius:50%!important;box-shadow:none!important}
 #mapback,#frmapb{display:none!important}
 .mefrb{display:inline-block;margin-top:6px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);text-align:left}.mefrb b{color:var(--ink);font-weight:800}
 .frback{display:flex;align-items:center;gap:2px;align-self:flex-start;background:none;border:0;padding:2px 0;font:inherit;font-size:15px;font-weight:800;color:var(--ink)}
@@ -2482,3 +2482,11 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 .onbyd span{background:#EDEDEF;border-radius:10px;padding:8px 12px;font-weight:800}
 .onbyd span.y{background:#FFF0A8}
 .onbyc .add{width:100%;margin-top:14px}
+/* full-screen welcome and invitation: big title, main button at the bottom */
+.sheet.onbi{display:flex;flex-direction:column;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+.sheet.onbi > div:last-child{display:flex;flex-direction:column;flex:1 0 auto}
+.sheet.onbi > div:last-child > *{flex:none}
+.sheet.onbi #invdone{margin-top:auto!important}
+.sheet.onbf.full .wel{padding-top:6vh}
+.sheet.onbf .shd .hd,.sheet.onbf .wel .hd{font-size:30px!important;line-height:1.15}
+.sheet.onbf .shd{margin-top:28px}
