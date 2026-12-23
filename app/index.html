@@ -47,15 +47,15 @@
     </div>
   </div>
 
-  <div id="getapp" class="getapp" hidden><span class="tx"><b>Get the Overlap app</b><i>Faster, and it tells you when you overlap</i></span><a id="getappgo" class="gbtn" target="_blank" rel="noopener">Get it</a><button type="button" class="x" id="getappx" aria-label="Not now">×</button></div>
+  <div id="getapp" class="getapp" hidden><span class="tx"><b>Get the Overlap app</b><i>Faster, and it tells you when friends are nearby</i></span><a id="getappgo" class="gbtn" target="_blank" rel="noopener">Get it</a><button type="button" class="x" id="getappx" aria-label="Not now">×</button></div>
   <div id="reqs"></div>
   <div class="onb" id="onb" hidden></div>
 
   <div class="tabs">
     <button type="button" class="tab" id="t-cal">Calendar</button>
     <button type="button" class="tab" id="t-ov" hidden>Overlaps</button>
-    <button type="button" class="tab" id="t-fr" hidden>Friends</button>
-    <button type="button" class="tab" id="t-map">Map</button>
+    <button type="button" class="tab" id="t-fr">Friends</button>
+    <button type="button" class="tab" id="t-map" hidden>Map</button>
     <button type="button" class="tab" id="t-me">You</button>
     <button type="button" class="tadd" id="tadd" aria-label="Add trip"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add trip</span></button>
   </div>
@@ -98,7 +98,7 @@
     <button type="button" class="add hd" id="add">Add trip</button>
   </div>
 
-  <div id="v-map" hidden style="display:flex;flex-direction:column;gap:10px"><div class="mph"><span class="mpseg" id="mpseg"><button type="button" data-mov="0" class="on">All friends</button><button type="button" data-mov="1">Overlaps</button></span><label class="mpick">Pick a date<input type="date" id="mapdi" aria-label="Pick a date"></label></div><div class="dstrip" id="dstrip"></div><div class="wmap mapbig" id="mapc" role="group" aria-label="Map of where friends are"></div><p class="hint mpem" id="mpem" hidden></p></div>
+  <div id="v-map" hidden style="display:flex;flex-direction:column;gap:10px"><button type="button" class="frback" id="mapback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Friends</button><div class="mph"><span class="mpseg" id="mpseg"><button type="button" data-mov="0" class="on">All friends</button><button type="button" data-mov="1">With you</button></span><label class="mpick">Pick a date<input type="date" id="mapdi" aria-label="Pick a date"></label></div><div class="dstrip" id="dstrip"></div><div class="wmap mapbig" id="mapc" role="group" aria-label="Map of where friends are"></div><p class="hint mpem" id="mpem" hidden></p></div>
   <div id="v-fr" hidden style="display:flex;flex-direction:column;gap:12px">
     <button type="button" class="frback" id="frback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>You</button>
     <div class="srow">
@@ -107,6 +107,7 @@
       <input id="q" type="text" placeholder="Name or @username" aria-label="Search friends, names or @username" autocomplete="off" enterkeyhint="search">
     </label>
       <button type="button" class="addf2" id="invite" aria-label="Add friends"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8.5" r="3.6"/><path d="M3.5 19.5c1.1-3.2 3.6-4.9 6.5-4.9s5.4 1.7 6.5 4.9"/><path d="M19 8v6M16 11h6"/></svg></button>
+      <button type="button" class="addf2" id="frmapb" aria-label="Map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
       <button type="button" class="addf2" id="reord" aria-label="Order your friends"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
     </div>
     <div class="qfr" id="qfr" hidden></div>

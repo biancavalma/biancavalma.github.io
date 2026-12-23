@@ -2413,7 +2413,7 @@ html #grid .cell.cell.homed{background:#fff!important}
 #v-map .mapbig{margin:0 -16px!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
 .onmap .wrap{padding-bottom:0!important}.onmap{overflow:hidden}
 /* 20 Dec 2026: Calendar, Map, You and a wide Add trip; Friends opens from You */
-.tabs #t-fr{display:none!important}
+.tabs #t-map{display:none!important}
 .tabs .tadd{width:auto!important;flex:none!important;height:46px!important;padding:0 18px 0 14px!important;border-radius:999px!important;display:flex!important;align-items:center;gap:6px;font:800 15px/1 inherit;font-family:inherit}
 .tabs .tadd span{font-weight:800;font-size:15px;white-space:nowrap}
 .mefrb{display:inline-block;margin-top:6px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);text-align:left}.mefrb b{color:var(--ink);font-weight:800}
@@ -2462,3 +2462,6 @@ html #grid .cell.cell.homed{background:#fff!important}
 .pedit.rsb{background:#222!important;color:#fff!important;box-shadow:none!important}
 .mpem{text-align:center;margin:18px 0!important;color:#77737A}
 #v-map{position:relative}#v-map .mpem{position:absolute;left:0;right:0;top:50%;z-index:3;pointer-events:none}
+
+/* Friends is a tab again: no "‹ You" there */
+.frback[hidden]{display:none!important}
