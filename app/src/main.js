@@ -1017,8 +1017,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var put=function(c,p,r){var k=fold(c);if(!by[k]){by[k]={k:k,city:c,ps:[],rs:[]};o.push(by[k])}if(by[k].ps.indexOf(p)<0)by[k].ps.push(p);if(r)by[k].rs.push(r)};
     /* the same overlaps as the list above it: never the days you both just live in the same city */
     if(fr==='go')mtList().forEach(function(r){r.ps.forEach(function(p){put(r.city,p)})});
-    else if(fr)people.forEach(function(p,i){var w=i&&where(i,fr==='day'||fr===true?mapD:T);if(w)put(w,i)});
+    /* With you: only friends who are where you are that day, pinned on your city (checked before the plain day view, which caught it by mistake) */
     else if(fr==='ovday')overlaps(true).forEach(function(r){if(!r.both&&r.b>=T&&(mapOvAll||r.a<=mapD&&r.b>=mapD))put(r.city,r.p,r)});
+    else if(fr)people.forEach(function(p,i){var w=i&&where(i,fr==='day'||fr===true?mapD:T);if(w)put(w,i)});
     else overlaps(true).forEach(function(r){if(!r.both&&r.b>=T)put(r.city,r.p,r)});
     o.forEach(function(x){x.xy=mapXY(x.city)});return o}
   /* built again only when what it shows has changed, and it stays where you moved it */
@@ -1393,12 +1394,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         
         /* editing a trip: note, friends and who sees it fold under one line, so only place and dates show at first */
         /* like Apple Calendar and Instagram: note, friends and who sees it as simple rows, each opens on tap */
+        +'<div class="tcard" data-tc="n"><button type="button" class="tch"><span>Notes</span><b id="tcn"></b></button><div class="tcb"><h3 class="tch3">Notes</h3><div id="tcnb"></div></div></div>'
         +'<div class="tcard" data-tc="p"><button type="button" class="tch"><span>Who</span><b id="tcp"></b></button><div class="tcb"><h3 class="tch3">Who\u2019s coming?</h3><div class="lrows"><button type="button" class="lrow" data-lr="n">Notes<span id="lrn"></span></button><div class="lrp" id="lrpn" hidden>'
         +'<div class="xtra fnw"><input id="fnote" type="text" maxlength="200" placeholder="Add a note: wedding, work, holiday\u2026" autocomplete="off" value="'+esc(edit!==null?(people[0].stays[edit].note||''):'')+'">'
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st?(st.priv?'me':st.close?'close':'all'):((PRIV&&PRIV.default_vis)||'all');if(visSel==='close'&&!v10)visSel='all';
           var wfH=withFriends();
           return '</div></div>'+(wfH?'<button type="button" class="lrow" data-lr="w">With<span id="lrw"></span></button><div class="lrp" id="lrpw" hidden>'+wfH+'</div>':'')+'<button type="button" class="lrow" data-lr="v">Who sees it<span id="lrv"></span></button><div class="lrp" id="lrpv" hidden><div class="whos" id="fvis">'+[['all','All friends'],['close','Only Besties'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Also add to Apple or Google Calendar</span><button type="button" role="switch" class="sw'+(calOn?' on':'')+'" id="fcal" aria-checked="'+calOn+'" aria-label="Also add to Apple or Google Calendar"></button></div><div class="calk" id="calk"'+(calOn?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')+'</div></div>'})()
-        +'</div></div></div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+(edit===null?'<div class="tcbar"><button type="button" class="tcclr" id="tcclr">Clear</button>':'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'+(edit===null?'</div>':'')+(onbS===2&&edit===null?'<button type="button" class="ghost nn" id="onbskip">Skip for now</button>':'')+''
+        +'</div></div></div>'+'<div class="tcard" data-tc="v"><button type="button" class="tch"><span>Privacy</span><b id="tcv"></b></button><div class="tcb"><h3 class="tch3">Who sees it?</h3><div id="tcvb"></div></div></div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+(edit===null?'<div class="tcbar"><button type="button" class="tcclr" id="tcclr">Clear</button>':'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'+(edit===null?'</div>':'')+(onbS===2&&edit===null?'<button type="button" class="ghost nn" id="onbskip">Skip for now</button>':'')+''
         +'</div>'
         ;
     }else if(sheet==='hello'){
@@ -2133,14 +2135,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function tcSum(){if(!$('tcw'))return;var c=$('fc')&&$('fc').value.trim();$('tcw').textContent=c||'Add a city';$('tcw').classList.toggle('ph',!c);
     $('tcd').textContent=ra?range(ra,rb||ra):'Add dates';$('tcd').classList.toggle('ph',!ra);
     var w=(typeof wfSel!=='undefined'&&wfSel&&wfSel.length)?wfSel.length+(wfSel.length===1?' friend':' friends'):'Just me',v={close:'Only Besties',me:'Only me'}[visSel];
-    $('tcp').textContent=w+(v?' \u00b7 '+v:'')}
+    $('tcp').textContent=w;if($('tcv'))$('tcv').textContent=v||'All friends';var nt=document.querySelector('#tcnb input,#tcnb textarea');if($('tcn')){$('tcn').textContent=nt&&nt.value.trim()?nt.value.trim():'No notes'}}
   function tcOpen(k){tcCur=k;if(k==='d'){var pk=document.querySelector('#sheet .pk');if(pk&&pk.hidden){pk.hidden=false;pkHide=false;try{renderPick()}catch(e){}}}document.querySelectorAll('#sheet .tcard').forEach(function(c){c.classList.toggle('open',c.getAttribute('data-tc')===k)});tcSum()}
   function tcSetup(){if(!document.querySelector('#sheet .tcard'))return;
+    var cP=document.querySelector('#sheet .tcard[data-tc=p]'),cV=document.querySelector('#sheet .tcard[data-tc=v]');if(cP&&cV)cP.after(cV);
+    var pn=$('lrpn'),pv=$('lrpv');if(pn&&$('tcnb'))$('tcnb').appendChild(pn);if(pv&&$('tcvb')){$('tcvb').appendChild(pv);var tg=document.querySelector('#sheet .tcard[data-tc=p] .tgl');if(tg)$('tcvb').appendChild(tg)}
     tcOpen(edit!==null?null:!($('fc')&&$('fc').value.trim())?'w':!ra?'d':'p');
     document.querySelectorAll('#sheet .tch').forEach(function(b){b.onclick=function(){tap();tcOpen(b.parentNode.getAttribute('data-tc'))}});
     var sg=$('sug');if(sg)sg.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(function(){tcSum();if(tcCur==='w')tcOpen(ra?'p':'d')},30)});
-    var pg=$('pkg');if(pg)pg.addEventListener('click',function(){setTimeout(function(){tcSum();if(ra&&rb&&rb!==ra&&tcCur==='d')setTimeout(function(){tcOpen('p')},350)},30)});
-    if($('fc'))$('fc').addEventListener('input',tcSum);
+    var dA=ra,dB=rb;$('sheet').addEventListener('click',function(e){if(!e.target.closest('.tcard[data-tc=d]'))return;setTimeout(function(){var done=ra&&rb&&rb!==ra&&(ra!==dA||rb!==dB);dA=ra;dB=rb;if(done&&tcCur==='d')setTimeout(function(){tcOpen('p')},350)},40)},true);
+    if($('fc'))$('fc').addEventListener('input',tcSum);if($('tcnb'))$('tcnb').addEventListener('input',tcSum);
     $('sheet').addEventListener('click',function(){setTimeout(tcSum,40)});
     if($('tcmic'))$('tcmic').onclick=function(){tap();if($('saypill'))$('saypill').click();else if($('saytop'))$('saytop').click();if($('fbody')&&$('sayw')&&!$('sayw').hidden)$('fbody').hidden=true};
     if($('tcclr'))$('tcclr').onclick=function(){tap();if($('fc'))$('fc').value='';ra=null;rb=null;try{renderPick()}catch(x){}tcOpen('w');try{$('fc').dispatchEvent(new Event('input'))}catch(x){}}}
@@ -2194,6 +2198,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* nearby or country overlaps count when one of you travels; the same city always counts */
   function meets(L,W,trav){var r=area(L,W);return r&&(r.k==='same'||trav)?r:null}
   try{GEO=JSON.parse(localStorage.getItem('ovgeo')||'{}')||{}}catch(e){GEO={}}
+  /* places the map search gets wrong: Cortina is Cortina d'Ampezzo, not a village in Spain */
+  (function(){var F={Cortina:[46.54,12.14,'it'],"Cortina d'Ampezzo":[46.54,12.14,'it']};for(var c in F)if(!GEO[c]||GEO[c][2]!==F[c][2])GEO[c]=F[c]})();
   function saveGeo(){try{localStorage.setItem('ovgeo',JSON.stringify(GEO))}catch(e){}}
   function fold(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
   /* one key per city in any language: "Milano", "Mailand" and "Milan" are the same place */
