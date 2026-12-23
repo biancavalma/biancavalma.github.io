@@ -2131,19 +2131,27 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     sheet='add';renderSheet();
   }
   /* New trip like Airbnb (Dec 2026): Where, When, Who as cards, one open at a time; each shows its answer when closed */
-  var tcCur=null;
+  var tcCur=null,hideSel=[];
+  function hideUI(){var b=$('tcvb');if(!b)return;var box=$('hidebox');if(!box){box=document.createElement('div');box.id='hidebox';b.appendChild(box)}
+    var sel=box.getAttribute('data-open')==='1'||hideSel.length;
+    var ids=people.map(function(q,i){return i}).slice(1).filter(function(i){return people[i].id});
+    box.innerHTML='<button type="button" class="hidet'+(sel?' on':'')+'" id="hidet">'+(sel?'Hidden from':'Hide from someone')+(hideSel.length?' <b>'+hideSel.length+'</b>':'')+' \u203a</button>'
+      +(sel?'<div class="hdlst">'+ids.map(function(i){var on=hideSel.indexOf(people[i].id)>=0;return '<button type="button" class="wfb hidef'+(on?' on':'')+'" data-hf="'+people[i].id+'">'+face(i,34,false)+'<b>'+esc(String(people[i].n).split(' ')[0])+'</b></button>'}).join('')+'</div>':'');
+    $('hidet').onclick=function(){tap();box.setAttribute('data-open',box.getAttribute('data-open')==='1'?'0':'1');hideUI()};
+    box.querySelectorAll('[data-hf]').forEach(function(x){x.onclick=function(){tap();var id=x.getAttribute('data-hf'),k=hideSel.indexOf(id);if(k>=0)hideSel.splice(k,1);else hideSel.push(id);box.setAttribute('data-open','1');hideUI();tcSum()}})}
   function tcSum(){if(!$('tcw'))return;var c=$('fc')&&$('fc').value.trim();$('tcw').textContent=c||'Add a city';$('tcw').classList.toggle('ph',!c);
     $('tcd').textContent=ra?range(ra,rb||ra):'Add dates';$('tcd').classList.toggle('ph',!ra);
     var w=(typeof wfSel!=='undefined'&&wfSel&&wfSel.length)?wfSel.length+(wfSel.length===1?' friend':' friends'):'Just me',v={close:'Only Besties',me:'Only me'}[visSel];
-    $('tcp').textContent=w;if($('tcv'))$('tcv').textContent=v||'All friends';var nt=document.querySelector('#tcnb input,#tcnb textarea');if($('tcn')){$('tcn').textContent=nt&&nt.value.trim()?nt.value.trim():'No notes'}}
+    $('tcp').textContent=w;if($('tcv'))$('tcv').textContent=(v||'All friends')+(hideSel.length&&visSel!=='me'?' \u00b7 '+hideSel.length+' hidden':'');var nt=document.querySelector('#tcnb input,#tcnb textarea');if($('tcn')){$('tcn').textContent=nt&&nt.value.trim()?nt.value.trim():'No notes'}}
   function tcOpen(k){tcCur=k;if(k==='d'){var pk=document.querySelector('#sheet .pk');if(pk&&pk.hidden){pk.hidden=false;pkHide=false;try{renderPick()}catch(e){}}}document.querySelectorAll('#sheet .tcard').forEach(function(c){c.classList.toggle('open',c.getAttribute('data-tc')===k)});tcSum()}
   function tcSetup(){if(!document.querySelector('#sheet .tcard'))return;
+    var st0=edit!==null?people[0].stays[edit]:null;hideSel=(st0&&st0.hide||[]).slice();
     var cP=document.querySelector('#sheet .tcard[data-tc=p]'),cV=document.querySelector('#sheet .tcard[data-tc=v]');if(cP&&cV)cP.after(cV);
     /* Who: "Just me" first, so you do not have to add anyone */
     var wl=document.querySelector('#lrpw .wfl, #lrpw [class*=wf]')||$('lrpw');if(wl&&!$('wfme')){var jm=document.createElement('button');jm.type='button';jm.id='wfme';jm.className='wfb wfme'+(wfSel.length?'':' on');jm.innerHTML='<span class="wfmei">Me</span><b>Just me</b>';var f0=$('lrpw').querySelector('[data-wf]');if(f0)f0.parentNode.insertBefore(jm,f0);else wl.appendChild(jm);
       jm.onclick=function(){tap();wfSel.length=0;document.querySelectorAll('#sheet [data-wf]').forEach(function(b){b.classList.remove('on')});jm.classList.add('on');tcSum()};
       document.querySelectorAll('#sheet [data-wf]').forEach(function(b){b.addEventListener('click',function(){setTimeout(function(){jm.classList.toggle('on',!wfSel.length);tcSum()},10)})})}
-    var pn=$('lrpn'),pv=$('lrpv');if(pn&&$('tcnb'))$('tcnb').appendChild(pn);if(pv&&$('tcvb')){$('tcvb').appendChild(pv);var tg=document.querySelector('#sheet .tcard[data-tc=p] .tgl');if(tg)$('tcvb').appendChild(tg)}
+    var pn=$('lrpn'),pv=$('lrpv');if(pn&&$('tcnb'))$('tcnb').appendChild(pn);if(pv&&$('tcvb')){$('tcvb').appendChild(pv);hideUI();var tg=document.querySelector('#sheet .tcard[data-tc=p] .tgl');if(tg)$('tcvb').appendChild(tg)}
     tcOpen(edit!==null?null:!($('fc')&&$('fc').value.trim())?'w':!ra?'d':null);
     document.querySelectorAll('#sheet .tch').forEach(function(b){b.onclick=function(){tap();tcOpen(b.parentNode.getAttribute('data-tc'))}});
     var sg=$('sug');if(sg)sg.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(function(){tcSum();if(tcCur==='w')tcOpen(ra?null:'d')},30)});
@@ -2518,12 +2526,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     c=r;
     var e=emoFor(0,c), ns={city:c,a:a,b:b,e:e,note:String($('fnote').value||'').trim().slice(0,200),priv:visSel==='me',close:visSel==='close',nowork:visSel==='friends'}, old=edit!==null?people[0].stays[edit]:null;
     var inv=ns.priv?[]:wfSel.slice();wfSel=[];
-    if(old){ns.id=old.id;var ei=edit;people[0].stays[ei]=ns;keep(api.updateTrip(old.id,ns).then(placeSoon));sendInvites(old.id,inv,c);
+    ns.hide=hideSel.slice();
+    if(old){ns.id=old.id;var ei=edit;people[0].stays[ei]=ns;keep(api.updateTrip(old.id,ns).then(placeSoon));if(String(old.hide||[])!==String(ns.hide))keep(api.setTripHidden(old.id,ns.hide));sendInvites(old.id,inv,c);
       undoToast('Trip saved',function(){var k=people[0].stays.indexOf(ns);if(k<0)return;people[0].stays[k]=old;keep(api.updateTrip(old.id,old));index();renderAll()})}
     else{
       var ron=$('frep')&&$('frep').querySelector('.on'), every=ron?+ron.getAttribute('data-r'):0;
       try{sessionStorage.removeItem('ov-say')}catch(e){}
-      var made=addMine(ns);made.then(function(id){sendInvites(id,inv,c)});
+      var made=addMine(ns);made.then(function(id){sendInvites(id,inv,c);if(id&&ns.hide.length)keep(api.setTripHidden(id,ns.hide))});
       var cp0=calPref();if(calOn)calOpen(ns,cp0.k);calOn=false;
       undoToast('Trip added',function(){var k=people[0].stays.indexOf(ns);if(k>=0)people[0].stays.splice(k,1);made.then(function(id){if(id)keep(api.deleteTrip(id))});index();renderAll()});
       if(every){var lim=addDays(a,92);for(var k=every;addDays(a,k)<=lim;k+=every){var cp={city:c,a:addDays(a,k),b:addDays(b,k),e:e,note:ns.note,priv:ns.priv,close:ns.close,nowork:ns.nowork};if(clashes(cp.a,cp.b,[]).length)continue;addMine(cp)}}
@@ -2828,7 +2837,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function tap(k){try{if(window.OverlapNative&&window.OverlapNative.haptic&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:'haptic',k:k||'light'}))}catch(e){}}
   function undoToast(t,fn){tap('success');var el=$('toast');el.innerHTML='<span>'+esc(t)+'</span><button type="button" class="undo">Undo</button>';el.hidden=false;clearTimeout(toast.t);undoToast.on=true;
     var end=function(){el.hidden=true;undoToast.on=false;if(undoToast.next){var n=undoToast.next;undoToast.next=null;toast(n)}};
-    el.querySelector('.undo').onclick=function(){clearTimeout(toast.t);undoToast.next=null;end();fn()};toast.t=setTimeout(end,7000)}
+    /* after Undo: the toast shakes and says what was undone, so you know it really happened (Dec 2026) */
+    el.querySelector('.undo').onclick=function(){clearTimeout(toast.t);undoToast.next=null;fn();tap('warning');
+      el.innerHTML='<span>\u2713 '+(/added/i.test(t)?'Trip removed':/saved/i.test(t)?'Changes undone':'Undone')+'</span>';el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');
+      toast.t=setTimeout(function(){el.classList.remove('shk');end()},2200)};toast.t=setTimeout(end,7000)}
   /* show changes straight away; if the save fails, say so and reload what is really saved */
   function keep(p){return p.catch(function(){toast('Could not save. Check your connection.');reload()})}
   function copyText(tx,b,label){
@@ -3110,6 +3122,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       apply(d);
       if(open){renderTop();renderReqs();renderAlerts();renderPills();renderGrid();renderList();renderFriends()}else renderAll();
       loadNews();loadOrder();loadCalH();
+      if(api.tripHiddenAll)api.tripHiddenAll().then(function(m){if(!m)return;(people[0].stays||[]).forEach(function(st){st.hide=m[st.id]||[]})},function(){});
     },function(){loading=null;if(ready)offline(true)});
     return loading;
   }

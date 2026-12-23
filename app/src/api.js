@@ -635,3 +635,21 @@ export async function adminUsage() {
   const { data, error } = await sb.rpc('admin_usage');
   return error ? [] : data || [];
 }
+
+// one trip hidden from chosen friends (database update 66); fails quietly until it has run
+export async function tripHiddenAll() {
+  const r = await sb.from('trip_hidden').select('trip_id, friend');
+  if (r.error) return null;
+  const m = {};
+  (r.data || []).forEach((x) => { (m[x.trip_id] = m[x.trip_id] || []).push(x.friend); });
+  return m;
+}
+export async function setTripHidden(tripId, ids) {
+  const d = await sb.from('trip_hidden').delete().eq('trip_id', tripId);
+  if (d.error) return false;
+  if (ids && ids.length) {
+    const r = await sb.from('trip_hidden').insert(ids.map((f) => ({ trip_id: tripId, friend: f })));
+    if (r.error) return false;
+  }
+  return true;
+}
