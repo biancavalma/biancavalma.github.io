@@ -2412,10 +2412,11 @@ html #grid .cell.cell.homed{background:#fff!important}
 /* Map page: the map fills the screen down to the menu, edge to edge */
 #v-map .mapbig{margin:0 -16px!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
 .onmap .wrap{padding-bottom:0!important}.onmap{overflow:hidden}
-/* 20 Dec 2026: Calendar, Map, You and a wide Add trip; Friends opens from You */
-.tabs #t-map{display:none!important}
-.tabs .tadd{width:auto!important;flex:none!important;height:46px!important;padding:0 18px 0 14px!important;border-radius:999px!important;display:flex!important;align-items:center;gap:6px;font:800 15px/1 inherit;font-family:inherit}
-.tabs .tadd span{font-weight:800;font-size:15px;white-space:nowrap}
+/* 23 Dec 2026: Calendar, Friends, a round + in the middle, Map, You */
+.tabs{justify-content:space-around}
+.tabs .tab{flex:1}
+.tabs .tadd{flex:none!important;width:56px!important;height:56px!important;padding:0!important;margin:0 4px!important;border-radius:50%!important}
+#mapback,#frmapb{display:none!important}
 .mefrb{display:inline-block;margin-top:6px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);text-align:left}.mefrb b{color:var(--ink);font-weight:800}
 .frback{display:flex;align-items:center;gap:2px;align-self:flex-start;background:none;border:0;padding:2px 0;font:inherit;font-size:15px;font-weight:800;color:var(--ink)}
 #frcnt{display:none!important}
@@ -2465,3 +2466,19 @@ html #grid .cell.cell.homed{background:#fff!important}
 
 /* Friends is a tab again: no "‹ You" there */
 .frback[hidden]{display:none!important}
+/* every Not now / Later is grey, so the main choice stands out (Dec 2026) */
+button.ghost.nn,button.nn.ghost{background:transparent!important;color:#9A9A9F!important;font-weight:700}
+button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
+/* first launch in 3 steps (Dec 2026) */
+.onbd{display:flex;align-items:center;gap:6px;margin:0 0 22px}
+.onbd span{width:8px;height:8px;border-radius:9px;background:#DADADD}
+.onbd span.done{background:var(--ink)}
+.onbd span.on{width:22px;background:var(--ink)}
+.onbd i{font-style:normal;margin-left:8px;font-size:14px;font-weight:700;color:var(--soft)}
+#sheet .onbd{margin:2px 0 12px}
+.onbc .onbt{position:relative;padding-left:36px;margin:0 0 16px;font-size:16px;line-height:1.35;color:var(--ink)}
+.onbc .onbt::before{content:"\2713";position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:#FFF0A8;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.onbyd{display:flex;gap:6px;margin:0 0 14px}
+.onbyd span{background:#EDEDEF;border-radius:10px;padding:8px 12px;font-weight:800}
+.onbyd span.y{background:#FFF0A8}
+.onbyc .add{width:100%;margin-top:14px}

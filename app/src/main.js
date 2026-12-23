@@ -240,7 +240,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
     var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':tab==='map'?'Map':'Friends'}
-    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t||t==='fr'&&tab==='map'?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
+    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
@@ -251,7 +251,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     
     $('t-cal').innerHTML='<span class="ti">'+TI.cal+'</span><span class="tl">Calendar</span>';
     $('t-map').innerHTML='<span class="ti">'+TI.map+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Map</span>';
-    $('t-fr').innerHTML='<span class="ti">'+TI.fr+(nov?'<b class="badge">'+nov+'</b>':'')+'</span><span class="tl">Friends</span>';
+    $('t-fr').innerHTML='<span class="ti">'+TI.fr+'</span><span class="tl">Friends</span>';
     var m0=people[0],phd=!!(ready&&m0&&m0.id&&!m0.av&&m0.avCol!==false);
     $('t-me').innerHTML='<span class="ti tme">'+face(0,28,false)+(phd?'<b class="medot" aria-label="Add your photo"></b>':'')+'</span><span class="tl">You</span>';
   }
@@ -1263,6 +1263,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* a new person who first had to answer who invited them still gets the first-trip question right after */
   var wantFT=false;
   function renderSheet(){var shE=$('sheet');if(shE)shE.classList.remove('full');
+    if(!sheet&&onbS===2){onbS=3;setTimeout(onbFriends,300)}
+    if(!sheet&&onbS===4){onbS=0;setTimeout(onbYellow,400)}
     if(!sheet&&wantFT){wantFT=false;if(!people[0].stays.length&&!$('welfr'))setTimeout(function(){tab='cal';renderAll();firstTripQ()},350)}
     var el=$('sheet');
     /* the day window is small and leaves the calendar free to tap, so a second day can be picked */
@@ -1343,7 +1345,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+=head(esc(pj.title))+'<div class="plcard"><b>'+esc(pj.city)+'</b><i>'+range(pj.a,pj.b)+'</i>'+(pj.people&&pj.people.length?'<span class="plwho">'+esc(pj.people.join(', '))+(pj.people.length===1?' is in':' are in')+'</span>':'')+'</div>'
         +(pj.mine?'<p class="hint">This is your plan.</p>'
           :pj.joined?'<p class="hint">You\u2019re in. The trip is in your plans.</p><button type="button" class="ghost" id="plleave">I\u2019m not going</button>'
-          :'<button type="button" class="add hd" id="plin">I\u2019m in</button><button type="button" class="ghost" id="x2">Not now</button>');
+          :'<button type="button" class="add hd" id="plin">I\u2019m in</button><button type="button" class="ghost nn" id="x2">Not now</button>');
     }else if(sheet==='addfr'){
       h+=head('Add friends')+'<div class="iic" style="justify-content:flex-start;gap:22px"><button type="button" id="afinv"><span class="ib ibp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Invite a friend</button><button type="button" id="afcon"><span class="ib ibg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></svg></span>From contacts</button></div>';
     }else if(sheet==='contacts'){
@@ -1368,13 +1370,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='invreq'){
       h+=head(requests.length===1?esc(String(requests[0].from_name||'A friend').split(' ')[0])+' invited you':'Friends who invited you')
         +'<p class="hint">Accept to see each other\u2019s plans and find out when you\u2019re in the same city.</p><div id="invl">'
-        +requests.map(function(r){return '<div class="frow rqg"><span class="tx">'+esc(r.from_name||'A friend')+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</span><button type="button" class="no" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>'}).join('')
+        +requests.map(function(r){return '<div class="frow rqg"><span class="tx">'+esc(r.from_name||'A friend')+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</span><button type="button" class="no nn" data-no="'+r.id+'">Not now</button><button type="button" class="yes" data-yes="'+r.id+'">Accept</button></div>'}).join('')
         +'</div><button type="button" class="add hd" id="invdone">'+(requests.length?'Later':'Done')+'</button>';
     }else if(sheet==='list'){
       h+=head(LT)+LB;
     }else if(sheet==='add'){
       h+=(edit!==null?'<div class="shd"><div class="hd tname">Edit trip</div><span class="shdb"><button type="button" class="topsave" id="topsave">Save</button><button type="button" class="saytop tmore" id="tmore" aria-label="More" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>'
-        +'<div class="tmenu" id="tmenu" hidden><button type="button" id="share1">Share this trip</button><button type="button" id="grp1">Make it a group plan</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="dl" id="del">Delete trip</button></div>':'<div class="shd"><div class="hd">'+(people[0].stays.length?'New trip':'Where are you off to next?')+'</div><span class="shdb"><button type="button" class="topsave" id="topsave" hidden>Add</button><button type="button" class="saytop" id="saytop" aria-label="Say where you\u2019ll be"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+(api.calendarSupported?'<button type="button" class="saytop" id="calfrom" aria-label="From calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+'<button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>')
+        +'<div class="tmenu" id="tmenu" hidden><button type="button" id="share1">Share this trip</button><button type="button" id="grp1">Make it a group plan</button>'+calLinks(people[0].stays[edit])+'<button type="button" class="dl" id="del">Delete trip</button></div>':(onbS===2?onbDots(2):'')+'<div class="shd"><div class="hd">'+(onbS===2?'Where are you going next?':people[0].stays.length?'New trip':'Where are you off to next?')+'</div><span class="shdb"><button type="button" class="topsave" id="topsave" hidden>Add</button><button type="button" class="saytop" id="saytop" aria-label="Say where you\u2019ll be"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'+(api.calendarSupported?'<button type="button" class="saytop" id="calfrom" aria-label="From calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+'<button type="button" class="x" id="x" aria-label="Close">\u00d7</button></span></div>')
         +'<div class="f">'+(edit===null?'<div class="sayw sayc" id="sayw"><button type="button" class="saypill" id="saypill"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Or just say it</button><div class="sayi"><textarea id="say" rows="1" maxlength="240" placeholder="Venice 12 to 15" aria-label="Where and when?" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>'+(window.OverlapNative&&window.OverlapNative.speech?'<button type="button" class="saylg" id="saylg" aria-label="Language you speak">'+sayLang().toUpperCase()+'</button>':'')+'<button type="button" class="saymic" id="saymic" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div id="sayres"></div><button type="button" class="saybk" id="saybk">Choose the dates instead</button><button type="button" class="sayman" id="sayman">or fill it in yourself</button></div><div id="fbody" hidden>':'<div id="fbody">')+'<div class="whenrow"><p class="when" id="when"></p><button type="button" class="chg" id="chg"'+(pkHide?'':' hidden')+'>Change</button></div><div class="pk"'+(pkHide?' hidden':'')+'><div class="pkh"><button type="button" id="pkp" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="pkm"><div class="hd" id="pkl"></div><button type="button" class="pktd" id="pktd" hidden>Today</button></div><button type="button" id="pkn" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="pkg" id="pkg"></div></div>'
         /* like Airbnb: the dates first, then the place below */
         +'<label for="fc" class="tlb">Where</label><input id="fc" type="text" maxlength="30" placeholder="Add a city" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="sug"></div>'
@@ -1385,13 +1387,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st?(st.priv?'me':st.close?'close':'all'):((PRIV&&PRIV.default_vis)||'all');if(visSel==='close'&&!v10)visSel='all';
           var wfH=withFriends();
           return '</div></div>'+(wfH?'<button type="button" class="lrow" data-lr="w">With<span id="lrw"></span></button><div class="lrp" id="lrpw" hidden>'+wfH+'</div>':'')+'<button type="button" class="lrow" data-lr="v">Who sees it<span id="lrv"></span></button><div class="lrp" id="lrpv" hidden><div class="whos" id="fvis">'+[['all','All friends'],['close','Only Besties'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Also add to Apple or Google Calendar</span><button type="button" role="switch" class="sw'+(calOn?' on':'')+'" id="fcal" aria-checked="'+calOn+'" aria-label="Also add to Apple or Google Calendar"></button></div><div class="calk" id="calk"'+(calOn?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')+'</div></div>'})()
-        +'</div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'
+        +'</div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'+(onbS===2&&edit===null?'<button type="button" class="ghost nn" id="onbskip">Skip for now</button>':'')+''
         +'</div>'
         ;
     }else if(sheet==='hello'){
       h+='<div class="shd"><span></span>'+(notDone()?'':'<button type="button" class="x" id="x" aria-label="Close">×</button>')+'</div>'
         /* kept short: photo, title, four fields, Start */
-        +'<div class="wel wel2">'+welAv()+'<div class="hd">Welcome to Overlap</div>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<button type="button" class="link wsw" id="wout">Not '+esc(myEmail)+'?</button>':'')+'</div>'
+        +onbDots(1)+'<div class="wel wel2">'+welAv()+'<div class="hd">Welcome to Overlap</div>'+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<button type="button" class="link wsw" id="wout">Not '+esc(myEmail)+'?</button>':'')+'</div>'
         +'<div class="f wf2"><label for="fn" class="vh">Name and surname</label><input id="fn" type="text" maxlength="40" placeholder="Name and surname" autocomplete="name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol&&people[0].user?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div><label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="30" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"><p class="fph" id="fph">Your WhatsApp number, required. Check the country code</p>'
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
@@ -1537,7 +1539,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" data-st="cal"><span class="stn">1</span><span class="tx"><b>'+'Add your next trip'+'</b><i>'+'Where you\u2019ll be, and when'+'</i></span></button>'
         +(api.contactsSupported?'<button type="button" data-st="con"><span class="stn">2</span><span class="tx"><b>Friends already on Overlap</b><i>Numbers are checked, never saved</i></span></button>':'')
         +'<button type="button" data-st="inv"><span class="stn">'+(api.contactsSupported?3:2)+'</span><span class="tx"><b>Invite a friend on WhatsApp</b><i>Overlaps need two</i></span></button></div>'
-        +'<button type="button" class="ghost" id="stlater">Later</button>';
+        +'<button type="button" class="ghost nn" id="stlater">Later</button>';
     }else if(sheet==='grp'){
       var gi=pidx(gPick),gc=grpOf(gPick);
       h+=head(gi>0?esc(people[gi].n.split(' ')[0]):'Group')+'<div class="gpk">'
@@ -1635,7 +1637,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* a new trip starts with the city you travel to most; tap the field and type to change it */
       else if(edit===null&&!trip){var cnt={},top='';me.stays.forEach(function(x){if(x.city&&x.city!==me.home)cnt[x.city]=(cnt[x.city]||0)+1});for(var c in cnt)if(!top||cnt[c]>cnt[top])top=c;
         /* the city starts empty (a guessed city looked already chosen); the most used ones are offered as chips */ void top}
-      $('save').onclick=saveTrip;renderPick();
+      $('save').onclick=saveTrip;renderPick();if($('onbskip'))$('onbskip').onclick=function(){tap();log('onb_skip',2);sheet=null;renderSheet()};
       /* a message from saving (a clash, a missing day) shows right above the button, never under it */
       try{new MutationObserver(function(){if($('err')&&$('err').textContent){var sh=$('err').closest('.sheet');if(sh)sh.scrollTo({top:sh.scrollHeight,behavior:'smooth'})}}).observe($('err'),{childList:true,characterData:true,subtree:true})}catch(e){}
       if($('say')){var sayR=null,sayT=null;
@@ -2549,9 +2551,33 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var welPend=null;
   /* the welcome window asks for a photo: tap the face to add one */
   function welAv(){var has=!!people[0].av;return '<label class="avbig avpick avtap welav" aria-label="'+(has?'Change photo':'Add a photo')+'">'+face(0,72,false)+(has?'':'<span class="avplus">+</span>')+'<input class="avin" type="file" accept="image/*" hidden></label><span class="welavt">'+(has?'Looking good':'Add a photo')+'</span>'}
-  function afterWelcome(){sheet=null;renderSheet();tab='fr';var nb=$('newbie');if(nb)nb.hidden=false;renderAll();top0();
-    /* one step at a time: friends already here, then the first trip, then the calendar with it */
-    welFriends(function(){if(showReqs()){wantFT=!people[0].stays.length;return}if(people[0].stays.length)return;tab='cal';renderAll();var nb=$('newbie');if(nb)nb.hidden=true;setTimeout(firstTripQ,250)})}
+  /* first launch in 3 steps (Dec 2026): 1 you (name, city, number), 2 the first trip, 3 friends.
+     Then the calendar, with one window on what yellow means */
+  var onbS=0;
+  function onbDots(n){return '<div class="onbd">'+[1,2,3].map(function(k){return '<span class="'+(k===n?'on':k<n?'done':'')+'"></span>'}).join('')+'<i>'+n+' of 3</i></div>'}
+  function afterWelcome(){sheet=null;renderSheet();tab='cal';var nb=$('newbie');if(nb)nb.hidden=true;renderAll();top0();log('onb',2);
+    setTimeout(function(){onbS=2;try{$('add').click()}catch(e){onbS=3;onbFriends()}},250)}
+  function onbEnd(){onbS=0;tab='cal';renderAll();top0();if(showReqs())onbS=4;else setTimeout(onbYellow,400)}
+  /* step 3: a page of our own before the iPhone asks, so people know why and what to tap */
+  function onbFriends(){log('onb',3);
+    var next=function(){welFriends(function(found){if(found){onbEnd();return}
+      /* nobody found: invite them, with the code */
+      tab='cal';renderAll();onbS=4;sheet='invite';selD=null;renderSheet()})};
+    if(!(api.contactsSupported&&api.contactNumbers&&!(PRIV&&PRIV.contacts_sync===false))||lsGet('ov-conask')){next();return}
+    var inv=requests.length?esc(String(requests[0].from_name||'').split(' ')[0]):'';
+    var el=document.createElement('div');el.className='welfr onbc';el.id='welfr';
+    el.innerHTML=onbDots(3)+'<b class="welh">Find your friends</b><i class="welp">'+(inv?inv+' invited you. Your other friends are probably in your phone too.':'Most of your friends are already in your phone. Overlap shows you who is here, in one tap.')+'</i>'
+      +'<div class="welfl"><p class="onbt"><b>Nobody is messaged.</b> Overlap never writes to your contacts.</p><p class="onbt"><b>Names stay on your phone.</b> Only numbers are checked, as scrambled codes.</p><p class="onbt"><b>On the next screen tap \u201cAllow Full Access\u201d</b> to find them all.</p></div>'
+      +'<button type="button" class="add hd" id="onbgo">Continue</button><button type="button" class="ghost nn" id="onbno">Not now</button>';
+    document.body.appendChild(el);
+    el.addEventListener('click',function(e){var go=e.target.closest('#onbgo'),no=e.target.closest('#onbno');if(!go&&!no)return;tap();lsSet('ov-conask','1');log(go?'onb_contacts_go':'onb_contacts_no','');el.remove();
+      if(go){next();return}
+      tab='cal';renderAll();onbS=4;sheet='invite';selD=null;renderSheet()})}
+  /* the one window after: what yellow means */
+  function onbYellow(){if(lsGet('ov-yel'))return;lsSet('ov-yel','1');
+    var el=document.createElement('div');el.className='welq';el.id='onby';
+    el.innerHTML='<div class="hqc pop welqc onbyc"><div class="onbyd"><span class="y">25</span><span class="y">26</span><span>27</span></div><b class="welh">Yellow means a friend is there too</b><i class="welp">Tap a yellow day to see who. Grey days are just you.</i><button type="button" class="add hd" id="onbyok">Got it</button></div>';
+    document.body.appendChild(el);el.addEventListener('click',function(e){if(e.target.closest('#onbyok')||e.target===el){tap();el.remove()}})}
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
   function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
     /* answers: home, the cities you or your friends know, topped up with the usual big cities, then Somewhere else */
@@ -2577,9 +2603,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var row=function(x,k){var ini=esc(String(x.name||'?').trim().charAt(0).toUpperCase()||'?');
         return '<div class="pcard"><span class="pav">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':ini)+'</span><span class="tx"><b>'+esc(String(x.name||'').split(' ')[0])+'</b><i>In your contacts</i></span><button type="button" class="padd" data-wf="'+k+'">Add</button></div>'};
       var n=list.length;
-      el.innerHTML='<b class="welh">'+(n===1?'1 friend is<br>already here':n+' friends are<br>already here')+'</b><i class="welp">Add them and you\u2019ll see when you\u2019re in the same city.</i><div class="welfl">'+list.map(row).join('')+'</div>'
+      el.innerHTML=(onbS===3?onbDots(3):'')+'<b class="welh">'+(n===1?'1 friend is<br>already here':n+' friends are<br>already here')+'</b><i class="welp">Add them and you\u2019ll see when you\u2019re in the same city.</i><div class="welfl">'+list.map(row).join('')+'</div>'
         +(conSt==='granted'&&contN<30?'<i class="welp welcn">Overlap can see only '+contN+' of your contacts. To find more friends: iPhone Settings, Overlap, Contacts, Full Access.</i>':conSt!=='granted'&&api.contactsSupported?'<i class="welp welcn">Overlap can\u2019t see your contacts, so friends in them don\u2019t show here. To find them: iPhone Settings, Overlap, Contacts, Full Access.</i>':'')
-        +(n>1?'<button type="button" class="add hd" id="wfall">Add all '+n+'</button>':'<button type="button" class="add hd" id="wfall">Add</button>')+'<button type="button" class="ghost" id="wfno">Not now</button>';
+        +(n>1?'<button type="button" class="add hd" id="wfall">Add all '+n+'</button>':'<button type="button" class="add hd" id="wfall">Add</button>')+'<button type="button" class="ghost nn" id="wfno">Not now</button>';
       document.body.appendChild(el);log('welfr',n);
       var add=function(k,b){var x=list[k];if(!x||x.sent)return Promise.resolve();x.sent=true;if(b){b.textContent='Requested';b.classList.add('done');b.disabled=true}
         return api.requestUser(x.id).then(function(){},function(){x.sent=false;if(b){b.textContent='Add';b.classList.remove('done');b.disabled=false}})};
@@ -2796,10 +2822,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var rqF=requests.map(function(r){
       var fn0=String(r.from_name||'A friend').split(' ')[0];
       return '<div class="req rqbig"><div class="rqh"><span class="rqav">'+esc(fn0.charAt(0).toUpperCase())+'</span><span class="tx"><b>'+esc(fn0)+' wants to be friends</b></span></div>'
-        +'<div class="rqbt"><button type="button" class="yes" data-yes="'+r.id+'">Accept</button><button type="button" class="no" data-no="'+r.id+'">Not now</button></div>'+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</div>';
+        +'<div class="rqbt"><button type="button" class="yes" data-yes="'+r.id+'">Accept</button><button type="button" class="no nn" data-no="'+r.id+'">Not now</button></div>'+(v24?'<span class="rqs">'+grpSeg(r.id,reqGrp[r.id]||'friends','data-rg',true)+'</span>':'')+'</div>';
     }).join('');
     reqOther=tripInv.map(function(r){var fi=-1;for(var k=1;k<people.length;k++)if(people[k].id===r.from_user)fi=k;
-      return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
+      return '<div class="req tinv">'+(fi>0?face(fi,30,false):'')+'<span class="tx">'+esc(String(r.from_name||'A friend').split(' ')[0])+' invites you to '+esc(r.city)+'<i>'+range(r.start_date,r.end_date)+'</i></span><button type="button" class="no nn" data-tno="'+r.id+'">Not now</button><button type="button" class="yes" data-tyes="'+r.id+'">Join</button></div>';
     }).join('')+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).map(function(m){var k=pidx(m.from_user);if(k<1)return '';
       return '<div class="req tinv">'+face(k,30,false)+'<span class="tx">'+esc(people[k].n)+': let\u2019s meet in '+esc(m.city)+'?<i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'</i></span><button type="button" class="no" data-mno="'+m.id+'">No</button><button type="button" class="yes" data-myes="'+m.id+'">Yes</button></div>';
     }).join('')+'';
