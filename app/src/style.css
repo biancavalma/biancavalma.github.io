@@ -2563,3 +2563,10 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet #sug.sugl button.on{font-weight:800!important}
 #sheet #sug.sugl .shd2{display:none}
 #sheet #sug.sugl > button:not(.loc):first-of-type{margin-top:0}
+/* trip list: grey city names with a flag, grey placeholder (Dec 2026) */
+#sheet #sug.sugl button{color:#6E6E73!important;font-weight:500!important}
+#sheet #sug.sugl button::before{display:none!important}
+#sheet #sug.sugl .sfl{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
+#sheet #sug.sugl button.on{color:var(--ink)!important;font-weight:700!important}
+#sheet .tcin #fc::placeholder{color:#B4B4B9!important;font-weight:500!important;opacity:1}
+#sheet .tcin #fc{font-weight:600}

@@ -1748,7 +1748,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the city suggestions show only while you type a place */
       if($('fc')&&$('sug')){var sg=$('sug');sg.classList.add('edsug');$('fc').addEventListener('focus',function(){sg.classList.add('show')});$('fc').addEventListener('blur',function(){setTimeout(function(){sg.classList.remove('show')},200)})}
       if(edit===null&&$('sug'))$('sug').classList.add('sugl');
-      citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''},edit===null);
+      citySug($('fc'),$('sug'),tripCities,function(){$('err').textContent=''});
       $('fc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(!ra){try{$('fc').blur()}catch(x){}tcOpen('d')}else saveTrip()}});
     }
     if(sheet==='home'||sheet==='more'){
@@ -2060,6 +2060,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(s)undoToast('Trip removed',function(){binUndo(s);var cp={city:s.city,a:s.a,b:s.b,e:s.e,note:s.note,priv:s.priv,close:s.close,nowork:s.nowork};addMine(cp);index();renderAll()})};
   }
   /* suggestions: your own past cities first, then where friends are going, then a few common ones */
+  /* a flag next to each city in the trip list (Dec 2026) */
+  var CCC={Florence:'it',Milan:'it',Rome:'it',Venice:'it',Naples:'it',Turin:'it',Bologna:'it',Genoa:'it',London:'gb',Paris:'fr',Nice:'fr',Barcelona:'es',Madrid:'es',Ibiza:'es',Mallorca:'es',Lisbon:'pt',Amsterdam:'nl',Berlin:'de',Munich:'de',Vienna:'at',Prague:'cz',Copenhagen:'dk',Stockholm:'se',Athens:'gr',Brussels:'be',Dublin:'ie',Budapest:'hu',Zurich:'ch',Geneva:'ch',Basel:'ch',Lugano:'ch','New York':'us','Los Angeles':'us',Miami:'us',Dubai:'ae',Marrakech:'ma',Istanbul:'tr',Tokyo:'jp',Bali:'id','Costa Rica':'cr',Oslo:'no',Helsinki:'fi',Warsaw:'pl'};
+  function cFlag(c){var cc=(GEO[c]&&GEO[c][2])||CCC[c]||(CTRY&&CTRY[fold(c)])||'';cc=String(cc).toLowerCase();if(!/^[a-z]{2}$/.test(cc))return '\ud83d\udccd';return String.fromCodePoint(127397+cc.toUpperCase().charCodeAt(0),127397+cc.toUpperCase().charCodeAt(1))}
   var COMMON=['Florence','Milan','Rome','Venice','Naples','London','Paris','Barcelona','Madrid','Lisbon','Amsterdam','Berlin','Munich','Vienna','Prague','Copenhagen','Stockholm','Athens','Brussels','Dublin','Budapest','Zurich','Geneva','Nice','Ibiza','Mallorca','New York','Los Angeles','Miami','Dubai','Marrakech','Istanbul','Tokyo','Bali'];
   var KNOWN=['Zurich','Geneva','Basel','Bern','Venice','Turin','Naples','Bologna','Madrid','Berlin','Vienna','Amsterdam','New York','Los Angeles','Bali','Athens','Copenhagen','Stockholm','Brussels','Prague','Dublin','Edinburgh','Nice','Monaco','Genoa','Verona','Pisa','Siena','Lucca','Como','Palermo','Bari','Cagliari'];
   function tripCities(){
@@ -2444,7 +2447,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function citySug(inp,box,local,pick,loc){
     var tm=null, n=0;
-    function chips(list){box.setAttribute('data-h',inp.value?'Cities':'Recent');box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1" aria-label="Use my location"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>My location</button>':'')+(box.classList.contains('sugl')&&list.length?'<p class="sugh">'+(inp.value?'Cities':'Your places')+'</p>':'')+list.slice(0,inp.value?8:box.classList.contains('sugl')?6:40).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
+    function chips(list){box.setAttribute('data-h',inp.value?'Cities':'Recent');box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1" aria-label="Use my location"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>My location</button>':'')+(box.classList.contains('sugl')&&list.length?'<p class="sugh">'+(inp.value?'Cities':'Your places')+'</p>':'')+list.slice(0,inp.value?8:box.classList.contains('sugl')?6:40).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+(box.classList.contains('sugl')?'<i class="sfl">'+cFlag(o.c)+'</i>':'')+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
     function run(){
       var v=fold(inp.value), all=local(), exact=all.some(function(c){return fold(c)===v}), base=all.filter(function(c){return !v||exact||fold(c).indexOf(v)===0}).map(function(c){return {c:c}});
       var cn=v.length>2&&CTRY[v]&&CTRYN[CTRY[v]];if(cn){base=base.filter(function(o){return fold(o.c)!==fold(cn)});base.unshift({c:cn,w:'Country'})}
