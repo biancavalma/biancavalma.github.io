@@ -8,7 +8,7 @@ await p.addInitScript(g=>{localStorage.setItem('ov-phno',String(Date.now()));loc
 const shot=async n=>{if(S)await p.screenshot({path:S+'/m_'+n+'.png'})};
 await p.evaluate(()=>document.getElementById('t-fr').click());await p.waitForTimeout(600);out=[];
 await p.evaluate(()=>{const b=document.querySelector('[data-fv=fr]');if(b)b.click()});await p.waitForTimeout(300);ok('no friends map on Friends',await p.locator('#frmapc:visible').count()===0);
-for(const v of ['ov']){await p.click('#t-map');await p.click('[data-mov="1"]');await p.waitForTimeout(1300);const M='#mapc ';
+for(const v of ['ov']){await p.click('#t-fr');await p.click('#frmapb');await p.click('[data-mov="1"]');await p.waitForTimeout(1300);const M='#mapc ';
  ok(v+' pins',await p.locator(M+'.wmp').count()>0);ok(v+' no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot(v+'1');
  const s0=await p.getAttribute(M+'.wmsvg','viewBox');await p.click(M+'.wmin');await p.waitForTimeout(200);ok(v+' closer',+(await p.getAttribute(M+'.wmsvg','viewBox')).split(' ')[2]<+s0.split(' ')[2]);await p.click(M+'.wmout');await p.waitForTimeout(200);
  const bx=await p.locator(M).boundingBox();const s1=await p.getAttribute(M+'.wmsvg','viewBox');await p.mouse.move(bx.x+30,bx.y+60);await p.mouse.down();await p.mouse.move(bx.x+60,bx.y+80,{steps:4});await p.mouse.up();await p.waitForTimeout(200);ok(v+' drag moves',s1!==await p.getAttribute(M+'.wmsvg','viewBox'));

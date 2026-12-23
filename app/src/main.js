@@ -316,7 +316,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
 +'</div>'
       /* friends and besties in grey under the photo; a tap opens the list */
-      +'<div class="mefl"><button type="button" class="mefrb" id="mefrb"><b>'+(people.length-1)+'</b> '+(people.length===2?'friend':'friends')+'</button><span>\u00b7</span><button type="button" class="mefrb" id="mebsb"><b>'+people.slice(1).filter(function(q){return grpOf(q.id)==='best'}).length+'</b> besties</button>'+'</div>'
+      /* friends and besties live in the Friends tab now (Dec 2026) */
+      
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
         +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>With friends</button>')+'</div><div class="mechips">';
