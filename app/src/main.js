@@ -2139,11 +2139,15 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function tcOpen(k){tcCur=k;if(k==='d'){var pk=document.querySelector('#sheet .pk');if(pk&&pk.hidden){pk.hidden=false;pkHide=false;try{renderPick()}catch(e){}}}document.querySelectorAll('#sheet .tcard').forEach(function(c){c.classList.toggle('open',c.getAttribute('data-tc')===k)});tcSum()}
   function tcSetup(){if(!document.querySelector('#sheet .tcard'))return;
     var cP=document.querySelector('#sheet .tcard[data-tc=p]'),cV=document.querySelector('#sheet .tcard[data-tc=v]');if(cP&&cV)cP.after(cV);
+    /* Who: "Just me" first, so you do not have to add anyone */
+    var wl=document.querySelector('#lrpw .wfl, #lrpw [class*=wf]')||$('lrpw');if(wl&&!$('wfme')){var jm=document.createElement('button');jm.type='button';jm.id='wfme';jm.className='wfb wfme'+(wfSel.length?'':' on');jm.innerHTML='<span class="wfmei">Me</span><b>Just me</b>';var f0=$('lrpw').querySelector('[data-wf]');if(f0)f0.parentNode.insertBefore(jm,f0);else wl.appendChild(jm);
+      jm.onclick=function(){tap();wfSel.length=0;document.querySelectorAll('#sheet [data-wf]').forEach(function(b){b.classList.remove('on')});jm.classList.add('on');tcSum()};
+      document.querySelectorAll('#sheet [data-wf]').forEach(function(b){b.addEventListener('click',function(){setTimeout(function(){jm.classList.toggle('on',!wfSel.length);tcSum()},10)})})}
     var pn=$('lrpn'),pv=$('lrpv');if(pn&&$('tcnb'))$('tcnb').appendChild(pn);if(pv&&$('tcvb')){$('tcvb').appendChild(pv);var tg=document.querySelector('#sheet .tcard[data-tc=p] .tgl');if(tg)$('tcvb').appendChild(tg)}
-    tcOpen(edit!==null?null:!($('fc')&&$('fc').value.trim())?'w':!ra?'d':'p');
+    tcOpen(edit!==null?null:!($('fc')&&$('fc').value.trim())?'w':!ra?'d':null);
     document.querySelectorAll('#sheet .tch').forEach(function(b){b.onclick=function(){tap();tcOpen(b.parentNode.getAttribute('data-tc'))}});
-    var sg=$('sug');if(sg)sg.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(function(){tcSum();if(tcCur==='w')tcOpen(ra?'p':'d')},30)});
-    var dA=ra,dB=rb;$('sheet').addEventListener('click',function(e){if(!e.target.closest('.tcard[data-tc=d]'))return;setTimeout(function(){var done=ra&&rb&&rb!==ra&&(ra!==dA||rb!==dB);dA=ra;dB=rb;if(done&&tcCur==='d')setTimeout(function(){tcOpen('p')},350)},40)},true);
+    var sg=$('sug');if(sg)sg.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(function(){tcSum();if(tcCur==='w')tcOpen(ra?null:'d')},30)});
+    var dA=ra,dB=rb;$('sheet').addEventListener('click',function(e){if(!e.target.closest('.tcard[data-tc=d]'))return;setTimeout(function(){var done=ra&&rb&&rb!==ra&&(ra!==dA||rb!==dB);dA=ra;dB=rb;if(done&&tcCur==='d')setTimeout(function(){tcOpen(null)},350)},40)},true);
     if($('fc'))$('fc').addEventListener('input',tcSum);if($('tcnb'))$('tcnb').addEventListener('input',tcSum);
     $('sheet').addEventListener('click',function(){setTimeout(tcSum,40)});
     if($('tcmic'))$('tcmic').onclick=function(){tap();if($('saypill'))$('saypill').click();else if($('saytop'))$('saytop').click();if($('fbody')&&$('sayw')&&!$('sayw').hidden)$('fbody').hidden=true};

@@ -2579,3 +2579,14 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet .tcard[data-tc="p"] .lrow{display:none!important}
 #sheet #err .alq{display:block;color:var(--ink);font-size:16px;margin:0 0 8px}
 #sheet #err .alb{display:flex;gap:10px;align-items:center;justify-content:center}
+/* less text: no big questions; an open card keeps its small label row on top; one text size everywhere (Dec 2026) */
+#sheet .tch3{display:none!important}
+#sheet .tcard.open .tch{display:flex!important;padding-bottom:4px}
+#sheet .tcard.open .tch b{display:none}
+#sheet .tcard .tcb{padding-top:6px!important}
+#sheet .tcard,#sheet .tcard input,#sheet .tcard textarea,#sheet .tch,#sheet .tch b,#sheet #sug.sugl button,#sheet .tcin #fc,#sheet .tcin .tcl{font-size:15px!important}
+#sheet #sug.sugl button{padding:11px 2px!important}
+#sheet #sug.sugl .sfl{font-size:17px}
+#sheet .tgl:has(#fcal){display:none!important}
+#sheet .wfme .wfmei{width:34px;height:34px;border-radius:50%;background:#EDEDEF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--ink)}
+#sheet .tcin .tcl{display:none!important}#sheet .tcin #fc{padding-left:16px!important}
