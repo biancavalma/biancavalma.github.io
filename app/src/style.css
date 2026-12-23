@@ -2570,3 +2570,6 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet #sug.sugl button.on{color:var(--ink)!important;font-weight:700!important}
 #sheet .tcin #fc::placeholder{color:#B4B4B9!important;font-weight:500!important;opacity:1}
 #sheet .tcin #fc{font-weight:600}
+/* every Add button is the same dark colour (Dec 2026) */
+#sheet #save.off,#sheet #save{background:var(--ink)!important;color:#fff!important}
+.padd,.ivr .padd,.foft .padd{background:var(--ink)!important;color:#fff!important;border:0!important}
