@@ -2515,3 +2515,35 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #pills .stl{font-size:10.5px;font-weight:600;color:#8A8A8E;max-width:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pills .stc.on .stl{font-weight:800;color:var(--ink)}
 #addf{display:none!important}
+/* New trip like Airbnb (Dec 2026): Where, When, Who cards, one open at a time */
+#sheet.trip{background:#F6F6F7}
+#sheet .tcard{background:var(--card);border-radius:22px;box-shadow:0 2px 14px rgba(0,0,0,.07);margin:0 0 10px;overflow:hidden}
+#sheet .tch{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;background:none;font-size:15px;text-align:left}
+#sheet .tch span{color:#8A8A8E;font-weight:600}
+#sheet .tch b{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
+#sheet .tch b.ph{color:var(--ink)}
+#sheet .tcard .tcb{display:none;padding:16px 16px 14px}
+#sheet .tcard.open .tch{display:none}
+#sheet .tcard.open .tcb{display:block}
+#sheet .tch3{font-family:Fredoka,Nunito,sans-serif;font-size:23px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+#sheet .tcin{position:relative}
+#sheet .tcin #fc{padding-right:56px}
+#sheet .tcmic{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#FBE3EA;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+#sheet .tcard .whenrow{display:none}
+#sheet .tcard[data-tc="p"] .lrows{display:flex;flex-direction:column;margin:0;border:0}
+#sheet .tcard[data-tc="p"] .lrow{pointer-events:none;border:0!important;padding:10px 0 6px!important;font-weight:800;font-size:15px;background:none!important;min-height:0!important}
+#sheet .tcard[data-tc="p"] .lrow span,#sheet .tcard[data-tc="p"] .lrow::after,#sheet .tcard[data-tc="p"] .lrow svg{display:none!important}
+#sheet .tcard[data-tc="p"] .lrp{display:block!important;padding:0!important;border:0!important}
+#sheet .tcard[data-tc="p"] .lrow[data-lr="w"]{display:none}
+#sheet .tcard[data-tc="p"] .lrow[data-lr="n"],#sheet .tcard[data-tc="p"] #lrpn{order:3}
+#sheet .tcard[data-tc="p"] .lrow[data-lr="v"]{order:1}#sheet .tcard[data-tc="p"] #lrpv{order:2}
+#sheet .tcard[data-tc="p"] #lrpw{order:0}
+#sheet .saypill,#sheet #saytop{display:none!important}
+#sheet .tcbar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:14px;background:var(--card);margin:10px -16px 0;padding:12px 16px 4px;border-top:1px solid #EDEDEF}
+#sheet .tcbar #save{position:static;flex:1;margin:0!important;box-shadow:none}
+#sheet .tcclr{background:none;font-weight:800;text-decoration:underline;color:var(--ink);padding:0 4px;font-size:15px}
+#sheet.full.trip #fbody{display:flex;flex-direction:column;min-height:calc(100vh - 90px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#sheet.full.trip #fbody > .tcbar{margin-top:auto}
+#sheet.trip .shd .hd{font-size:24px!important;font-family:Fredoka,Nunito,sans-serif}
+#sheet #fbody[hidden] ~ .tcbar{display:none}
+#sheet.trip #save{box-shadow:0 0 0 10px #F6F6F7}#sheet.trip .tcbar #save{box-shadow:none}

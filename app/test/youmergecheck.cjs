@@ -6,7 +6,7 @@ const open=async u=>{const c=await b.newContext({...devices['iPhone SE'],viewpor
 let p=await open();
 const mine=()=>p.evaluate(()=>window.__ovMine?window.__ovMine():null);
 const trips=async()=>(await p.evaluate(()=>[...document.querySelectorAll('#v-me .trow b, #v-me [data-trip] b')].map(x=>x.textContent))).join();
-const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);if(await p.locator('#saypill').isVisible())await p.click('#saypill');await p.fill('#say',t);await p.waitForTimeout(300);await p.click('#saygo');await p.waitForTimeout(600);await p.locator('#sheet #save').click();await p.waitForTimeout(900)};
+const add=async t=>{await p.click('#tadd');await p.waitForTimeout(500);if(await p.locator('#tcmic').isVisible())await p.click('#tcmic');await p.fill('#say',t);await p.waitForTimeout(300);await p.click('#saygo');await p.waitForTimeout(600);await p.locator('#sheet #save').click();await p.waitForTimeout(900)};
 await add('Florence 10 to 12 March 2027');await add('Venice 11 March 2027');if(await p.locator('#clyes').isVisible()){await p.click('#clyes');await p.waitForTimeout(900)}
 await p.click('#t-me');await p.waitForTimeout(800);
 const t=await p.evaluate(()=>[...document.querySelectorAll('#v-me .meit')].map(x=>x.textContent).join(' | '));
