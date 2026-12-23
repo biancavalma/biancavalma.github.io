@@ -2547,3 +2547,19 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet.trip .shd .hd{font-size:24px!important;font-family:Fredoka,Nunito,sans-serif}
 #sheet #fbody[hidden] ~ .tcbar{display:none}
 #sheet.trip #save{box-shadow:0 0 0 10px #F6F6F7}#sheet.trip .tcbar #save{box-shadow:none}
+/* Where, like Trenitalia: label inside the box, then a plain list: your location, recent places, cities */
+#sheet .tcin .tcl{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#8A8A8E;font-size:15px;font-weight:600;pointer-events:none;z-index:1}
+#sheet .tcin #fc{padding-left:80px!important;background-image:none!important;border:1.5px solid #E2E2E6!important;box-shadow:none!important;border-radius:16px!important;background-color:#fff!important}
+#sheet .tcin #fc:focus{border-color:var(--ink)!important}
+#sheet #sug.sugl{display:block!important;margin:10px 0 0;overflow:visible!important;white-space:normal!important}
+#sheet #sug.sugl .sugh{margin:18px 2px 2px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8A8A8E}
+#sheet #sug.sugl button{display:flex!important;align-items:center;gap:14px;width:100%;background:none!important;box-shadow:none!important;border-radius:0!important;padding:13px 2px!important;margin:0!important;height:auto!important;font-size:17px!important;font-weight:600!important;color:var(--ink)!important;text-align:left;border-bottom:1px solid #F0F0F2!important}
+#sheet #sug.sugl button::before{content:"";flex:none;width:20px;height:20px;background:center/20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232A1A1F' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+#sheet #sug.sugl[data-h="Cities"] button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232A1A1F' stroke-width='2'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E")}
+#sheet #sug.sugl button.loc{font-weight:800!important;text-transform:none}
+#sheet #sug.sugl button.loc::before{display:none}
+#sheet #sug.sugl button.loc svg{width:20px;height:20px}
+#sheet #sug.sugl button small{color:#8A8A8E;font-weight:600;margin-left:auto}
+#sheet #sug.sugl button.on{font-weight:800!important}
+#sheet #sug.sugl .shd2{display:none}
+#sheet #sug.sugl > button:not(.loc):first-of-type{margin-top:0}
