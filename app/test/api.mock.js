@@ -38,6 +38,13 @@ if (P.has('shots')) {
   ];
   db.close = ['f2', 'f5']; db.work = [];
 }
+if (P.has('mapnew')) {
+  db.me.stays = [{ id: 't1', city: 'Florence', a: d(4), b: d(9) }, { id: 't2', city: 'Paris', a: d(21), b: d(24) }, { id: 't3', city: 'Lisbon', a: d(41), b: d(46) }, { id: 't4', city: 'Venice', a: d(60), b: d(63) }];
+  const f = (n, name, home, ...st) => ({ id: 'm' + n, name, home, stays: st.map((x, i) => ({ id: 'm' + n + i, city: x[0], a: d(x[1]), b: d(x[2]) })) });
+  db.friends = [f(1, 'Anna', 'Florence', ['Paris', 22, 25]), f(2, 'Luca', 'Milan', ['Florence', 6, 10], ['Zurich', 15, 18], ['Lisbon', 40, 45], ['London', 55, 58]), f(3, 'Giulia', 'Florence'), f(4, 'Paola', 'Zurich', ['Florence', 4, 7]), f(5, 'Marco', 'Milan', ['Lisbon', 42, 50]),
+    f(6, 'Sofia', 'Rome', ['Barcelona', 12, 16]), f(7, 'Tommaso', 'London', ['Zurich', 30, 32]), f(8, 'Chiara', 'Venice', ['Vienna', 33, 37]), f(9, 'Elena', 'London', ['Lisbon', 60, 66]), f(10, 'Pietro', 'Paris'), f(11, 'Nora', 'New York', ['Venice', 61, 64]), f(12, 'Matteo', 'Florence', ['Costa Rica', 10, 24]), f(13, 'Emma', 'Berlin', ['Copenhagen', 20, 23]), f(14, 'Carlo', 'Zurich'), f(15, 'Irene', 'Madrid', ['Lisbon', 28, 31])];
+  db.close = ['m2']; db.work = [];
+}
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);
 export const sendCode = async () => {};
 export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };
