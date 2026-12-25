@@ -2664,7 +2664,8 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 .mxplay{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:999px;background:#EEF1F5;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800}
 .mxup,.mxt,.mxsheet>u,.mxmin{touch-action:none}.mxsheet.mxpl:not(.mxone){animation:mxr .22s ease-out}@keyframes mxr{from{transform:translateY(40px)}}@media (prefers-reduced-motion:reduce){.mxsheet{animation:none!important}}
 
-/* my trips in a soft, cool pink again: far enough from the yellow of overlaps and the red of holidays (25 Dec 2026) */
-html #grid{--trip:#FBE4ED;--tripink:#7C3F5A}
-html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz):not(.split){background:#FBE4ED!important;color:#5A2B41}
-html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz) .blab{color:#7C3F5A!important}
+/* my trips follow the palette: soft pink in Lampone, light blue in Cielo (25 Dec 2026) */
+html #grid{--trip:#FBE4ED;--tripink:#7C3F5A;--tripn:#5A2B41}
+html[data-pal="neutro"] #grid{--trip:#DCE8F7;--tripink:#34507A;--tripn:#1F3557}
+html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz):not(.split){background:var(--trip)!important;color:var(--tripn)}
+html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz) .blab{color:var(--tripink)!important}
