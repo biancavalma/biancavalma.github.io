@@ -2655,3 +2655,11 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 .mxask{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.mxask::-webkit-scrollbar{display:none}
 .mxask button{display:flex;align-items:center;gap:7px;flex:none;height:42px;padding:0 14px 0 6px;border:0;border-radius:999px;background:#EEF1F5;font:inherit;font-size:14px;font-weight:800;color:var(--ink)}
 .mxlist .mxno{font-size:14px;margin:14px 0;text-align:center}
+.mxf{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 2px 7px 2px rgba(27,37,51,.25);color:var(--ink);font:inherit}.mxf.y{box-shadow:0 0 0 3px #FFD23F,0 2px 7px 2px rgba(27,37,51,.25)}
+.mxf b{position:absolute;left:50%;top:47px;transform:translateX(-50%);font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}.mxf.on{z-index:3}.mxf.on b{font-size:15px}
+.mxr em.d{font-size:13.5px;font-weight:700;color:#6B6F78}
+.mxall{width:100%;min-height:48px;border:0;background:none;font:inherit;font-size:14px;font-weight:800;color:#77737A}
+.mxsheet.mxmin{padding:0}.mxup{display:block;width:100%;border:0;background:none;padding:8px 16px 12px;font:inherit;text-align:left;color:var(--ink)}.mxup b{font-size:16.5px;font-weight:800}.mxup i{float:right;font-style:normal;font-size:13.5px;font-weight:700;color:#6B6F78;line-height:23px}.mxpl .mxup{padding:0;min-height:20px}
+.mxlist p.mxov{display:inline-flex;align-items:center;gap:5px;background:#FFE36E;color:var(--ink);border-radius:999px;padding:4px 12px 4px 8px;font-size:13px}
+.mxplay{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:999px;background:#EEF1F5;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800}
+.mxup,.mxt,.mxsheet>u,.mxmin{touch-action:none}.mxsheet.mxpl:not(.mxone){animation:mxr .22s ease-out}@keyframes mxr{from{transform:translateY(40px)}}@media (prefers-reduced-motion:reduce){.mxsheet{animation:none!important}}

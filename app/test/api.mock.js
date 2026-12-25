@@ -45,6 +45,14 @@ if (P.has('mapnew')) {
     f(6, 'Sofia', 'Rome', ['Barcelona', 12, 16]), f(7, 'Tommaso', 'London', ['Zurich', 30, 32]), f(8, 'Chiara', 'Venice', ['Vienna', 33, 37]), f(9, 'Elena', 'London', ['Lisbon', 60, 66]), f(10, 'Pietro', 'Paris'), f(11, 'Nora', 'New York', ['Venice', 61, 64]), f(12, 'Matteo', 'Florence', ['Costa Rica', 10, 24]), f(13, 'Emma', 'Berlin', ['Copenhagen', 20, 23]), f(14, 'Carlo', 'Zurich'), f(15, 'Irene', 'Madrid', ['Lisbon', 28, 31])];
   db.close = ['m2']; db.work = [];
 }
+// as crowded as a real account (?crowd)
+if (P.has('crowd')) {
+  db.me.stays = [{ id: 't0', city: 'Venice', a: d(0), b: d(0) }, { id: 't1', city: 'Costa Rica', a: d(1), b: d(11) }, { id: 't2', city: 'Florence', a: d(12), b: d(16) }, { id: 't3', city: 'Paris', a: d(48), b: d(51) }];
+  const homes = ['Venice', 'Venice', 'Florence', 'Florence', 'Florence', 'Florence', 'Florence', 'Florence', 'Zurich', 'Zurich', 'Zurich', 'Zurich', 'Zurich', 'Milan', 'Turin', 'Geneva', 'Lausanne', 'Bern', 'Basel', 'Verona', 'Padua', 'Bologna', 'Cortina', 'Bolzano', 'Innsbruck', 'Munich', 'Salzburg', 'Vienna', 'Lugano', 'Verbier', 'Rome', 'Paris', 'London', 'New York'];
+  const nm = ['Alice', 'Bruno', 'Elisa', 'Ghita', 'Marco', 'Nina', 'Oscar', 'Pia', 'Dora', 'Cristina', 'Fabio', 'Lena', 'Tom', 'Ugo', 'Vera', 'Zoe', 'Ida', 'Leo', 'Mia', 'Noa', 'Ada', 'Gino', 'Rita', 'Sara', 'Teo', 'Eva', 'Max', 'Olga', 'Ivo', 'Lia', 'Carla', 'Remi', 'Jack', 'Kate'];
+  db.friends = homes.map((h, i) => ({ id: 'c' + i, name: nm[i], home: h, stays: i === 2 || i === 4 ? [{ id: 'cs' + i, city: 'Costa Rica', a: d(2), b: d(11) }] : i === 13 ? [{ id: 'cs13', city: 'Zurich', a: d(34), b: d(37) }] : [] }));
+  db.close = []; db.work = [];
+}
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);
 export const sendCode = async () => {};
 export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };

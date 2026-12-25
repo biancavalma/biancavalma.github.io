@@ -1073,7 +1073,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* ---------- the Map tab (25 Dec 2026) ----------
      Places first: where you could see someone in the next 3 months. Tap a person (or yourself) and their
      photo travels along their stops as you slide the bar at the bottom. */
-  var MX={mode:'pl',who:0,q:'',city:'',t:0,k:0},MXD=90;
+  var MX={open:0,all:0,mode:'pl',who:0,q:'',city:'',t:0,k:0},MXD=90;
   function mxFold(x){return fold(x)}
   function mxPlaces(){return MX.L||(MX.L=mxPlaces0())}
   function mxPlaces0(){var by={},o=[],end=addDays(T,MXD);
@@ -1098,7 +1098,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function mxHead(){var h=$('mxh');
     if(MX.mode==='go'){h.innerHTML='<button type="button" class="mxb" data-mx="back" aria-label="Back to all places"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mxwho">'+face(MX.who,34,false)+'<b>'+(MX.who?esc(mxNm(MX.who)):'Your next 3 months')+'</b></span>'+(MX.who?'<button type="button" class="mxl" data-mx="cal">Calendar</button>':'');return}
     if(h.querySelector('input'))return;
-    h.innerHTML='<label class="mxs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="text" id="mxq" placeholder="Where are you going?" autocomplete="off" aria-label="Search a city"></label><button type="button" class="mxme" data-mx="me" aria-label="See your trip">'+face(0,34,false)+'<b>My trips</b></button>';
+    h.innerHTML='<label class="mxs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="text" id="mxq" placeholder="City" autocomplete="off" aria-label="Search a city"></label>';
     $('mxq').value=MX.q;$('mxq').oninput=function(){MX.q=this.value;MX.city='';mxSheet();mxDraw()}}
   function mxStk(ps,n,z){return '<span class="mxstk">'+ps.slice(0,n).map(function(p){return face(p,z,false)}).join('')+'</span>'}
   function mxSub(g){var n=g.live.length,t=[];if(n)t.push(n===1?mxNm(g.live[0])+' lives here':n+' live here');
@@ -1111,10 +1111,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var row=function(p,t,y){return '<button type="button" class="mxr" data-mxp="'+p+'">'+face(p,34,false)+'<span><b>'+esc(mxNm(p))+'</b>'+(t?'<i'+(y?' class="y"':'')+'>'+(y?TOGS:'')+t+'</i>':'')+'</span><em>\u203a</em></button>'},seen=[];
       var a=g.ov.filter(function(r){if(seen.indexOf(r.p)>=0)return false;seen.push(r.p);return true}),b=g.go.filter(function(r){if(seen.indexOf(r.p)>=0)return false;seen.push(r.p);return true}),c=g.live.filter(function(p){return seen.indexOf(p)<0});
       el.innerHTML='<u></u><div class="mxt"><b>'+esc(g.city)+'</b><button type="button" class="mxadd" data-mx="add">Add trip</button><button type="button" class="mxx" data-mx="close" aria-label="Close">\u00d7</button></div><div class="mxlist">'
-       +(a.length?'<p>You overlap</p>'+a.map(function(r){return row(r.p,range(r.a,r.b),1)}).join(''):'')+(b.length?'<p>Passing through</p>'+b.map(function(r){return row(r.p,range(r.a,r.b))}).join(''):'')+(c.length?'<p>Live here</p>'+c.map(function(p){return row(p,'')}).join(''):'')+'</div>';return}}
+       +(a.length?(function(){var t=range(a[0].a,a[0].b);return '<p class="mxov">'+TOGS+'You overlap, '+t+'</p>'+a.map(function(r){var x=range(r.a,r.b);return row(r.p,x===t?'':x)}).join('')})():'')+(b.length?'<p>Passing through</p>'+b.map(function(r){return row(r.p,range(r.a,r.b))}).join(''):'')+(c.length?'<p>Live here</p>'+c.map(function(p){return row(p,'')}).join(''):'')+'</div>';return}}
     if(qq)L=L.filter(function(g){return mxHit(g.k,qq)});
-    el.innerHTML='<u></u><div class="mxt"><b>'+(qq?'':'Next 3 months')+(qq&&L.length?'Friends there':'')+(qq&&!L.length?'No friends there yet':'')+'</b></div><div class="mxlist">'+(!L.length&&!qq?'<p class="mxno">Add friends to see where they are.</p>':L.length?L.map(function(g){
-      return '<button type="button" class="mxr" data-mxc="'+esc(g.k)+'">'+mxStk(g.ps,2,30)+'<span><b>'+esc(g.city)+'</b><i>'+esc(mxSub(g))+'</i></span>'+(g.ov.length?'<em class="y">'+TOGS+range(g.ov[0].a,g.ov[0].b)+'</em>':'<em>\u203a</em>')+'</button>'}).join(''):'<button type="button" class="mxadd wide" data-mx="add">Add a trip to '+esc(MX.q)+'</button>')+'</div>'}
+    var hv=L.filter(function(g){return g.ov.length}),few=!qq&&!MX.all&&hv.length>0,rest=L.length-hv.length;if(few)L=hv;
+    if(!qq&&!MX.open){el.className='mxsheet mxmin';el.innerHTML='<button type="button" class="mxup" data-mx="open"><u></u><b>Next 3 months</b><i>'+(hv.length?hv.length+(hv.length===1?' place':' places')+' where you overlap':'')+'</i></button>';return}
+    el.innerHTML=(!qq?'<button type="button" class="mxup" data-mx="shut" aria-label="Close the list"><u></u></button>':'<u></u>')+'<div class="mxt"><b>'+(qq?'':'Next 3 months')+(qq&&L.length?'Friends there':'')+(qq&&!L.length?'No friends there yet':'')+'</b>'+(!qq&&hv.length?'<button type="button" class="mxplay" data-mx="me"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Play</button>':'')+'</div><div class="mxlist">'+(!L.length&&!qq?'<p class="mxno">Add friends to see where they are.</p>':L.length?L.map(function(g){
+      return '<button type="button" class="mxr" data-mxc="'+esc(g.k)+'">'+mxStk(g.ps,2,30)+'<span><b>'+esc(g.city)+'</b>'+(g.ov.length?'':'<i>'+esc(mxSub(g))+'</i>')+'</span>'+(g.ov.length?'<em class="d">'+range(g.ov[0].a,g.ov[0].b)+'</em>':'<em>\u203a</em>')+'</button>'}).join('')+(few&&rest?'<button type="button" class="mxall" data-mx="all">All places</button>':''):'<button type="button" class="mxadd wide" data-mx="add">Add a trip to '+esc(MX.q)+'</button>')+'</div>'}
   /* the bar: one step per stop, yellow where you meet */
   function mxBar(el){var S=MX.S,n=S.length,i=Math.max(0,Math.min(n-1,Math.round(MX.t))),s=S[i],w=MX.who;el.className='mxsheet go';
     if(n<2){el.innerHTML='<div class="mxnow"><span><b>'+esc(s?s.city:people[w].home||'')+'</b><i>No trips yet</i></span></div>';return}
@@ -1122,7 +1124,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!el.querySelector('.mxrail')||MX.barW!==w){MX.barW=w;
       el.innerHTML='<div class="mxnow"></div><div class="mxrail" role="slider" tabindex="0" aria-label="Move through the trip" aria-valuemin="0" aria-valuemax="'+(n-1)+'">'+S.map(function(x){return '<span'+(x.hit?' class="y"':'')+'></span>'}).join('')+'<div class="mxth"></div></div><div class="mxd">'+S.map(function(x,j){var p=parts(x.a);return '<span>'+(j?p.d+'<br>'+M3[p.m]:'Now')+'</span>'}).join('')+'</div>';
       var R=el.querySelector('.mxrail'),mv=function(e){var r=R.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*n-.5;MX.t=Math.max(0,Math.min(n-1,u));var ix=Math.round(MX.t);if(ix!==MX.ix){MX.ix=ix;tap()}mxBar(el);mxDraw()};
-      R.onpointerdown=function(e){MX.drag=1;try{R.setPointerCapture(e.pointerId)}catch(x){}mv(e)};R.onpointermove=function(e){if(MX.drag)mv(e)};
+      R.onpointerdown=function(e){MX.drag=1;clearInterval(MX.pl);cancelAnimationFrame(MX.raf);try{R.setPointerCapture(e.pointerId)}catch(x){}mv(e)};R.onpointermove=function(e){if(MX.drag)mv(e)};
       R.onpointerup=R.onpointercancel=function(){MX.drag=0;mxTo(Math.round(MX.t))};
       R.onkeydown=function(e){var g=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(g){e.preventDefault();mxTo(Math.max(0,Math.min(n-1,Math.round(MX.t)+g)))}}}
     el.querySelector('.mxrail').setAttribute('aria-valuenow',i);
@@ -1130,12 +1132,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(MX.ask!=null&&MX.ask!==i)MX.ask=null;
     el.querySelector('.mxnow').innerHTML=MX.ask===i&&!w?'<div class="mxask">'+s.w.map(function(p){return '<button type="button" data-mxm="'+p+'">'+face(p,30,false)+esc(mxNm(p))+'</button>'}).join('')+'</div><button type="button" class="mxx" data-mx="noask" aria-label="Close">\u00d7</button>':'<span><b>'+esc(s.city)+', '+range(s.a,s.b)+'</b><i'+(s.hit?' class="y"':'')+'>'+sub+'</i></span>'+(s.hit?'<button type="button" class="mxadd" data-mx="msg">Message</button>':'');
     el.querySelector('.mxth').style.left=((MX.t+.5)/n*100)+'%'}
-  function mxTo(v){var a=MX.t,t0=performance.now();cancelAnimationFrame(MX.raf);(function f(now){var u=Math.min(1,Math.max(0,(now-t0)/320)),e=1-Math.pow(1-u,3);MX.t=a+(v-a)*e;var el=$('mapc').querySelector('.mxsheet');if(el&&MX.mode==='go')mxBar(el);mxDraw();if(u<1)MX.raf=requestAnimationFrame(f)})(t0)}
+  function mxTo(v,ms){var a=MX.t,t0=performance.now();cancelAnimationFrame(MX.raf);(function f(now){var u=Math.min(1,Math.max(0,(now-t0)/(ms||320))),e=1-Math.pow(1-u,3);MX.t=a+(v-a)*e;var el=$('mapc').querySelector('.mxsheet');if(el&&MX.mode==='go')mxBar(el);mxDraw();if(u<1)MX.raf=requestAnimationFrame(f)})(t0)}
   function mxFit(l,most,bot){var b=$('mapc'),W=b.clientWidth;bot=Math.min(bot,b.clientHeight*.55);var H=b.clientHeight-bot,xs=l.map(function(p){return p[0]}),ys=l.map(function(p){return p[1]}),a=Math.min.apply(0,xs),c=Math.max.apply(0,xs),d=Math.min.apply(0,ys),e=Math.max.apply(0,ys);
     var k=Math.max(b.clientHeight/735,Math.min((W-(W<340?130:180))/Math.max(c-a,.01),Math.max(60,H-130)/Math.max(e-d,.01),most));return {k:k,cx:(a+c)/2,cy:(d+e)/2+bot/2/k}}
   function mxGo(w){MX.mode='go';MX.who=w;MX.ask=null;MX.id=people[w].id;MX.S=mxStops(w);MX.sig=w+JSON.stringify(MX.S);MX.t=0;MX.ix=0;MX.barW=null;mxHead();mxSheet();
     var S=MX.S;MX.cam=S.map(function(s,i){return mxFit([S[Math.max(0,i-1)].xy,s.xy,S[Math.min(S.length-1,i+1)].xy],15,170)});mxDraw()}
-  function mxBack(){MX.mode='pl';$('mxh').innerHTML='';mxHead();mxSheet();mxDraw()}
+  /* your photo goes from stop to stop by itself, until you touch the bar */
+  function mxPlay(){clearInterval(MX.pl);MX.pl=setInterval(function(){if(tab!=='map'||MX.mode!=='go'||MX.drag||MX.ask!=null||sheet||MX.t>=MX.S.length-1){clearInterval(MX.pl);return}mxTo(Math.round(MX.t)+1,800)},1700)}
+  function mxBack(){clearInterval(MX.pl);cancelAnimationFrame(MX.raf);MX.mode='pl';$('mxh').innerHTML='';mxHead();mxSheet();mxDraw()}
   function mxPos(){var S=MX.S,i=Math.min(S.length-1,Math.floor(MX.t)),j=Math.min(S.length-1,i+1),u=MX.t-i;u=u*u*(3-2*u);var A=S[i].xy,B=S[j].xy,m=mxMid(A,B);
     return {x:(1-u)*(1-u)*A[0]+2*u*(1-u)*m[0]+u*u*B[0],y:(1-u)*(1-u)*A[1]+2*u*(1-u)*m[1]+u*u*B[1],i:i,j:j,u:u}}
   function mxMid(A,B){var dx=B[0]-A[0],dy=B[1]-A[1];return [(A[0]+B[0])/2+dy*.18,(A[1]+B[1])/2-Math.abs(dx)*.18]}
@@ -1144,8 +1148,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(!b.querySelector('.mxsheet')){
       b.innerHTML='<svg class="wmsvg" aria-hidden="true"><path class="wmland" d="'+WM.WORLD+'"/><g class="mxln"></g></svg><div class="wmpins"></div><div class="mxsheet"></div>';mxBind(b)}
     if((!MX.k||!MX.held&&MX.mode==='pl'&&!MX.city)&&b.clientWidth){/* opens where most of your friends are, not on the whole world */
-      var L=mxPlaces().filter(function(g){return g.xy}),best=[],bn=0;L.forEach(function(c){var near=L.filter(function(g){return Math.hypot(g.xy[0]-c.xy[0],g.xy[1]-c.xy[1])<34}),n=near.reduce(function(s,g){return s+g.ps.length},0);if(n>bn){bn=n;best=near}});
-      var v=best.length?mxFit(best.map(function(g){return g.xy}),12,250):mapXY(people[0].home||'')?mxFit([mapXY(people[0].home)],5,250):{k:1,cx:500,cy:462};MX.k=v.k;MX.cx=v.cx;MX.cy=v.cy}
+      var L=mxPlaces().filter(function(g){return g.xy}),hv=L.filter(function(g){return g.ov.length}),best=[];L=hv.length?hv:L;var bx0=[],bn=0;L.forEach(function(c){var near=L.filter(function(g){return Math.hypot(g.xy[0]-c.xy[0],g.xy[1]-c.xy[1])<34}),n=near.reduce(function(s,g){return s+g.ps.length},0);if(n>bn){bn=n;best=near}});
+      var v=best.length?mxFit(best.map(function(g){return g.xy}),12,MX.open?250:70):mapXY(people[0].home||'')?mxFit([mapXY(people[0].home)],5,250):{k:1,cx:500,cy:462};MX.k=v.k;MX.cx=v.cx;MX.cy=v.cy}
     if(MX.mode==='go'&&!MX.drag){/* plans may have changed since: same person, stops worked out again */
       var w=MX.who?people.map(function(p){return p.id}).indexOf(MX.id):0,sg;if(w<0){mxBack();return}
       sg=w+JSON.stringify(mxStops(w));if(sg!==MX.sig){var t=MX.t;mxGo(w);MX.t=Math.max(0,Math.min(MX.S.length-1,Math.round(t)))}}
@@ -1164,14 +1168,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var mt=Math.abs(MX.t-Math.round(MX.t))<.25&&cur.hit,comp=mt?(MX.who?[0]:cur.w.slice(0,3)):[];
       out+='<span class="mxgo'+(mt?' y':'')+'" style="left:'+me[0].toFixed(1)+'px;top:'+me[1].toFixed(1)+'px">'+comp.map(function(p){return face(p,38,false)}).join('')+face(MX.who,46,false)+'</span>'}
     else{ln.innerHTML='';var L=mxPlaces().filter(function(g){return g.xy}),qq=mxFold(MX.q||''),bx=[];if(qq)L=L.filter(function(g){return mxHit(g.k,qq)});
+      if(!qq&&!MX.all&&L.some(function(g){return g.ov.length}))L=L.filter(function(g){return g.ov.length||g.k===MX.city});
+      /* one face and the name; a place with no room is left to the list and appears when you move closer */
       L.sort(function(a,c){return (c.k===MX.city)-(a.k===MX.city)||(c.ov.length>0)-(a.ov.length>0)||c.ps.length-a.ps.length}).forEach(function(g){var q=X(g.xy);if(q[0]<-10||q[0]>W+10||q[1]<-10||q[1]>H)return;
-        var m=Math.min(3,g.ps.length),w=34+m*20+g.city.length*7.8+(g.ps.length>3?20:0),x=Math.max(w/2+6,Math.min(W-w/2-6,q[0])),r=[x-w/2-3,q[1]-20,x+w/2+3,q[1]+20];
-        var full=!bx.some(function(c){return r[0]<c[2]&&r[2]>c[0]&&r[1]<c[3]&&r[3]>c[1]});
-        if(full){bx.push(r);out+='<button type="button" class="mxp'+(g.ov.length?' y':'')+(g.k===MX.city?' on':'')+'" data-mxc="'+esc(g.k)+'" style="left:'+x.toFixed(1)+'px;top:'+q[1].toFixed(1)+'px">'+mxStk(g.ps,m,26)+'<b>'+esc(g.city)+(g.ps.length>3?' <i>+'+(g.ps.length-3)+'</i>':'')+'</b></button>'}
-        else out='<button type="button" class="mxdot'+(g.ov.length?' y':'')+'" data-mxc="'+esc(g.k)+'" aria-label="'+esc(g.city)+'" style="left:'+q[0].toFixed(1)+'px;top:'+q[1].toFixed(1)+'px"></button>'+out})}
+        var w=Math.max(48,g.city.length*7.6+12),r=[q[0]-w/2-2,q[1]-25,q[0]+w/2+2,q[1]+43];if(bx.some(function(c){return r[0]<c[2]&&r[2]>c[0]&&r[1]<c[3]&&r[3]>c[1]}))return;bx.push(r);
+        out+='<button type="button" class="mxf'+(g.ov.length?' y':'')+(g.k===MX.city?' on':'')+'" data-mxc="'+esc(g.k)+'" aria-label="'+esc(g.city)+'" style="left:'+q[0].toFixed(1)+'px;top:'+q[1].toFixed(1)+'px">'+face(g.ps[0],42,false)+'<b>'+esc(g.city)+'</b></button>'})}
     pins.innerHTML=out;b.querySelector('.wmsvg').setAttribute('viewBox',[(cx-W/2/k)*10,(cy-H/2/k)*10,W/k*10,H/k*10].join(' '))}
   function mxOpen(k){MX.city=k;mxSheet();var g=mxPlaces().filter(function(x){return x.k===k})[0];if(g&&g.xy){var v=mxFit([g.xy],Math.max(MX.k,9),330);MX.k=v.k;MX.cx=v.cx;MX.cy=v.cy}mxDraw()}
-  function mxAct(a){tap();if(a==='back')mxBack();else if(a==='me')mxGo(0);else if(a==='close'){MX.city='';mxSheet();mxDraw()}else if(a==='add'){var g=mxPlaces().filter(function(x){return x.k===MX.city})[0],c=g?g.city:MX.q;openAdd(null);if(c&&$('fc')){$('fc').value=c;if($('fbody'))$('fbody').hidden=false;try{$('fc').dispatchEvent(new Event('input'))}catch(x){}}}else if(a==='cal')openFriendCal(MX.who);
+  function mxAct(a){tap();if(a==='back')mxBack();else if(a==='me'){mxGo(0);mxPlay()}else if(a==='all'){MX.all=1;mxSheet();mxDraw()}else if(a==='open'||a==='shut'){MX.open=a==='open';if(!MX.open)MX.all=0;mxShow()}else if(a==='close'){MX.city='';mxSheet();mxDraw()}else if(a==='add'){var g=mxPlaces().filter(function(x){return x.k===MX.city})[0],c=g?g.city:MX.q;openAdd(null);if(c&&$('fc')){$('fc').value=c;if($('fbody'))$('fbody').hidden=false;try{$('fc').dispatchEvent(new Event('input'))}catch(x){}}}else if(a==='cal')openFriendCal(MX.who);
     else if(a==='msg'){var s=MX.S[Math.round(MX.t)];if(!MX.who&&s.w.length>1){MX.ask=Math.round(MX.t);mxSheet();return}mxMsg(MX.who||s.w[0])}
     else if(a==='noask'){MX.ask=null;mxSheet()}}
   function mxMsg(w){var s=MX.S[Math.round(MX.t)],r=overlaps(true).filter(function(x){return x.p===w&&!x.both&&x.a<=s.b&&x.b>=s.a})[0];if(r)openMsg(r)}
@@ -1183,8 +1187,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       else{var q=P[l[0]===String(e.pointerId)?l[1]:l[0]],d0=Math.hypot(p.x-q.x,p.y-q.y)||1;p.x=e.clientX;p.y=e.clientY;moved=true;MX.k*=(Math.hypot(p.x-q.x,p.y-q.y)||1)/d0}clamp();mxDraw()};
     b.onpointerup=b.onpointercancel=function(e){delete P[e.pointerId]};
     b.onwheel=function(e){if(e.target.closest('.mxsheet')||MX.mode==='go')return;e.preventDefault();MX.k*=Math.exp(-e.deltaY*.0025);clamp();mxDraw()};
+    /* pull the list up or down with a finger */
+    var sy=null,sw=false,sh=b.querySelector('.mxsheet');
+    sh.addEventListener('pointerdown',function(e){sw=false;sy=MX.mode==='pl'&&(e.target.closest('.mxup,.mxt,u')||!MX.open&&!MX.city)?e.clientY:null});
+    window.addEventListener('pointermove',function(e){if(sy===null)return;var d=e.clientY-sy;if(Math.abs(d)<24)return;sy=null;sw=true;setTimeout(function(){sw=false},400);
+      if(d<0&&!MX.open&&!MX.city&&!MX.q)mxAct('open');else if(d>0){if(MX.city)mxAct('close');else if(MX.open)mxAct('shut')}});
+    window.addEventListener('pointerup',function(){sy=null});window.addEventListener('pointercancel',function(){sy=null});
     b.ontouchstart=function(e){e.stopPropagation()};
-    b.onclick=function(e){if(moved){moved=false;return}var x=e.target.closest('[data-mxc]'),p=e.target.closest('[data-mxp]'),a=e.target.closest('[data-mx]'),g=e.target.closest('[data-mxm]');if(g){tap();MX.ask=null;mxSheet();mxMsg(+g.getAttribute('data-mxm'));return}
+    b.onclick=function(e){if(sw){sw=false;return}if(moved){moved=false;return}var x=e.target.closest('[data-mxc]'),p=e.target.closest('[data-mxp]'),a=e.target.closest('[data-mx]'),g=e.target.closest('[data-mxm]');if(g){tap();MX.ask=null;mxSheet();mxMsg(+g.getAttribute('data-mxm'));return}
       if(a)mxAct(a.getAttribute('data-mx'));else if(x){tap();mxOpen(x.getAttribute('data-mxc'))}else if(p){tap();mxGo(+p.getAttribute('data-mxp'))}}}
   /* three counters at the top of Friends, like a profile: tap one and the list below changes */
   /* Friends always opens on Overlaps */
