@@ -2663,3 +2663,8 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 .mxlist p.mxov{display:inline-flex;align-items:center;gap:5px;background:#FFE36E;color:var(--ink);border-radius:999px;padding:4px 12px 4px 8px;font-size:13px}
 .mxplay{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:0;border-radius:999px;background:#EEF1F5;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800}
 .mxup,.mxt,.mxsheet>u,.mxmin{touch-action:none}.mxsheet.mxpl:not(.mxone){animation:mxr .22s ease-out}@keyframes mxr{from{transform:translateY(40px)}}@media (prefers-reduced-motion:reduce){.mxsheet{animation:none!important}}
+
+/* my trips in a soft, cool pink again: far enough from the yellow of overlaps and the red of holidays (25 Dec 2026) */
+html #grid{--trip:#FBE4ED;--tripink:#7C3F5A}
+html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz):not(.split){background:#FBE4ED!important;color:#5A2B41}
+html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz) .blab{color:#7C3F5A!important}
