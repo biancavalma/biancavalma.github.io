@@ -2677,3 +2677,5 @@ html #grid .cell.cell.homed.homed:not(.hall):not(.hit):not(.chit):not(.mine):not
 html #grid .cell.cell.homed{border-radius:0}
 html #grid .cell.cell.homed:not(.hp){border-top-left-radius:14px;border-bottom-left-radius:14px}
 html #grid .cell.cell.homed:not(.hn){border-top-right-radius:14px;border-bottom-right-radius:14px}
+/* one small count per overlap, in place of the faces */
+.cell .hcnt{position:absolute;right:7px;bottom:4px;display:flex;align-items:center;gap:3px;font-size:11px;line-height:12px;font-weight:800;color:#7A5E00;z-index:4;pointer-events:none}

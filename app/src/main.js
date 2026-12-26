@@ -735,13 +735,17 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var sq=x.isH&&selP===null, bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
       var band=k==='z'?' homed'+(selP===null&&!onlyMe?' hall':'')+(bp?' hp':'')+(bn?' hn':''):k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls=(x.two&&d>=T&&chgMode()==='B'&&k?'split ':'')+(chgMode()==='B'&&i>1&&D[i-2].two&&D[i-2].d>=T&&D[i-2].two.a===D[i-2].d?'afsplit ':'')+'cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs||d===rsB?' sel':'')+(rsB&&d>=selD&&d<=rsB?' rng':'');
-      if(k&&!bp&&lab[i-1])cls+=' haslab';
+      if(k&&!bp&&(lab[i-1]||x.isH&&selP===null&&d>=T))cls+=' haslab';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       /* an overlap stretch names its city on its first day, in place of the faces */
       var hl=x.isH&&selP===null&&!bp&&d>=T?(where(0,d)||''):'';
-      var lb='';if(hl)lb='<span class="blab hlab" style="width:calc(100% - 10px)">'+esc(hl)+'</span>';else if(k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
-      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(sq&&x.who.length&&!hl?dayAvs(x.who,d):'')+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&(chgMode()==='B'||!(k&&!bp&&lab[i-1]))?'<span class="chg2">'+(chgMode()==='B'?'':x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
+      var lb='';if(hl){var hn=1;while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;lb='<span class="blab hlab" style="width:calc('+hn+'00% - '+(hn>1?40:10)+'px)">'+esc(hl)+'</span>'}
+      /* how many friends, once, at the end of the stretch */
+      if(x.isH&&selP===null&&bp&&!bn&&d>=T){var hs={};for(var q0=i-1;q0>=0&&i-1-q0<=col&&D[q0].key===k;q0--)D[q0].who.forEach(function(w){hs[w]=1});var hc=Object.keys(hs).length;
+        lb='<span class="hcnt" aria-hidden="true"><svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor"><circle cx="4.5" cy="2.6" r="2.3"/><path d="M.3 10c0-2.6 1.8-4.2 4.2-4.2S8.7 7.4 8.7 10z"/></svg>'+hc+'</span>'}
+      if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
+      h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&(chgMode()==='B'||!(k&&!bp&&lab[i-1]))?'<span class="chg2">'+(chgMode()==='B'?'':x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
     }
     return h;
   }
