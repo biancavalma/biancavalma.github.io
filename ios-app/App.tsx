@@ -26,7 +26,7 @@ const NIGHT = '#26262A';
 
 // the launch screen (the two pins) stays about a second, then fades into the app
 SplashScreen.preventAutoHideAsync().catch(() => {});
-SplashScreen.setOptions({ fade: true, duration: 300 });
+SplashScreen.setOptions({ fade: true, duration: 200 });
 
 // show alerts even while the app is open
 Notifications.setNotificationHandler({
@@ -44,7 +44,7 @@ const BRIDGE = `
   true;
 `;
 
-type Msg = { dark?: boolean; type: 'theme' | 'push-state' | 'push-request' | 'open-external' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
+type Msg = { dark?: boolean; type: 'ready' | 'theme' | 'push-state' | 'push-request' | 'open-external' | 'contacts' | 'share' | 'haptic' | 'listen-start' | 'listen-stop'; url?: string; text?: string; id?: number; k?: string; lang?: string };
 
 // Phone numbers from the contacts, only when the person taps "Find friends in contacts".
 // Names stay on the phone: only the numbers go to Overlap, to find who is already on it.
@@ -96,11 +96,15 @@ export default function App() {
   // hide the pins after about a second, or after up to 3 seconds if the page is still loading
   const [loaded, setLoaded] = useState(false);
   const [minDone, setMinDone] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const a = setTimeout(() => setMinDone(true), 1000);
     const b = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 3000);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
   useEffect(() => {
     if (minDone && (loaded || failed)) SplashScreen.hideAsync().catch(() => {});
   }, [minDone, loaded, failed]);
@@ -170,6 +174,11 @@ export default function App() {
       try {
         m = JSON.parse(e.nativeEvent.data);
       } catch {
+        return;
+      }
+      // the page has the calendar on screen: the launch picture can go now
+      if (m.type === 'ready') {
+        setReady(true);
         return;
       }
       // the page says whether it shows light or night, so the strip under the clock matches it

@@ -9,21 +9,22 @@ import { norm, guess } from './places.js';
 import { sayParse } from './say.js';
 /* updates arrive at once: phones keep the old page for a few minutes, so compare with the newest build number and reload when it changed */
 /* returns true when a newer version is loading, so nothing old is ever shown */
+/* a newer version is fetched quietly and goes in when the app is put away, so it never reloads under your eyes */
+var newV='';
+function goNew(){var u=new URL(location.href);if(u.searchParams.get('v')===newV)return;u.searchParams.set('v',newV);newV='';location.replace(u.toString())}
 function checkUpdate(){
-  return new Promise(function(done){
-    var t=setTimeout(function(){done(false)},1500);
-    try{fetch(import.meta.env.BASE_URL+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
-      clearTimeout(t);
-      if(!d||!d.v||d.v===__BUILD__){done(false);return}var u=new URL(location.href);if(u.searchParams.get('v')===d.v){done(false);return}
-      u.searchParams.set('v',d.v);location.replace(u.toString());done(true);
-    }).catch(function(){clearTimeout(t);done(false)})}catch(e){clearTimeout(t);done(false)}
-  });
+  try{fetch(import.meta.env.BASE_URL+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.v||d.v===__BUILD__||d.v===newV)return;newV=d.v;
+    /* nothing on screen yet but the logo: take it now, nobody sees a jump */
+    if(!window.__ovUp){goNew();return}
+    fetch(import.meta.env.BASE_URL,{cache:'reload'}).then(function(r){return r.text()}).then(function(h){(h.match(/\/assets\/index-[\w-]+\.(?:js|css)/g)||[]).forEach(function(a){fetch(a).catch(function(){})})}).catch(function(){});
+  }).catch(function(){})}catch(e){}
 }
 /* anything that breaks is noted for Bianca, at most 5 different notes each time the app opens */
 (function(){var sent={},n=0;function note(m,w){m=String(m||'');if(!m||sent[m]||n>=5||/Script error|ResizeObserver/.test(m))return;sent[m]=1;n++;try{api.logError&&api.logError(m,w,__BUILD__)}catch(e){}}
   window.addEventListener('error',function(e){note(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});
   window.addEventListener('unhandledrejection',function(e){var r=e.reason;note(r&&(r.message||r.error_description)||r,'promise'+(r&&r.code?' '+r.code:''))});})();
-if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){if(document.hidden)return;var sh=document.getElementById('sheet'),ae=document.activeElement;if((sh&&!sh.hidden)||(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))return;checkUpdate()});
+if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){if(!document.hidden){checkUpdate();return}if(!newV)return;var sh=document.getElementById('sheet'),ae=document.activeElement;if((sh&&!sh.hidden)||(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))return;goNew()});
 
   var COL=['#9fe3c9','#ffc59e','#cbb8ff','#a6d4ff','#ffb0d0','#d3e98a','#ffd98a','#b5ead7'];
   var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3292,7 +3293,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var planOpen=qs.get('e')||'', planGate=null;
   try{if(planOpen)localStorage.setItem('ov-plan-open',planOpen);else planOpen=localStorage.getItem('ov-plan-open')||''}catch(e){}
   var spT0=Date.now();
-  function splashOff(){var sp=$('splash');if(!sp||sp.classList.contains('go'))return;setTimeout(function(){sp.classList.add('go');setTimeout(function(){sp.remove()},700)},Math.max(0,900-(Date.now()-spT0)))}
+  /* the logo goes as soon as the app is behind it: a plain fade, nothing moves (in the iPhone app the phone's own launch picture is still on top) */
+  function splashOff(){window.__ovUp=1;var sp=$('splash');if(!sp||sp.classList.contains('go'))return;try{if(api.native)window.ReactNativeWebView.postMessage('{"type":"ready"}')}catch(e){}
+    setTimeout(function(){sp.classList.add('go');setTimeout(function(){sp.remove()},260)},api.native?0:Math.max(0,400-(Date.now()-spT0)))}
   setTimeout(splashOff,6000);
   function gate(h){splashOff();$('gate').hidden=false;$('app').hidden=true;$('gbody').innerHTML=h}
   /* the invite link can carry a trip (c, a, b), and shows the inviter's next plans: tap "Me too" and it is added after signing in */
@@ -3437,6 +3440,20 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
 
   /* ---------- start ---------- */
 
+  function firstShow(){
+    $('gate').hidden=true;$('app').hidden=false;$('gbody').innerHTML='';
+    var d0=qs.get('d');if(d0&&ISO.test(d0)){var p=parts(d0);vy=p.y;vm=p.m}
+    if(location.search)history.replaceState(null,'',import.meta.env.BASE_URL);
+    renderAll();setHdr();if(tab==='cal')toToday(false);fuseCal();
+    ready=true;splashOff();
+  }
+  /* signed in last time: show the saved plans at once, while the sign-in is checked behind */
+  var early='',earlyJ='';
+  function earlyShow(){
+    var h=!invite&&api.sessionHint&&api.sessionHint();if(!h)return;uid=h.id;myEmail=String(h.email||'');
+    var c=readCache();if(!c)return;
+    try{var j=JSON.stringify(c);apply(c);firstShow();early=uid;earlyJ=j}catch(e){early=''}
+  }
   function start(s){
     uid=s.user.id;myEmail=String(s.user.email||'');
     if(!booted){booted=true;try{var dr0=JSON.parse(sessionStorage.getItem('ov-say')||'null');if(dr0&&dr0.v&&Date.now()-dr0.t<12e4&&!sheet)setTimeout(function(){if(!sheet)$('add').click()},600)}catch(e){}setTimeout(syncPlaces,3000);setTimeout(moveAv,4000);holLoad();api.watch(reload);document.addEventListener('visibilitychange',function(){if(document.hidden)return;
@@ -3445,19 +3462,16 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       reload()})}
     var sc=!invite&&lsGet('ov-inv');if(sc&&api.acceptShort){lsSet('ov-inv','');api.acceptShort(sc).then(function(r){if(r)setTimeout(function(){toast(r==='friend'?'You\u2019re friends on Overlap now':'Request sent to your friend')},1500)},function(){})}
     var acc=(invite?api.acceptCode(invite).then(function(r){setTimeout(function(){toast(r==='friend'?'You\u2019re friends on Overlap now':'Request sent. You\u2019ll see each other\u2019s plans once it\u2019s accepted.')},1500)},function(){}):Promise.resolve()).then(function(){return api.claimInvites?api.claimInvites().catch(function(){}):0});
-    var shown=false;
+    var shown=early===uid,lastJ=shown?earlyJ:'';early='';earlyJ='';
     function show(d){
+      /* nothing changed since the saved copy: leave the screen alone, so photos don't blink */
+      var j=JSON.stringify(d);if(shown&&j===lastJ)return;lastJ=j;
       apply(d);
       if(shown){var open=sheet==='add'||sheet==='home'||sheet==='hello'||sheet==='invite';if(open){renderTop();renderReqs();renderAlerts();renderPills();renderGrid();renderList();renderFriends()}else renderAll();return}
-      shown=true;
-      $('gate').hidden=true;$('app').hidden=false;$('gbody').innerHTML='';
-      var d0=qs.get('d');if(d0&&ISO.test(d0)){var p=parts(d0);vy=p.y;vm=p.m}
-      if(location.search)history.replaceState(null,'',import.meta.env.BASE_URL);
-      renderAll();setHdr();if(tab==='cal')requestAnimationFrame(function(){toToday(false)});
-      ready=true;splashOff();
+      shown=true;firstShow();
     }
     /* open straight away with what we had last time, then refresh it */
-    var c=invite?null:readCache();if(c){try{show(c)}catch(e){shown=false}}
+    var c=invite||shown?null:readCache();if(c){try{show(c)}catch(e){shown=false}}
     return acc.then(function(){try{localStorage.removeItem('ov-invite')}catch(e){}invite='';return api.loadAll(uid)}).then(function(d){
       saveCache(d);offline(false);var first=!shown;show(d);
       welcome();joinTrips();openPlan();showReqs();renderPh();
@@ -3491,8 +3505,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     /* iPhone app older than 1.3.0 (no mic): a small banner asks to update from the App Store, once per day after Later */
     if(api.native&&!window.OverlapNative.speech)setTimeout(showUpdate,1500);
+    earlyShow();
     api.session().then(function(s){
       if(s)return start(s);
+      if(early){early='';uid='';ready=false}
       var pg=planOpen?api.planInfo(planOpen).then(function(d){planGate=d}).catch(function(){}):Promise.resolve();
       var nm=pg.then(function(){return invite?Promise.all([api.inviteName(invite),api.invitePlanCount?api.invitePlanCount(invite).catch(function(){return 0}):0]).then(function(r){
         invPlans=[];invCount=+r[1]||0;return r[0]}):null});
@@ -3533,5 +3549,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
   function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow()}
   $('keyh').innerHTML=HEART;
-  /* check for a newer version first (the splash covers this), then start */
-  if(import.meta.env.PROD)checkUpdate().then(function(newer){if(!newer)boot()});else boot();
+  /* start once the page itself has loaded, so photos don't keep the phone's launch picture up */
+  if(import.meta.env.PROD)checkUpdate();
+  (function(){var on=false,go=function(){if(!on){on=true;boot()}};if(document.readyState==='complete')go();else{window.addEventListener('load',go);setTimeout(go,300)}})();

@@ -238,14 +238,10 @@ input,textarea{font-size:var(--inp)}
 /* quicker ways to add trips */
 
 /* opening screen: big logo, then it shrinks away while the app appears (like Bolt) */
-#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease .15s}
-#splash .spin{display:flex;flex-direction:column;align-items:center;gap:6px;animation:spIn .5s cubic-bezier(.2,.8,.2,1) both}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .2s ease}
+#splash .spin{display:flex;flex-direction:column;align-items:center;gap:6px;}
 #splash .spt{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;font-size:46px;letter-spacing:-.5px;color:var(--ink)}
-#splash.go .spin{animation:spOut .45s cubic-bezier(.5,0,.2,1) both}
 #splash.go{opacity:0;pointer-events:none}
-@keyframes spIn{from{transform:scale(1.25);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes spOut{from{transform:scale(1)}to{transform:scale(.55)}}
-@media (prefers-reduced-motion:reduce){#splash .spin,#splash.go .spin{animation:none}}
 /* delete account: a clear question */
 .sure{text-align:center;padding:8px 0 4px}
 .sure .big{font-size:30px;font-weight:800;margin:6px 0 10px}
@@ -2722,3 +2718,6 @@ html:not(#x) .tabs .tab{width:64px;flex:none}
 #sheet .shbar .iic{flex:1;margin:0!important}
 #sheet .shbar{box-shadow:0 40px 0 var(--card)}
 .cell.hit.we:not(.past):not(.today) .n,.cell.hit.hol:not(.past):not(.today) .n{color:#A81C2B!important}
+/* the page starts under the clock, the phone's launch picture does not: lift the pins by half that strip so they stay exactly where they were */
+html.native #splash .sppins{transform:translateY(calc(var(--sbar,0px)/-2))}
+#splash .sppins svg{display:block}

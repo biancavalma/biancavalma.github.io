@@ -28,6 +28,13 @@ const back = (days) => {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 };
 
+/* who was signed in last time, read from the phone with no waiting */
+export function sessionHint() {
+  try {
+    const s = JSON.parse(localStorage.getItem(sb.auth.storageKey) || 'null');
+    return s && s.refresh_token && s.user && s.user.id ? { id: s.user.id, email: s.user.email } : null;
+  } catch { return null; }
+}
 export async function session() {
   const { data } = await sb.auth.getSession();
   return data.session;

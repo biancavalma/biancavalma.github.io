@@ -61,6 +61,7 @@ if (P.has('mb')) {
   db.me.stays.push({ id: 't8', city: 'Lisbon', a: d(19), b: d(23), maybe: true }, { id: 't9', city: 'Madrid', a: d(26), b: d(29), priv: true });
 }
 export const maybeReady = () => !P.has('nomb');
+export const sessionHint = () => (P.has('hint') ? { id: 'me' } : null);
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);
 export const sendCode = async () => {};
 export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };
