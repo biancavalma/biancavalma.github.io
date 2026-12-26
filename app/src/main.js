@@ -30,6 +30,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
   var M3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var DW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  /* on a computer nothing says "phone" */
+  var DEV=api.native||/iPhone|Android.*Mobile/i.test(navigator.userAgent)?'phone':'device';
   function $(id){return document.getElementById(id)}
   function pad(x){return x<10?'0'+x:''+x}
   function iso(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
@@ -1483,7 +1485,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }else if(sheet==='bin'){
       var bl=binList();
       /* a restored trip that shares days with another one: said here, where you tapped, not in a toast that can be hidden */
-      h+=head('Deleted trips')+(binMsg?'<p class="clash binmsg">'+binMsg+'</p>':'')+(bl.length?'<p class="hint">Trips you deleted on this phone in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
+      h+=head('Deleted trips')+(binMsg?'<p class="clash binmsg">'+binMsg+'</p>':'')+(bl.length?'<p class="hint">Trips you deleted on this '+DEV+' in the last 60 days. Tap Restore to put one back.</p>'+bl.map(function(b,k){return '<div class="row"><span class="tx"><b>'+esc(b.city)+'</b><i>'+range(b.a,b.b)+(b.note?' \u00b7 '+esc(b.note):'')+'</i></span><button type="button" class="pedit rsb" data-rs="'+k+'">Restore</button></div>'}).join(''):'<p class="empty">No deleted trips.</p>')
         +'<button type="button" class="ghost" id="binback">Back to settings</button>';
     }else if(sheet==='plan'&&planTrip){
       /* make a link for a trip: anyone who opens it sees the plan and can say "I'm in" */
@@ -1551,7 +1553,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       h+='<div class="shd"><span></span>'+(notDone()?'':'<button type="button" class="x" id="x" aria-label="Close">×</button>')+'</div>'
         /* kept short: photo, title, four fields, Start */
         +onbDots(1)+'<div class="wel wel2 welb"><div class="hd">Welcome to Overlap</div><p class="welsub">Tell your friends who you are.</p>'+welAv()+(myEmail&&!people[0].full&&people.length===1&&!people[0].stays.length?'<button type="button" class="link wsw" id="wout">Not '+esc(myEmail)+'?</button>':'')+'</div>'
-        +'<div class="f wf2"><label for="fn" class="vh">Name and surname</label><input id="fn" type="text" maxlength="40" placeholder="Name and surname" autocomplete="name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'">'+(people[0].userCol&&people[0].user?'<label for="fu" class="vh">Username</label><div class="ufield"><span>@</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></div>'+'<p class="ust" id="fus"></p>':'')+'<label for="fw" class="vh">City where you live</label><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="sug" id="wsug"></div><label for="fp" class="vh">WhatsApp number</label><input id="fp" type="tel" inputmode="tel" maxlength="30" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"><p class="fph" id="fph">Your WhatsApp number, required. Check the country code</p>'
+        +'<div class="f wf2"><label class="tcard wfc"><span>Name</span><input id="fn" type="text" maxlength="40" placeholder="Name and surname" autocomplete="name" autocapitalize="words" value="'+esc(people[0].full||guessName())+'"></label>'+(people[0].userCol&&people[0].user?'<label class="tcard wfc"><span>Username</span><input id="fu" type="text" maxlength="20" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(people[0].user||slug(people[0].full||guessName()))+'"></label><p class="ust" id="fus"></p>':'')+'<div class="tcard"><label class="wfc"><span>Home city</span><input id="fw" type="text" maxlength="30" placeholder="City where you live" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><div class="sug" id="wsug"></div></div><label class="tcard wfc"><span>WhatsApp</span><input id="fp" type="tel" inputmode="tel" maxlength="30" placeholder="WhatsApp number" autocomplete="tel" aria-required="true" aria-describedby="fph" value="'+esc(people[0].phone||'')+'"></label><p class="fph" id="fph">For friends to message you. Check the country code.</p>'
         +'<p class="err" id="err"></p><button type="button" class="add hd" id="savew">Start</button></div>';
     }else if(sheet==='delete'){
       h+='<div class="shd"><span></span><button type="button" class="x" id="x" aria-label="Close">\u00d7</button></div>'
@@ -1600,7 +1602,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(alertsOff===null&&api.getAlertsOff){api.getAlertsOff(people[0].id).then(function(l){alertsOff=l||[];if(sheet==='alerts')renderSheet()},function(){alertsOff=[]})}
       var ps2=api.pushState(), off=alertsOff||[];
       h+=head('Alerts')+'<div class="f">'
-        +'<div class="frow"><span class="tx">This phone<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps2==='granted'?'Alerts on':'Alerts off')+'</i></span>'+(ps2==='granted'?'<button type="button" id="poff">Turn off</button>':ps2==='default'?'<button type="button" id="pon">Turn on</button>':'')+'</div>'
+        +'<div class="frow"><span class="tx">This '+DEV+'<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+(ps2==='granted'?'Alerts on':'Alerts off')+'</i></span>'+(ps2==='granted'?'<button type="button" id="poff">Turn off</button>':ps2==='default'?'<button type="button" id="pon">Turn on</button>':'')+'</div>'
         +'<p class="fsl">Send me alerts for</p>'
         +ALK.map(function(k){var on=k[0]==='digest'?digestOn!==false:off.indexOf(k[0])<0;return '<div class="frow"><span class="tx">'+k[1]+'<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+k[2]+'</i></span><button type="button" role="switch" class="sw'+(on?' on':'')+'" data-ak="'+k[0]+'" aria-checked="'+on+'" aria-label="'+k[1]+'"></button></div>'}).join('')
         +'<p class="hint" style="margin-top:10px">Everything also stays in the bell at the top, even when its alert is off.</p></div>';
@@ -1710,7 +1712,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<button type="button" class="add hd" id="ok">Got it</button>';
     }else if(sheet==='more'){
       var ps=api.pushState();
-      var alv=ps==='granted'?'On':ps==='denied'?'Blocked in phone settings':ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
+      var alv=ps==='granted'?'On':ps==='denied'?(DEV==='phone'?'Blocked in phone settings':'Blocked in browser settings'):ps==='install'?'Add to Home Screen first':ps==='unsupported'?'In the iPhone app':'Off',alid=ps==='granted'?'pchoose':ps==='default'?'pon':ps==='install'?'phow':'';
       var LK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       h+=head('More settings')+'<div class="f mset">'
         +'<p class="sgl">Calendar</p><div class="sgrp">'+'<button type="button" class="srow" id="holrow"><span class="stx">Public holidays</span><i>'+(function(){var l=holSel();return l.length?HOLC.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(', '):'None'})()+'</i><b>\u203a</b></button></div>'
@@ -1768,7 +1770,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
     }
-    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add'||sheet==='share');el.classList.toggle('full',sheet==='filter'||sheet==='hello'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite');el.classList.toggle('onbf',sheet==='hello');el.classList.toggle('onbi',sheet==='invreq');
+    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add'||sheet==='share');el.classList.toggle('full',sheet==='filter'||sheet==='hello'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite');el.classList.toggle('onbf',sheet==='hello');el.classList.toggle('onbi',sheet==='invreq'||sheet==='wacheck');
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
     if($('x'))$('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
@@ -2615,7 +2617,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   function citySug(inp,box,local,pick,loc){
     var tm=null, n=0;
-    function chips(list){box.setAttribute('data-h',inp.value?'Cities':'Recent');box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1" aria-label="Use my location"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>My location</button>':'')+(box.classList.contains('sugl')&&list.length?'<p class="sugh">'+(inp.value?'Cities':'Your places')+'</p>':'')+list.slice(0,inp.value?8:box.classList.contains('sugl')?6:40).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+(box.classList.contains('sugl')?'<i class="sfl">'+cFlag(o.c)+'</i>':'')+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
+    function chips(list){box.setAttribute('data-h',inp.value?'Cities':'Recent');box.innerHTML=(loc?'<button type="button" class="loc" data-loc="1" aria-label="Use my location"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>My location</button>':'')+(box.classList.contains('sugl')&&list.length?'<p class="sugh">'+(inp.value?'Cities':'Suggestions')+'</p>':'')+list.slice(0,inp.value?8:box.classList.contains('sugl')?6:40).map(function(o){return '<button type="button" data-c="'+esc(o.c)+'"'+(fold(o.c)===fold(inp.value)?' class="on"':'')+'>'+(box.classList.contains('sugl')?'<i class="sfl">'+cFlag(o.c)+'</i>':'')+esc(o.c)+(o.w?' <small>'+esc(o.w)+'</small>':'')+'</button>'}).join('')}
     function run(){
       var v=fold(inp.value), all=local(), exact=all.some(function(c){return fold(c)===v}), base=all.filter(function(c){return !v||exact||fold(c).indexOf(v)===0}).map(function(c){return {c:c}});
       var cn=v.length>2&&CTRY[v]&&CTRYN[CTRY[v]];if(cn){base=base.filter(function(o){return fold(o.c)!==fold(cn)});base.unshift({c:cn,w:'Country'})}
@@ -2783,7 +2785,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the one window after: what yellow means */
   function onbYellow(){if(lsGet('ov-yel'))return;lsSet('ov-yel','1');
     var el=document.createElement('div');el.className='welq';el.id='onby';
-    el.innerHTML='<div class="hqc pop welqc onbyc"><div class="onbyd"><span class="y">25</span><span class="y">26</span><span>27</span></div><b class="welh">Yellow means a friend is there too</b><i class="welp">Tap a yellow day to see who. Grey days are just you.</i><button type="button" class="add hd" id="onbyok">Got it</button></div>';
+    el.innerHTML='<div class="hqc pop welqc onbyc"><div class="onbyd"><span class="y">25</span><span class="y">26</span><span class="m">27</span></div><b class="welh">Yellow means a friend is there too</b><i class="welp">Tap a yellow day to see who. '+(document.documentElement.getAttribute('data-pal')==='neutro'?'Blue':'Pink')+' days are just you.</i><button type="button" class="add hd" id="onbyok">Got it</button></div>';
     document.body.appendChild(el);el.addEventListener('click',function(e){if(e.target.closest('#onbyok')||e.target===el){tap();el.remove()}})}
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
   function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
@@ -3212,7 +3214,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function turnOnAlerts(){
     return api.enablePush().then(function(r){
       if(r==='granted')toast('Alerts on');
-      else if(r==='denied'){toast('Alerts are blocked in your phone settings');try{localStorage.setItem('ov-alerts-later',T)}catch(e){}alertsHidden=true}
+      else if(r==='denied'){toast((DEV==='phone'?'Alerts are blocked in your phone settings':'Alerts are blocked in your browser settings'));try{localStorage.setItem('ov-alerts-later',T)}catch(e){}alertsHidden=true}
       renderAlerts();
     },function(){toast('Could not turn on alerts, try again.')});
   }
