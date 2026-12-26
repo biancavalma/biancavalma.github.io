@@ -2679,3 +2679,6 @@ html #grid .cell.cell.homed:not(.hp){border-top-left-radius:14px;border-bottom-l
 html #grid .cell.cell.homed:not(.hn){border-top-right-radius:14px;border-bottom-right-radius:14px}
 /* one small count per overlap, in place of the faces */
 .cell .hcnt{position:absolute;right:7px;bottom:4px;display:flex;align-items:center;gap:3px;font-size:11px;line-height:12px;font-weight:800;color:#7A5E00;z-index:4;pointer-events:none}
+/* maybe trips: stripes, joined from one day to the next; only me: a small lock */
+html #grid .cell.cell.cell.maybe.maybe.maybe:not(.past):not(.zz):not(.zy){background-image:linear-gradient(to bottom right,rgba(255,255,255,.42) 25%,transparent 25% 50%,rgba(255,255,255,.42) 50% 75%,transparent 75%)!important;background-size:25% 12px!important;background-repeat:repeat!important}
+.cell .lkc{display:inline-block;vertical-align:-1px;margin-right:3px}

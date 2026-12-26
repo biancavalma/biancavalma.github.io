@@ -736,21 +736,24 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var band=k==='z'?' homed'+(selP===null&&!onlyMe?' hall':'')+(bp?' hp':'')+(bn?' hn':''):k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls=(x.two&&d>=T&&chgMode()==='B'&&k?'split ':'')+(chgMode()==='B'&&i>1&&D[i-2].two&&D[i-2].d>=T&&D[i-2].two.a===D[i-2].d?'afsplit ':'')+'cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs||d===rsB?' sel':'')+(rsB&&d>=selD&&d<=rsB?' rng':'');
       if(k&&!bp&&(lab[i-1]||x.isH&&selP===null&&d>=T))cls+=' haslab';
+      /* a trip that may not happen is striped; a trip only I can see has a small lock */
+      var sv=k&&k!=='z'?stayAt(selP!==null?selP:0,d):null,lk=sv&&sv.priv&&selP===null?LOCK:'';if(sv&&sv.maybe)cls+=' maybe';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       /* an overlap stretch names its city on its first day, in place of the faces */
       var hl=x.isH&&selP===null&&!bp&&d>=T?(where(0,d)||''):'';
-      var lb='';if(hl){var hn=1;while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;lb='<span class="blab hlab" style="width:calc('+hn+'00% - '+(hn>1?40:10)+'px)">'+esc(hl)+'</span>'}
+      var lb='';if(hl){var hn=1;while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;lb='<span class="blab hlab" style="width:calc('+hn+'00% - '+(hn>1?40:10)+'px)">'+lk+esc(hl)+'</span>'}
       /* how many friends, once, at the end of the stretch */
       if(x.isH&&selP===null&&bp&&!bn&&d>=T){var hs={};for(var q0=i-1;q0>=0&&i-1-q0<=col&&D[q0].key===k;q0--)D[q0].who.forEach(function(w){hs[w]=1});var hc=Object.keys(hs).length;
         lb='<span class="hcnt" aria-hidden="true"><svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor"><circle cx="4.5" cy="2.6" r="2.3"/><path d="M.3 10c0-2.6 1.8-4.2 4.2-4.2S8.7 7.4 8.7 10z"/></svg>'+hc+'</span>'}
-      if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+esc(lab[i-1])+'</span>'}
+      if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+lk+esc(lab[i-1])+'</span>'}
       h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&(chgMode()==='B'||!(k&&!bp&&lab[i-1]))?'<span class="chg2">'+(chgMode()==='B'?'':x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
     }
     return h;
   }
   /* who is there that day: up to two tiny circles (photo, or initials in the friend's colour) and +N;
      friends arriving that day first, then close friends */
+  var LOCK='<svg class="lkc" width="8" height="10" viewBox="0 0 8 10" role="img" aria-label="Only you see it"><path d="M2 4.5V3a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x=".4" y="4.3" width="7.2" height="5.5" rx="1.4" fill="currentColor"/></svg>';
   function dayAvs(w,d){var pd=addDays(d,-1),o=w.slice().sort(function(x,y){var ax=where(x,pd)!==where(x,d),ay=where(y,pd)!==where(y,d);if(ax!==ay)return ax?-1:1;var cx=closeIds.indexOf(people[x].id)>=0,cy=closeIds.indexOf(people[y].id)>=0;return cx===cy?0:cx?-1:1});
     return '<span class="dav">'+o.slice(0,2).map(function(i){var av=people[i].av;return av?'<img src="'+esc(av)+'" alt="">':'<b style="background:'+COL[i%COL.length]+'">'+esc(lab(i))+'</b>'}).join('')+(o.length>2?'<em>+'+(o.length-2)+'</em>':'')+'</span>'}
   /* friends you share many days with (a partner, a flatmate) get a soft yellow; meeting someone new stays bright */

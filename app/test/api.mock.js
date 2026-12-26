@@ -53,6 +53,11 @@ if (P.has('crowd')) {
   db.friends = homes.map((h, i) => ({ id: 'c' + i, name: nm[i], home: h, stays: i === 2 || i === 4 ? [{ id: 'cs' + i, city: 'Costa Rica', a: d(2), b: d(11) }] : i === 13 ? [{ id: 'cs13', city: 'Zurich', a: d(34), b: d(37) }] : [] }));
   db.close = []; db.work = [];
 }
+// a maybe trip and a trip only I see (?crowd&mb)
+if (P.has('mb')) {
+  db.me.stays.find((x) => x.city === 'Paris').maybe = true;
+  db.me.stays.push({ id: 't8', city: 'Lisbon', a: d(19), b: d(23), maybe: true }, { id: 't9', city: 'Madrid', a: d(26), b: d(29), priv: true });
+}
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);
 export const sendCode = async () => {};
 export const verifyCode = async () => { signedIn = true; return { user: { id: 'me', email: 'ghigo@example.com' } }; };
