@@ -2682,3 +2682,6 @@ html #grid .cell.cell.homed:not(.hn){border-top-right-radius:14px;border-bottom-
 /* maybe trips: stripes, joined from one day to the next; only me: a small lock */
 html #grid .cell.cell.cell.maybe.maybe.maybe:not(.past):not(.zz):not(.zy){background-image:linear-gradient(to bottom right,rgba(255,255,255,.42) 25%,transparent 25% 50%,rgba(255,255,255,.42) 50% 75%,transparent 75%)!important;background-size:25% 12px!important;background-repeat:repeat!important}
 .cell .lkc{display:inline-block;vertical-align:-1px;margin-right:3px}
+/* Maybe switch in the trip form, Confirm in the day window */
+#sheet .tcmb{flex:none}#sheet .tcmb .tch{justify-content:flex-start;padding-top:0!important;padding-bottom:0!important;height:48px}#sheet .tcmb .sw{transform:scale(.9)}#sheet.full .tch,#sheet.trip .tch{padding-top:13px;padding-bottom:13px}#sheet.trip .tcard{margin-bottom:8px}#sheet .tcmb .tch i{flex:1;font-style:normal;font-size:13px;font-weight:600;color:#A3A3A8}
+.dconf{display:block;width:auto!important;margin:2px 0 12px 48px;height:38px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:800}

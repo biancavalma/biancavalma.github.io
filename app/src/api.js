@@ -244,7 +244,7 @@ export async function loadAll(uid) {
   const stays = (id) =>
     (t.data || [])
       .filter((s) => s.user_id === id)
-      .map((s) => ({ id: s.id, city: s.city, a: s.start_date, b: s.end_date, e: s.emoji || undefined, note: s.note || '', priv: !!s.private, close: !!s.close, nowork: !!s.nowork }));
+      .map((s) => ({ id: s.id, city: s.city, a: s.start_date, b: s.end_date, e: s.emoji || undefined, note: s.note || '', priv: !!s.private, close: !!s.close, nowork: !!s.nowork, maybe: !!s.maybe }));
   return {
     me: { ...me, stays: stays(uid) },
     friends: friends.map((f) => ({ ...f, stays: stays(f.id) })),
@@ -276,6 +276,8 @@ export async function saveProfile(uid, fields) {
 // notes and private trips need update-4-trips.sql; until it has run, trips save without them
 let tripExtras = true;
 let closeCol = true; // trips for close friends need update-10
+let maybeCol = true; // maybe trips need update 67
+export const maybeReady = () => maybeCol && tripExtras;
 let noworkCol = true; // trips for Friends (not Work) need update 24
 const missingCol = (e) => e && (e.code === '42703' || e.code === 'PGRST204' || /column/i.test(e.message || ''));
 function tripRow(s) {
@@ -283,12 +285,14 @@ function tripRow(s) {
   if (tripExtras) { r.note = s.note || null; r.private = !!s.priv; }
   if (tripExtras && closeCol) r.close = !!s.close;
   if (tripExtras && closeCol && noworkCol) r.nowork = !!s.nowork;
+  if (tripExtras && maybeCol) r.maybe = !!s.maybe;
   return r;
 }
 async function tripsQuery(uid) {
   /* friends' trips from the last two months, all of your own, so you can look back at where you were */
   const q = (cols) => sb.from('trips').select(cols).or('end_date.gte.' + back(62) + (uid ? ',user_id.eq.' + uid : '')).order('start_date');
-  let r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close, nowork');
+  let r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close, nowork, maybe');
+  if (r.error && missingCol(r.error)) { maybeCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close, nowork'); }
   if (r.error && missingCol(r.error)) { noworkCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private, close'); }
   if (r.error && missingCol(r.error)) { closeCol = false; r = await q('id, user_id, city, start_date, end_date, emoji, note, private'); }
   if (r.error && missingCol(r.error)) { tripExtras = false; return q('id, user_id, city, start_date, end_date, emoji'); }
@@ -297,6 +301,7 @@ async function tripsQuery(uid) {
 
 export async function addTrip(s) {
   let r = await sb.from('trips').insert(tripRow(s)).select('id').single();
+  if (r.error && missingCol(r.error) && maybeCol) { maybeCol = false; r = await sb.from('trips').insert(tripRow(s)).select('id').single(); }
   if (r.error && missingCol(r.error) && closeCol) { closeCol = false; r = await sb.from('trips').insert(tripRow(s)).select('id').single(); }
   if (r.error && missingCol(r.error) && tripExtras) { tripExtras = false; r = await sb.from('trips').insert(tripRow(s)).select('id').single(); }
   if (r.error) throw r.error;
@@ -320,6 +325,7 @@ export async function setHomePlace(uid, f) {
 }
 export async function updateTrip(id, s) {
   let r = await sb.from('trips').update(tripRow(s)).eq('id', id);
+  if (r.error && missingCol(r.error) && maybeCol) { maybeCol = false; r = await sb.from('trips').update(tripRow(s)).eq('id', id); }
   if (r.error && missingCol(r.error) && closeCol) { closeCol = false; r = await sb.from('trips').update(tripRow(s)).eq('id', id); }
   if (r.error && missingCol(r.error) && tripExtras) { tripExtras = false; r = await sb.from('trips').update(tripRow(s)).eq('id', id); }
   if (r.error) throw r.error;
