@@ -2419,7 +2419,7 @@ html #grid .cell.cell.homed{background:#fff!important}
 .tabs{justify-content:space-around}
 .tabs .tab{flex:1}
 .tabs .tadd{flex:none!important;width:34px!important;height:34px!important;padding:0!important;margin:0 22px!important;border-radius:50%!important;box-shadow:none!important}
-#mapback,#frmapb{display:none!important}
+#mapback{display:none!important}
 .mefrb{display:inline-block;margin-top:6px;padding:0;background:none;border:0;font:inherit;font-size:14px;color:var(--soft);text-align:left}.mefrb b{color:var(--ink);font-weight:800}
 .frback{display:flex;align-items:center;gap:2px;align-self:flex-start;background:none;border:0;padding:2px 0;font:inherit;font-size:15px;font-weight:800;color:var(--ink)}
 #frcnt{display:none!important}
@@ -2704,3 +2704,13 @@ html{--today:#D94F82}html[data-pal="neutro"]{--today:#3F73B5}
 html:not(#x) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:var(--ovy)!important}
 html:not(#x) body #grid#grid .cell.cell.cell.hit:not(.past) :is(.blab,.hcnt){color:#5E4700!important}
 #grid#grid .cell.today.today .n{background:var(--today)!important;color:#fff!important}
+/* friends at the top, map from You and Friends */
+#frtop{color:inherit}#frtop.on svg{stroke-width:2.6}.frdot{position:absolute;top:-2px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E5266A;border:2px solid #fff;box-sizing:content-box}.frdot[hidden]{display:none}#frtop .tbi{position:relative}
+#frmapb.addf2{background:#E0EDD3;color:#3F5A2A;box-shadow:none}
+.tabs .tab[hidden]{display:none!important}
+.taddl{font:inherit}
+/* three buttons */
+#tadd#tadd{display:flex!important;align-items:center;justify-content:center;gap:7px}
+html:not(#x) .tabs.tabs{display:grid!important;grid-template-columns:minmax(0,130px) auto minmax(0,130px);justify-content:center!important;justify-items:center;align-items:center;padding-left:18px!important;padding-right:18px!important}
+html:not(#x) #tadd#tadd{width:auto!important;height:46px!important;padding:0 26px 0 20px!important;margin:0!important;border-radius:999px!important;font-size:16px;font-weight:800}
+html:not(#x) .tabs .tab{width:64px;flex:none}

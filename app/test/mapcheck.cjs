@@ -7,7 +7,7 @@ const open=async(q,vp,pal)=>{const c=await b.newContext({...devices['iPhone 15']
  await c.route(/^https?:\/\/(?!localhost)/,r=>{out.push(r.request().url());r.abort()});
  await p.addInitScript(g=>{localStorage.setItem('ov-phno',String(Date.now()));localStorage.setItem('ovgeo',g)},JSON.stringify(G));
  await p.goto('http://localhost:5199/?ios&noreq&'+q);await p.waitForTimeout(2200);if(pal)await p.evaluate(x=>document.documentElement.setAttribute('data-pal',x),pal);
- await p.evaluate(()=>document.getElementById('t-map').click());await p.waitForTimeout(600);await p.evaluate(()=>{const q=document.querySelector('.hqh button');if(q)q.click()});await p.waitForTimeout(700);return p};
+ await p.evaluate(()=>document.getElementById('frmapb').click());await p.waitForTimeout(600);await p.evaluate(()=>{const q=document.querySelector('.hqh button');if(q)q.click()});await p.waitForTimeout(700);return p};
 const shot=async(p,n)=>{if(S)await p.screenshot({path:S+'/'+n+'.png'})};
 const wide=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
 let p=await open('mapnew',null,'neutro');out=[];

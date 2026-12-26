@@ -41,6 +41,7 @@
       <svg class="logo" width="41" height="33" viewBox="62 104 196 156" aria-hidden="true"><g transform="translate(110,120) rotate(-35 50 130)"><g><path d="M50 0C22 0 0 22 0 50c0 35 50 80 50 80s50-45 50-80C100 22 78 0 50 0z" fill="#EE6F98"/><circle cx="23" cy="64" r="9" fill="#F7A9C0"/><circle cx="77" cy="64" r="9" fill="#F7A9C0"/><circle cx="35" cy="47" r="7.5" fill="#2A2426"/><circle cx="65" cy="47" r="7.5" fill="#2A2426"/><path d="M38 62q12 13 24 0" stroke="#2A2426" stroke-width="6.5" fill="none" stroke-linecap="round"/></g></g><g transform="translate(110,120) rotate(35 50 130)"><g><path d="M50 0C22 0 0 22 0 50c0 35 50 80 50 80s50-45 50-80C100 22 78 0 50 0z" fill="#FFD54A"/><circle cx="23" cy="64" r="9" fill="#FFB27A"/><circle cx="77" cy="64" r="9" fill="#FFB27A"/><circle cx="35" cy="47" r="7.5" fill="#2A2426"/><circle cx="65" cy="47" r="7.5" fill="#2A2426"/><path d="M38 62q12 13 24 0" stroke="#2A2426" stroke-width="6.5" fill="none" stroke-linecap="round"/></g></g></svg><span id="brandt">Overlap</span>
     </div>
     <div class="tbtns">
+      <button type="button" class="tb" id="frtop" aria-label="Friends"><span class="tbi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.4-3.6 2.9-5.6 6.2-5.6s5.8 2 6.2 5.6"/><path d="M15.5 4.900a3.300 3.300 0 0 1 0 6.200M18 14.300c1.900.8 3 2.600 3.200 5.200"/></svg><i class="frdot" id="frdot" hidden></i></span></button>
       <button type="button" class="tb bell" id="bell" aria-label="Activity"><span class="tbi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="bbad" id="bbad" hidden></b></span></button>
       <button type="button" class="tb bell" id="addf" aria-label="Find and add a friend"><span class="tbi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></span><b>Add friend</b></button>
       <button type="button" class="tb" id="me" aria-label="Your settings"></button>
@@ -55,9 +56,9 @@
   <div class="tabs">
     <button type="button" class="tab" id="t-cal">Calendar</button>
     <button type="button" class="tab" id="t-ov" hidden>Overlaps</button>
-    <button type="button" class="tab" id="t-map">Map</button>
-    <button type="button" class="tadd" id="tadd" aria-label="Add trip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button type="button" class="tab" id="t-fr">Friends</button>
+    <button type="button" class="tab" id="t-map" hidden>Map</button>
+    <button type="button" class="tadd" id="tadd" aria-label="Add trip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="taddl">Add trip</span></button>
+    <button type="button" class="tab" id="t-fr" hidden>Friends</button>
     <button type="button" class="tab" id="t-me">You</button>
   </div>
 
@@ -105,7 +106,7 @@
     <div class="srow">
       <label class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="text" placeholder="Name or @username" aria-label="Search friends, names or @username" autocomplete="off" enterkeyhint="search">
+      <input id="q" type="text" placeholder="Name" aria-label="Search friends, names or @username" autocomplete="off" enterkeyhint="search">
     </label>
       <button type="button" class="addf2" id="invite" aria-label="Add friends"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8.5" r="3.6"/><path d="M3.5 19.5c1.1-3.2 3.6-4.9 6.5-4.9s5.4 1.7 6.5 4.9"/><path d="M19 8v6M16 11h6"/></svg></button>
       <button type="button" class="addf2" id="frmapb" aria-label="Map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
