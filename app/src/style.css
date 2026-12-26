@@ -2714,3 +2714,10 @@ html:not(#x) body #grid#grid .cell.cell.cell.hit:not(.past) :is(.blab,.hcnt){col
 html:not(#x) .tabs.tabs{display:grid!important;grid-template-columns:minmax(0,130px) auto minmax(0,130px);justify-content:center!important;justify-items:center;align-items:center;padding-left:18px!important;padding-right:18px!important}
 html:not(#x) #tadd#tadd{width:auto!important;height:46px!important;padding:0 26px 0 20px!important;margin:0!important;border-radius:999px!important;font-size:16px;font-weight:800}
 html:not(#x) .tabs .tab{width:64px;flex:none}
+/* Share your plans: the same cards as the trip form */
+#sheet .shtx{padding:16px 18px}#sheet .shtx .ptxv{background:none!important;border:0!important;margin:0!important;padding:0!important;text-align:left!important;color:var(--ink)}
+.shr.shr,.shl .calt,#sheet .shlg .mlang{display:flex!important;justify-content:space-between;align-items:center;width:100%;min-height:46px;height:auto;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px!important;font-weight:700;color:var(--ink);text-align:left}
+#sheet .shlg .mlang{padding:0 18px!important;box-sizing:border-box}#sheet .shlg .mlang span{color:#8A8A8E;font-weight:600;font-size:15px}#sheet .shlg select{font-size:15px!important;font-weight:800;color:var(--ink)}
+.shr i,.shl .calt i{font-style:normal}.shl .sep{display:none}#sheet .tcb.shl{padding:0 18px 8px!important}
+#sheet .shbar .iic{flex:1;margin:0!important}
+#sheet .shbar{box-shadow:0 40px 0 var(--card)}

@@ -337,7 +337,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     el.innerHTML=h;
     /* no photo yet: a small window with X, like the other questions (20 Dec 2026) */
     qPop('photo',noPh&&tab==='me'&&people[0].stays.length&&!lsGet('ov-phx')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-phx" aria-label="Close">\u00d7</button><div class="hd">Add your photo</div><p class="hint">So friends know it\u2019s you.</p><label class="add hd">Choose a photo<input class="avin" type="file" accept="image/*" hidden></label></div>':'');
-    $('meshare').onclick=function(){sheet='share';selD=null;renderSheet()};
+    $('meshare').onclick=function(){pgrp='all';shoOpen=null;sheet='share';selD=null;renderSheet()};
     if($('meovb'))$('meovb').onclick=function(){tap();lsSet('ov-meov',lsGet('ov-meov')==='1'?'':'1');renderMe()};
     el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){openEdit(+b.getAttribute('data-ed'))}});
     el.querySelectorAll('[data-mpast]').forEach(function(b){b.onclick=function(){tap();mePast=b.getAttribute('data-mpast')==='1';renderMe()}});
@@ -1557,16 +1557,19 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<div class="sure"><div class="big hd">Are you sure?</div><p>This deletes your account, your trips and your friends on Overlap. It cannot be undone.</p>'
         +'<button type="button" class="dangerbtn" id="delyes">Yes, delete my account</button><button type="button" class="ghost" id="delno">No, keep it</button></div>';
     }else if(sheet==='share'){
+      /* same cards as the trip form: the label on the left, what is chosen on the right, a tap opens it */
+      var osw=function(id,at,l,on){return '<button type="button" class="shr" '+(id?'id="'+id+'" ':'')+at+' role="switch" aria-checked="'+!!on+'"><span>'+l+'</span><span class="sw'+(on?' on':'')+'"></span></button>'};
+      var ocd=function(k,l,v,b){var o=shoOpen===k;return '<div class="tcard'+(o?' open':'')+'"><button type="button" class="tch" data-sho="'+k+'" aria-expanded="'+o+'"><span>'+l+'</span><b>'+v+'</b></button><div class="tcb shl">'+b+'</div></div>'};
+      var inc=[];if(people[0].home&&phome)inc.push('Home city');if(v10&&pgrp==='best')inc.push('Besties trips');if(pemo)inc.push('Emoji');
       h+=head('Share your plans')
-        +'<div class="shc">'
-        +(v10?'<p class="pgl">Trips to include</p><div class="whos pgw" id="pgw">'+[['all','For all friends'],['best','Besties ones too']].map(function(x){return '<button type="button" data-pg="'+x[0]+'"'+(pgrp===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div><p class="pgn">'+(pgrp==='best'?'Includes Only Besties trips.':'Leaves out Only Besties trips.')+' You choose who gets it.</p>':'')
-        +'<div class="ptxv" id="ptxv"></div>'
-        +'<div class="shopt">'+langSel('plg')+'<button type="button" id="pem" class="'+(pemo?'on':'')+'">Emoji</button>'+(people[0].home?'<button type="button" id="phm" aria-pressed="'+phome+'" class="'+(phome?'on':'')+'">Home city</button>':'')+'</div>'
-        +'<textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea>'
-        +'<div class="iic five"><button type="button" id="ppdf"><span class="ib ibg">'+IPDF+'</span>PDF</button><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
+        +'<div class="tcard shtx"><div class="ptxv" id="ptxv"></div><textarea class="ptx" id="ptx" readonly aria-hidden="true" tabindex="-1"></textarea></div>'
+        +'<div class="tcard shlg">'+langSel('plg')+'</div>'
+        +ocd('i','Include',inc.join(', ')||'Trips only',(people[0].home?osw('phm','','Home city',phome):'')
+          +(v10?'<div id="pgw">'+osw('','data-pg="'+(pgrp==='best'?'all':'best')+'"','Only Besties trips',pgrp==='best')+'</div>':'')+osw('pem','','Emoji',pemo))
+        +ocd('s','Save','PDF or calendar','<button type="button" class="shr" id="ppdf"><span>PDF</span><i>\u203a</i></button>'+myTripsCal())
+        +'<div class="tcbar shbar"><div class="iic"><button type="button" id="copy"><span class="ib ibp">'+ICOPY+'</span><span id="copyl">Copy</span></button>'
         +'<button type="button" id="nwa"><span class="ib ibw">'+WA+'</span>WhatsApp</button><button type="button" id="nwas"><span class="ib ibm">'+CHAT+'</span>Messages</button>'
-        +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>'
-        +myTripsCal();
+        +(api.canShare?'<button type="button" id="nshare"><span class="ib ibg">'+ISHARE+'</span>More</button>':'')+'</div></div>';
     }else if(sheet==='ftrip'&&selT){
       var tp=people[selT.p], sh=shared(selT), em=selT.e||emoFor(selT.p,selT.city);
       h+=head(esc(tp.n))
@@ -1764,7 +1767,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(!me.stays[trip]){sheet=null;renderSheet();return}
       openEdit(trip);return;
     }
-    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add');el.classList.toggle('full',sheet==='filter'||sheet==='hello'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite');el.classList.toggle('onbf',sheet==='hello');el.classList.toggle('onbi',sheet==='invreq');
+    el.innerHTML=h+'</div>';el.classList.toggle('trip',sheet==='add'||sheet==='share');el.classList.toggle('full',sheet==='filter'||sheet==='hello'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite');el.classList.toggle('onbf',sheet==='hello');el.classList.toggle('onbi',sheet==='invreq');
     if(sHist.length){var shd=el.querySelector('.shd');if(shd){shd.insertAdjacentHTML('afterbegin','<button type="button" class="bk" id="bk" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>');$('bk').onclick=function(){tap();goBack()}}}
     if($('x'))$('x').onclick=function(){if(sheet==='add')try{sessionStorage.removeItem('ov-say')}catch(e){}close()};
     if($('tmore'))$('tmore').onclick=function(e){e.stopPropagation();var m=$('tmenu'),o=m.hidden;m.hidden=!o;this.setAttribute('aria-expanded',String(o));tap()};
@@ -2174,6 +2177,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('phm'))$('phm').onclick=function(){tap();phome=!phome;lsSet('ov-phome',phome?'1':'0');renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
+      document.querySelectorAll('#sheet [data-sho]').forEach(function(b){b.onclick=function(){tap();var k=b.getAttribute('data-sho');shoOpen=shoOpen===k?null:k;renderSheet()}});
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
 
       /* the PDF is made as soon as the sheet opens, so the tap shares it at once (iPhone only allows sharing straight from a tap) */
@@ -2276,7 +2280,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     sheet='add';renderSheet();
   }
   /* New trip like Airbnb (Dec 2026): Where, When, Who as cards, one open at a time; each shows its answer when closed */
-  var tcCur=null,hideSel=[],mbSel=false;
+  var shoOpen=null,tcCur=null,hideSel=[],mbSel=false;
   function hideUI(){var b=$('tcvb');if(!b)return;var box=$('hidebox');if(!box){box=document.createElement('div');box.id='hidebox';b.appendChild(box)}
     var sel=box.getAttribute('data-open')==='1'||hideSel.length;
     var ids=people.map(function(q,i){return i}).slice(1).filter(function(i){return people[i].id});
@@ -2862,7 +2866,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var IPDF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
   function cardRows(){var lg=PL[plang]?plang:'en',me=people[0],out=[],st=[];
     tripsFor(pgrp).filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}).forEach(function(s){var l=st[st.length-1];if(l&&area(l.city,s.city)&&!l.maybe===!s.maybe&&s.a<=addDays(l.b,1)){if(s.b>l.b)l.b=s.b}else st.push({city:s.city,a:s.a,b:s.b,maybe:s.maybe})});
-    st.forEach(function(s){out.push({c:(pemo?emoFor(0,s.city)+' ':'')+cityL(s.city,lg)+mbW(s,lg),d:rangeL(s.a,s.b,lg).replace(/^(il|dal|am|vom|le|du|el|del) /,'')})});
+    st.forEach(function(s){out.push({c:(pemo?emoFor(0,s.city)+' ':'')+cityL(s.city,lg)+mbW(s,lg),d:rangeL(s.a,s.b,lg).replace(/^(il|dal|am|vom|le|du|el|del) /,'').replace(s.b<addDays(T,330)?/ \d{4}$/:/$^/,'')})});
     return out}
   function planTitle(){return (PGT[plang]||PGT.en)[pgrp]||PGT.en.all}
   function planCardHtml(){var r=cardRows(),me=people[0],more=r.length>9?r.length-8:0;if(more)r=r.slice(0,8);
@@ -2939,7 +2943,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     lg=PL[lg]?lg:'en';var w=PL[lg], me=people[0];
     var mf=new Intl.DateTimeFormat(lg,{month:'short'});
     function mon(x){return mf.format(new Date(x.y,x.m,1)).replace('.','')}
-    function dayY(s){var x=parts(s);return x.d+' '+mon(x)+(x.y!==n0.getFullYear()?' '+x.y:'')}
+    function dayY(s){var x=parts(s);return x.d+' '+mon(x)+(x.y!==n0.getFullYear()&&s>addDays(T,330)?' '+x.y:'')}
     var st0=tripsFor(pgrp).filter(function(s){return s.b>=T}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0}), st=[];
     /* back to back trips in the same place read as one */
     st0.forEach(function(s){var l=st[st.length-1];if(l&&area(l.city,s.city)&&!l.maybe===!s.maybe&&s.a<=addDays(l.b,1)){if(s.b>l.b)l.b=s.b}else st.push({city:s.city,a:s.a,b:s.b,maybe:s.maybe})});
@@ -2957,7 +2961,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(api.APPSTORE)l.push('',w.j+': '+api.APPSTORE);if(myShort())l.push((IC[lg]||IC.en)+myShort());
     return l.join('\n');
   }
-  $('share').onclick=function(){sheet='share';selD=null;renderSheet()};
+  $('share').onclick=function(){pgrp='all';shoOpen=null;sheet='share';selD=null;renderSheet()};
   function saveHome(){
     var n=String($('fn').value||'').trim().slice(0,40), c=cap($('fh').value);
     if(!n){fieldErr('fn','Add your name.');return}
