@@ -296,23 +296,23 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     /* Upcoming or Past, like the tabs on Friends; past trips newest first */
     var all=me.stays.map(function(s,i){return {s:s,i:i}}),nUp=all.filter(function(o){return o.s.b>=T}).length,nPast=all.length-nUp;
     if(mePast&&!nPast)mePast=false;
-    var mine=mePast?all.filter(function(o){return o.s.b<T}).sort(function(x,y){return x.s.a>y.s.a?-1:1}):all.filter(function(o){return o.s.b>=T}).sort(function(x,y){return x.s.a<y.s.a?-1:1});
     /* back-to-back trips to the same place show as one (e.g. Costa Rica 26 Dec + 27 Dec to 5 Jan) */
-    (function(){var asc=mine.slice().sort(function(x,y){return x.s.a<y.s.a?-1:x.s.a>y.s.a?1:x.s.b<y.s.b?-1:1}),out=[];
+    var joined=function(l0){var asc=l0.sort(function(x,y){return x.s.a<y.s.a?-1:x.s.a>y.s.a?1:x.s.b<y.s.b?-1:1}),out=[];
       /* never join two trips when another place sits between them (Florence 10, Venice 11, Florence 12 stay three) */
       var between=function(l,o){return asc.some(function(q){return q.s!==o.s&&l.grp.indexOf(q.s)<0&&q.s.a<=o.s.a&&q.s.b>=l.s.b&&String(q.s.city||'').trim().toLowerCase()!==String(o.s.city||'').trim().toLowerCase()})};
       asc.forEach(function(o){var l=out[out.length-1];if(l&&!between(l,o)&&String(l.s.city||'').trim().toLowerCase()===String(o.s.city||'').trim().toLowerCase()&&o.s.a<=addDays(l.s.b,1)&&!!l.s.priv===!!o.s.priv&&!!l.s.close===!!o.s.close&&!l.s.maybe===!o.s.maybe){l.grp.push(o.s);if(o.s.b>l.s.b)l.s.b=o.s.b}else out.push({s:Object.assign({},o.s),i:o.i,grp:[o.s]})});
-      mine=mePast?out.reverse():out})();
+      return out};
+    var ups=joined(all.filter(function(o){return o.s.b>=T})),pas=joined(all.filter(function(o){return o.s.b<T})),mine=mePast?pas.slice().reverse():ups;nUp=ups.length;nPast=pas.length;
     /* no photo yet: a grey silhouette with + like Instagram, and one line saying why; both open the photo picker */
     var noPh=!me.av&&me.avCol!==false;
-    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div><button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
+    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'+(people[0].stays.length?'<button type="button" class="memap" id="memap" aria-label="My trips on the map"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>':'')+'<button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
 +'</div>'
       /* friends and besties in grey under the photo; a tap opens the list */
       /* friends and besties live in the Friends tab now (Dec 2026) */
       
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
-        +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>With friends</button>')+(mePast||!people[0].stays.length?'':'<button type="button" class="pillb memap" id="memap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>')+'</div><div class="mechips">';
+        +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>With friends</button>')+'</div><div class="mechips">';
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
     var ovs=mePast||!meOv?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
@@ -932,7 +932,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||QP.photo||QP.pp||QP.arr||''):'';if(el.innerHTML!==o)el.innerHTML=o}
   /* "I'm here": on a trip, if friends are in the same place today, one tap tells them. No GPS, and asked once per trip */
   var HERE={};
-  function herePop(){var s=people[0]&&ready?stayAt(0,T):null,k=s&&s.id&&!s.priv?'ov-here-'+s.id+'-'+s.a:'';
+  function herePop(){var s=people[0]&&ready?stayAt(0,T):null,k=s&&s.id&&!s.priv?'ov-here-'+fold(s.city)+'-'+stretch(0,T).a:'';
     if(!k||tab!=='cal'||lsGet(k)){qPop('arr','');return}
     if(HERE.k!==k){HERE={k:k,ids:null};api.sayHere(false,T).then(function(l){if(HERE.k!==k)return;HERE.ids=l||[];herePop()},function(){});return}
     var w=(HERE.ids||[]).map(pidx).filter(function(i){return i>0});if(!w.length){qPop('arr','');return}
@@ -994,9 +994,12 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(e.target.closest('[data-open]')){sheet='list';selD=null;renderSheet()}
   });
 
+  /* back-to-back trips to the same place are one stay: its first and last day around d */
+  function stretch(p,d){var c=stayAt(p,d);if(!c)return null;var a=c.a,b=c.b,l=people[p].stays.filter(function(x){return fold(x.city)===fold(c.city)}),go=true;
+    while(go){go=false;l.forEach(function(x){if(x.a<=addDays(b,1)&&x.b>b){b=x.b;go=true}if(x.b>=addDays(a,-1)&&x.a<a){a=x.a;go=true}})}return {a:a,b:b}}
   function status(p,short){
     var now=tripAt(p,T), st=UP.filter(function(s){return s.p===p&&s.a>T});
-    if(now){var cur=UP.filter(function(s){return s.p===p&&s.a<=T})[0];return 'In '+now+(cur?' until '+day(cur.b):'')}
+    if(now){var cur=stretch(p,T);return 'In '+now+(cur?' until '+day(cur.b):'')}
     if(people[p].home)return 'At home in '+people[p].home+(st.length&&!short?', next '+st[0].city+' from '+day(st[0].a):'');
     return st.length?'Next in '+st[0].city+', from '+day(st[0].a):'No plans shared';
   }

@@ -53,6 +53,8 @@ if (P.has('crowd')) {
   db.friends = homes.map((h, i) => ({ id: 'c' + i, name: nm[i], home: h, stays: i === 2 || i === 4 ? [{ id: 'cs' + i, city: 'Costa Rica', a: d(2), b: d(11) }] : i === 13 ? [{ id: 'cs13', city: 'Zurich', a: d(34), b: d(37) }] : [] }));
   db.close = []; db.work = [];
 }
+// past trips, and one stay saved as two back-to-back trips (?crowd&past)
+if (P.has('past')) db.me.stays = [{ id: 'z0', city: 'Costa Rica', a: d(0), b: d(0) }, { id: 'z1', city: 'Costa Rica', a: d(1), b: d(10) }, ...db.me.stays.filter((x) => x.a > d(10)), { id: 'z2', city: 'Rome', a: d(-20), b: d(-18) }, { id: 'z3', city: 'Bali', a: d(-60), b: d(-40) }];
 // a maybe trip and a trip only I see (?crowd&mb)
 if (P.has('mb')) {
   db.me.stays.find((x) => x.city === 'Paris').maybe = true;
