@@ -2691,6 +2691,11 @@ html #grid .cell.cell.cell.maybe.maybe.maybe:not(.past):not(.zz):not(.zy){backgr
 .mapbk{flex:none;margin-right:10px}.mapbk[hidden]{display:none}
 .top:has(#mapbk:not([hidden])) .brand .logo{display:none}
 .top:has(#mapbk:not([hidden])) .brand{margin-right:auto}.mxb[hidden]{display:none}
-#v-me .memap{flex:none;align-self:flex-start;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin:0 4px 0 auto;border:0;border-radius:50%;background:#E0EDD3;color:#3F5A2A}
+#v-me .memap{flex:none;align-self:flex-start;display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin:0;border:0;background:none;color:var(--soft)}#v-me #mecal{margin-left:auto}
 .metop .metabs{flex:none}.metop .metabs button{white-space:nowrap}
 .arr .mxstk{margin-bottom:8px}
+/* maybe trips striped on You too, as on the calendar */
+.mechip.maybe{background-image:linear-gradient(135deg,rgba(255,255,255,.5) 25%,transparent 25% 50%,rgba(255,255,255,.5) 50% 75%,transparent 75%);background-size:12px 12px}
+.mechip .lkc{display:inline-block;vertical-align:-1px;margin-right:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#v-me #memap{border-radius:50%;background:#E0EDD3;color:#3F5A2A;margin:0 4px}

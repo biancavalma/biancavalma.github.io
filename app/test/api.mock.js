@@ -54,7 +54,7 @@ if (P.has('crowd')) {
   db.close = []; db.work = [];
 }
 // past trips, and one stay saved as two back-to-back trips (?crowd&past)
-if (P.has('past')) db.me.stays = [{ id: 'z0', city: 'Costa Rica', a: d(0), b: d(0) }, { id: 'z1', city: 'Costa Rica', a: d(1), b: d(10) }, ...db.me.stays.filter((x) => x.a > d(10)), { id: 'z2', city: 'Rome', a: d(-20), b: d(-18) }, { id: 'z3', city: 'Bali', a: d(-60), b: d(-40) }];
+if (P.has('past')) db.me.stays = [{ id: 'z0', city: 'Costa Rica', a: d(0), b: d(0) }, { id: 'z1', city: 'Costa Rica', a: d(1), b: d(10) }, ...db.me.stays.filter((x) => x.a > d(10)), { id: 'z2', city: 'Rome', a: d(-20), b: d(-18) }, { id: 'z3', city: 'Bali', a: d(-60), b: d(-40) }, ...(P.has('mb') ? [{ id: 'z4', city: 'Lugano', a: d(90), b: d(92), maybe: true }] : [])];
 // a maybe trip and a trip only I see (?crowd&mb)
 if (P.has('mb')) {
   db.me.stays.find((x) => x.city === 'Paris').maybe = true;
