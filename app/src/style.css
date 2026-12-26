@@ -821,7 +821,7 @@ html,body,#app,#v-ov,#v-cal,#v-fr,#v-ov:not([hidden]),#v-cal:not([hidden]),#v-fr
 .mechip{background:var(--pill);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink);text-align:left}
 .mebtn{display:flex;gap:8px;margin-top:16px}.mebtn button{flex:1;margin:0;font-size:14px}
 [data-look~="a"] .tab{min-width:0}
-:root{--ovy:#FFEB85}
+:root{--ovy:#FFE27A}
 .cell.hit,[data-look~="a"] .cell.hit{background:var(--ovy)!important;color:var(--ink)}
 .cell.hit.today .n{background:var(--ink);color:var(--ovy)}
 .cell.hit.soft,[data-look~="a"] .cell.hit.soft{background:#FFF6D1!important}
@@ -2699,3 +2699,8 @@ html #grid .cell.cell.cell.maybe.maybe.maybe:not(.past):not(.zz):not(.zy){backgr
 .mechip .lkc{display:inline-block;vertical-align:-1px;margin-right:6px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #v-me #memap{border-radius:50%;background:#E0EDD3;color:#3F5A2A;margin:0 4px}
+/* overlaps in one warm yellow, like the logo, with city names you can read; today is a circle in the palette's colour (26 Dec 2026) */
+html{--today:#D94F82}html[data-pal="neutro"]{--today:#3F73B5}
+html:not(#x) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:var(--ovy)!important}
+html:not(#x) body #grid#grid .cell.cell.cell.hit:not(.past) :is(.blab,.hcnt){color:#5E4700!important}
+#grid#grid .cell.today.today .n{background:var(--today)!important;color:#fff!important}
