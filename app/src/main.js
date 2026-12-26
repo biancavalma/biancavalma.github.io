@@ -240,7 +240,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
     var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':tab==='map'?'Map':'Friends'}
-    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
+    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});$('mapbk').hidden=!(tab==='map'&&mapFrom==='me');setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
@@ -262,7 +262,11 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   $('frback').onclick=function(){tap();tab='me';renderAll();top0()};$('frback').hidden=true;
   var mapOv=false,mapOvAll=true;
   /* Map: places where you could see someone in the next 3 months (see mxShow) */
-  $('t-map').onclick=function(){tab='map';renderAll();top0()};
+  /* the map tab shows where you overlap; the Map button on You opens your own trips, and the arrow goes back there */
+  var mapFrom='map';
+  function openMap(from){tap();mapFrom=from;tab='map';if(typeof MX!=='undefined'){MX.mode='pl';MX.open=0;MX.city='';MX.q='';$('mxh').innerHTML=''}renderAll();top0();if(from==='me')mxGo(0)}
+  $('t-map').onclick=function(){openMap('map')};
+  $('mapbk').onclick=function(){tap();tab=mapFrom;renderAll();top0()};
   function renderMap(){document.body.classList.toggle('onmap',tab==='map');if(tab!=='map')return;mapFit();mxShow()}
   /* the map ends exactly where the menu starts, so its card is never under the menu */
   function mapFit(){var m=$('mapc');if(!m||tab!=='map')return;var tb=document.querySelector('.tabs'),mt=m.getBoundingClientRect().top,bt=tb?tb.getBoundingClientRect().top:window.innerHeight-80;
@@ -308,7 +312,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       
       +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
-        +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>With friends</button>')+'</div><div class="mechips">';
+        +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>With friends</button>')+(mePast||!people[0].stays.length?'':'<button type="button" class="pillb memap" id="memap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>')+'</div><div class="mechips">';
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
     var ovs=mePast||!meOv?[]:overlaps();
     /* each trip one line; an overlap is the yellow line with the overlap symbol and +N, tap it to see who */
@@ -646,7 +650,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
   $('t-fr').onclick=function(){tab='fr';frView='fr';fView='all';renderAll();top0()};
   /* the map lives inside Friends now: a button there, and back (Dec 2026) */
-  $('frmapb').onclick=function(){tap();tab='map';renderAll();top0()};
+  $('frmapb').onclick=function(){openMap('map')};
   $('mapback').onclick=function(){tap();tab='fr';frView='fr';renderAll();top0()};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
@@ -1104,7 +1108,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* Firenze finds Florence too */
   function mxHit(k,q){return k.indexOf(q)===0||k.split(' ').some(function(w){return w.indexOf(q)===0})||q.length>2&&Object.keys(SAY_ALIAS).some(function(a){return fold(a).indexOf(q)===0&&fold(SAY_ALIAS[a])===k})}
   function mxHead(){var h=$('mxh');
-    if(MX.mode==='go'){h.innerHTML='<button type="button" class="mxb" data-mx="back" aria-label="Back to all places"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mxwho">'+face(MX.who,34,false)+'<b>'+(MX.who?esc(mxNm(MX.who)):'Your next 3 months')+'</b></span>'+(MX.who?'<button type="button" class="mxl" data-mx="cal">Calendar</button>':'');return}
+    if(MX.mode==='go'){h.innerHTML=(mapFrom==='me'&&!MX.who?'<button hidden':'<button')+' type="button" class="mxb" data-mx="back" aria-label="Back to all places"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mxwho">'+face(MX.who,34,false)+'<b>'+(MX.who?esc(mxNm(MX.who)):'Your next 3 months')+'</b></span>'+(MX.who?'<button type="button" class="mxl" data-mx="cal">Calendar</button>':'');return}
     if(h.querySelector('input'))return;
     h.innerHTML='<label class="mxs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="text" id="mxq" placeholder="City" autocomplete="off" aria-label="Search a city"></label>';
     $('mxq').value=MX.q;$('mxq').oninput=function(){MX.q=this.value;MX.city='';mxSheet();mxDraw()}}
@@ -1147,7 +1151,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var S=MX.S;MX.cam=S.map(function(s,i){return mxFit([S[Math.max(0,i-1)].xy,s.xy,S[Math.min(S.length-1,i+1)].xy],15,170)});mxDraw()}
   /* your photo goes from stop to stop by itself, until you touch the bar */
   function mxPlay(){clearInterval(MX.pl);MX.pl=setInterval(function(){if(tab!=='map'||MX.mode!=='go'||MX.drag||MX.ask!=null||sheet||MX.t>=MX.S.length-1){clearInterval(MX.pl);return}mxTo(Math.round(MX.t)+1,800)},1700)}
-  function mxBack(){clearInterval(MX.pl);cancelAnimationFrame(MX.raf);MX.mode='pl';$('mxh').innerHTML='';mxHead();mxSheet();mxDraw()}
+  document.addEventListener('click',function(e){if(e.target.closest('#memap'))openMap('me')});
+  function mxBack(){if(mapFrom==='me'&&MX.who===0){$('mapbk').click();return}clearInterval(MX.pl);cancelAnimationFrame(MX.raf);MX.mode='pl';$('mxh').innerHTML='';mxHead();mxSheet();mxDraw()}
   function mxPos(){var S=MX.S,i=Math.min(S.length-1,Math.floor(MX.t)),j=Math.min(S.length-1,i+1),u=MX.t-i;u=u*u*(3-2*u);var A=S[i].xy,B=S[j].xy,m=mxMid(A,B);
     return {x:(1-u)*(1-u)*A[0]+2*u*(1-u)*m[0]+u*u*B[0],y:(1-u)*(1-u)*A[1]+2*u*(1-u)*m[1]+u*u*B[1],i:i,j:j,u:u}}
   function mxMid(A,B){var dx=B[0]-A[0],dy=B[1]-A[1];return [(A[0]+B[0])/2+dy*.18,(A[1]+B[1])/2-Math.abs(dx)*.18]}
