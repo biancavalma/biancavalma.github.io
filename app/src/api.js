@@ -659,3 +659,9 @@ export async function setTripHidden(tripId, ids) {
   }
   return true;
 }
+
+// "I'm here": who is where I am today (go=false), or tell them (go=true). Needs update 68; null until it has run
+export async function sayHere(go, today) {
+  const { data, error } = await sb.rpc('say_here', { go, today });
+  return error ? null : (data || []).map((x) => (typeof x === 'string' ? x : x.say_here));
+}

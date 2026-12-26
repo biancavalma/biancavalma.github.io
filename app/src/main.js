@@ -929,8 +929,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderList(){QP.home='';QP.emt='';renderList0();var e=$('emtcal');if(!e){qPop('x','');return}
     var on=!!people[0].home&&!people[0].stays.length&&selP===null&&!selC;var asPop=false;/* no popup on top of the empty state: it said the same thing twice (Dec 2026) */e.hidden=!on||asPop;e.innerHTML=on&&!asPop?emptyTrips():'';qPop('emt',asPop&&tab==='cal'?emptyTrips(true):'')}
   /* question windows live at page level, above everything, one at a time */
-  var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||QP.photo||QP.pp||''):'';if(el.innerHTML!==o)el.innerHTML=o}
-  function renderList0(){
+  var QP={};function qPop(k,h){QP[k]=h;var el=$('qpop');if(!el){el=document.createElement('div');el.id='qpop';document.body.appendChild(el)}var o=$('sheet').hidden?(QP.home||QP.emt||QP.photo||QP.pp||QP.arr||''):'';if(el.innerHTML!==o)el.innerHTML=o}
+  /* "I'm here": on a trip, if friends are in the same place today, one tap tells them. No GPS, and asked once per trip */
+  var HERE={};
+  function herePop(){var s=people[0]&&ready?stayAt(0,T):null,k=s&&s.id&&!s.priv?'ov-here-'+s.id+'-'+s.a:'';
+    if(!k||tab!=='cal'||lsGet(k)){qPop('arr','');return}
+    if(HERE.k!==k){HERE={k:k,ids:null};api.sayHere(false,T).then(function(l){if(HERE.k!==k)return;HERE.ids=l||[];herePop()},function(){});return}
+    var w=(HERE.ids||[]).map(pidx).filter(function(i){return i>0});if(!w.length){qPop('arr','');return}
+    var n=w.map(function(i){return esc(String(people[i].n).split(' ')[0])}),who=w.length===1?n[0]+' is':w.length===2?n.join(' and ')+' are':n.slice(0,2).join(', ')+' and '+(w.length-2)+' more are';
+    qPop('arr','<div class="homeq pop arr"><button type="button" class="popx" data-popx="'+k+'" aria-label="Close">\u00d7</button><span class="mxstk">'+w.slice(0,3).map(function(i){return face(i,38,false)}).join('')+'</span><div class="hd">Are you in '+esc(s.city)+'?</div><p class="hint">'+who+' there too.</p><button type="button" class="ghost" data-here="1">I\u2019m here</button></div>')}
+  document.addEventListener('click',function(e){if(!e.target.closest('[data-here]'))return;tap();var k=HERE.k,s=stayAt(0,T),n=(HERE.ids||[]).length;if(!k)return;lsSet(k,'1');qPop('arr','');
+    api.sayHere(true,T).then(function(l){if(l===null)throw 0;toast(n===1?'Your friend knows':'Your friends know');if(s&&s.maybe){s.maybe=false;keep(api.updateTrip(s.id,s));renderAll()}}).catch(function(){lsSet(k,'');toast('Could not send. Try again.');herePop()})});
+  function renderList0(){setTimeout(herePop,0);
     var st=UP.filter(match), title, h='', homes='', cnt=0;
     if(!people[0].home&&!people[0].stays.length){
       LT=LB='';
@@ -3080,6 +3090,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         push(wk,m[1],m[2]+', '+b.replace(/,.*$/,''),x,true,m[2])}
       else if(m=t.match(/^(\S+?): let.s meet in (.+?)\??$/)){push(P(m[1]),m[1],'Meet in '+m[2]+'?',x,false)}
       else if(m=t.match(/^(\S+) (said yes.*|can.t make it.*)$/)){push(P(m[1]),m[1],m[2],x,false)}
+      else if((m=t.match(/^(\S+) is in (.+)$/))&&/^You are there too/.test(b)){push(P(m[1]),m[1],'Here: '+m[2],x,false)}
       else if(m=t.match(/^(\S+) (invites you to .+|joined your .+|is in)$/)){push(P(m[1]),m[1],m[2].replace(/^invites you to /,'Trip invite: ').replace(/^joined your (.+?) trip$/,'Joined $1').replace(/^is in$/,'Joined'),x,false)}
       else if(m=t.match(/^(.+) joined Overlap$/)){var jk=P(m[1]);if(jk<=0&&x.from_user)jk=pidx(x.from_user);if(jk>0)push(jk,m[1],'Joined Overlap',x,false);else{push(-1,m[1],'Joined Overlap',x,false);var lj=out[out.length-1];if(lj&&lj.id===x.id&&x.from_user){lj.add=x.from_user;if(x.body&&!/^New on Overlap/.test(x.body))lj.note=x.body}}}
       else if(m=t.match(/^Now friends with (.+)$/)){push(P(m[1]),m[1],'New friend',x,false)}
@@ -3109,6 +3120,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return l.length===1?' '+range(l[0].a,l[0].b):''}
   function actVerb(o){var t=o.t,m;
     if(o.ov)return ['will be in '+(o.pl&&o.pl.length?(o.pl.length===2?o.pl.join(' and '):o.pl.join(', ')):t.replace(/,.*$/,'')),'Same place as you'+(actDates(o)||((m=t.match(/,\s*(.+)$/))&&!(o.pl&&o.pl.length>1)?' '+m[1]:''))];
+    if(m=t.match(/^Here: (.+)$/))return ['is in '+m[1],'Same place as you'];
     if(t==='Joined Overlap')return ['joined Overlap',''];
     if(t==='New friend')return ['is now your friend',''];
     if(m=t.match(/^Meet in (.+)\?$/))return ['wants to meet in '+m[1],''];

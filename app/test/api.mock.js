@@ -127,6 +127,7 @@ export const claimInvites = async () => 0;
 
 export const deleteNews = async () => {};
 export const myNews = async () => [
+  ...(P.has('here') ? [{ id: 10, title: 'Alice is in Venice', body: 'You are there too. Say hi!', url: '/', kind: 'overlaps', from_user: 'c0', created_at: new Date().toISOString() }] : []),
   { id: 9, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Costa Rica, 27 Dec to 5 Jan.', url: '/', created_at: new Date(Date.now() - 19 * 6e4).toISOString() },
   { id: 8, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Munich, 5 to 6 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
   { id: 7, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Venice, 24 to 25 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },
@@ -155,3 +156,5 @@ export const adminUsage = async () => [{name:'Bianca',days_ago:0,trips:13,upcomi
 
 export const getPrivacy = async () => ({suggestable:true,searchable:true,contact_findable:true,photo_public:!/photooff/.test(location.search),default_vis:P.get('vis')||'all',contacts_sync:!P.has('syncoff')}), setPrivacy = async () => {};
 export const PP_SEEN = true; /* tests skip the one-time privacy notice */
+
+export const sayHere = async (go) => { if (!P.has('here')) return null; if (go && typeof window !== 'undefined') window.__here = true; return db.friends.slice(0, 2).map((f) => f.id); };
