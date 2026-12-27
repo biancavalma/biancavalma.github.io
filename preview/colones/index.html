@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Costa Rican colones to euro and back">
+<style>*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-size:14px}</style>
+<title>Colón to Euro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: single narrow column, big input on top, quick price grid below */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --fg:#17201b; --muted:#5f6b64; --line:#dfe4df; --accent:#1f7a5a;
+  --sans:"DM Sans",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#1a211d; --fg:#e8eee9; --muted:#9aa69f; --line:#2b342f; --accent:#5cc79d; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111613; --surface:#1a211d; --fg:#e8eee9; --muted:#9aa69f; --line:#2b342f; --accent:#5cc79d; color-scheme:dark}
+html,body{overflow-x:hidden;touch-action:manipulation}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+.wrap{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:18px;margin:0;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+label{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.field{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.field span{font-family:var(--mono);color:var(--muted);font-size:18px}
+input{font-family:var(--mono);font-size:28px;width:100%;min-width:0;border:0;background:transparent;color:var(--fg);outline:none;padding:0}
+input:focus-visible{outline:none}
+.field:focus-within{border-color:var(--accent)}
+.out{font-family:var(--mono);font-size:30px;color:var(--accent);font-variant-numeric:tabular-nums}
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.rate input{font-size:16px;width:90px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{font-family:var(--sans);font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.grid button b{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--muted)}
+.grid button:focus-visible{outline:2px solid var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.plus{font-family:var(--mono);font-size:15px;font-weight:500;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:var(--surface);cursor:pointer}
+.plus:active,.clear:active{transform:scale(.97)}
+.keys{display:flex;gap:6px}
+.clear{font-family:var(--sans);font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);color:var(--fg);cursor:pointer}
+.swap{align-self:flex-start;font:inherit;font-size:13px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <h1>Colón to Euro</h1>
+
+  <div class="card">
+    <label for="amt" id="inLabel">Colones</label>
+    <div class="field"><span id="inSym">₡</span><input id="amt" inputmode="numeric" autocomplete="off" value="10.000"></div>
+    <div class="row"><div class="out" id="out">€0,00</div><div class="keys"><button class="plus" id="plus" type="button">000</button><button class="clear" id="clear" type="button">Clear</button></div></div>
+    <button class="swap" id="swap" type="button">Switch to euro → colones</button>
+  </div>
+
+  <div class="card">
+    <label>Quick prices</label>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="rate"><span>1 € =</span><span>₡</span><input id="rate" inputmode="numeric" value="476"><span>(edit if needed)</span></div>
+</div>
+
+<script>
+const amt=document.getElementById('amt'),out=document.getElementById('out'),rateEl=document.getElementById('rate'),
+      grid=document.getElementById('grid'),swap=document.getElementById('swap'),inSym=document.getElementById('inSym'),inLabel=document.getElementById('inLabel');
+let reverse=false;
+const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
+const fmtCrc=n=>Math.round(n).toLocaleString('de-DE');
+const fmtEur=n=>'€'+n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+try{const r=localStorage.getItem('colones-rate');if(r)rateEl.value=r}catch(e){}
+function calc(){
+  const r=num(rateEl.value)||1, a=num(amt.value);
+  out.textContent=reverse?'₡'+fmtCrc(a*r):fmtEur(a/r);
+}
+function fmtInput(el){
+  if(reverse&&el===amt)return;
+  const pos=el.value.length-el.selectionStart, n=num(el.value);
+  el.value=el.value.trim()===''?'':fmtCrc(n);
+  const p=Math.max(0,el.value.length-pos);el.setSelectionRange(p,p);
+}
+amt.addEventListener('input',()=>{fmtInput(amt);calc()});
+rateEl.addEventListener('input',()=>{fmtInput(rateEl);calc();buildGrid();try{localStorage.setItem('colones-rate',rateEl.value)}catch(e){}});
+amt.addEventListener('focus',()=>setTimeout(()=>amt.select(),0));
+const presets=[1000,2000,3000,5000,7500,10000,15000,20000,30000,50000,75000,100000];
+document.getElementById('plus').onclick=()=>{
+  const a=num(amt.value);
+  amt.value=reverse?(a*1000).toString().replace('.',','):fmtCrc(a*1000);calc();
+};
+document.getElementById('clear').onclick=()=>{amt.value='';calc();amt.focus()};
+function buildGrid(){
+  const r=num(rateEl.value)||1;grid.innerHTML='';
+  presets.forEach(p=>{const b=document.createElement('button');b.type='button';
+    b.innerHTML=(p/1000).toLocaleString('de-DE')+'k<b>'+fmtEur(p/r)+'</b>';
+    b.onclick=()=>{if(reverse)toggle();amt.value=fmtCrc(p);calc()};grid.appendChild(b)});
+}
+function toggle(){
+  reverse=!reverse;
+  inSym.textContent=reverse?'€':'₡';inLabel.textContent=reverse?'Euro':'Colones';
+  swap.textContent=reverse?'Switch to colones → euro':'Switch to euro → colones';
+  amt.inputMode=reverse?'decimal':'numeric';amt.value=reverse?'20':'10.000';calc();
+}
+swap.onclick=toggle;
+buildGrid();calc();
+</script>
+</body>
+</html>
