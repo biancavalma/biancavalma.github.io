@@ -308,7 +308,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var ups=joined(all.filter(function(o){return o.s.b>=T})),pas=joined(all.filter(function(o){return o.s.b<T})),mine=mePast?pas.slice().reverse():ups;nUp=ups.length;nPast=pas.length;
     /* no photo yet: a grey silhouette with + like Instagram, and one line saying why; both open the photo picker */
     var noPh=!me.av&&me.avCol!==false;
-    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'+(people[0].stays.length?'<button type="button" class="memap" id="mecal" aria-label="My calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+''+(people[0].stays.length?'<button type="button" class="memap" id="memap" aria-label="My trips on the map"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>':'')+'<button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
+    var h='<div class="card mecard"><div class="merow">'+(noPh?'<label class="avpick mesil" aria-label="Add a photo"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#E7E1E4"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 54c3-10 11-15 20-15s17 5 20 15" fill="#fff"/></svg><b>+</b><input class="avin" type="file" accept="image/*" hidden></label>':face(0,64,false))+'<div class="meinfo"><span class="hd">'+esc(me.full||me.n||'You')+'</span><i>'+(me.user?'@'+esc(me.user)+' \u00b7 ':'')+esc(me.home||'Where you live')+'</i></div>'+(people[0].stays.length?'<button type="button" class="memap" id="mecal" aria-label="My calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>':'')+'<button type="button" class="meshr2" id="meshare" aria-label="Share my plans">'+ISHARE+'</button>'
 +'</div>'
       /* friends and besties in grey under the photo; a tap opens the list */
       /* friends and besties live in the Friends tab now (Dec 2026) */
@@ -652,8 +652,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var m=e.target.closest('[data-om]');if(m){var r=ovRs[+m.getAttribute('data-om')];if(!r)return;tap();meetF=r.p;meetC=r.fc||r.city;meetA=r.a<T?T:r.a;meetB=r.b;meetD=null;meetW=-1;selD=null;meetPlain=false;sheet='meet';renderSheet()}});
   $('t-cal').onclick=function(){tab='cal';renderAll();top0()};
   $('t-fr').onclick=function(){tab='fr';frView='fr';fView='all';renderAll();top0()};
-  /* the map lives inside Friends now: a button there, and back (Dec 2026) */
-  $('frmapb').onclick=function(){openMap('fr')};
+  /* the map is put away for now (30 Dec 2026): no button on You or Friends opens it. To bring it back: a button that calls openMap('me') or openMap('fr') */
   $('mapback').onclick=function(){tap();tab='fr';frView='fr';renderAll();top0()};
   $('reord').onclick=function(){tap();sheet='reorder';selD=null;renderSheet()};
   $('newbiex').onclick=function(){tap();$('newbie').hidden=true;sheet='start';renderSheet()};
@@ -1178,7 +1177,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var S=MX.S;MX.cam=S.map(function(s,i){return mxFit([S[Math.max(0,i-1)].xy,s.xy,S[Math.min(S.length-1,i+1)].xy],15,170)});mxDraw()}
   /* your photo goes from stop to stop by itself, until you touch the bar */
   function mxPlay(){clearInterval(MX.pl);MX.pl=setInterval(function(){if(tab!=='map'||MX.mode!=='go'||MX.drag||MX.ask!=null||sheet||MX.t>=MX.S.length-1){clearInterval(MX.pl);return}mxTo(Math.round(MX.t)+1,800)},1700)}
-  document.addEventListener('click',function(e){if(e.target.closest('#memap'))openMap('me');
+  document.addEventListener('click',function(e){
     /* my own calendar, straight from You */
     if(e.target.closest('#mecal')){tap();onlyMe=true;selC=null;selP=null;selD=null;tab='cal';jump();renderAll();top0()}});
   function mxBack(){clearInterval(MX.pl);cancelAnimationFrame(MX.raf);MX.mode='pl';$('mxh').innerHTML='';mxHead();mxSheet();mxDraw()}
