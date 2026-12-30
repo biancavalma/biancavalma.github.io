@@ -573,7 +573,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the holiday question is a small window over any page, closed with its X */
   /* the privacy policy changed on 20 Dec 2026: say it once, in a small window */
   function renderPP(){if(typeof qPop!=='function')return;qPop('pp',ready&&!api.PP_SEEN&&people[0]&&people[0].home&&!lsGet('ov-pp1220')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-pp1220" aria-label="Close">\u00d7</button><div class="hd">We updated our privacy policy</div><p class="hint">Overlap is now invite only, and we explain how we keep it safe.</p><a class="add hd" href="https://biancavalma.github.io/privacy.html" data-popx="ov-pp1220">Read it</a></div>':'')}
-  function renderHq(){renderPP();var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
+  /* not on the day someone joins: they have just been asked about their first trip */
+  function renderHq(){renderPP();var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&lsGet('ov-born')!==T&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -1429,7 +1430,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderSheet(){var shE=$('sheet');if(shE)shE.classList.remove('full');
     /* first launch and invitations: the whole screen, not a half sheet (Dec 2026) */
     if(shE&&(sheet==='hello'||onbS===2&&sheet==='add'||onbS===4&&sheet==='invite'))shE.classList.add('full');
-    if(!sheet&&onbS===2){onbS=3;setTimeout(onbFriends,300)}
+    /* the very first trip asks only where and when; maybe, notes, who and privacy come from the second trip on */
+    if(shE)shE.classList.toggle('onb2',onbS===2&&sheet==='add');
+    if(!sheet&&onbS===2){onbS=3;setTimeout(function(){var o=firstOv();if(o)ovReveal(o,onbFriends);else onbFriends()},300)}
     if(!sheet&&onbS===4){onbS=0;setTimeout(onbYellow,400)}
     if(!sheet&&wantFT){wantFT=false;if(!people[0].stays.length&&!$('welfr'))setTimeout(function(){tab='cal';renderAll();firstTripQ()},350)}
     var el=$('sheet');
@@ -1556,7 +1559,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +(function(){var st=edit!==null?people[0].stays[edit]:null;visSel=st?(st.priv?'me':st.close?'close':'all'):((PRIV&&PRIV.default_vis)||'all');if(visSel==='close'&&!v10)visSel='all';
           var wfH=withFriends();
           return '</div></div>'+(wfH?'<button type="button" class="lrow" data-lr="w">With<span id="lrw"></span></button><div class="lrp" id="lrpw" hidden>'+wfH+'</div>':'')+'<button type="button" class="lrow" data-lr="v">Who sees it<span id="lrv"></span></button><div class="lrp" id="lrpv" hidden><div class="whos" id="fvis">'+[['all','All friends'],['close','Only Besties'],['me','Only me']].filter(function(x){return x[0]!=='close'||v10}).map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(visSel===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+(edit===null?'<div class="tgl"><span>Also add to Apple or Google Calendar</span><button type="button" role="switch" class="sw'+(calOn?' on':'')+'" id="fcal" aria-checked="'+calOn+'" aria-label="Also add to Apple or Google Calendar"></button></div><div class="calk" id="calk"'+(calOn?'':' hidden')+'><button type="button" data-k="apple"'+(calPref().k==='apple'?' class="on"':'')+'>Apple</button><button type="button" data-k="google"'+(calPref().k==='google'?' class="on"':'')+'>Google</button></div>':'')+'</div></div>'})()
-        +'</div></div></div>'+'<div class="tcard" data-tc="v"><button type="button" class="tch"><span>Privacy</span><b id="tcv"></b></button><div class="tcb"><h3 class="tch3">Who sees it?</h3><div id="tcvb"></div></div></div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+(edit===null?'<div class="tcbar"><button type="button" class="tcclr" id="tcclr">Clear</button>':'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'+(edit===null?'</div>':'')+(onbS===2&&edit===null?'<button type="button" class="ghost nn" id="onbskip">Skip for now</button>':'')+''
+        +'</div></div></div>'+'<div class="tcard" data-tc="v"><button type="button" class="tch"><span>Privacy</span><b id="tcv"></b></button><div class="tcb"><h3 class="tch3">Who sees it?</h3><div id="tcvb"></div></div></div><p class="err" id="err"></p>'+(edit!==null?'<button type="button" class="deltrip" id="deltrip">Delete trip</button>':'')+(edit===null?'<div class="tcbar"><button type="button" class="tcclr" id="tcclr">Clear</button>'+(onbS===2?'<button type="button" class="tcclr" id="onbskip">Skip</button>':''):'')+'<button type="button" class="add hd" id="save"'+(edit===null?' hidden':'')+'>'+(edit!==null?'Save changes':'Add trip')+'</button>'+(edit===null?'</div>':'')
         +'</div>'
         ;
     }else if(sheet==='hello'){
@@ -2792,11 +2795,28 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     el.addEventListener('click',function(e){var go=e.target.closest('#onbgo'),no=e.target.closest('#onbno');if(!go&&!no)return;tap();lsSet('ov-conask','1');log(go?'onb_contacts_go':'onb_contacts_no','');el.remove();
       if(go){next();return}
       tab='cal';renderAll();onbS=4;sheet='invite';selD=null;renderSheet()})}
-  /* the one window after: what yellow means */
-  function onbYellow(){if(lsGet('ov-yel'))return;lsSet('ov-yel','1');
-    var el=document.createElement('div');el.className='welq';el.id='onby';
-    el.innerHTML='<div class="hqc pop welqc onbyc"><div class="onbyd"><span class="y">25</span><span class="y">26</span><span class="m">27</span></div><b class="welh">Yellow means a friend is there too</b><i class="welp">Tap a yellow day to see who. '+(document.documentElement.getAttribute('data-pal')==='neutro'?'Blue':'Pink')+' days are just you.</i><button type="button" class="add hd" id="onbyok">Got it</button></div>';
-    document.body.appendChild(el);el.addEventListener('click',function(e){if(e.target.closest('#onbyok')||e.target===el){tap();el.remove()}})}
+  /* what an overlap is, shown with the person's own first one ("You and Ghigo will both be in Florence"), on the yellow words the calendar uses.
+     It comes as soon as there is one: right after the first trip, after adding friends, or on a later day when a friend accepts */
+  function firstOv(){if(!people[0]||lsGet('ov-ov1'))return null;var l=overlaps().filter(function(r){return !r.both&&r.b>=T});if(!l.length)return null;
+    var r=l[0],ps=[];l.forEach(function(x){if(x.city===r.city&&x.fc===r.fc&&x.a===r.a&&x.b===r.b&&ps.indexOf(x.p)<0)ps.push(x.p)});return {r:r,ps:ps}}
+  function ovWin(h,ok,done){if($('onby'))return;var el=document.createElement('div');el.className='welq';el.id='onby';
+    el.innerHTML='<div class="hqc pop welqc onbyc">'+h+'<button type="button" class="add hd" id="onbyok">'+ok+'</button></div>';document.body.appendChild(el);
+    el.addEventListener('click',function(e){var y=e.target.closest('#onbyok');if(!y&&e.target!==el)return;tap();el.remove();if(done)done(!!y)})}
+  function ovReveal(o,then){lsSet('ov-ov1','1');lsSet('ov-yel','1');log('first_overlap',o.ps.length);
+    var r=o.r,n=o.ps.map(function(p){return esc(String(people[p].n).split(' ')[0])}),who=n.length===1?' and '+n[0]:n.length===2?', '+n[0]+' and '+n[1]:', '+n[0]+' and '+(n.length-1)+' more',
+      place=esc(r.ctry?CTRYN[r.ctry]||r.city:r.city),be=r.a<=T?'are':'will';
+    ovWin('<div class="ov1f">'+face(0,54,false)+o.ps.slice(0,3).map(function(p){return face(p,54,false)}).join('')+'</div>'
+      +'<b class="welh">You'+who+' '+(r.km?(be==='are'?'are':'will be')+' close by':(be==='are'?'are':'will')+' both '+(be==='are'?'':'be ')+'in '+place)+'</b>'
+      +'<i class="welp">'+(r.km?place+' and '+esc(r.fc)+', ':'')+range(r.a,r.b)+'. That\u2019s an overlap. On your calendar it looks like this:</i>'
+      +'<span class="ov1l">'+place+' with '+(n.length===1?n[0]:n.length+' friends')+'</span>',then?'Next':'See my calendar',
+      function(y){if(then){then();return}if(!y)return;var p=parts(r.a<T?T:r.a);vy=p.y;vm=p.m;tab='cal';renderAll();
+        requestAnimationFrame(function(){var c=document.querySelector('#grid .cell[data-d="'+(r.a<T?T:r.a)+'"]');if(c)window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-stickH()-60),behavior:'smooth'})})})}
+  /* nobody there yet: the same words, with "a friend" in place of a name */
+  function onbYellow(){var o=firstOv();if(o){ovReveal(o);return}if(lsGet('ov-yel'))return;lsSet('ov-yel','1');
+    var s=people[0].stays.filter(function(x){return x.b>=T}).sort(function(x,y){return x.a<y.a?-1:1})[0],c=esc(s?s.city:people[0].home);
+    ovWin('<b class="welh">'+(s?'No friends in '+c+' yet':'Same city, same days')+'</b><i class="welp">When a friend will be there on the same days, your calendar tells you like this:</i><span class="ov1l">'+c+' with a friend</span>','Got it')}
+  /* a new account whose first overlap shows up later, when a friend accepts or adds a trip */
+  function lateOv(){if(!ready||onbS||sheet||tab!=='cal'||!lsGet('ov-fresh')||lsGet('ov-ov1')||$('onby')||$('welfr')||document.querySelector('#hqpop .pop,#qpop .pop'))return;var o=firstOv();if(o)ovReveal(o)}
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
   function firstTripQ(){var w=holWins()[0];if(!w){try{$('add').click()}catch(e){}return}
     /* answers: home, the cities you or your friends know, topped up with the usual big cities, then Somewhere else */
@@ -3559,7 +3579,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderPh(){var h='';/* the photo reminder lives on You now: a dot on the tab, the + silhouette on the page */['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
-  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow()}
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow();clearTimeout(lateOv.t);lateOv.t=setTimeout(lateOv,900)}
   $('keyh').innerHTML=HEART;
   /* start once the page itself has loaded, so photos don't keep the phone's launch picture up */
   if(import.meta.env.PROD)checkUpdate();

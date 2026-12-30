@@ -2740,3 +2740,9 @@ html.native #splash .sppins{transform:translateY(calc(var(--sbar,0px)/-2))}
 .onbc .onbt::before{background:var(--ovy)}
 #sheet .tcbar{box-shadow:0 40px 0 var(--card)}
 @media (min-width:700px) and (hover:hover) and (pointer:fine){.sheet.onbi{left:50%!important;right:auto!important;width:380px;transform:translate(-50%,-50%)!important;box-shadow:0 18px 60px rgba(42,20,32,.28)!important}}
+
+/* first trip: only where and when (30 Dec 2026) */
+#sheet.onb2 .tcmb,#sheet.onb2 .tcard[data-tc="n"],#sheet.onb2 .tcard[data-tc="p"],#sheet.onb2 .tcard[data-tc="v"],#sheet.onb2 .shd .x,#sheet.onb2 #tcclr{display:none}
+/* the first overlap */
+.ov1f{display:flex;margin:0 0 14px}.ov1f>*+*{margin-left:-12px}.ov1f>*{box-shadow:0 0 0 3px #fff;border-radius:50%}
+.ov1l{display:block;width:-moz-fit-content;width:fit-content;margin-top:14px;padding:6px 10px;border-radius:9px;background:var(--ovy);color:#5E4700;font-weight:800;font-size:14px}
