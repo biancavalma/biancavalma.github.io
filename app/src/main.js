@@ -694,6 +694,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the calendar is one long list of months: scroll down to go forward, no left and right */
   var NB=0, NM=12, lastKey='', scrolling=false;
   var TRASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  /* the yellow says in words what it means: "Both in Florence" with one friend open, "Florence with Mati" in All.
+     On short bands the longest wording that fits is used (Dec 2026: friends did not understand the colour alone) */
+  var mcx=null;function txtW(t){try{if(!mcx){mcx=document.createElement('canvas').getContext('2d')}mcx.font='700 10px Nunito,sans-serif';return mcx.measureText(t).width}catch(e){return t.length*5.4}}
+  function fitLab(opts,days){var g=$('grid'),w=((g&&g.clientWidth)||350)/7*days-12;for(var i=0;i<opts.length;i++)if(txtW(opts[i])<=w)return opts[i];return opts[opts.length-1]}
+  function withLab(city,ids,days){var n=ids.length,f=n===1?String(people[ids[0]].n).split(' ')[0]:'';
+    return fitLab(n===1?[city+' with '+f,'With '+f,f]:[city+' with '+n+' friends',city+' with '+n,'With '+n],days)}
+  /* one line above a friend's calendar: where you are both going to be, now and next */
+  function bothLine(){var el=$('bothl');if(!el)return;var on=selP!==null&&selP>0&&people[selP]&&!onlyMe;el.hidden=!on;if(!on){el.innerHTML='';return}
+    var nm=String(people[selP].n).split(' ')[0],rs=[];overlaps().forEach(function(r){if(r.p!==selP||r.ctry)return;var l=rs[rs.length-1];if(l&&l.city===r.city&&next(l.b)===r.a)l.b=r.b;else rs.push({city:r.city,a:r.a,b:r.b})});
+    var t;if(!rs.length)t='You and '+nm+' have no days together yet';
+    else{var x=rs[0],y=rs[1],now=x.a<=T;t='You and '+nm+(now?' are both in ':' will both be in ')+x.city+(now?(x.b===T?' today':' until '+day(x.b)):', '+range(x.a,x.b))+(y?', then in '+y.city+', '+range(y.a,y.b):'')}
+    el.innerHTML=(rs.length?'<i></i>':'')+'<span>'+esc(t)+'</span>'}
   function monthCells(y,m){
     var lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(), h='', i, p, D=[];
     /* first pass: who is there each day, and what kind of band the day gets */
@@ -725,7 +737,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* two of your trips on the same days: both names, never one hiding the other */
         if(also.length)return st0.city+' + '+also.join(' + ');return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
       /* with one friend selected, every band says the city, never their name */
-      if(selP!==null&&(k.charAt(0)==='f'||k.charAt(0)==='h'))return where(selP,D[s].d)||'';
+      if(selP!==null&&k.charAt(0)==='h'){var fc=where(selP,D[s].d)||'';return fitLab(['Both in '+fc,'Both'],e-s+1)}
+      if(selP!==null&&k.charAt(0)==='f')return where(selP,D[s].d)||'';
       /* overlaps carry no names in the grid: the colour says how many, tapping the day says who */
       if(k.charAt(0)==='h'&&selP===null)return '';
       var cnt={};for(var j=s;j<=e;j++)D[j].who.forEach(function(x){cnt[x]=(cnt[x]||0)+1});
@@ -750,10 +763,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* the label sits on the first day of the band and again at the start of each new week */
       /* an overlap stretch names its city on its first day, in place of the faces */
       var hl=x.isH&&selP===null&&!bp&&d>=T?(where(0,d)||''):'';
-      var lb='';if(hl){var hn=1;while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;lb='<span class="blab hlab" style="width:calc('+hn+'00% - '+(hn>1?40:10)+'px)">'+lk+esc(hl)+'</span>'}
-      /* how many friends, once, at the end of the stretch */
-      if(x.isH&&selP===null&&bp&&!bn&&d>=T){var hs={};for(var q0=i-1;q0>=0&&i-1-q0<=col&&D[q0].key===k;q0--)D[q0].who.forEach(function(w){hs[w]=1});var hc=Object.keys(hs).length;
-        lb='<span class="hcnt" aria-hidden="true"><svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor"><circle cx="4.5" cy="2.6" r="2.3"/><path d="M.3 10c0-2.6 1.8-4.2 4.2-4.2S8.7 7.4 8.7 10z"/></svg>'+hc+'</span>'}
+      var lb='';if(hl){var hn=1,hs={};while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;for(var q0=i-1;q0<i-1+hn;q0++)D[q0].who.forEach(function(w){hs[w]=1});
+        lb='<span class="blab hlab" style="width:calc('+hn+'00% - 8px)">'+lk+esc(withLab(hl,Object.keys(hs).map(Number),hn))+'</span>'}
       if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+lk+esc(lab[i-1])+'</span>'}
       h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&(chgMode()==='B'||!(k&&!bp&&lab[i-1]))?'<span class="chg2">'+(chgMode()==='B'?'':x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
     }
@@ -770,7 +781,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* NB months before this one are open; jumping to an earlier month opens the past down to it */
   function startYM(){var nowI=n0.getFullYear()*12+n0.getMonth(),vI=vy*12+vm;if(nowI-vI>NB){NM+=nowI-vI-NB;NB=nowI-vI}var i=nowI-NB;return [Math.floor(i/12),i%12]}
   function renderGrid(){
-    calcOften();var s0=startYM(), h='', k;
+    calcOften();bothLine();var s0=startYM(), h='', k;
     for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
       h+='<section class="mon" data-y="'+y+'" data-m="'+m+'"><div class="mhd">'+MN[m]+(y!==n0.getFullYear()?' '+y:'')+'</div><div class="grid">'+monthCells(y,m)+'</div></section>'}
     $('grid').innerHTML=h;
