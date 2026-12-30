@@ -697,15 +697,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the yellow says in words what it means: "Both in Florence" with one friend open, "Florence with Mati" in All.
      On short bands the longest wording that fits is used (Dec 2026: friends did not understand the colour alone) */
   var mcx=null;function txtW(t){try{if(!mcx){mcx=document.createElement('canvas').getContext('2d')}mcx.font='700 10px Nunito,sans-serif';return mcx.measureText(t).width}catch(e){return t.length*5.4}}
-  function fitLab(opts,days){var g=$('grid'),w=((g&&g.clientWidth)||350)/7*days-12;for(var i=0;i<opts.length;i++)if(txtW(opts[i])<=w)return opts[i];return opts[opts.length-1]}
+  function fitLab(opts,days){var g=$('grid'),w=((g&&g.clientWidth)||350)/7*days-10;for(var i=0;i<opts.length;i++)if(txtW(opts[i])-opts[i].length*.25<=w)return opts[i];return opts[opts.length-1]}
   function withLab(city,ids,days){var n=ids.length,f=n===1?String(people[ids[0]].n).split(' ')[0]:'';
     return fitLab(n===1?[city+' with '+f,'With '+f,f]:[city+' with '+n+' friends',city+' with '+n,'With '+n],days)}
-  /* one line above a friend's calendar: where you are both going to be, now and next */
-  function bothLine(){var el=$('bothl');if(!el)return;var on=selP!==null&&selP>0&&people[selP]&&!onlyMe;el.hidden=!on;if(!on){el.innerHTML='';return}
-    var nm=String(people[selP].n).split(' ')[0],rs=[];overlaps().forEach(function(r){if(r.p!==selP||r.ctry)return;var l=rs[rs.length-1];if(l&&l.city===r.city&&next(l.b)===r.a)l.b=r.b;else rs.push({city:r.city,a:r.a,b:r.b})});
-    var t;if(!rs.length)t='You and '+nm+' have no days together yet';
-    else{var x=rs[0],y=rs[1],now=x.a<=T;t='You and '+nm+(now?' are both in ':' will both be in ')+x.city+(now?(x.b===T?' today':' until '+day(x.b)):', '+range(x.a,x.b))+(y?', then in '+y.city+', '+range(y.a,y.b):'')}
-    el.innerHTML=(rs.length?'<i></i>':'')+'<span>'+esc(t)+'</span>'}
+  /* where you are together: when one of you wrote only the country, the country (a friend in San Jos\u00e9, you in "Costa Rica") */
+  /* the widths are right only once the app's font is there */
+  try{document.fonts.load('700 10px Nunito').then(function(){mcx=null;if(booted)renderGrid()})}catch(e){}
+  function togCity(d,ids,def){var L=where(0,d),ct=null;for(var i=0;i<ids.length;i++){var W=where(ids[i],d),x=area(L,W);if(!x||x.k!=='country')return def;ct=ctryOf(L)?L:W}return ct||def}
   function monthCells(y,m){
     var lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(), h='', i, p, D=[];
     /* first pass: who is there each day, and what kind of band the day gets */
@@ -717,7 +715,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         if(selP===null&&!selC){if(L0&&(tripAt(0,d)||tripAt(p,d))&&meets(L0,where(p,d),true))who.push(p)}
         else if(shows(p,d))who.push(p);
       }
-      var hk=d>=T&&hitKind(d), st=(d>=T?shows(0,d):selP===null&&!selC)?stayAt(0,d):null, isH=hk==='h', isC=hk==='c';
+      var hk=d>=T&&hitKind(d), st=(d>=T?shows(0,d):selP===null&&!selC)?stayAt(0,d):null, isH=hk==='h'||hk==='c', isC=false;
       /* yellow gets stronger with more friends: 1, 2 to 3, 4 or more; a new band starts when the level changes */
       var lv=isH?(who.length>=4?3:who.length>=2?2:1):0;
       var key=isC&&!st?'c':isH?(selP!==null?'h|'+(where(selP,d)||''):'h|'+(where(0,d)||'')):st?'m|'+fold(st.city):(selP!==null&&who.length)?'f|'+(where(selP,d)||''):(selC&&who.length)?'f|'+selC:'';
@@ -737,7 +735,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         /* two of your trips on the same days: both names, never one hiding the other */
         if(also.length)return st0.city+' + '+also.join(' + ');return st0.city+(st0.note?' \u00b7 '+String(st0.note).trim():'')}
       /* with one friend selected, every band says the city, never their name */
-      if(selP!==null&&k.charAt(0)==='h'){var fc=where(selP,D[s].d)||'';return fitLab(['Both in '+fc,'Both'],e-s+1)}
+      if(selP!==null&&k.charAt(0)==='h'){var fc=togCity(D[s].d,[selP],where(selP,D[s].d)||'');return fitLab(['Both in '+fc,'Both'],e-s+1)}
       if(selP!==null&&k.charAt(0)==='f')return where(selP,D[s].d)||'';
       /* overlaps carry no names in the grid: the colour says how many, tapping the day says who */
       if(k.charAt(0)==='h'&&selP===null)return '';
@@ -759,12 +757,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if(k&&!bp&&(lab[i-1]||x.isH&&selP===null&&d>=T))cls+=' haslab';
       /* a trip that may not happen is striped; a trip only I can see has a small lock */
       var sv=k&&k!=='z'?stayAt(selP!==null?selP:0,d):null,lk=sv&&sv.priv&&selP===null?LOCK:'';if(sv&&sv.maybe)cls+=' maybe';
+      /* days together at home keep the lighter home colour */
+      if(x.isH&&!stayAt(selP!==null?selP:0,d))cls+=' athome';
       var mt=meetups.some(function(m){return m.day===d&&m.status==='yes'});
       /* the label sits on the first day of the band and again at the start of each new week */
       /* an overlap stretch names its city on its first day, in place of the faces */
       var hl=x.isH&&selP===null&&!bp&&d>=T?(where(0,d)||''):'';
       var lb='';if(hl){var hn=1,hs={};while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;for(var q0=i-1;q0<i-1+hn;q0++)D[q0].who.forEach(function(w){hs[w]=1});
-        lb='<span class="blab hlab" style="width:calc('+hn+'00% - 8px)">'+lk+esc(withLab(hl,Object.keys(hs).map(Number),hn))+'</span>'}
+        lb='<span class="blab hlab" style="width:calc('+hn+'00% - 8px)">'+lk+esc(withLab(togCity(d,x.who,hl),Object.keys(hs).map(Number),hn))+'</span>'}
       if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+lk+esc(lab[i-1])+'</span>'}
       h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&(chgMode()==='B'||!(k&&!bp&&lab[i-1]))?'<span class="chg2">'+(chgMode()==='B'?'':x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
     }
@@ -781,7 +781,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* NB months before this one are open; jumping to an earlier month opens the past down to it */
   function startYM(){var nowI=n0.getFullYear()*12+n0.getMonth(),vI=vy*12+vm;if(nowI-vI>NB){NM+=nowI-vI-NB;NB=nowI-vI}var i=nowI-NB;return [Math.floor(i/12),i%12]}
   function renderGrid(){
-    calcOften();bothLine();var s0=startYM(), h='', k;
+    calcOften();var s0=startYM(), h='', k;
     for(k=0;k<NM;k++){var y=s0[0]+Math.floor((s0[1]+k)/12), m=(s0[1]+k)%12;
       h+='<section class="mon" data-y="'+y+'" data-m="'+m+'"><div class="mhd">'+MN[m]+(y!==n0.getFullYear()?' '+y:'')+'</div><div class="grid">'+monthCells(y,m)+'</div></section>'}
     $('grid').innerHTML=h;
