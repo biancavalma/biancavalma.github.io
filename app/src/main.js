@@ -218,7 +218,9 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function moveAv(force){if(!api.moveAvatar||!people[0].id)return;
     api.moveAvatar(people[0].id,force===true).then(function(u){if(u){people[0].av=u;renderAll()}},function(e){try{if(api.logError)api.logError('photo move: '+String(e&&(e.message||e)||'').slice(0,120),'moveAv')}catch(x){}})}
   /* the logo always takes you home: the calendar, at today */
-  document.querySelector('#app .brand').onclick=function(){sheet=null;selD=null;renderSheet();if(tab!=='cal')$('t-cal').click();vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;top0(true)};
+  /* on the calendar the title is the month: a tap opens the full calendar (31 Dec 2026, simpler top); the logo goes to today */
+  function calTitle(){var bt=$('brandt');if(!bt||tab!=='cal')return;var h=MN[vm]+(vy!==n0.getFullYear()?' <i>'+vy+'</i>':'')+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';if(bt._h!==h){bt._h=h;bt.innerHTML=h}}
+  document.querySelector('#app .brand').onclick=function(e){if(tab==='cal'&&!sheet&&e&&e.target&&e.target.closest&&e.target.closest('#brandt')){tap();$('yearb').onclick();return}sheet=null;selD=null;renderSheet();if(tab!=='cal')$('t-cal').click();vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;top0(true)};
   $('yearb').onclick=function(){yv=vy;sheet='year';selD=null;renderSheet()};
   document.addEventListener('click',function(e){if(e.target.closest('#aboutb')){sheet='about';selD=null;renderSheet()}});
   function renderTop(){
@@ -242,7 +244,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function renderTabs(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
-    var bt=$('brandt');if(bt){bt.textContent=tab==='cal'?'Calendar':tab==='me'?'You':tab==='map'?'Map':'Friends'}
+    var bt=$('brandt');if(bt){bt._h='';if(tab==='cal')calTitle();else bt.textContent=tab==='me'?'You':tab==='map'?'Map':'Friends'}
     ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});$('mapbk').hidden=tab!=='map';$('frtop').classList.toggle('on',tab==='fr');$('frdot').hidden=!requests.length||tab==='fr';setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
@@ -674,12 +676,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var circ=function(f,inner,lab,sel,cls,extra){return '<button type="button" class="pillb stc'+(sel?' on':'')+(cls?' '+cls:'')+'" data-f="'+f+'"'+(extra||'')+'><span class="stf">'+inner+'</span><span class="stl">'+lab+'</span></button>'};
     var ord=people.map(function(q,i){return i}).slice(1).sort(function(a,b){var ba=grpOf(people[a].id)==='best'?0:1,bb=grpOf(people[b].id)==='best'?0:1;return ba-bb||String(people[a].n).localeCompare(String(people[b].n))});
     if(selP!==null&&selP>0){ord=ord.filter(function(i){return i!==selP});ord.unshift(selP)}
-    $('pills').innerHTML=circ('menu','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>','Search',false,'sts')
-      +circ('all','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3.3 3.3-5.1 6.2-5.1s5.3 1.8 6.2 5.1"/><path d="M15.2 5.4a3.2 3.2 0 0 1 0 6.2M17.6 14.7c1.9.6 3.1 2.3 3.6 4.8"/></svg>','All',all0,'sta')
+    /* search sits at the end of the row, after the faces */
+    $('pills').innerHTML=circ('all','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3.3 3.3-5.1 6.2-5.1s5.3 1.8 6.2 5.1"/><path d="M15.2 5.4a3.2 3.2 0 0 1 0 6.2M17.6 14.7c1.9.6 3.1 2.3 3.6 4.8"/></svg>','All',all0,'sta')
       +circ('me',people[0].av?face(0,38,false):'<b>Me</b>','Just me',me0,'stm')
       +(selC?circ('menu','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',esc(selC),true,'stcity'):'')
-      +ord.map(function(i){return circ('p',face(i,38,false),esc(String(people[i].n).split(' ')[0]),selP===i,'',' data-pi="'+i+'"')}).join('');
-    if(selP!==null&&selP>0){var sb=$('pills').querySelector('.stc.on');if(sb)try{$('pills').scrollLeft=0}catch(e){}}
+      +ord.map(function(i){return circ('p',face(i,38,false),esc(String(people[i].n).split(' ')[0]),selP===i,'',' data-pi="'+i+'"')}).join('')
+      +circ('menu','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>','Search',false,'sts');
+    if(selC||selP!==null&&selP>0){var sb=$('pills').querySelector('.stc.on');if(sb)try{$('pills').scrollLeft=0}catch(e){}}
   }
   $('pills').addEventListener('click',function(e){
     var b=e.target.closest('button.pillb');if(!b)return;var f=b.getAttribute('data-f');tap();
@@ -836,7 +839,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(cur!==curSec){if(curSec)curSec.classList.remove('cur');cur.classList.add('cur');curSec=cur}
     /* touch the bar only when the month really changes: writing it on every scroll frame makes it shake on the iPhone */
     var lb=MN[m]+' '+y;if($('mlabel').textContent!==lb)$('mlabel').textContent=lb;
-    var far=y!==n0.getFullYear()||m!==n0.getMonth();
+    calTitle();
+    var far=y!==n0.getFullYear()||m!==n0.getMonth();$('upb').classList.toggle('far',far);
     if($('tod').hidden!==!far)$('tod').hidden=!far;if($('mlabel').parentNode.classList.contains('far')!==far)$('mlabel').parentNode.classList.toggle('far',far);
   }
   /* one simple rule everywhere: the whole page scrolls, the small month bar sticks on top */
@@ -911,6 +915,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     if(hidePast&&NB===0){hidePast=false;trimPast()}else{NB+=6;NM+=6;renderGrid()}
     var t2=document.querySelector('#grid .cell.today');if(t2)window.scrollBy(0,t2.getBoundingClientRect().top-y0)}
   /* earlier weeks with the up arrow next to Full calendar (pulling down stays free for refresh) */
+  document.querySelector('.calcard .stick').appendChild($('upb'));
   $('upb').onclick=function(){tap();morePast()};
   $('tod').onclick=function(){vy=n0.getFullYear();vm=n0.getMonth();lastKey=vy+'-'+vm;selD=null;toToday(true)};
   var swiped=0;

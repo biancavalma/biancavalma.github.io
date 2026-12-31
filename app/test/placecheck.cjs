@@ -24,7 +24,7 @@ ok('15 Feb is only Lyon: '+await day('2027-02-15'),/Lyon/.test(await day('2027-0
 /* 3. fully covered: goes to Deleted trips */
 await add('Bern 2 to 3 March 2027');await add('Basel 1 to 4 March 2027');await p.click('#clyes');await p.waitForTimeout(900);ok('Bern replaced',!/Bern/.test(await day('2027-03-02'))&&/Basel/.test(await day('2027-03-02')));
 /* 4. restore Bern: asks, Keep does nothing, Replace puts it back */
-await p.evaluate(()=>document.querySelector('#gear,[aria-label="Settings"]').click());await p.waitForTimeout(600);await p.click('#binb');await p.waitForTimeout(500);
+await p.evaluate(()=>document.querySelector("#gear").click());await p.waitForTimeout(600);await p.click('#binb');await p.waitForTimeout(500);
 await p.locator('.row',{hasText:'Bern'}).locator('[data-rs]').click();await p.waitForTimeout(400);ok('restore asks: '+(await p.innerText('.binmsg').catch(()=>'')).split('?')[0],/You.re in Basel/.test(await p.innerText('.binmsg').catch(()=>'')));
 await p.click('#binno');await p.waitForTimeout(300);ok('Keep as it is: Bern still deleted',await p.locator('.row',{hasText:'Bern'}).count()===1);
 await p.locator('.row',{hasText:'Bern'}).locator('[data-rs]').click();await p.waitForTimeout(300);await p.locator('.binmsg [data-rs]').click();await p.waitForTimeout(700);
