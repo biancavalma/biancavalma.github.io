@@ -1,0 +1,31 @@
+/* Notte blu, by hand: what the automatic night twin cannot guess (31 Dec 2026) */
+html[data-theme="dark"]{color-scheme:dark;--glow:radial-gradient(120% 46% at 50% 0,#33415F 0,#1B2333 48%,#10141D 100%) 50% 0/100vw 100vh no-repeat #10141D}
+/* a soft light at the top of the page, like a night sky; the header carries the same one, so days scroll under it cleanly */
+html[data-theme="dark"]:not(#x){background:#10141D!important}
+html[data-theme="dark"]:not(#x)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--glow)}
+html[data-theme="dark"]:not(#x) body:not(.welcoming){background:transparent!important}
+html[data-theme="dark"]:not(#x) body #app>.top{background:var(--glow)!important}
+html[data-theme="dark"]:not(#x):not(#y) body #app .top .calstick,html[data-theme="dark"]:not(#x):not(#y) body #app .top .calstick .stick,html[data-theme="dark"]:not(#x):not(#y) body #v-cal>.calcard{background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"]:not(#x) .tabs{background:#10141D!important;border-top:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
+/* faces: All is a quiet circle, the chosen one has the yellow ring */
+html[data-theme="dark"]:not(#x) #pills#pills .sta .stf,html[data-theme="dark"]:not(#x) #pills#pills .stf{background:rgba(255,255,255,.12)!important;color:#F2F3F6!important;box-shadow:none}
+html[data-theme="dark"]:not(#x) #pills#pills .stc.on .stf{box-shadow:0 0 0 2px #1B2333,0 0 0 3.5px #FFD54A!important}
+/* days: today white, weekends in a soft blue grey */
+html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.today .n{background:#F2F3F6!important;color:#10141D!important}
+html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.we:not(.today):not(.past) .n,html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.hol:not(.today):not(.past) .n,html[data-theme="dark"]:not(#x):not(#y) .dows span.we.we{color:#A9B3C8!important}
+html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.past .n,html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.past .blab{color:#56607A!important}
+html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.cell.cell.hit:not(.past) .blab{color:#3A2C00!important}
+/* in All, days at home have no colour */
+html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.cell.cell.homed.hall:not(.hit){background:transparent!important}
+/* text that would be dark on dark */
+html[data-theme="dark"]:not(#x) .sug button:not(.on),html[data-theme="dark"]:not(#x) .yar{color:#F2F3F6!important}
+html[data-theme="dark"]:not(#x) .mecnt.on{color:#3A2C00!important}
+html[data-theme="dark"]:not(#x) :is(#sheet .dfs,#ovlist .ovrw,#frgo .ovrw) .tog{color:#FFD54A!important}
+html[data-theme="dark"]:not(#x) #sheet .yd i.p{color:#7E889F!important}
+html[data-theme="dark"]:not(#x) .hint a{color:#B4C1E0!important}
+html[data-theme="dark"]:not(#x):not(#y) body :is(#app .top .calstick,#v-cal>.calcard){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important}
+html[data-theme="dark"]:not(#x) .acchip{color:#FFD54A!important}
+html[data-theme="dark"]:not(#x) .sw::after,html[data-theme="dark"]:not(#x) .fsw .sw::after{background:#fff!important}
+html[data-theme="dark"]:not(#x) .search{box-shadow:none!important}
+/* inside the iPhone app the strip under the clock is graphite (#26262A, set in ios-app/App.tsx): the page starts from it and melts into the blue */
+html.natv[data-theme="dark"]{--glow:linear-gradient(#26262A 0,rgba(38,38,42,0) 120px) 50% 0/100vw 100vh no-repeat,radial-gradient(120% 46% at 50% 0,#33415F 0,#1B2333 48%,#10141D 100%) 50% 0/100vw 100vh no-repeat #10141D}

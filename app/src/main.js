@@ -2,6 +2,8 @@
 document.documentElement.setAttribute('data-look','a');
 import { nameFromEmail } from './guessname.js';
 import './style.css';
+import './night.css';
+import './night-fix.css';
 import * as api from './api.js';
 import { saintOf } from './saints.js';
 import { parsePhoneNumberFromString, getCountryCallingCode } from 'libphonenumber-js/min';
@@ -2563,7 +2565,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var PALS={"lampone": ["Lampone", "#FFF6F9", "#FF8FB8", "#FFE14D"], "neutro": ["Cielo", "#F3F6FA", "#9EBBE0", "#FFE14D"]};
   function curPal(){var p=document.documentElement.getAttribute('data-pal');return PALS[p]?p:'lampone'}
   function setPal(p){document.documentElement.setAttribute('data-pal',p);try{localStorage.setItem('ovpal',p)}catch(e){}
-    var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1])}
+    var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',PALS[p][1]);if(window.ovTheme)window.ovTheme()}
   /* public holidays: a small dark dot on the day, the name in the day sheet; which countries is chosen in Settings (kept on this phone) */
   var HOLC=[['IT','Italy'],['CH','Switzerland'],['DE','Germany'],['AT','Austria'],['FR','France'],['ES','Spain'],['PT','Portugal'],['GB','UK'],['NL','Netherlands'],['BE','Belgium'],['IE','Ireland'],['LU','Luxembourg'],['LI','Liechtenstein'],['DK','Denmark'],['SE','Sweden'],['NO','Norway'],['FI','Finland'],['IS','Iceland'],['PL','Poland'],['CZ','Czechia'],['SK','Slovakia'],['HU','Hungary'],['SI','Slovenia'],['HR','Croatia'],['GR','Greece'],['MT','Malta'],['RO','Romania'],['BG','Bulgaria'],['EE','Estonia'],['LV','Latvia'],['LT','Lithuania'],['US','USA'],['CA','Canada'],['MX','Mexico'],['BR','Brazil'],['AR','Argentina'],['AU','Australia'],['NZ','New Zealand'],['JP','Japan'],['ZA','South Africa']], HOL={}, holAll=false;
   /* holidays: the countries chosen in Settings; if none, the country you live in, and the one your phone's clock is set to */
@@ -2589,7 +2591,10 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function holBtns(){var sel=holSel();return HOLC.filter(function(x){return holAll||sel.indexOf(x[0])>=0}).sort(function(a,b){return (sel.indexOf(b[0])>=0)-(sel.indexOf(a[0])>=0)}).map(function(x){return '<button type="button" data-hol="'+x[0]+'"'+(sel.indexOf(x[0])>=0?' class="on"':'')+'><b class="hck">\u2713</b>'+x[1]+'</button>'}).join('')+(holAll?'':'<button type="button" class="holx" data-holx="1">'+(sel.length?'Other\u2026':'Choose countries')+'</button>')}
   function holPicker(){holAll=false;return '<label class="palsl">Public holidays</label><div class="holcs" id="holcs">'+holBtns()+'</div>'}
   function palPicker(first){var c=curPal();return '<label class="palsl">Colours</label><div class="pals" id="pals">'+Object.keys(PALS).map(function(k){var v=PALS[k];
-    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+'</div>'}
+    return '<button type="button" data-p="'+k+'"'+(k===c?' class="on"':'')+'><i><b style="background:'+v[2]+'"></b><b style="background:'+v[3]+'"></b></i>'+v[0]+'</button>'}).join('')+(first?'':'<button type="button" class="nsw" id="nsw" role="switch" aria-label="Night" aria-checked="'+isNight()+'"><span>'+NSUN+'</span><span>'+NMOON+'</span></button>')+'</div>'}
+  function isNight(){return document.documentElement.getAttribute('data-theme')==='dark'}
+  document.addEventListener('click',function(e){var b=e.target.closest('#nsw');if(!b)return;tap();var on=!isNight();try{localStorage.setItem('ov-night',on?'1':'0')}catch(x){}if(window.ovTheme)window.ovTheme();b.setAttribute('aria-checked',String(on))});
+  var NSUN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>',NMOON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.200A8.200 8.200 0 1 1 9.800 4a6.600 6.600 0 0 0 10.200 10.200z"/></svg>';
   /* night mode: a sun and moon switch on the Colours row; until it is touched Overlap follows the iPhone's light or dark setting, then it keeps the choice on this phone */
   /* privacy choices, each behind its own page like Instagram, so nobody changes them by mistake */
   var PVKEYS=['default_vis','contacts_sync','suggestable','photo_public'];

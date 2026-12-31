@@ -2756,3 +2756,10 @@ html.native #splash .sppins{transform:translateY(calc(var(--sbar,0px)/-2))}
 #pills .pillb.stc.stc{width:48px!important;position:relative}
 #pills#pills .stf,#pills#pills .stf img,#pills#pills .stf svg.face,#pills#pills .stf > span{width:42px!important;height:42px!important}
 #pills .stc:not(.stcity) .stl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* the sun and moon switch at the end of the Colours row */
+.pals#pals .nsw{grid-column:-2/-1;justify-self:end;align-self:center;display:flex;flex-direction:row;align-items:center;gap:2px;width:68px;height:36px;padding:3px;border:0;border-radius:18px;background:#EDEDEF;color:#8A8A8E;box-shadow:none;cursor:pointer}
+.nsw span{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.nsw[aria-checked="false"] span:first-child,.nsw[aria-checked="true"] span:last-child{background:#fff;color:#2A1420;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* travel day (one trip ends, the next begins): the same colour as the trips around it, not grey */
+html:not(#x) body #grid#grid .cell.cell.mine.split:not(.past):not(.hit){background:var(--trip)!important}
