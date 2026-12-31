@@ -96,7 +96,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     var t=lab(i);
     return '<svg role="img" aria-label="'+esc(people[i].n)+'" width="'+size+'" height="'+size+'" viewBox="0 0 40 40" style="flex:none;display:block">'
       +'<circle cx="20" cy="20" r="'+(ring?18.5:20)+'" fill="'+COL[i%COL.length]+'" style="fill:color-mix(in srgb,'+COL[i%COL.length]+' 50%,#EDEDF0)"'+(ring?' stroke="var(--ring)" stroke-width="3"':'')+'/>'
-      +'<text x="20" y="'+(t.length>1?26.5:27.5)+'" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="'+(t.length>1?18:22)+'" style="fill:var(--face)">'+esc(t)+'</text></svg>';
+      +'<text x="20" y="'+(t.length>1?26.5:27.5)+'" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="'+(t.length>1?18:22)+'" style="fill:var(--face)">'+esc(t)+'</text></svg>';
   }
   var HEART='<svg width="12" height="12" viewBox="0 0 24 24" style="fill:var(--face)" aria-hidden="true"><path d="M12 21s-8-5.2-8-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 2.8C20 15.8 12 21 12 21z"/></svg>';
 
@@ -700,13 +700,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var TRASH='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   /* the yellow says in words what it means: "Both in Florence" with one friend open, "Florence with Mati" in All.
      On short bands the longest wording that fits is used (Dec 2026: friends did not understand the colour alone) */
-  var mcx=null;function txtW(t){try{if(!mcx){mcx=document.createElement('canvas').getContext('2d')}mcx.font='700 10px Nunito,sans-serif';return mcx.measureText(t).width}catch(e){return t.length*5.4}}
+  var mcx=null;function txtW(t){try{if(!mcx){mcx=document.createElement('canvas').getContext('2d')}mcx.font='700 10px Figtree,sans-serif';return mcx.measureText(t).width}catch(e){return t.length*5.4}}
   function fitLab(opts,days){var g=$('grid'),w=((g&&g.clientWidth)||350)/7*days-10;for(var i=0;i<opts.length;i++)if(txtW(opts[i])-opts[i].length*.25<=w)return opts[i];return opts[opts.length-1]}
   function withLab(city,ids,days){var n=ids.length,f=n===1?String(people[ids[0]].n).split(' ')[0]:'';
     return fitLab(n===1?[city+' with '+f,'With '+f,f]:[city+' with '+n+' friends',city+' with '+n,'With '+n],days)}
   /* where you are together: when one of you wrote only the country, the country (a friend in San Jos\u00e9, you in "Costa Rica") */
   /* the widths are right only once the app's font is there */
-  try{document.fonts.load('700 10px Nunito').then(function(){mcx=null;if(booted)renderGrid()})}catch(e){}
+  try{document.fonts.load('700 10px Figtree').then(function(){mcx=null;if(booted)renderGrid()})}catch(e){}
   function togCity(d,ids,def){var L=where(0,d),ct=null;for(var i=0;i<ids.length;i++){var W=where(ids[i],d),x=area(L,W);if(!x||x.k!=='country')return def;ct=ctryOf(L)?L:W}return ct||def}
   function monthCells(y,m){
     var lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(), h='', i, p, D=[];
@@ -2902,7 +2902,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var r=cardRows(),more=r.length>11?r.length-10:0;if(more)r=r.slice(0,10);
     /* tall enough for every row, so the last trip never runs into the Overlap line at the bottom */
     var W=1080,H=Math.max(1080,340+(r.length+(more?1:0))*104+220),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
-    var fh='Fredoka, "Trebuchet MS", sans-serif', fb='Nunito, "Trebuchet MS", sans-serif',me=people[0];
+    var fh='Figtree, "Trebuchet MS", sans-serif', fb='Figtree, "Trebuchet MS", sans-serif',me=people[0];
     var ld=function(src,cors){return new Promise(function(ok){var im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})};
     var svg=document.querySelector('.brand svg').cloneNode(true);svg.setAttribute('width','96');svg.setAttribute('height','96');
     return Promise.all([document.fonts&&document.fonts.ready||Promise.resolve(),ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))),me.av?ld(me.av,true):Promise.resolve(null)]).then(function(a){

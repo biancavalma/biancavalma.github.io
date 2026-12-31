@@ -1,8 +1,13 @@
 /* the fonts live with the app: nothing is asked to Google, so no address of yours goes there (licence: SIL Open Font License) */
-@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:600 800;src:url(/fonts/nunito-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:600 800;src:url(/fonts/nunito-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:500 600;src:url(/fonts/fredoka-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:500 600;src:url(/fonts/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* one font everywhere, Figtree (31 Dec 2026, before: Nunito and Fredoka). The old bold weights are mapped one step lighter, for a calmer page */
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:1 500;src:url(/fonts/figtree-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:1 500;src:url(/fonts/figtree-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:501 650;src:url(/fonts/figtree-latin-ext-500.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:501 650;src:url(/fonts/figtree-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:651 750;src:url(/fonts/figtree-latin-ext-600.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:651 750;src:url(/fonts/figtree-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:751 1000;src:url(/fonts/figtree-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-display:swap;font-weight:751 1000;src:url(/fonts/figtree-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:500 800;src:url(/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:500 800;src:url(/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Overlap is a light, colourful app: it stays light even when the phone is in dark mode */
@@ -19,11 +24,11 @@
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;max-width:100%;overflow-x:hidden;overscroll-behavior:none;touch-action:manipulation}
-body{background:var(--bg);color:var(--ink);font-family:Nunito,"Trebuchet MS",sans-serif;font-size:15px;font-weight:600;line-height:1.3}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,"Trebuchet MS",sans-serif;font-size:15px;font-weight:600;line-height:1.3}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;border:0;background:transparent;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.hd{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600}
+.hd{font-family:Figtree,"Trebuchet MS",sans-serif;font-weight:600}
 .wrap{max-width:430px;margin:0 auto;padding:16px 14px 24px;min-width:0;display:flex;flex-direction:column;gap:12px}
 
 .top{display:flex;align-items:center;justify-content:space-between}
@@ -144,10 +149,10 @@ input,textarea{font-size:var(--inp)}
 .gcard .f label{margin-top:4px}
 .gcard .add{margin-top:8px}
 .link{display:block;margin:10px auto 0;color:var(--soft);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.code{letter-spacing:.35em;text-align:center;font-family:Fredoka,Nunito,sans-serif}
+.code{letter-spacing:.35em;text-align:center;font-family:Figtree,sans-serif}
 .steps{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:s}
 .steps li{display:flex;align-items:center;gap:12px;background:var(--pill);border-radius:18px;padding:10px 12px;font-size:14.5px;font-weight:700;counter-increment:s}
-.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink);color:var(--on);display:flex;align-items:center;justify-content:center;font-family:Fredoka,Nunito,sans-serif;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink);color:var(--on);display:flex;align-items:center;justify-content:center;font-family:Figtree,sans-serif;font-size:15px}
 .steps svg{flex:none;vertical-align:-3px}
 .req{display:flex;align-items:center;gap:10px;background:var(--butter);color:var(--on);border-radius:22px;padding:10px 10px 10px 14px;margin-bottom:6px;box-shadow:var(--shadow)}
 .req .tx{flex:1;min-width:0;font-weight:800;font-size:14.5px}
@@ -240,7 +245,7 @@ input,textarea{font-size:var(--inp)}
 /* opening screen: big logo, then it shrinks away while the app appears (like Bolt) */
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .2s ease}
 #splash .spin{display:flex;flex-direction:column;align-items:center;gap:6px;}
-#splash .spt{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;font-size:46px;letter-spacing:-.5px;color:var(--ink)}
+#splash .spt{font-family:Figtree,"Trebuchet MS",sans-serif;font-weight:600;font-size:46px;letter-spacing:-.5px;color:var(--ink)}
 #splash.go{opacity:0;pointer-events:none}
 /* delete account: a clear question */
 .sure{text-align:center;padding:8px 0 4px}
@@ -1077,7 +1082,7 @@ html{color-scheme:light}
 /* message window: the text as a chat bubble */
 .mwho{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
 .mwho b{display:block;font-weight:800;font-size:14.5px}.mwho i{display:block;font-style:normal;font-size:12.5px;color:var(--soft);font-weight:700}
-.mbub{width:100%;resize:none;border:0;border-radius:18px 18px 18px 6px;background:#E7F8EC;color:#1f3a28;padding:12px 14px;font:600 15px/1.35 Nunito,sans-serif;-webkit-appearance:none}
+.mbub{width:100%;resize:none;border:0;border-radius:18px 18px 18px 6px;background:#E7F8EC;color:#1f3a28;padding:12px 14px;font:600 15px/1.35 Figtree,sans-serif;-webkit-appearance:none}
 
 .mhint{font-size:11.5px;font-weight:800;color:var(--soft);text-align:right;margin:4px 2px 10px}
 .msgr i.mwa{background:#25D366!important;color:#fff!important}.msgr i.msms{background:#34C759!important;color:#fff!important}
@@ -1120,7 +1125,7 @@ html{color-scheme:light}
 /* friend card */
 .fhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;margin-top:-26px}
 .fhero>:first-child{width:84px!important;height:84px!important;border-radius:50%;margin-bottom:4px}
-.fhero b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:25px}.fhero i{font-style:normal;font-size:13.5px;color:var(--soft);font-weight:700}
+.fhero b{font-family:Figtree,sans-serif;font-weight:600;font-size:25px}.fhero i{font-style:normal;font-size:13.5px;color:var(--soft);font-weight:700}
 .facts{display:flex;justify-content:center;gap:24px;margin:14px 0 10px}
 .facts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink);background:none}
 .facts .ib{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
@@ -1356,25 +1361,25 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .mbar2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px}
 .mbar2 .mhint{margin:0;text-align:left}
 .mlang{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;border-radius:999px;background:var(--t1);font-size:12.5px;font-weight:800;color:var(--soft)}
-.mlang select{-webkit-appearance:none;appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center;padding:0 20px 0 0;font:800 13px Nunito,sans-serif;color:var(--ink);height:30px}
+.mlang select{-webkit-appearance:none;appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center;padding:0 20px 0 0;font:800 13px Figtree,sans-serif;color:var(--ink);height:30px}
 .sheet .mt{margin-top:4px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
 /* Meet sheet: clear button on the text, iMessage blue, a fine checkbox for the Overlap invite */
 .mbubw{position:relative}
 .mbubw .mbub{padding-right:40px;display:block}
-.mclr{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(31,58,40,.14);color:#1f3a28;font:800 17px/26px Nunito,sans-serif;padding:0;display:grid;place-items:center}
+.mclr{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(31,58,40,.14);color:#1f3a28;font:800 17px/26px Figtree,sans-serif;padding:0;display:grid;place-items:center}
 .msgr i.msms{background:#0A84FF!important;color:#fff!important}
 /* message apps, the same soft look everywhere: WhatsApp soft green, Messages soft blue */
 .ibm{background:#DDEBFF;color:#2A64C6}
 .msgr i.mwa{background:#DDF5E6!important;color:#1E6B3D!important}.msgr i.mwa svg{fill:currentColor}
 .msgr i.msms{background:#DDEBFF!important;color:#2A64C6!important}
 /* You: a grey Share pill top right */
-.meshr2{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));color:var(--ink);font:800 13px Nunito,sans-serif}
+.meshr2{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));color:var(--ink);font:800 13px Figtree,sans-serif}
 .meshr2 svg{width:16px;height:16px}
 /* day sheet: overlaps in the Friends look, the others folded under one line */
 .dfs{padding:9px 2px}
 .dfs .wa{height:32px;padding:0 12px;font-size:12.5px;margin-top:2px}
 .dnone{font-size:13px;font-weight:700;color:var(--soft);margin:6px 2px 2px}
-.dothb{display:flex;align-items:center;gap:8px;width:100%;padding:13px 2px;background:none;font:800 14px Nunito,sans-serif;color:var(--ink);text-align:left}
+.dothb{display:flex;align-items:center;gap:8px;width:100%;padding:13px 2px;background:none;font:800 14px Figtree,sans-serif;color:var(--ink);text-align:left}
 .dothb span{flex:1}
 .dothb i{font-style:normal;font-size:12px;font-weight:800;color:var(--soft);background:var(--t1);border-radius:999px;padding:2px 9px}
 .dothb svg{flex:none;color:var(--soft);transition:transform .2s}
@@ -1453,14 +1458,14 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 #v-ov .ovh{margin:2px 4px 6px}
 .padd.done.ask{background:#FFDDE0;color:#B0283C}
 /* Calendar Share: same size and colour as Share on You */
-.shtop,.prow .shtop{height:34px!important;padding:0 12px!important;gap:6px;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--bg))!important;box-shadow:none!important;color:var(--ink)!important;font:800 13px Nunito,sans-serif}
+.shtop,.prow .shtop{height:34px!important;padding:0 12px!important;gap:6px;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--bg))!important;box-shadow:none!important;color:var(--ink)!important;font:800 13px Figtree,sans-serif}
 .shtop svg,.prow .shtop svg{width:16px;height:16px}
 .shtop .shl{font:inherit}
 /* public holidays: a tiny dark dot top right of the day; the name under the day sheet title; country chips in Settings */
 .hdot{position:absolute;top:5px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.75;pointer-events:none}
 .hday{margin:-6px 2px 10px;font-size:13px;font-weight:700;color:var(--soft)}.hday i{font-style:normal;font-weight:800;opacity:.7;font-size:11px}
 .holcs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
-.holcs button{height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--soft);font:800 13px Nunito,sans-serif}
+.holcs button{height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--soft);font:800 13px Figtree,sans-serif}
 .holcs button.on{background:var(--ink);color:var(--onink,#fff)}
 
 /* ---- one switch everywhere: off = grey track, knob left; on = colour track, knob right ---- */
@@ -1495,7 +1500,7 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 .nrow .nag{flex:none;font-style:normal;font-size:11.5px;font-weight:700;color:var(--soft)}
 .nrow .nini{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--t1);font-weight:800;font-size:13px}
 .nnone{margin:8px 0;font-size:13.5px;font-weight:700;color:var(--soft)}
-.nold{display:flex;align-items:center;gap:6px;margin:12px 4px 6px;padding:0;background:none;border:0;font:800 14px Nunito,sans-serif;color:var(--soft)}
+.nold{display:flex;align-items:center;gap:6px;margin:12px 4px 6px;padding:0;background:none;border:0;font:800 14px Figtree,sans-serif;color:var(--soft)}
 .nold span{font-size:12px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--card))}
 .nold svg{transition:transform .2s}.nold.on svg{transform:rotate(180deg)}
 .nfso{opacity:.85}
@@ -1519,7 +1524,7 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 
 /* overlaps at the top of Friends; the Overlaps tab is gone */
 #t-ov{display:none!important}
-.ovall{display:block;margin:6px auto 0;padding:6px 14px;border-radius:999px;background:transparent;border:1px solid var(--t1);color:var(--ink);font:800 13px Nunito,sans-serif}
+.ovall{display:block;margin:6px auto 0;padding:6px 14px;border-radius:999px;background:transparent;border:1px solid var(--t1);color:var(--ink);font:800 13px Figtree,sans-serif}
 #frov:empty,#frgo:empty{display:none}
 
 /* Friends: overlaps as one compact line each */
@@ -1535,10 +1540,10 @@ button.nrow{width:100%;border:0;border-bottom:1px solid color-mix(in srgb,var(--
 :is(#frov,#frgo) .ovrw .oc1{width:32px;height:32px}:is(#frov,#frgo) .ovrw .oc1 svg{width:17px;height:17px}
 :is(#frov,#frgo) .ovh{margin:2px 4px 6px}
 /* people you may know: a row that opens */
-.pymkt{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;margin:4px 0;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 6%,transparent);font:800 14px Nunito,sans-serif;color:var(--ink);text-align:left}
+.pymkt{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;margin:4px 0;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 6%,transparent);font:800 14px Figtree,sans-serif;color:var(--ink);text-align:left}
 .pymkt span{flex:1}.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;border-radius:999px;background:var(--pill);display:inline-flex;align-items:center;justify-content:center}.pymkt b{color:var(--soft);font-weight:800}
 /* secondary rows look the same everywhere and stay quiet grey: Friends who live in..., People you may know, See all */
-:is(#frov,#frgo) .ovhome,.pymkt{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin:6px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,var(--card));border:0;box-shadow:none;font:800 13.5px Nunito,sans-serif;color:var(--soft);text-align:left}
+:is(#frov,#frgo) .ovhome,.pymkt{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin:6px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,var(--card));border:0;box-shadow:none;font:800 13.5px Figtree,sans-serif;color:var(--soft);text-align:left}
 :is(#frov,#frgo) .ovhome span{flex:1}
 :is(#frov,#frgo) .ovhome i,.pymkt i{font-style:normal;font-size:12px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--card));color:var(--soft);display:inline-flex;align-items:center;justify-content:center}
 .ovall{border:0;background:none;color:var(--soft);font-size:13px;padding:4px 10px}
@@ -1875,7 +1880,7 @@ html.native #splash .sppins{display:block}
 /* Settings: one list for Deleted trips, Past invitations, More settings and About Overlap; Sign out on its own below */
 .sgrp{background:color-mix(in srgb,var(--pink) 7%,var(--card));border-radius:18px;overflow:hidden;margin-top:12px}
 
-.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;background:transparent;border:0;border-bottom:0.5px solid color-mix(in srgb,var(--pink) 18%,var(--card));font:700 15px Nunito,sans-serif;color:var(--ink);text-align:left}
+.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;background:transparent;border:0;border-bottom:0.5px solid color-mix(in srgb,var(--pink) 18%,var(--card));font:700 15px Figtree,sans-serif;color:var(--ink);text-align:left}
 
 .srow:last-child{border-bottom:0}
 .srow .stx{flex:1;min-width:0}
@@ -1886,7 +1891,7 @@ html.native #splash .sppins{display:block}
 html.sgB .srow .sic{display:flex;width:28px;height:28px;border-radius:8px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pink) 20%,var(--card));color:#D4537E;flex:none}
 html.sgB .srow.sout{justify-content:flex-start}
 .sgrp+.delsm{margin-top:12px}
-.sgrp .srow,#aboutb.srow,#out.srow{height:48px!important;min-height:48px!important;margin:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;font:700 15px Nunito,sans-serif!important}
+.sgrp .srow,#aboutb.srow,#out.srow{height:48px!important;min-height:48px!important;margin:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;font:700 15px Figtree,sans-serif!important}
 #out.srow{color:#D4537E!important}
 
 /* More settings: the same grouped lists as Settings; fixed privacy rules marked with a lock (version B) or told in one note (version A) */
@@ -1921,7 +1926,7 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .urow .stx small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
 .mset .urow .sw{flex:none;margin-left:10px}
 .hday.hsnt{margin-top:-2px;font-size:12.5px;color:var(--soft);font-style:italic}
-#yearb.yearb{white-space:nowrap;flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 14px Nunito,sans-serif;box-shadow:none}
+#yearb.yearb{white-space:nowrap;flex:none;height:34px;padding:0 14px;border-radius:17px;border:0;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 14px Figtree,sans-serif;box-shadow:none}
 .mbar .nav #yearb.yearb{width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;padding:0 14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--pink) 16%,var(--card))!important;font-size:14px!important;line-height:32px!important}
 .mbar .nav #yearb.yearb{background:transparent!important;color:var(--soft)!important;font-size:13px!important;font-weight:700!important;padding:0 4px!important;height:28px!important;line-height:28px!important}
 .cdot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -1932,7 +1937,7 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 #pills .fovd:before,#pills .fovd:after{content:'';position:absolute;top:0;width:11px;height:11px;border-radius:50%}
 #pills .fovd:before{left:0;background:#F39AB8}#pills .fovd:after{left:5px;background:#FFD84D;mix-blend-mode:multiply}
 
-.calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Nunito,sans-serif}
+.calhb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:10px 2px;background:none;border:0;color:var(--soft);font:800 14px Figtree,sans-serif}
 
 /* quick trips: the holiday question and Me too */
 .hqc{background:var(--card);border-radius:20px;padding:14px 14px 12px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -2138,15 +2143,15 @@ html.mB .mset .snote+.sgrp{margin-top:16px}
 .ivtopbar{position:static;margin:2px 0 14px;padding:4px 0 14px;gap:22px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}
 .ivtopbar .ivb{width:46px;height:46px}.ivtopbar .ivb svg{width:21px;height:21px}
 /* Invite friends: simple list of friends already on Overlap */
-.ivsh{margin:0 2px 4px;font:800 14px Nunito,sans-serif;color:var(--soft)}
+.ivsh{margin:0 2px 4px;font:800 14px Figtree,sans-serif;color:var(--soft)}
 .ivr{display:flex;align-items:center;gap:12px;padding:6px 2px}
 .ivr b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ivr .padd{height:30px;padding:0 14px;font-size:13px;background:none;border:1.5px solid var(--pink);color:var(--ink)}
 .ivr .padd.done{border-color:transparent;background:var(--pill);color:var(--soft)}
-.ivmore{display:block;background:none;color:var(--soft);font:800 13px Nunito,sans-serif;padding:8px 2px}
+.ivmore{display:block;background:none;color:var(--soft);font:800 13px Figtree,sans-serif;padding:8px 2px}
 .ivmore span{font-size:11px}
 /* invite to a trip */
-.dinvl{display:flex;align-items:center;gap:10px;width:100%;background:none;padding:4px 0 10px 48px;font:800 13.5px Nunito,sans-serif;color:var(--soft);text-align:left}
+.dinvl{display:flex;align-items:center;gap:10px;width:100%;background:none;padding:4px 0 10px 48px;font:800 13.5px Figtree,sans-serif;color:var(--soft);text-align:left}
 .dinvf{display:flex;align-items:center}.dinvf>*{margin-left:-6px;border:2px solid var(--card);border-radius:50%}.dinvf>*:first-child{margin-left:0}
 .dinvp{width:22px;height:22px;border-radius:50%;background:var(--pill);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1}
 .dinvc{width:30px;height:30px;margin-left:-8px;flex:none;border-radius:50%;border:2px dashed var(--soft);color:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;background:var(--card);opacity:.8}
@@ -2281,7 +2286,7 @@ html:not([data-pal="neutro"]) #grid .cell.mine:not(.chit):not(.past){background:
 html:not([data-pal="neutro"]) #grid .cell.mine.past{background:#F8F7F8!important}
 html:not([data-pal="neutro"]) #grid .cell.mine.past .n,html:not([data-pal="neutro"]) #grid .cell.mine.past .blab{color:#BDB3B9!important}
 html:not([data-pal="neutro"]) #grid .cell.hit,html:not([data-pal="neutro"]) #grid .cell.hit.lv1,html:not([data-pal="neutro"]) #grid .cell.hit.lv2,html:not([data-pal="neutro"]) #grid .cell.hit.lv3,html:not([data-pal="neutro"]) #grid .cell.hit.soft{background:#FFF0A8!important}
-html:not([data-pal="neutro"]) #grid .cell .blab{font:700 10px/1.1 Nunito,sans-serif!important;color:#9A8592!important;opacity:1}
+html:not([data-pal="neutro"]) #grid .cell .blab{font:700 10px/1.1 Figtree,sans-serif!important;color:#9A8592!important;opacity:1}
 html:not([data-pal="neutro"]) #grid .cell .dav{transform:scale(.85)}
 html:not([data-pal="neutro"]) #grid .cell.past{opacity:.6}
 html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
@@ -2315,18 +2320,18 @@ html:not([data-pal="neutro"]) #grid .cell.hit .chg2{display:none}
 #sayw.sayc .sayi,#sayw.sayc #sayres{display:none}
 #sayw:not(.sayc) .saypill{display:none}
 #sayw .sayman{display:none!important}
-.saypill{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:0;border-radius:999px;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 15px Nunito,sans-serif}
+.saypill{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:0;border-radius:999px;background:color-mix(in srgb,var(--pink) 16%,var(--card));color:var(--ink);font:800 15px Figtree,sans-serif}
 
 /* saying: the box alone at the top, calendar hidden until the trip is understood */
 #sheet .f.saying > #sayw{order:0;margin-top:2px}
 #sheet .f.saying > #fbody{display:none}
 #sayw.sayc .saybk,#sheet .f:not(.saying) .saybk{display:none}
-.saybk{display:block;margin:14px auto 4px;border:0;background:none;color:var(--soft);font:800 14px Nunito,sans-serif;text-decoration:underline}
+.saybk{display:block;margin:14px auto 4px;border:0;background:none;color:var(--soft);font:800 14px Figtree,sans-serif;text-decoration:underline}
 
 .foft{position:relative}
-.pymkx{position:absolute;top:5px;right:5px;width:22px;height:22px;font-size:14px!important;border:0;border-radius:50%;background:var(--pill);color:var(--soft);font:800 16px/1 Nunito,sans-serif;display:grid;place-items:center;padding:0}
+.pymkx{position:absolute;top:5px;right:5px;width:22px;height:22px;font-size:14px!important;border:0;border-radius:50%;background:var(--pill);color:var(--soft);font:800 16px/1 Figtree,sans-serif;display:grid;place-items:center;padding:0}
 /* People you may know: a small grey title like Coming up, not a long bar */
-.pymkt,#app .pymkt{background:none!important;border:0!important;box-shadow:none!important;padding:4px 4px!important;margin:14px 0 6px!important;border-radius:0!important;font:800 13px Nunito,sans-serif!important;color:var(--soft)!important;height:auto!important;min-height:0!important}
+.pymkt,#app .pymkt{background:none!important;border:0!important;box-shadow:none!important;padding:4px 4px!important;margin:14px 0 6px!important;border-radius:0!important;font:800 13px Figtree,sans-serif!important;color:var(--soft)!important;height:auto!important;min-height:0!important}
 .pymkt span{flex:none!important}
 .pymkt i{background:none!important;min-width:0!important;height:auto!important;padding:0!important;font-size:13px!important;font-weight:800;color:var(--soft)!important;opacity:.7}
 .pymkt b{margin-left:auto;font-size:11px;opacity:.7}
@@ -2361,7 +2366,7 @@ body:has(#sheet:not([hidden])) :is(#qpop,#hqpop),body:has(#welfr) :is(#qpop,#hqp
 .hqc.pop .hqx,.pop .popx{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:var(--pill);color:var(--ink);font-size:19px;line-height:30px;text-align:center;padding:0;border:0}
 .hqc.pop{position:fixed}
 .hqc.pop .hqh{padding-right:40px}
-.pop .hd,.welqc .welh{font-family:Nunito,"Trebuchet MS",sans-serif!important}
+.pop .hd,.welqc .welh{font-family:Figtree,"Trebuchet MS",sans-serif!important}
 
 /* the menu sits flat along the bottom, full width, with the + on the right */
 [data-look~="a"] .tabs,.tabs{position:fixed!important;left:0!important;right:0!important;width:100vw!important;box-sizing:border-box!important;bottom:0!important;border-radius:0!important;margin:0!important;max-width:none!important;background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:none!important;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))!important;transform:none!important;opacity:1!important}
@@ -2521,7 +2526,7 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet .tcard .tcb{display:none;padding:16px 16px 14px}
 #sheet .tcard.open .tch{display:none}
 #sheet .tcard.open .tcb{display:block}
-#sheet .tch3{font-family:Fredoka,Nunito,sans-serif;font-size:23px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+#sheet .tch3{font-family:Figtree,sans-serif;font-size:23px;font-weight:600;margin:0 0 12px;color:var(--ink)}
 #sheet .tcin{position:relative}
 #sheet .tcin #fc{padding-right:56px}
 #sheet .tcmic{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#FBE3EA;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
@@ -2540,7 +2545,7 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet .tcclr{background:none;font-weight:800;text-decoration:underline;color:var(--ink);padding:0 4px;font-size:15px}
 #sheet.full.trip #fbody{display:flex;flex-direction:column;min-height:calc(100vh - 90px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #sheet.full.trip #fbody > .tcbar{margin-top:auto}
-#sheet.trip .shd .hd{font-size:24px!important;font-family:Fredoka,Nunito,sans-serif}
+#sheet.trip .shd .hd{font-size:24px!important;font-family:Figtree,sans-serif}
 #sheet #fbody[hidden] ~ .tcbar{display:none}
 #sheet.trip #save{box-shadow:0 0 0 10px #F6F6F7}#sheet.trip .tcbar #save{box-shadow:none}
 /* Where, like Trenitalia: label inside the box, then a plain list: your location, recent places, cities */
@@ -2771,3 +2776,18 @@ html:not(#x) body #grid#grid .cell.cell.mine.split:not(.past):not(.hit){backgrou
 
 /* past trips are always grey, on You as on the calendar */
 .mechip.gone.gone{background-color:#EFEFF1!important;color:#8A8A8E!important}
+
+/* 31 Dec 2026: titles in Figtree; Friends and You are one white sheet with thin lines; the bottom bar has a thin line on top. The calendar keeps its look */
+.hd,#brandt{letter-spacing:-.02em}
+.hd{font-weight:700!important}
+html .oncal #brandt i{font-weight:400}
+body:not(.oncal){--ink:#222;--soft:#6A6A6A;--bg:#fff!important}
+html:not(#x) body:not(.oncal),html:not(#x) body:not(.oncal) .top,html:not(#x) body:not(.oncal) .stick{background:#fff!important}
+html:not(#x) :is(#v-fr,#v-me) .card{border:0!important;box-shadow:none!important}
+html:not(#x) #v-me .card{padding-left:4px!important;padding-right:4px!important}
+html:not(#x) #v-fr .search{background:#F5F5F5!important;box-shadow:none!important;border:0!important;border-radius:14px!important}
+html:not(#x) #v-fr .srow{border:0!important;box-shadow:none!important}
+html:not(#x) #v-fr .addf2{background:#222!important;box-shadow:none!important}
+html:not(#x) .tabs{border-top:1px solid #EBEBEB!important;box-shadow:none!important}
+html:not(#x) .tabs .tadd.tadd{background:#222!important;font-weight:600!important}
+html:not(#x) .mechip{font-weight:600!important;font-size:14.5px!important;padding:7px 13px!important}
