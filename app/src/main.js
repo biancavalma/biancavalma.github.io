@@ -329,7 +329,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       var M3=function(q){return MN[q.m].slice(0,3)+(q.y!==y0&&(mePast||s.a>addDays(T,300))?' '+q.y:'')};
       var dd=s.a===s.b?pa.d+' '+M3(pa):pa.m===pb.m&&pa.y===pb.y?pa.d+'\u2013'+pb.d+' '+M3(pb):pa.d+' '+MN[pa.m].slice(0,3)+' \u2013 '+pb.d+' '+M3(pb);
       var w=ovs.filter(function(r){return r.a<=s.b&&r.b>=s.a&&!r.home&&(!r.city||area(r.city,s.city))}),lab=(s.priv?LOCK:'')+esc(s.city)+', '+range(s.a,s.b)+(s.maybe?'<span class="vh">, maybe</span>':''),mb=s.maybe?' maybe':'',grp=o.grp,dup=people[0].stays.filter(function(m){return grp.indexOf(m)<0&&m.a<=s.b&&m.b>=s.a&&m.a!==s.b&&m.b!==s.a})[0],vis=(dup?'<span class="mevis dup">Same days as '+esc(dup.city)+'</span>':'')+(s.close&&!s.priv?'<span class="mevis">Only Besties</span>':'');
-      if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+mb+'" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
+      if(!w.length){h+='<div class="meit"><span class="metr"><button type="button" class="mechip'+(s.b<T?' gone':'')+mb+'" data-ed="'+o.i+'">'+lab+'</button>'+vis+'</span></div>';return}
       var who=[];w.forEach(function(r){if(who.indexOf(r.p)<0)who.push(r.p)});var op=!!meOpen[o.i];
       h+='<div class="meit"><span class="mehit"><button type="button" class="mechip hit metog'+mb+'" data-mo="'+o.i+'">'+TOGS+lab+'</button><button type="button" class="mecnt'+(op?' on':'')+'" data-mo="'+o.i+'" aria-label="Who is there">+'+who.length+'</button>'+vis+'</span>';
       if(op){h+='<div class="meppl">';
@@ -756,7 +756,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var x=D[i-1], col=(lead+i-1)%7, k=x.key; d=x.d;
       /* one continuous band; each day keeps its own yellow and its own count */
       var sq=x.isH&&selP===null, bp=k&&col>0&&i>1&&D[i-2].key===k, bn=k&&col<6&&i<n&&D[i].key===k;
-      var band=k==='z'?' homed'+(selP===null&&!onlyMe?' hall':'')+(bp?' hp':'')+(bn?' hn':''):k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
+      var band=k==='z'?' homed'+(bp?' hp':'')+(bn?' hn':''):k?(x.isH?' hit'+(selP===null?' lv'+x.lv:''):x.isC?' mine chit':' mine')+(bp?' hp':'')+(bn?' hn':''):'';
       var cls=(x.two&&d>=T&&chgMode()==='B'&&k?'split ':'')+(chgMode()==='B'&&i>1&&D[i-2].two&&D[i-2].d>=T&&D[i-2].two.a===D[i-2].d?'afsplit ':'')+'cell c'+col+(col>4?' we'+(col===5?' sat':''):(HOL[d]?' we hol':''))+(d<T?' past':'')+(d===T?' today':'')+band+(d===selD||d===gs||d===rsB?' sel':'')+(rsB&&d>=selD&&d<=rsB?' rng':'');
       if(k&&!bp&&(lab[i-1]||x.isH&&selP===null&&d>=T))cls+=' haslab';
       /* a trip that may not happen is striped; a trip only I can see has a small lock */

@@ -2768,3 +2768,6 @@ html:not(#x) body #grid#grid .cell.cell.mine.split:not(.past):not(.hit){backgrou
 .prow{align-items:center!important}
 .srchb{flex:none;width:42px;height:42px;margin:4px 2px 0 6px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #E2E2E6;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #pills#pills{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);padding-right:22px!important}
+
+/* past trips are always grey, on You as on the calendar */
+.mechip.gone.gone{background-color:#EFEFF1!important;color:#8A8A8E!important}

@@ -1065,3 +1065,4 @@ html[data-theme="dark"]:not(#x) body #grid#grid .cell.cell.cell.hit:not(.past) .
 [data-theme="dark"] .nsw[aria-checked="false"] span:first-child,[data-theme="dark"] .nsw[aria-checked="true"] span:last-child{background:#1c2332;color:#f2f3f6;box-shadow:0 1px 3px rgba(0,0,0,0.24)}
 html[data-theme="dark"]:not(#x) body #grid#grid .cell.cell.mine.split:not(.past):not(.hit){background:var(--trip)!important}
 [data-theme="dark"] .srchb{border:0;background:#1c2332;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.25);color:var(--ink)}
+[data-theme="dark"] .mechip.gone.gone{background-color:#273044!important;color:#969fb2!important}

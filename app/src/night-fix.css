@@ -15,8 +15,6 @@ html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.today .n{backgroun
 html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.we:not(.today):not(.past) .n,html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.hol:not(.today):not(.past) .n,html[data-theme="dark"]:not(#x):not(#y) .dows span.we.we{color:#A9B3C8!important}
 html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.past .n,html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.past .blab{color:#56607A!important}
 html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.cell.cell.hit:not(.past) .blab{color:#3A2C00!important}
-/* in All, days at home have no colour */
-html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.cell.cell.homed.hall:not(.hit){background:transparent!important}
 /* text that would be dark on dark */
 html[data-theme="dark"]:not(#x) .sug button:not(.on),html[data-theme="dark"]:not(#x) .yar{color:#F2F3F6!important}
 html[data-theme="dark"]:not(#x) .mecnt.on{color:#3A2C00!important}
@@ -30,3 +28,4 @@ html[data-theme="dark"]:not(#x) .search{box-shadow:none!important}
 /* inside the iPhone app the strip under the clock is graphite (#26262A, set in ios-app/App.tsx): the page starts from it and melts into the blue */
 html.natv[data-theme="dark"]{--glow:linear-gradient(#26262A 0,rgba(38,38,42,0) 120px) 50% 0/100vw 100vh no-repeat,radial-gradient(120% 46% at 50% 0,#33415F 0,#1B2333 48%,#10141D 100%) 50% 0/100vw 100vh no-repeat #10141D}
 html[data-theme="dark"]:not(#x) .srchb{background:rgba(255,255,255,.12)!important;box-shadow:none!important;color:#F2F3F6!important}
+html[data-theme="dark"]:not(#x) .mechip.gone.gone{background-color:rgba(255,255,255,.06)!important;color:#8C95AA!important}
