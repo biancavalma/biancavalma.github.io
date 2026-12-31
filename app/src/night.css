@@ -1077,3 +1077,4 @@ html[data-theme="dark"]:not(#x) .tabs .tadd.tadd{background:#f2f3f6!important}
 [data-theme="dark"] .menx{color:var(--soft)}
 [data-theme="dark"] .menx b{color:var(--ink)}[data-theme="dark"] .menx i{background:var(--ovy,#FFD54A)}
 html[data-theme="dark"]:not(#x) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:rgba(255,255,255,0.1)!important}
+html[data-theme="dark"]:not(#x):not([data-theme="dark"]) body #grid#grid .cell.cell.homed:not(.past):not(.hit) .blab{color:#969fb2!important}

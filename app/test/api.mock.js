@@ -26,6 +26,12 @@ if (P.has('many')) {
     f(6, 'Sofia', 'Rome', ['Florence', 4, 8]), f(7, 'Tommaso', 'Florence', ['Milan', 3, 3]), f(8, 'Chiara', 'Venice', ['Costa Rica', 12, 22]), f(9, 'Elena', 'London', ['Costa Rica', 14, 18], ['Zurich', 31, 34]), f(10, 'Pietro', 'Paris', ['Zurich', 40, 41]), f(11, 'Nora', 'Florence', ['Rome', 2, 3])];
   db.close = []; db.work = [];
 }
+// 37 friends, 15 of them Besties (?many&f37), for the Friends list
+if (P.has('f37')) {
+  const nm = ['Zeno', 'Alba', 'Bea', 'Carlo', 'Dino', 'Emma', 'Fede', 'Gaia', 'Hugo', 'Irene', 'Lisa', 'Mara', 'Nico', 'Olivia', 'Piero', 'Rosa', 'Silvia', 'Tea', 'Ugo', 'Viola', 'Walter', 'Xenia', 'Yara', 'Ada', 'Bruno', 'Clara'];
+  while (db.friends.length < 37) db.friends.push({ id: 'z' + db.friends.length, name: nm[db.friends.length - 11], home: 'Milan', stays: [] });
+  db.close = db.friends.slice(0, 15).map((x) => x.id);
+}
 // App Store screenshots (?shots): generic names and plenty of overlaps
 if (P.has('shots')) {
   db.me.stays = [{ id: 't1', city: 'Florence', a: d(3), b: d(6) }, { id: 't2', city: 'Paris', a: d(11), b: d(13) }, { id: 't3', city: 'Milan', a: d(18), b: d(20) }, { id: 't4', city: 'London', a: d(29), b: d(32) }, { id: 't5', city: 'Lisbon', a: d(44), b: d(46) }];

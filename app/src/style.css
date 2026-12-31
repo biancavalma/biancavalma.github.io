@@ -2408,7 +2408,7 @@ body::before,body::after{display:none!important}
 .pillb.fsel{background:#fff!important;color:#222!important}
 html #grid .cell.cell.mine:not(.chit):not(.past):not(.zz){background:#EDEDEF!important}
 html #grid .cell.cell.homed{background:#fff!important}
-.dows span{color:#9A9A9A!important}
+.dows span{color:#767676!important}
 /* weekends and public holidays in red, like a paper calendar (Dec 2026) */
 .cell.we:not(.past) .n,.cell.hol:not(.past) .n{color:#D8434E!important}
 .dows span:nth-child(n+6){color:#D8434E!important}
@@ -2472,7 +2472,7 @@ html #grid .cell.cell.homed{background:#fff!important}
 .frback[hidden]{display:none!important}
 /* every Not now / Later is grey, so the main choice stands out (Dec 2026) */
 button.ghost.nn,button.nn.ghost{background:transparent!important;color:#9A9A9F!important;font-weight:700}
-button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
+button.no.nn{background:#EDEDEF!important;color:#6E6E73!important}
 /* first launch in 3 steps (Dec 2026) */
 .onbd{display:flex;align-items:center;gap:6px;margin:0 0 22px}
 .onbd span{width:8px;height:8px;border-radius:9px;background:#DADADD}
@@ -2513,14 +2513,14 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #pills .stc.on .stf{box-shadow:0 0 0 2px var(--bg,#F6F6F7),0 0 0 3.5px var(--ink)}
 #pills .sta .stf{background:#FFF0A8}
 #pills .sts .stf{background:var(--card);box-shadow:inset 0 0 0 1.5px #E2E2E6}
-#pills .stl{font-size:10.5px;font-weight:600;color:#8A8A8E;max-width:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pills .stl{font-size:10.5px;font-weight:600;color:#6E6E73;max-width:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pills .stc.on .stl{font-weight:800;color:var(--ink)}
 #addf{display:none!important}
 /* New trip like Airbnb (Dec 2026): Where, When, Who cards, one open at a time */
 #sheet.trip{background:#F6F6F7}
 #sheet .tcard{background:var(--card);border-radius:22px;box-shadow:0 2px 14px rgba(0,0,0,.07);margin:0 0 10px;overflow:hidden}
 #sheet .tch{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;background:none;font-size:15px;text-align:left}
-#sheet .tch span{color:#8A8A8E;font-weight:600}
+#sheet .tch span{color:#6E6E73;font-weight:600}
 #sheet .tch b{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
 #sheet .tch b.ph{color:var(--ink)}
 #sheet .tcard .tcb{display:none;padding:16px 16px 14px}
@@ -2549,18 +2549,18 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet #fbody[hidden] ~ .tcbar{display:none}
 #sheet.trip #save{box-shadow:0 0 0 10px #F6F6F7}#sheet.trip .tcbar #save{box-shadow:none}
 /* Where, like Trenitalia: label inside the box, then a plain list: your location, recent places, cities */
-#sheet .tcin .tcl{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#8A8A8E;font-size:15px;font-weight:600;pointer-events:none;z-index:1}
+#sheet .tcin .tcl{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#6E6E73;font-size:15px;font-weight:600;pointer-events:none;z-index:1}
 #sheet .tcin #fc{padding-left:80px!important;background-image:none!important;border:1.5px solid #E2E2E6!important;box-shadow:none!important;border-radius:16px!important;background-color:#fff!important}
 #sheet .tcin #fc:focus{border-color:var(--ink)!important}
 #sheet #sug.sugl{display:block!important;margin:10px 0 0;overflow:visible!important;white-space:normal!important}
-#sheet #sug.sugl .sugh{margin:18px 2px 2px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8A8A8E}
+#sheet #sug.sugl .sugh{margin:18px 2px 2px;font-size:13px;font-weight:800;color:#6E6E73}
 #sheet #sug.sugl button{display:flex!important;align-items:center;gap:14px;width:100%;background:none!important;box-shadow:none!important;border-radius:0!important;padding:13px 2px!important;margin:0!important;height:auto!important;font-size:17px!important;font-weight:600!important;color:var(--ink)!important;text-align:left;border-bottom:1px solid #F0F0F2!important}
 #sheet #sug.sugl button::before{content:"";flex:none;width:20px;height:20px;background:center/20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232A1A1F' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
 #sheet #sug.sugl[data-h="Cities"] button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232A1A1F' stroke-width='2'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E")}
 #sheet #sug.sugl button.loc{font-weight:800!important;text-transform:none}
 #sheet #sug.sugl button.loc::before{display:none}
 #sheet #sug.sugl button.loc svg{width:20px;height:20px}
-#sheet #sug.sugl button small{color:#8A8A8E;font-weight:600;margin-left:auto}
+#sheet #sug.sugl button small{color:#6E6E73;font-weight:600;margin-left:auto}
 #sheet #sug.sugl button.on{font-weight:800!important}
 #sheet #sug.sugl .shd2{display:none}
 #sheet #sug.sugl > button:not(.loc):first-of-type{margin-top:0}
@@ -2593,18 +2593,18 @@ button.no.nn{background:#EDEDEF!important;color:#8A8A8E!important}
 #sheet .tcin .tcl{display:none!important}#sheet .tcin #fc{padding-left:16px!important}
 /* Privacy: hide one trip from chosen friends */
 #hidebox{margin-top:12px}
-#hidebox .hidet{background:none;padding:6px 0;font-weight:700;color:#8A8A8E;font-size:15px}
+#hidebox .hidet{background:none;padding:6px 0;font-weight:700;color:#6E6E73;font-size:15px}
 #hidebox .hidet.on{color:var(--ink)}
 #hidebox .hidet b{display:inline-flex;min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:12px;align-items:center;justify-content:center;padding:0 6px;margin-left:4px}
 #hidebox .hdlst{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none}
 #hidebox .hidef{flex:none;opacity:1}
 #hidebox .hidef.on svg,#hidebox .hidef.on img{opacity:.35}
-#hidebox .hidef.on b{text-decoration:line-through;color:#8A8A8E}
+#hidebox .hidef.on b{text-decoration:line-through;color:#6E6E73}
 /* the toast shakes after Undo */
 @keyframes ovshk{0%,100%{transform:translateX(-50%)}20%{transform:translateX(calc(-50% - 9px))}40%{transform:translateX(calc(-50% + 9px))}60%{transform:translateX(calc(-50% - 6px))}80%{transform:translateX(calc(-50% + 6px))}}
 #toast.shk{animation:ovshk .45s ease}
 /* trip list: cities lighter and a little smaller than the rest */
-#sheet #sug.sugl button{color:#A3A3A8!important;font-size:14px!important;font-weight:500!important}
+#sheet #sug.sugl button{color:#6E6E73!important;font-size:14px!important;font-weight:500!important}
 #sheet #sug.sugl .sfl{font-size:15px!important}
 /* faces row: room above, so the circles and the ring are never cut at the top */
 #pills{padding-top:8px!important;align-items:flex-start!important;overflow-y:visible!important;min-height:64px}
@@ -2684,7 +2684,7 @@ html #grid .cell.cell.homed:not(.hn){border-top-right-radius:14px;border-bottom-
 html #grid .cell.cell.cell.maybe.maybe.maybe:not(.past):not(.zz):not(.zy){background-image:linear-gradient(to bottom right,rgba(255,255,255,.42) 25%,transparent 25% 50%,rgba(255,255,255,.42) 50% 75%,transparent 75%)!important;background-size:25% 12px!important;background-repeat:repeat!important}
 .cell .lkc{display:inline-block;vertical-align:-1px;margin-right:3px}
 /* Maybe switch in the trip form, Confirm in the day window */
-#sheet .tcmb{flex:none}#sheet .tcmb .tch{justify-content:flex-start;padding-top:0!important;padding-bottom:0!important;height:48px}#sheet .tcmb .sw{transform:scale(.9)}#sheet.full .tch,#sheet.trip .tch{padding-top:13px;padding-bottom:13px}#sheet.trip .tcard{margin-bottom:8px}#sheet .tcmb .tch i{flex:1;font-style:normal;font-size:13px;font-weight:600;color:#A3A3A8}
+#sheet .tcmb{flex:none}#sheet .tcmb .tch{justify-content:flex-start;padding-top:0!important;padding-bottom:0!important;height:48px}#sheet .tcmb .sw{transform:scale(.9)}#sheet.full .tch,#sheet.trip .tch{padding-top:13px;padding-bottom:13px}#sheet.trip .tcard{margin-bottom:8px}#sheet .tcmb .tch i{flex:1;font-style:normal;font-size:13px;font-weight:600;color:#6E6E73}
 .dconf{display:block;width:auto!important;margin:2px 0 12px 48px;height:38px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:800}
 /* the map: blue sea, green land */
 #mapc{background:#D9EAF6!important}
@@ -2721,7 +2721,7 @@ html:not(#x) .tabs .tab{width:64px;flex:none}
 /* Share your plans: the same cards as the trip form */
 #sheet .shtx{padding:16px 18px}#sheet .shtx .ptxv{background:none!important;border:0!important;margin:0!important;padding:0!important;text-align:left!important;color:var(--ink)}
 .shr.shr,.shl .calt,#sheet .shlg .mlang{display:flex!important;justify-content:space-between;align-items:center;width:100%;min-height:46px;height:auto;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:15px!important;font-weight:700;color:var(--ink);text-align:left}
-#sheet .shlg .mlang{padding:0 18px!important;box-sizing:border-box}#sheet .shlg .mlang span{color:#8A8A8E;font-weight:600;font-size:15px}#sheet .shlg select{font-size:15px!important;font-weight:800;color:var(--ink)}
+#sheet .shlg .mlang{padding:0 18px!important;box-sizing:border-box}#sheet .shlg .mlang span{color:#6E6E73;font-weight:600;font-size:15px}#sheet .shlg select{font-size:15px!important;font-weight:800;color:var(--ink)}
 .shr i,.shl .calt i{font-style:normal}.shl .sep{display:none}#sheet .tcb.shl{padding:0 18px 8px!important}
 #sheet .shbar .iic{flex:1;margin:0!important}
 #sheet .shbar{box-shadow:0 40px 0 var(--card)}
@@ -2731,7 +2731,7 @@ html.native #splash .sppins{transform:translateY(calc(var(--sbar,0px)/-2))}
 /* welcome: the same grey page and white cards as the trip form */
 .sheet.onbf{background:#F6F6F7!important}
 #sheet .wfc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;min-height:52px;cursor:text}
-#sheet .wfc span{flex:none;color:#8A8A8E;font-weight:600;font-size:15px}
+#sheet .wfc span{flex:none;color:#6E6E73;font-weight:600;font-size:15px}
 #sheet.onbf .wfc input{flex:1;min-width:0;height:52px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;text-align:right;font-weight:800;color:var(--ink)}
 #sheet.onbf .wf2 .tcard{margin:0 0 8px}#sheet.onbf #wsug{margin:0;padding:0 18px 14px}#sheet.onbf .ust{margin:-2px 18px 8px}#sheet.onbf .fph{margin:0 18px;font-weight:600}
 .welb .welsub{margin-bottom:16px}.welb .welavt{margin-bottom:14px}
@@ -2763,7 +2763,7 @@ html.native #splash .sppins{transform:translateY(calc(var(--sbar,0px)/-2))}
 #pills .stc:not(.stcity) .stl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* the sun and moon switch at the end of the Colours row */
-.pals#pals .nsw{grid-column:-2/-1;justify-self:end;align-self:center;display:flex;flex-direction:row;align-items:center;gap:2px;width:68px;height:36px;padding:3px;border:0;border-radius:18px;background:#EDEDEF;color:#8A8A8E;box-shadow:none;cursor:pointer}
+.pals#pals .nsw{grid-column:-2/-1;justify-self:end;align-self:center;display:flex;flex-direction:row;align-items:center;gap:2px;width:68px;height:36px;padding:3px;border:0;border-radius:18px;background:#EDEDEF;color:#6E6E73;box-shadow:none;cursor:pointer}
 .nsw span{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .nsw[aria-checked="false"] span:first-child,.nsw[aria-checked="true"] span:last-child{background:#fff;color:#2A1420;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 /* travel day (one trip ends, the next begins): the same colour as the trips around it, not grey */
@@ -2775,7 +2775,7 @@ html:not(#x) body #grid#grid .cell.cell.mine.split:not(.past):not(.hit){backgrou
 #pills#pills{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);padding-right:22px!important}
 
 /* past trips are always grey, on You as on the calendar */
-.mechip.gone.gone{background-color:#EFEFF1!important;color:#8A8A8E!important}
+.mechip.gone.gone{background-color:#EFEFF1!important;color:#6E6E73!important}
 
 /* 31 Dec 2026: titles in Figtree; Friends and You are one white sheet with thin lines; the bottom bar has a thin line on top. The calendar keeps its look */
 .hd,#brandt{letter-spacing:-.02em}
@@ -2809,3 +2809,7 @@ html:not(#x) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:#EBEBEB!import
 }
 @keyframes bandin{from{opacity:.25}}
 @keyframes labin{from{opacity:0;transform:translateY(5px) scale(.86)}}
+/* small words a step darker: the lighter font needs it to stay easy to read (31 Dec 2026) */
+html:not(#x):not([data-theme="dark"]) body #grid#grid .cell.cell.homed:not(.past):not(.hit) .blab{color:#725B69!important;opacity:1}
+/* smallest phones: long names wrap instead of being cut */
+@media (max-width:340px){.pinfo b{white-space:normal!important;overflow:visible!important}#favs [data-p] b{font-size:10px!important;letter-spacing:-.02em}}

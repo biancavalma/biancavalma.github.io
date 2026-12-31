@@ -37,3 +37,7 @@ html[data-theme="dark"]:not(#x):not(#y) #v-fr .search{background:rgba(255,255,25
 html[data-theme="dark"]:not(#x):not(#y) :is(.tabs .tadd.tadd,#v-fr .addf2){background:#F2F3F6!important;color:#10141D!important}
 html[data-theme="dark"]:not(#x):not(#y) .tabs{border-top:1px solid rgba(255,255,255,.08)!important}
 html[data-theme="dark"]:not(#x):not(#y) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:rgba(255,255,255,.09)!important}
+/* full calendar: dark numbers on the yellow days; Undo readable on the light message */
+html[data-theme="dark"]:not(#x):not(#y) #sheet .yd i.h{color:#3A2C00!important}
+html[data-theme="dark"]:not(#x):not(#y) :is(#toast,.toast) :is(.undo,button){color:#2A50B8!important}
+html[data-theme="dark"]:not(#x):not(#y) :is(.dothb i,#fallf .fava){color:#C3CADA!important}

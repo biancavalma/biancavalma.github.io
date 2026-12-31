@@ -247,7 +247,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
     var bt=$('brandt');if(bt){bt._h='';if(tab==='cal')calTitle();else bt.textContent=tab==='me'?'You':tab==='map'?'Map':'Friends'}
-    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});$('mapbk').hidden=tab!=='map';$('frtop').classList.toggle('on',tab==='fr');$('frdot').hidden=!requests.length||tab==='fr';setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
+    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});$('mapbk').hidden=tab!=='map';$('frtop').classList.toggle('on',tab==='fr');$('frdot').hidden=!requests.length||tab==='fr';setHdr();$('app').classList.toggle('oncal',tab==='cal');if(typeof renderHq==='function')try{renderHq()}catch(e){}document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
@@ -299,11 +299,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var TOGS='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>';
   var CALIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
   /* on You, one line that answers "what is next": the next trip where a friend will be too (31 Dec 2026) */
-  function nextTog(){var os=overlaps(),st=people[0].stays.filter(function(x){return x.a>T}).sort(function(a,b){return a.a<b.a?-1:1});
-    for(var i=0;i<st.length;i++){var x=st[i],ps=[];os.forEach(function(o){if(o.a<=x.b&&o.b>=x.a&&!o.home&&(!o.city||area(o.city,x.city))&&ps.indexOf(o.p)<0)ps.push(o.p)});
-      if(ps.length){var n=Math.round((Date.parse(x.a)-Date.parse(T))/864e5),f=String(people[ps[0]].n).split(' ')[0],w=ps.length===1?f:ps.length===2?f+' and '+String(people[ps[1]].n).split(' ')[0]:ps.length+' friends';
-        return '<p class="menx"><i></i><span><b>'+esc(x.city)+' with '+esc(w)+'</b> '+(n===1?'tomorrow':'in '+n+' days')+'</span></p>'}}
-    return ''}
+  function nextTog(){var os=overlaps(),st=people[0].stays.filter(function(x){return x.b>T}).sort(function(a,b){return a.a<b.a?-1:1}),best=null;
+    /* counted from the day you are really together: a friend who comes later in the trip counts from then */
+    st.forEach(function(x){var by={};os.forEach(function(o){if(o.a<=x.b&&o.b>=x.a&&!o.home&&(!o.city||area(o.city,x.city))){var d=o.a>x.a?o.a:x.a;if(!by[o.p]||d<by[o.p])by[o.p]=d}});
+      var ps=Object.keys(by).filter(function(k){return by[k]>T}).map(Number);if(!ps.length)return;var d=ps.map(function(k){return by[k]}).sort()[0];if(!best||d<best.d)best={d:d,x:x,ps:ps}});
+    if(!best)return '';var ps=best.ps,n=Math.round((Date.parse(best.d)-Date.parse(T))/864e5),f=function(k){return String(people[k].n).split(' ')[0]},w=ps.length===1?f(ps[0]):ps.length===2?f(ps[0])+' and '+f(ps[1]):ps.length+' friends';
+    return '<p class="menx"><i></i><span><b>'+esc(best.x.city)+' with '+esc(w)+'</b> '+(n===1?'tomorrow':'in '+n+' days')+'</span></p>'}
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;var meOv=lsGet('ov-meov')==='1';
     /* Upcoming or Past, like the tabs on Friends; past trips newest first */
@@ -583,7 +584,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the holiday question is a small window over any page, closed with its X */
   /* the privacy policy changed on 20 Dec 2026: say it once, in a small window */
   function renderPP(){if(typeof qPop!=='function')return;qPop('pp',ready&&!api.PP_SEEN&&people[0]&&people[0].home&&!lsGet('ov-pp1220')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-pp1220" aria-label="Close">\u00d7</button><div class="hd">We updated our privacy policy</div><p class="hint">Overlap is now invite only, and we explain how we keep it safe.</p><a class="add hd" href="https://biancavalma.github.io/privacy.html" data-popx="ov-pp1220">Read it</a></div>':'')}
-  function renderHq(){renderPP();var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}var h=ready&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
+  function renderHq(){renderPP();var el=$('hqpop');if(!el){el=document.createElement('div');el.id='hqpop';document.body.appendChild(el)}/* only on the calendar, never over what you are doing on Friends or You (31 Dec 2026) */var h=ready&&tab==='cal'&&people[0]&&people[0].home&&!hqLater&&$('sheet').hidden?qkHtml():'';if(el.innerHTML!==h)el.innerHTML=h}
   function renderOverlaps(){
     var rs=overlaps(true), h='';ovRs=[];
     if(!people[0].home){h='<div class="card list"><div class="hd">Start with where you live</div><p class="hint">You show up in your home city every day. Add a trip whenever you travel.</p><button type="button" class="ghost" data-home="1" style="margin:0 0 6px">Set my home city</button></div>'}
@@ -1311,7 +1312,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var l=!ed&&vw==='best'?rows.filter(function(x){return x.best}):rows;
       /* three at first, like on Overlaps: the ones you meet soonest. See all is alphabetical */
       var cut=false&&!ed&&!v&&!fAll&&l.length>3?l.slice().sort(function(x,y){var p=x.tg?x.tg.a:'9',k=y.tg?y.tg.a:'9';return p<k?-1:p>k?1:0}).slice(0,3):l;
-      if(ed||vw!=='map')h+=l.length?list(cut):'<p class="empty">'+(v?'No friend or city matches that.':'No Besties yet. Tap Edit to choose them.')+'</p>';
+      if(ed||vw!=='map')h+=l.length?list(cut):'<p class="empty">'+(v?'No friend or city matches that.':'No Besties yet. Tap the pencil to choose them.')+'</p>';
       else if(mapShow.off)h+='<p class="empty">The map did not load. Close Overlap and open it again.</p>'}
     var off=allF.filter(function(f){return MUTE[f.id]||CALH[f.id]});
     if(off.length&&!v&&!ed&&vw!=='map')h+='<button type="button" class="offrow" id="offb"><span>Switched off</span><i>'+off.length+' \u203a</i></button>';
@@ -1685,7 +1686,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p><b>Overlap shows when you and your friends are in the same place.</b></p>'
         +'<p>Add where you\u2019ll be: your home city, and the trips you plan. Your friends do the same.</p>'
         +'<p>When two of you are in the same city on the same days, or close by, Overlap tells you. Then you can send a message and meet.</p>'
-        +'<p>Only friends you accept see your plans. Trips marked Private are only for you.</p>'
+        +'<p>Only friends you accept see your plans. Trips set to Only me are seen by nobody else.</p>'
         +'<p class="hint">Made with love by Bianca.</p><p class="hint"><a href="/privacy.html" data-ext="1" target="_blank" rel="noopener">Privacy</a> \u00b7 <a href="/terms.html" data-ext="1" target="_blank" rel="noopener">Terms</a> \u00b7 <a href="/support.html" data-ext="1" target="_blank" rel="noopener">Help and contact</a></p></div>';
     }else if(sheet==='invite'){
       /* Invite friends (design 1): the pins, contacts not on Overlap yet each with Send, then WhatsApp, Messages and Share */

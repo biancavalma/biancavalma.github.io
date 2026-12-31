@@ -17,6 +17,6 @@ await p.locator('.fln').first().click();await wait(500);ok('a friend opens',awai
 await wait(1200);ok('no map under the list',!await p.locator('#frgomap').isVisible());await p.evaluate(()=>{const b=document.querySelector('[data-fv=ov]');if(b)b.click()});await wait();
 ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));ok('no errors',!p.errs.length);
 p=await open('&many&f37',320);ok('small phone: tabs on one line',await p.evaluate(()=>{const l=[...document.querySelectorAll('.fbar>*:not([hidden])')].map(x=>x.getBoundingClientRect());return l.every(r=>r.right<=innerWidth&&Math.abs(r.top-l[0].top)<6&&r.height<45)}));await shot('small');
-p=await open('&many');ok('no Besties: opens on All friends',await rows()>=3);await p.click('[data-fw=best]');await wait();ok('and says how to choose them',/Tap Edit/.test(await p.innerText('#friends')));ok('no errors',!p.errs.length);
+p=await open('&many');ok('no Besties: opens on All friends',await rows()>=3);await p.click('[data-fw=best]');await wait();ok('and says how to choose them',/Tap the pencil/.test(await p.innerText('#friends')));ok('no errors',!p.errs.length);
 p=await open('&nofr');await shot('none');ok('no friends, no errors',!p.errs.length);
 await b.close();process.exit(bad?1:0)})()
