@@ -36,3 +36,4 @@ html[data-theme="dark"]:not(#x):not(#y) :is(#v-fr,#v-me) .card{background:transp
 html[data-theme="dark"]:not(#x):not(#y) #v-fr .search{background:rgba(255,255,255,.08)!important}
 html[data-theme="dark"]:not(#x):not(#y) :is(.tabs .tadd.tadd,#v-fr .addf2){background:#F2F3F6!important;color:#10141D!important}
 html[data-theme="dark"]:not(#x):not(#y) .tabs{border-top:1px solid rgba(255,255,255,.08)!important}
+html[data-theme="dark"]:not(#x):not(#y) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:rgba(255,255,255,.09)!important}

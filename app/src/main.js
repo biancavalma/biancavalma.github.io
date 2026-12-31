@@ -298,6 +298,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   var meOpen={}, mePast=false;
   var TOGS='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="#ff8fc0"/><circle cx="15" cy="12" r="6" fill="#ffd23f" fill-opacity=".9"/></svg>';
   var CALIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+  /* on You, one line that answers "what is next": the next trip where a friend will be too (31 Dec 2026) */
+  function nextTog(){var os=overlaps(),st=people[0].stays.filter(function(x){return x.a>T}).sort(function(a,b){return a.a<b.a?-1:1});
+    for(var i=0;i<st.length;i++){var x=st[i],ps=[];os.forEach(function(o){if(o.a<=x.b&&o.b>=x.a&&!o.home&&(!o.city||area(o.city,x.city))&&ps.indexOf(o.p)<0)ps.push(o.p)});
+      if(ps.length){var n=Math.round((Date.parse(x.a)-Date.parse(T))/864e5),f=String(people[ps[0]].n).split(' ')[0],w=ps.length===1?f:ps.length===2?f+' and '+String(people[ps[1]].n).split(' ')[0]:ps.length+' friends';
+        return '<p class="menx"><i></i><span><b>'+esc(x.city)+' with '+esc(w)+'</b> '+(n===1?'tomorrow':'in '+n+' days')+'</span></p>'}}
+    return ''}
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;var meOv=lsGet('ov-meov')==='1';
     /* Upcoming or Past, like the tabs on Friends; past trips newest first */
@@ -317,7 +323,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       /* friends and besties in grey under the photo; a tap opens the list */
       /* friends and besties live in the Friends tab now (Dec 2026) */
       
-      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
+      +(tripAt(0,T)?'<p class="mest">'+esc(status(0,true))+'</p>':'')+(mePast?'':nextTog())+'<div class="metop">'+(nPast?'<div class="gtabs metabs">'+[[0,'Upcoming',nUp],[1,'Past',nPast]].map(function(o){return '<button type="button" data-mpast="'+o[0]+'"'+(!!o[0]===mePast?' class="on"':'')+'>'+o[1]+' <i>'+o[2]+'</i></button>'}).join('')+'</div>':'<span></span>')
         /* like on Calendar: just your plans, or See overlaps for the yellow with friends */
         +(mePast||!people[0].stays.length?'':meOv?'<button type="button" class="pillb meovb" id="meovb">Just my plans</button>':'<button type="button" class="pillb meovb on" id="meovb"><i class="fovd"></i>With friends</button>')+'</div><div class="mechips">';
     if(!mine.length)h+=nPast?'<p class="hint" style="margin:4px 0 0">No upcoming trips. Tap + to add one.</p>':emptyTrips();
@@ -688,6 +694,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   $('srchb').onclick=function(){tap();sheet='filter';selD=null;renderSheet()};
   $('pills').addEventListener('click',function(e){
     var b=e.target.closest('button.pillb');if(!b)return;var f=b.getAttribute('data-f');tap();
+    setTimeout(function(){var g=$('grid');g.classList.remove('swap');void g.offsetWidth;g.classList.add('swap');clearTimeout(g._sw);g._sw=setTimeout(function(){g.classList.remove('swap')},700)},0);
     if(f==='p'){var pi=+b.getAttribute('data-pi');onlyMe=false;selC=null;selD=null;selP=selP===pi?null:pi;renderAll();return}
     if(f==='all'){onlyMe=false;selC=null;selP=null;selD=null;renderAll();return}
     /* one tap to your own calendar, easy to find for new people */

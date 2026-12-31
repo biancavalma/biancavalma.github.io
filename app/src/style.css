@@ -2791,3 +2791,21 @@ html:not(#x) #v-fr .addf2{background:#222!important;box-shadow:none!important}
 html:not(#x) .tabs{border-top:1px solid #EBEBEB!important;box-shadow:none!important}
 html:not(#x) .tabs .tadd.tadd{background:#222!important;font-weight:600!important}
 html:not(#x) .mechip{font-weight:600!important;font-size:14.5px!important;padding:7px 13px!important}
+
+/* what is next, on You */
+.menx{display:flex;align-items:center;gap:8px;margin:2px 2px 0;font-size:15px;color:var(--soft);line-height:1.35}
+.menx b{color:var(--ink);font-weight:800}.menx i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ovy,#FFD54A)}
+/* colour only where it means something: lines are grey, not pink */
+html:not(#x) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:#EBEBEB!important}
+/* small answers to a touch: things give a little when pressed, the days and their words arrive when you change person, windows glide in */
+@media (prefers-reduced-motion:no-preference){
+.tadd,.srchb,.addf2,.tb,.mechip,#pills .stf,.add,.tab{transition:transform .22s cubic-bezier(.2,1.4,.4,1)}
+.tadd:active,.add:active,.mechip:active{transform:scale(.96)}
+.srchb:active,.addf2:active,.tb:active,.tab:active,#pills .stc:active .stf{transform:scale(.9)}
+#pills .stf{transition:transform .22s cubic-bezier(.2,1.4,.4,1),box-shadow .2s ease}
+#sheet{transition:bottom .42s cubic-bezier(.22,1,.36,1),max-height .42s cubic-bezier(.22,1,.36,1)}
+#grid.swap .cell:is(.hit,.mine,.homed){animation:bandin .32s ease both}
+#grid.swap .cell.hit .blab{animation:labin .42s cubic-bezier(.2,1.5,.4,1) .1s both;transform-origin:0 50%}
+}
+@keyframes bandin{from{opacity:.25}}
+@keyframes labin{from{opacity:0;transform:translateY(5px) scale(.86)}}
