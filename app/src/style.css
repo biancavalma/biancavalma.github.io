@@ -2763,3 +2763,8 @@ html.native #splash .sppins{transform:translateY(calc(var(--sbar,0px)/-2))}
 .nsw[aria-checked="false"] span:first-child,.nsw[aria-checked="true"] span:last-child{background:#fff;color:#2A1420;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 /* travel day (one trip ends, the next begins): the same colour as the trips around it, not grey */
 html:not(#x) body #grid#grid .cell.cell.mine.split:not(.past):not(.hit){background:var(--trip)!important}
+
+/* search: always in sight at the right end of the row; the faces fade out as they slide towards it */
+.prow{align-items:center!important}
+.srchb{flex:none;width:42px;height:42px;margin:4px 2px 0 6px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #E2E2E6;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pills#pills{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);padding-right:22px!important}

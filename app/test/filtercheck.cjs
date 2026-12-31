@@ -3,7 +3,7 @@ const {chromium,devices}=require('playwright');
 (async()=>{const S=process.argv[2];let bad=0;const ok=(n,v)=>{console.log((v?'ok   ':'FAIL ')+n);if(!v)bad++};
 const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 15'],viewport:{width:393,height:852},timezoneId:'Europe/Zurich'}),p=await c.newPage();let err=0;p.on('pageerror',e=>{err++;console.log('ERR',e.message)});await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
 await p.addInitScript(()=>{localStorage.setItem('ov-phno',String(Date.now()))});await p.goto('http://localhost:5199/?ios&noreq&many');await p.waitForTimeout(2500);
-const open=async()=>{await p.locator('#pills .sts').click();await p.waitForTimeout(800)},shot=async n=>{if(S)await p.screenshot({path:S+'/g_'+n+'.png'})},vis=s=>p.locator(s+':visible').count();
+const open=async()=>{await p.locator('#srchb').click();await p.waitForTimeout(800)},shot=async n=>{if(S)await p.screenshot({path:S+'/g_'+n+'.png'})},vis=s=>p.locator(s+':visible').count();
 await open();ok('full page',await p.evaluate(()=>document.querySelector('#sheet').getBoundingClientRect().top<=0));ok('no All friends or Just me inside',await vis('#sheet [data-fo]')===0);ok('title',/Whose calendar\?/.test(await p.innerText('#sheet')));ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot('page');
 const city=await p.locator('#fcty [data-c]').first().getAttribute('data-c'),name=await p.locator('#favs [data-p] b').nth(4).innerText();
 await p.fill('#fq',city.toLowerCase());ok('search finds '+city,await vis('#fcty [data-c="'+city+'"]')===1);

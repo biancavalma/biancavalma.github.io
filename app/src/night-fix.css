@@ -29,3 +29,4 @@ html[data-theme="dark"]:not(#x) .sw::after,html[data-theme="dark"]:not(#x) .fsw 
 html[data-theme="dark"]:not(#x) .search{box-shadow:none!important}
 /* inside the iPhone app the strip under the clock is graphite (#26262A, set in ios-app/App.tsx): the page starts from it and melts into the blue */
 html.natv[data-theme="dark"]{--glow:linear-gradient(#26262A 0,rgba(38,38,42,0) 120px) 50% 0/100vw 100vh no-repeat,radial-gradient(120% 46% at 50% 0,#33415F 0,#1B2333 48%,#10141D 100%) 50% 0/100vw 100vh no-repeat #10141D}
+html[data-theme="dark"]:not(#x) .srchb{background:rgba(255,255,255,.12)!important;box-shadow:none!important;color:#F2F3F6!important}
