@@ -1088,3 +1088,17 @@ html[data-theme="dark"]:not(#x) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-c
 [data-theme="dark"] .tourf .tours{background:none!important;color:rgba(255,255,255,.86)!important}
 [data-theme="dark"] .tourf .tourn{background:#1c2332!important;color:#f2f3f6!important}
 html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:#FFF0B8!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #app .top .calstick,html[data-theme="dark"]:not(#x):not(#y):not(#z) body #app .top .calstick .stick,html[data-theme="dark"]:not(#x):not(#y):not(#z) body #app .top .calstick .dows{background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #v-cal>.calcard,html[data-theme="dark"]:not(#x):not(#y):not(#z) body #calframe{background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid .mon{background:#1c2332;box-shadow:0 2px 14px rgba(0,0,0,0.112)}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid .mhd{color:#969fb2!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp{background:#10141d!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .shd .x{background:var(--ink)!important;color:#10141d!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp :is(.in>.row,.in>.rowmine,.in>.dfs,.in>.dothb,.in>.mline,.in>.dnone,.doth){background:#1c2332!important;border:0!important;box-shadow:0 2px 14px rgba(0,0,0,0.112)!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .rowmine .row{background:none!important;box-shadow:none!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .fcard{background:none!important;box-shadow:none!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dothb span{color:#969fb2!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dothb i{background:none!important;color:var(--ink)!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dnone{color:#969fb2!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .doth :is(.row,.dfs){background:none!important;box-shadow:none!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .dfs:is(::after,::before),html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .doth .dfs:last-child{border-bottom:0!important}

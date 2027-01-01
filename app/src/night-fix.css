@@ -44,3 +44,7 @@ html[data-theme="dark"]:not(#x):not(#y) #v-me :is(.merow,.metop,.gtabs,hr,.sep){
 [data-theme="dark"] .tourh{box-shadow:0 0 0 200vmax rgba(4,6,12,.72)}
 [data-theme="dark"] .tourb::before{background:#1E2638}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:#4A4226!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid .mon{background:rgba(255,255,255,.045);box-shadow:none}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet#sheet.cmp{background:#141A28!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet#sheet.cmp :is(.in>.row,.in>.rowmine,.in>.dfs,.in>.dothb,.in>.mline,.in>.dnone,.doth){background:#1E2638!important;box-shadow:none!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet#sheet.cmp .shd .x{background:#F2F3F6!important;color:#10141D!important}

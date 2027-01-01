@@ -708,7 +708,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   /* the yellow says in words what it means: "Both in Florence" with one friend open, "Florence with Mati" in All.
      On short bands the longest wording that fits is used (Dec 2026: friends did not understand the colour alone) */
   var mcx=null;function txtW(t){try{if(!mcx){mcx=document.createElement('canvas').getContext('2d')}mcx.font='700 10px Figtree,sans-serif';return mcx.measureText(t).width}catch(e){return t.length*5.4}}
-  function fitLab(opts,days){var g=$('grid'),w=((g&&g.clientWidth)||350)/7*days-10;for(var i=0;i<opts.length;i++)if(txtW(opts[i])-opts[i].length*.25<=w)return opts[i];return opts[opts.length-1]}
+  /* a small flag before the city, on trips and days together only (home days stay plain) */
+  var CALFL=!import.meta.env.PROD&&/[?&]fl\b/.test(location.search), fitPad=0; /* off for now: with many trips it is too busy */
+  function calFlag(c){if(!CALFL||!c)return '';var f=cFlag(c);return f==='\ud83d\udccd'?'':f}
+  function flagTag(f){return f?'<span class="cfl" aria-hidden="true">'+f+'</span>':''}
+  function fitLab(opts,days){var g=$('grid'),w=((g&&g.clientWidth||370)-20)/7*days-10-fitPad;for(var i=0;i<opts.length;i++)if(txtW(opts[i])-opts[i].length*.25<=w)return opts[i];return opts[opts.length-1]}
   /* the names when they fit: all of them, or the first ones and how many more; otherwise just how many */
   function withLab(city,ids,days){var n=ids.length,f=n===1?String(people[ids[0]].n).split(' ')[0]:'';
     if(n===1)return fitLab([city+' with '+f,'With '+f,f].concat(f.length>6?[f.slice(0,5)+'\u2026']:[]),days);
@@ -780,8 +784,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* an overlap stretch names its city on its first day, in place of the faces */
       var hl=x.isH&&selP===null&&!bp&&d>=T?(where(0,d)||''):'';
       var lb='';if(hl){var hn=1,hs={};while(col+hn<7&&i+hn<=n&&D[i+hn-1].key===k)hn++;for(var q0=i-1;q0<i-1+hn;q0++)D[q0].who.forEach(function(w){hs[w]=1});
-        lb='<span class="blab hlab" style="width:calc('+hn+'00% - 8px)">'+lk+esc(withLab(togCity(d,x.who,hl),Object.keys(hs).map(Number),hn))+'</span>'}
-      if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+lk+esc(lab[i-1])+'</span>'}
+        var hc=togCity(d,x.who,hl),hf=hn>1?calFlag(hc):'';fitPad=hf?14:0;lb='<span class="blab hlab" style="width:calc('+hn+'00% - 8px)">'+lk+flagTag(hf)+esc(withLab(hc,Object.keys(hs).map(Number),hn))+'</span>';fitPad=0}
+      if(!lb&&k&&!bp&&lab[i-1]){var len=1;while(col+len<7&&i+len<=n&&D[i+len-1].key===k)len++;var zs=k!=='z'&&stayAt(selP!==null?selP:0,d);lb='<span class="blab" style="width:calc('+len+'00% - 10px)">'+lk+flagTag(zs?calFlag(zs.city):'')+esc(lab[i-1])+'</span>'}
       h+='<button type="button" class="'+cls+'" data-d="'+d+'" aria-label="'+d+(lab[i-1]?', '+esc(lab[i-1]):'')+(sq&&x.who.length?', '+x.who.length+' friend'+(x.who.length>1?'s':''):'')+'"><span class="n">'+i+'</span>'+(mt?'<span class="mt" aria-label="Meeting"></span>':'')+lb+(x.two&&d>=T&&(chgMode()==='B'||!(k&&!bp&&lab[i-1]))?'<span class="chg2">'+(chgMode()==='B'?'':x.two.a===d?'\u2192 ':'\u2190 ')+esc(x.two.city)+'</span>':'')+'</button>';
     }
     return h;

@@ -2829,3 +2829,34 @@ html:not(#x) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:#EBEBEB!import
 @media (prefers-reduced-motion:reduce){.tourh{transition:none}.tourb.in{animation:none}}
 /* overlap days: the whole stretch is soft yellow, so it is clear how long you are together; the words sit on the stronger yellow */
 html:not(#x):not(#y) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:#FFF0B8!important}
+/* the calendar in the New trip look: every month is its own white card on the light page */
+html:not(#x):not(#y):not(#z) body #app .top .calstick,html:not(#x):not(#y):not(#z) body #app .top .calstick .stick,html:not(#x):not(#y):not(#z) body #app .top .calstick .dows{background:transparent!important;box-shadow:none!important}
+html:not(#x):not(#y):not(#z) body #v-cal>.calcard,html:not(#x):not(#y):not(#z) body #calframe{background:transparent!important;box-shadow:none!important;border:0!important;padding-left:0!important;padding-right:0!important;overflow:visible!important}
+html:not(#x):not(#y):not(#z) body #grid{display:flex;flex-direction:column;gap:12px;margin:0!important;padding:4px 0 0!important}
+html:not(#x):not(#y):not(#z) body #grid .mon{background:#fff;border-radius:22px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:12px 10px!important;margin:0!important}
+html:not(#x):not(#y):not(#z) body #grid .mhd{font-size:16px!important;font-weight:500!important;color:#8A8A8E!important;padding:2px 8px 10px!important;margin:0!important;text-align:left}
+html:not(#x):not(#y):not(#z) body #grid .mon.cur:first-child .mhd,html:not(#x):not(#y):not(#z) body #grid .mon:first-child .mhd{display:none!important}
+html:not(#x):not(#y):not(#z) body #grid#grid .cell .n{font-weight:600}
+.cfl{font-size:10px;margin-right:3px;letter-spacing:0}
+/* the day window, same look: light page, one white card per person, grey labels */
+html:not(#x):not(#y):not(#z) body #sheet.cmp{background:#F6F6F7!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .in{gap:8px}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .shd .hd{font-size:22px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .shd .x{background:var(--ink)!important;color:#fff!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp :is(.in>.row,.in>.rowmine,.in>.dfs,.in>.dothb,.in>.mline,.in>.dnone,.doth){background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 2px 14px rgba(0,0,0,.07)!important;margin:0!important;padding:10px 14px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp :is(.in>.row,.in>.rowmine,.in>.dfs){min-height:62px}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .rowmine .row{background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .fcard{padding:0!important;margin:0!important;background:none!important;box-shadow:none!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .fpic :is(svg,img){width:36px!important;height:36px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .fpic{width:36px!important;height:36px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dothb{min-height:50px;padding:0 18px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dothb span{color:#8A8A8E!important;font-weight:600!important;font-size:15px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dothb i{background:none!important;color:var(--ink)!important;font-weight:700!important;font-size:15px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dnone{padding:15px 18px!important;color:#8A8A8E!important;font-size:15px}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .doth[hidden]{display:none!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .doth :is(.row,.dfs){background:none!important;box-shadow:none!important;padding:8px 0!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs{display:flex!important;align-items:center!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .fcard{flex:1;align-items:center!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .tog{margin-top:2px!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs :is(.ovgo){align-self:center!important;margin:0!important}
+html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs:is(::after,::before),html:not(#x):not(#y):not(#z) body #sheet.cmp .doth .dfs:last-child{border-bottom:0!important}
