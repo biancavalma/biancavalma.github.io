@@ -37,3 +37,10 @@ html[data-theme="dark"]:not(#x):not(#y) #v-fr .search{background:rgba(255,255,25
 html[data-theme="dark"]:not(#x):not(#y) :is(.tabs .tadd.tadd,#v-fr .addf2){background:#F2F3F6!important;color:#10141D!important}
 html[data-theme="dark"]:not(#x):not(#y) .tabs{border-top:1px solid rgba(255,255,255,.08)!important}
 html[data-theme="dark"]:not(#x):not(#y) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:rgba(255,255,255,.09)!important}
+/* the intro is dark in both looks: its button and dots stay white */
+[data-theme="dark"] .tourf .tourn.tourn{background:#fff!important;color:#2A2426!important}
+[data-theme="dark"] .tourd i{background:rgba(255,255,255,.35)}
+[data-theme="dark"] .tourd i.on{background:#fff}
+[data-theme="dark"] .tourh{box-shadow:0 0 0 200vmax rgba(4,6,12,.72)}
+[data-theme="dark"] .tourb::before{background:#1E2638}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:#4A4226!important}

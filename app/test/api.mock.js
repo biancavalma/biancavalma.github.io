@@ -38,6 +38,12 @@ if (P.has('shots')) {
   ];
   db.close = ['f2', 'f5']; db.work = [];
 }
+// a friend who lives in my city, and I travel (?mi): her calendar is mostly days together
+if (P.has('mi')) {
+  db.me.stays = [{ id: 't1', city: 'Costa Rica', a: d(0), b: d(9) }, { id: 't2', city: 'Florence', a: d(20), b: d(23) }, { id: 't3', city: 'Florence', a: d(34), b: d(37) }];
+  db.friends = [{ id: 'f1', name: 'Mi', home: 'Zurich', stays: [] }, { id: 'f2', name: 'Anna', home: 'Florence', stays: [] }, { id: 'f3', name: 'Luca', home: 'Milan', stays: [{ id: 'x1', city: 'Zurich', a: d(12), b: d(14) }, { id: 'x2', city: 'Florence', a: d(35), b: d(36) }] }];
+  db.close = ['f1']; db.work = [];
+}
 if (P.has('mapnew')) {
   db.me.stays = [{ id: 't1', city: 'Florence', a: d(4), b: d(9) }, { id: 't2', city: 'Paris', a: d(21), b: d(24) }, { id: 't3', city: 'Lisbon', a: d(41), b: d(46) }, { id: 't4', city: 'Venice', a: d(60), b: d(63) }];
   const f = (n, name, home, ...st) => ({ id: 'm' + n, name, home, stays: st.map((x, i) => ({ id: 'm' + n + i, city: x[0], a: d(x[1]), b: d(x[2]) })) });
