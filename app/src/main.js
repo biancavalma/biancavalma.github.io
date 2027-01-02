@@ -1849,7 +1849,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var sayFull=false;
         /* Or just say it: the box opens under the calendar, ready to type or speak */
         /* tapping it puts the box at the top on its own (no jump): the calendar comes back once the trip is understood, or with Choose dates */
-        var sayMode=function(on){var f=$('sayw').parentNode;f.classList.toggle('saying',on);$('sayw').classList.toggle('sayc',!on);var sh=$('sheet');if(sh)sh.scrollTop=0;if(on)try{$('say').focus({preventScroll:true})}catch(e){}};
+        var sayMode=function(on){var f=$('sayw').parentNode;f.classList.toggle('saying',on);$('sayw').classList.toggle('sayc',!on);var sh=$('sheet');if(sh)sh.scrollTop=0;if(on)try{$('say').focus({preventScroll:true})}catch(e){}if(on&&api.isIOS&&shotOn())kbCue()};
+        /* the pink mic and its language are gone: the keyboard's mic does it, in the keyboard's language */
+        var kbOn=api.isIOS&&shotOn();if(kbOn){$('sayw').classList.add('kbm')}
         if($('saypill'))$('saypill').onclick=function(){tap();sayMode(true)};
         if($('saybk'))$('saybk').onclick=function(){tap();sayMode(false)};
         var fOpen=function(){if(!$('fbody').hidden)return;$('fbody').hidden=false;$('save').hidden=false;if($('topsave'))$('topsave').hidden=false;$('sayman').hidden=true;sayTop()};
@@ -1885,7 +1887,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
           window.ReactNativeWebView.postMessage(JSON.stringify({type:'listen-start',lang:SAYL[sayLang()][0]}))};
         if($('saylg'))$('saylg').onclick=function(){tap();var o=Object.keys(SAYL),k=o[(o.indexOf(sayLang())+1)%o.length];lsSet('ov-saylang',k);this.textContent=k.toUpperCase();toast('Speak in '+SAYL[k][1])};
         $('saytop').onclick=function(){tap();var w=$('sayw');w.hidden=!w.hidden;if(!w.hidden){$('say').focus();toast('Tap the mic on your keyboard and say it')}};
-        $('say').addEventListener('input',function(){clearTimeout(sayT);$('sayres').innerHTML=this.value.trim()?api.native?'<p class="sayl sayno">Tap \u2713 on the keyboard when you\u2019re done</p>':'<button type="button" class="add hd" id="saygo">Next</button>':'';try{sessionStorage.setItem('ov-say',JSON.stringify({v:this.value,t:Date.now()}))}catch(e){}});
+        $('say').addEventListener('input',function(){clearTimeout(sayT);if(kbOn){var sv=this.value.trim(),sg=sv?sayPlus(sv,T):null;$('sayres').innerHTML=sg&&sg.city&&sg.a&&!sg.ask?'<button type="button" class="saylive" id="saygo"><b>'+esc(sayCity(sg.city))+'</b><span>'+rangeY(sg.a,sg.b)+'</span><em>Next</em></button>':''}else $('sayres').innerHTML=this.value.trim()?api.native?'<p class="sayl sayno">Tap \u2713 on the keyboard when you\u2019re done</p>':'<button type="button" class="add hd" id="saygo">Next</button>':'';try{sessionStorage.setItem('ov-say',JSON.stringify({v:this.value,t:Date.now()}))}catch(e){}});
         /* computers and Android: a button on screen (pointerdown, so it works before the box loses focus) */
         $('sayres').addEventListener('pointerdown',function(e){if(!e.target.closest('#saygo'))return;e.preventDefault();tap();clearTimeout(sayT);sayShow();$('say').blur()});
         $('sayres').addEventListener('click',function(e){if(e.target.closest('#saygo')){sayShow();$('say').blur()}});
@@ -2303,6 +2305,18 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var SHOT_ON=false;function shotOn(){return SHOT_ON||lsGet('ov-shot')==='1'}
   var SHIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4 17l4.800-4.200 3.400 2.900 3.300-3.200 4.700 4.300"/></svg>';
   var shotRun=0;
+  /* Say it uses the keyboard's own mic (ours often heard nothing). No sentence to read: a mic hops right above the real one,
+     in the bottom corner of the keyboard, until the first word arrives (2 Jan 2027) */
+  var kbT=null;
+  function kbCue(){clearInterval(kbT);var go=function(){var x=$('say'),f=x&&x.closest('.f'),vv=window.visualViewport,c=$('kbmic');
+      var on=sheet==='add'&&f&&f.classList.contains('saying')&&vv;
+      if(!on){clearInterval(kbT);if(c)c.remove();return}
+      var show=document.activeElement===x&&!x.value.trim()&&screen.height-vv.height>200;
+      if(!show){if(c)c.remove();return}
+      if(!c){c=document.createElement('div');c.id='kbmic';c.setAttribute('aria-hidden','true');c.innerHTML='<i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'+'<svg class="ch" width="24" height="17" viewBox="0 0 24 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7 7-7"/></svg>'.repeat(3)+'</i>';document.body.appendChild(c)}
+      /* iPhones with a Home button keep the mic left of the space bar, all the others in the right corner */
+      c.style.left=Math.round(vv.width*(screen.height<=736?.29:.89))+'px';c.style.top=Math.round(vv.offsetTop+vv.height)+'px'};
+    kbT=setInterval(go,200);go()}
   function prefill(o){if(!$('fc'))return;$('shotres').innerHTML='';$('fc').value=o.city;ra=o.a;rb=o.b||null;var p=parts(ra);ry=p.y;rm=p.m;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}renderPick();try{tcSum()}catch(e){}tap('success');
     if(!o.city){tcOpen('w');toast('Add the city')}else if(!o.b){tcOpen('d');toast('Tap the day you leave')}else tcOpen('')}
   function shotRead(files){if(!files.length||!$('fc'))return;var run=++shotRun,box=document.querySelector('#sheet .tcin'),res=$('shotres'),all=[],back=false;
