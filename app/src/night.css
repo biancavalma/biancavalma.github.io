@@ -1121,7 +1121,7 @@ html[data-theme="dark"]:not(#x) .top .bdot{background:#E5266A!important;color:#f
 [data-theme="dark"] #sheet .shotw{background:var(--card);color:var(--soft)}
 [data-theme="dark"] .mlspin{border:2.5px solid rgba(255,255,255,0.1);border-top-color:var(--ink)}
 [data-theme="dark"] #sheet .shotno{color:var(--ink)}
-[data-theme="dark"] #sheet .shotp{border:0;background:#10141d;color:var(--ink)}[data-theme="dark"] #sheet .shotp span{color:var(--soft)}
-[data-theme="dark"] #kbmic i{color:#f692ac}
+[data-theme="dark"] #sheet .shotp{border:0;background:#10141d;color:var(--ink)}[data-theme="dark"] #sheet .shotp span{color:var(--soft)}[data-theme="dark"] #kbmic .b{fill:#545e74}[data-theme="dark"] #kbmic .k{fill:#FFFFFF}[data-theme="dark"] #kbmic .g{fill:#545e74}[data-theme="dark"] #kbmic .w{fill:none;stroke:#969fb2}
+[data-theme="dark"] #kbmic .r{fill:#f692ac}[data-theme="dark"] #kbmic .m circle{fill:#f692ac}[data-theme="dark"] #kbmic .m path{fill:none;stroke:#fff}
 [data-theme="dark"] .saylive{border:0;background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,0.112);color:var(--ink)}
 [data-theme="dark"] .saylive span{color:var(--soft)}[data-theme="dark"] .saylive em{background:var(--ink);color:var(--onink,#10141d)}

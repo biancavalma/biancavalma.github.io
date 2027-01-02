@@ -2305,17 +2305,28 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var SHOT_ON=false;function shotOn(){return SHOT_ON||lsGet('ov-shot')==='1'}
   var SHIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="9.8" r="1.6"/><path d="M4 17l4.800-4.200 3.400 2.900 3.300-3.200 4.700 4.300"/></svg>';
   var shotRun=0;
-  /* Say it uses the keyboard's own mic (ours often heard nothing). No sentence to read: a mic hops right above the real one,
-     in the bottom corner of the keyboard, until the first word arrives (2 Jan 2027) */
+  /* Say it uses the keyboard's own mic (ours often heard nothing). No sentence to read: a small picture of the keyboard with
+     its mic pulsing, until the first word arrives. Tapping the picture slides it onto the real keyboard (2 Jan 2027) */
   var kbT=null;
+  function kbPic(old){var k=function(x,y,w,c){return '<rect class="'+(c||'k')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="22" rx="5"/>'},o='',n;
+    for(n=0;n<10;n++)o+=k(8+n*24.6,10,20.6);for(n=0;n<9;n++)o+=k(20.3+n*24.6,38,20.6);
+    o+=k(8,66,29);for(n=0;n<7;n++)o+=k(44.9+n*24.6,66,20.6);o+=k(221,66,29)+k(8,94,29);
+    /* iPhones with a Home button: no row below, and the mic sits left of the space bar */
+    var H=old?126:160,X=old?84:229,Y=old?105:134;
+    o+=old?k(41,94,25)+k(103,94,89):k(41,94,29)+k(74,94,118);o+=k(196,94,54,'g');
+    if(!old)o+='<g class="w" transform="translate(18,125)"><circle cx="9" cy="9" r="8"/><ellipse cx="9" cy="9" rx="3.5" ry="8"/><path d="M1 9h16"/></g>';
+    return '<svg width="258" height="'+H+'" viewBox="0 0 258 '+H+'"><rect class="b" width="258" height="'+H+'" rx="20"/>'+o
+      +'<g transform="translate('+X+','+Y+')"><circle class="r" r="19"/><g class="m"><circle r="'+(old?16:19)+'"/><path d="M-3-6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM-7-1a7 7 0 0 0 14 0M0 6v3"/></g></g></svg>'}
   function kbCue(){clearInterval(kbT);var go=function(){var x=$('say'),f=x&&x.closest('.f'),vv=window.visualViewport,c=$('kbmic');
       var on=sheet==='add'&&f&&f.classList.contains('saying')&&vv;
       if(!on){clearInterval(kbT);if(c)c.remove();return}
-      var show=document.activeElement===x&&!x.value.trim()&&screen.height-vv.height>200;
-      if(!show){if(c)c.remove();return}
-      if(!c){c=document.createElement('div');c.id='kbmic';c.setAttribute('aria-hidden','true');c.innerHTML='<i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'+'<svg class="ch" width="24" height="17" viewBox="0 0 24 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7 7-7"/></svg>'.repeat(3)+'</i>';document.body.appendChild(c)}
-      /* iPhones with a Home button keep the mic left of the space bar, all the others in the right corner */
-      c.style.left=Math.round(vv.width*(screen.height<=736?.29:.89))+'px';c.style.top=Math.round(vv.offsetTop+vv.height)+'px'};
+      var bot=vv.offsetTop+vv.height,top=$('sayw').getBoundingClientRect().bottom+14,old=screen.height<=736,h=old?126:160,z=Math.min(1,(bot-top-24)/h);
+      if(document.activeElement!==x||x.value.trim()||screen.height-vv.height<=200||z<.5){if(c)c.remove();return}
+      if(!c){c=document.createElement('div');c.id='kbmic';c.setAttribute('aria-hidden','true');c.innerHTML=kbPic(old);document.body.appendChild(c);
+        /* the box keeps the focus, so the keyboard stays open */
+        var hold=function(e){e.preventDefault();if(c.classList.contains('go'))return;tap();c.classList.add('go');setTimeout(function(){c.classList.remove('go')},1500)};
+        c.addEventListener('touchstart',hold,{passive:false});c.addEventListener('mousedown',hold)}
+      c.style.left=Math.round(vv.width/2)+'px';c.style.top=Math.round((top+bot)/2)+'px';c.style.setProperty('--z',z.toFixed(2));c.style.setProperty('--dy',Math.round(bot-(top+bot)/2+h*z/2)+'px')};
     kbT=setInterval(go,200);go()}
   function prefill(o){if(!$('fc'))return;$('shotres').innerHTML='';$('fc').value=o.city;ra=o.a;rb=o.b||null;var p=parts(ra);ry=p.y;rm=p.m;try{$('fc').dispatchEvent(new Event('input'))}catch(e){}renderPick();try{tcSum()}catch(e){}tap('success');
     if(!o.city){tcOpen('w');toast('Add the city')}else if(!o.b){tcOpen('d');toast('Tap the day you leave')}else tcOpen('')}

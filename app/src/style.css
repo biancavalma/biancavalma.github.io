@@ -2922,12 +2922,13 @@ html:not(#x) body.oncal #app .top #brandt:has(i){font-size:20px!important}html:n
 #sheet .shotno{margin:10px 4px 4px;font-size:14.5px;line-height:1.4;color:var(--ink)}
 #sheet .shotp{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;margin:6px 0 0;border:0;border-radius:16px;background:#F6F4F5;color:var(--ink);font:inherit;font-size:15px;text-align:left}#sheet .shotp span{color:var(--soft)}
 
-/* Say it with the keyboard's mic: a mic hops just above the real one, and what was understood shows live */
+/* Say it with the keyboard's mic: a small keyboard shows which key to press, and what was understood shows live */
 #sayw.kbm :is(.saymic,.saylg){display:none!important}#sayw.kbm textarea#say{padding-right:16px!important}
-#kbmic{position:fixed;z-index:120;width:0;height:0;pointer-events:none;animation:kbin .3s .25s ease both}
-#kbmic i{position:absolute;left:-16px;top:-104px;width:32px;display:flex;flex-direction:column;align-items:center;color:#E5487F;animation:kbhop 1.2s cubic-bezier(.45,0,.55,1) infinite alternate}
-#kbmic svg{display:block;flex:none}#kbmic .ch{margin-top:-5px;opacity:.15;animation:kbch 1.2s linear infinite}#kbmic .ch:nth-of-type(2){margin-top:4px}#kbmic .ch:nth-of-type(3){animation-delay:.2s}#kbmic .ch:nth-of-type(4){animation-delay:.4s}
-@keyframes kbhop{from{transform:translateY(-6px)}to{transform:translateY(5px)}}@keyframes kbch{0%,100%{opacity:.15}35%{opacity:1}}@keyframes kbin{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#kbmic i{animation:none}#kbmic .ch{animation:none;opacity:1}}
+#kbmic{position:fixed;z-index:120;width:258px;margin-left:-129px;transform:translateY(-50%) scale(var(--z,1));animation:kbin .3s .2s ease both;transition:transform .6s cubic-bezier(.5,0,.3,1);-webkit-tap-highlight-color:transparent;touch-action:none}
+#kbmic.go{transform:translateY(calc(-50% + var(--dy,200px))) scale(var(--z,1))}
+#kbmic svg{display:block;overflow:visible}#kbmic .b{fill:#E3E0E6}#kbmic .k{fill:#FFFFFF}#kbmic .g{fill:#CFCBD3}#kbmic .w{fill:none;stroke:#8B8791;stroke-width:1.5}
+#kbmic .r{fill:#E5487F;animation:kbring 1.5s ease-out infinite}#kbmic .m{animation:kbpress 1.5s ease-in-out infinite}#kbmic .m circle{fill:#E5487F}#kbmic .m path{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round}
+@keyframes kbpress{0%,45%,100%{transform:scale(1)}18%{transform:scale(.84)}}@keyframes kbring{0%,18%{transform:scale(.9);opacity:.45}80%,100%{transform:scale(1.9);opacity:0}}@keyframes kbin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#kbmic .m{animation:none}#kbmic .r{animation:none;transform:scale(1.35);opacity:.25}}
 .saylive{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 10px 10px 18px;border:0;border-radius:22px;background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,.07);color:var(--ink);font:inherit;font-size:16px;text-align:left}
 .saylive span{flex:1;color:var(--soft)}.saylive em{font-style:normal;font-weight:600;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--onink,#fff)}

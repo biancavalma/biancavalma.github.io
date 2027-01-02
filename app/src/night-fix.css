@@ -57,3 +57,4 @@ html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet#sheet.cmp .shd .x{ba
 [data-theme="dark"] #v-act .acav{background:#232B3D}
 
 [data-theme="dark"] #sheet :is(.shotrow>*,.shotp){background:rgba(255,255,255,.08)}
+[data-theme="dark"] #kbmic .b{fill:#2b303b}[data-theme="dark"] #kbmic .k{fill:#5a6070}[data-theme="dark"] #kbmic .g{fill:#434957}[data-theme="dark"] #kbmic .w{stroke:#a9afbd}[data-theme="dark"] #kbmic :is(.r,.m circle){fill:#E5487F}
