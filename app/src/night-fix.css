@@ -56,5 +56,4 @@ html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet#sheet.cmp .shd .x{ba
 [data-theme="dark"] #v-act .acrow{background:#10141D!important}
 [data-theme="dark"] #v-act .acav{background:#232B3D}
 
-[data-theme="dark"] #sheet .mlta{background:#151C2A}
-[data-theme="dark"] #sheet .mlps{background:#F2F3F6;color:#10141D}
+[data-theme="dark"] #sheet :is(.shotrow>*,.shotp){background:rgba(255,255,255,.08)}
