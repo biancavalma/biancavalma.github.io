@@ -66,6 +66,8 @@ if (P.has('mb')) {
   db.me.stays.find((x) => x.city === 'Paris').maybe = true;
   db.me.stays.push({ id: 't8', city: 'Lisbon', a: d(19), b: d(23), maybe: true }, { id: 't9', city: 'Madrid', a: d(26), b: d(29), priv: true });
 }
+if (P.has('lots')) { const C = ['Costa Rica', 'Florence', 'Florence', 'Florence', 'Venice', 'Naples', 'Florence', 'Athens', 'Concamarise', 'Cavaion Veronese', 'Venice', 'Valencia', 'Lisbon', 'San Francisco'];
+  const n = +P.get('lots') || 14; db.me.stays = Array.from({ length: n }, (_, i) => ({ id: 'L' + i, city: C[i % C.length], a: d(1 + i * 11), b: d(4 + i * 11) })); }
 export const maybeReady = () => !P.has('nomb');
 export const sessionHint = () => (P.has('hint') ? { id: 'me' } : null);
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);

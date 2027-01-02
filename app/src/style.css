@@ -2899,3 +2899,15 @@ html:not(#x) #app .top .tr1,html:not(#x) #app .top .brand{min-width:0}
 html:not(#x) body.oncal #app .top #brandt:has(i){font-size:20px!important}html:not(#x) body.oncal #app .top #brandt:has(i) i{font-size:14px!important;margin-top:3px}
 @media(max-width:380px){html:not(#x) body.oncal #app .top #brandt:has(i) i{display:none!important}}
 @media(max-width:335px){html:not(#x) body.oncal #app .top #brandt#brandt,html:not(#x) body.oncal #app .top #brandt:has(i){font-size:17px!important}}
+
+/* all trips on one screen, on You and in Share your plans (2 Jan 2027) */
+#v-me .mechips.fit1{gap:3px!important;margin-top:8px!important}#v-me .mechips.fit1 .mechip{padding-top:5px!important;padding-bottom:5px!important;font-size:14px!important}
+#v-me .mechips.fit2{gap:3px!important;margin-top:6px!important}#v-me .mechips.fit2 .mechip{padding-top:3px!important;padding-bottom:3px!important;font-size:13.5px!important}
+#v-me .mechips.fit3{display:grid!important;grid-auto-flow:column;grid-template-columns:auto auto;justify-content:space-between;gap:5px 4px!important;margin-top:8px!important}
+#v-me .mechips.fit3 .meit,#v-me .mechips.fit3 :is(.metr,.mehit){min-width:0;max-width:100%}
+#v-me .mechips.fit3 .mechip{padding:5px 8px!important;font-size:11.8px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .shtx .ptxv.sz1{font-size:14px!important;line-height:1.36!important}
+#sheet .shtx .ptxv.sz2{font-size:13.5px!important;line-height:1.28!important}
+#sheet .shtx .ptxv.sz3{font-size:12.5px!important;line-height:1.26!important}
+#sheet .shtx .ptxv.sz4{font-size:13px!important;line-height:1.4!important;column-count:2;column-gap:12px}
+#sheet .shtx .ptxv.sz5{font-size:11.5px!important;line-height:1.3!important;column-count:2;column-gap:10px}

@@ -304,6 +304,12 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       if(ps.length){var n=Math.round((Date.parse(x.a)-Date.parse(T))/864e5),f=String(people[ps[0]].n).split(' ')[0],w=ps.length===1?f:ps.length===2?f+' and '+String(people[ps[1]].n).split(' ')[0]:ps.length+' friends';
         return '<p class="menx"><i></i><span><b>'+esc(x.city)+' with '+esc(w)+'</b> '+(n===1?'tomorrow':'in '+n+' days')+'</span></p>'}}
     return ''}
+  /* You: all coming trips on one screen; the rows get tighter, then go in two columns */
+  function meFit(){var c=document.querySelector('#v-me .mechips'),bar=$('t-cal').parentNode;if(!c||tab!=='me'||mePast||!c.children.length||!c.offsetHeight)return;
+    var n=c.children.length,card=c.parentNode;
+    for(var l=0;l<=3;l++){c.classList.remove('fit1','fit2','fit3');c.style.gridTemplateRows='';if(l)c.classList.add('fit'+l);if(l===3)c.style.gridTemplateRows='repeat('+Math.ceil(n/2)+',auto)';
+      if(card.lastElementChild.getBoundingClientRect().bottom+window.scrollY<=bar.getBoundingClientRect().top-6)return}}
+  window.addEventListener('resize',function(){if(tab==='me')meFit()});
   function renderMe(){
     var me=people[0], el=$('v-me');if(!el||!me)return;var meOv=lsGet('ov-meov')==='1';
     /* Upcoming or Past, like the tabs on Friends; past trips newest first */
@@ -347,7 +353,7 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
       mm.forEach(function(m){var o=m.from_user===me.id?m.to_user:m.from_user,k=pidx(o);if(k<1)return;
         h+='<button type="button" class="mechip mtg'+(m.status==='yes'?' ok':'')+'" data-mtg="'+esc(m.id)+'">'+face(k,22,false)+' '+esc(people[k].n)+' \u00b7 '+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+'<i>'+(m.status==='yes'?'Confirmed':m.from_user===me.id?'Waiting':'To answer')+'</i></button>'});}
     h+='</div></div>';
-    el.innerHTML=h;
+    el.innerHTML=h;meFit();
     /* no photo yet: a small window with X, like the other questions (20 Dec 2026) */
     qPop('photo',noPh&&tab==='me'&&people[0].stays.length&&!lsGet('ov-phx')?'<div class="homeq pop"><button type="button" class="popx" data-popx="ov-phx" aria-label="Close">\u00d7</button><div class="hd">Add your photo</div><p class="hint">So friends know it\u2019s you.</p><label class="add hd">Choose a photo<input class="avin" type="file" accept="image/*" hidden></label></div>':'');
     $('meshare').onclick=function(){pgrp='all';shoOpen=null;sheet='share';selD=null;renderSheet()};
@@ -2191,6 +2197,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       if($('phm'))$('phm').onclick=function(){tap();phome=!phome;lsSet('ov-phome',phome?'1':'0');renderSheet()};
       $('pem').onclick=function(){tap();pemo=!pemo;lsSet('ov-pemo',pemo?'1':'');renderSheet()};
       var tx=plainPlans(plang);$('ptx').value=tx;$('ptxv').textContent=tx.split('\n\n').filter(function(b){return b.indexOf('http')<0}).join('\n\n');
+      shFit();
       document.querySelectorAll('#sheet [data-sho]').forEach(function(b){b.onclick=function(){tap();var k=b.getAttribute('data-sho');shoOpen=shoOpen===k?null:k;renderSheet()}});
       if($('pgw'))$('pgw').onclick=function(e){var b=e.target.closest('[data-pg]');if(!b)return;tap();pgrp=b.getAttribute('data-pg');lsSet('ov-pgrp',pgrp);renderSheet()};
 
@@ -2956,10 +2963,14 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       +(more?'<span class="pce">+'+more+'</span>':'')+'</div>'
       +'<div class="pcf">'+document.querySelector('.brand svg').outerHTML+'<span><b class="hd">Overlap</b></span></div>'}
   function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000'}
+  /* every trip visible without scrolling: the text gets a little smaller, then goes in two columns */
+  var shLv=0;
+  function shFit(){var t=$('ptxv'),sh=$('sheet');if(!t||!sh)return;var set=function(l){t.classList.remove('sz1','sz2','sz3','sz4','sz5');if(l)t.classList.add('sz'+l)};
+    if(shoOpen){set(shLv);return}for(shLv=0;shLv<=5;shLv++){set(shLv);if(sh.scrollHeight<=sh.clientHeight+1)return}shLv=5}
   function planImage(){
-    var r=cardRows(),more=r.length>11?r.length-10:0;if(more)r=r.slice(0,10);
-    /* tall enough for every row, so the last trip never runs into the Overlap line at the bottom */
-    var W=1080,H=Math.max(1080,340+(r.length+(more?1:0))*104+220),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    /* every trip is on the page: with many the rows get smaller, and past 18 they go in two columns */
+    var r=cardRows(),cols=r.length>18?2:1,per=Math.ceil(r.length/cols),rh=Math.max(64,Math.min(104,Math.floor(1150/Math.max(1,per)))),z=rh/104;
+    var W=1080,H=Math.max(1080,340+Math.ceil(per*rh)+220),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
     var fh='Figtree, "Trebuchet MS", sans-serif', fb='Figtree, "Trebuchet MS", sans-serif',me=people[0];
     var ld=function(src,cors){return new Promise(function(ok){var im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})};
     var svg=document.querySelector('.brand svg').cloneNode(true);svg.setAttribute('width','96');svg.setAttribute('height','96');
@@ -2977,13 +2988,13 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var y=340;
       if(!r.length){x.fillStyle=cssv('--soft');x.font='700 42px '+fb;x.fillText(shHome()?PL[plang].noneH.replace('{c}',cityL(me.home,plang)):PL[plang].none,90,y+60)}
       /* the place in bold, the dates lighter */
-      r.forEach(function(o,i){var yy=y+i*104,cf='600 46px '+fh,df='600 42px '+fb,cc=o.c,dd='  '+o.d;
-        var mw=function(){x.font=cf;var a=x.measureText(cc).width;x.font=df;return a+x.measureText(dd).width};
-        while(mw()>W-260&&cc.length>4)cc=cc.slice(0,-2)+'…';
-        var w=mw()+72;x.fillStyle='#FBD3E2';rr(90,yy,w,86,43);x.fill();
-        x.font=cf;x.fillStyle=cssv('--ink');x.fillText(cc,126,yy+59);var cw=x.measureText(cc).width;
-        x.font=df;x.fillStyle=cssv('--soft');x.fillText(dd,126+cw,yy+58)});
-      if(more){x.fillStyle=cssv('--soft');x.font='700 40px '+fb;x.fillText('+'+more,110,y+r.length*104+58)}
+      r.forEach(function(o,i){var X=90+(cols>1?Math.floor(i/per)*460:0),max=(cols>1?440:900)-72*z,yy=y+(i%per)*rh,f=46*z,bh=86*z,cc=o.c,dd='  '+o.d,cf,df;
+        var mw=function(){cf='600 '+f+'px '+fh;df='600 '+f*.92+'px '+fb;x.font=cf;var a=x.measureText(cc).width;x.font=df;return a+x.measureText(dd).width};
+        if(cols>1)f=Math.min(f,26);while(mw()>max&&f>22)f-=1;
+        while(mw()>max&&cc.length>4)cc=cc.slice(0,-2)+'\u2026';
+        var w=mw()+72*z;x.fillStyle='#FBD3E2';rr(X,yy,w,bh,bh/2);x.fill();
+        x.textBaseline='middle';x.font=cf;x.fillStyle=cssv('--ink');x.fillText(cc,X+36*z,yy+bh/2+2);var cw=x.measureText(cc).width;
+        x.font=df;x.fillStyle=cssv('--soft');x.fillText(dd,X+36*z+cw,yy+bh/2+2);x.textBaseline='alphabetic'});
       if(logo)try{x.drawImage(logo,90,H-150,72,72)}catch(e){}
       x.fillStyle=cssv('--ink');x.font='600 44px '+fh;x.fillText('Overlap',178,H-98);
       x.fillStyle=cssv('--soft');x.font='700 28px '+fb;x.textAlign='right';x.fillText('See when we’re in the same city',W-90,H-100);x.textAlign='left';
@@ -3693,7 +3704,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderPh(){var h='';/* the photo reminder lives on You now: a dot on the tab, the + silhouette on the page */['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
-  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow();renderAct()}
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow();renderAct();meFit()}
   $('keyh').innerHTML=HEART;
   /* start once the page itself has loaded, so photos don't keep the phone's launch picture up */
   if(import.meta.env.PROD)checkUpdate();
