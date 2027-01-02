@@ -1078,15 +1078,16 @@ html[data-theme="dark"]:not(#x) .tabs .tadd.tadd{background:#f2f3f6!important}
 [data-theme="dark"] .menx b{color:var(--ink)}[data-theme="dark"] .menx i{background:var(--ovy,#FFD54A)}
 html[data-theme="dark"]:not(#x) #v-me :is(.merow,.metop,.gtabs,hr,.sep){border-color:rgba(255,255,255,0.1)!important}
 [data-theme="dark"] .tour{background:var(--bg)}
-[data-theme="dark"] .tourh{box-shadow:0 0 0 200vmax rgba(0,0,0,0.66)}
-[data-theme="dark"] .tourb{color:#fff}
-[data-theme="dark"] .tourb::before{background:#f2f3f6}
-[data-theme="dark"] .tourb p{color:rgba(255,255,255,.86)}
-[data-theme="dark"] .tourd i{background:rgba(28,35,50,0.35)}
-[data-theme="dark"] .tourd i.on{background:#1c2332}
+[data-theme="dark"] .tourh{box-shadow:0 0 0 2.5px #000000,0 0 0 200vmax rgba(0,0,0,0.48)}
+[data-theme="dark"] .tourb{color:#f2f3f6}
+[data-theme="dark"] .tourb::before{background:#1c2332;box-shadow:0 10px 36px rgba(0,0,0,0.352)}
+[data-theme="dark"] .tour .tourring{background:#1c2332!important;color:#f2f3f6!important;box-shadow:0 0 0 2.5px #000000!important}
+[data-theme="dark"] .tourb p{color:#969fb2}
+[data-theme="dark"] .tourd i{background:#2c3854}
+[data-theme="dark"] .tourd i.on{background:#f2f3f6}
 [data-theme="dark"] .tourf button{border:0}
-[data-theme="dark"] .tourf .tours{background:none!important;color:rgba(255,255,255,.86)!important}
-[data-theme="dark"] .tourf .tourn{background:#1c2332!important;color:#f2f3f6!important}
+[data-theme="dark"] .tourf .tours{background:none!important;color:#969fb2!important}
+[data-theme="dark"] .tourf .tourn{background:#f2f3f6!important;color:#10141d!important}
 html[data-theme="dark"]:not(#x):not(#y) body #grid#grid .cell.cell.cell.hit:not(.past){background-color:#FFF0B8!important}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #app .top .calstick,html[data-theme="dark"]:not(#x):not(#y):not(#z) body #app .top .calstick .stick,html[data-theme="dark"]:not(#x):not(#y):not(#z) body #app .top .calstick .dows{background:transparent!important;box-shadow:none!important}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #v-cal>.calcard,html[data-theme="dark"]:not(#x):not(#y):not(#z) body #calframe{background:transparent!important;box-shadow:none!important;border:0!important}

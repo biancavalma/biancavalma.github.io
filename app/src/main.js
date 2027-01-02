@@ -2824,50 +2824,67 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var t0=new Date(T+'T12:00'),mon=addDays(T,7-(t0.getDay()+6)%7);
     /* a week that sits inside one month, so the trip is one single band */
     while(addDays(mon,1).slice(0,7)!==addDays(mon,4).slice(0,7))mon=addDays(mon,7);
-    var a=addDays(mon,1),b=addDays(mon,4),keep=[people,onlyMe,selP,selC,selD,tab,UP];
+    var a=addDays(mon,1),b=addDays(mon,4),keep=[people,onlyMe,selP,selC,selD,tab,UP,sheet,sHist.slice(),sLast],km=[meetF,meetC,meetA,meetB,meetD,meetW,meetPlain,meetK,mEdited,pgrp,shoOpen];
     var fr=function(id,n,home){return {id:id,n:n,full:n,home:home,phone:'',av:'',stays:[]}};
-    var c=null;
+    var c=null,shM=null,shS=null,fc=null,yo=null,mp=mePast,sn=lsGet('ov-ovseen');
     try{
-      people=[{id:'t0',n:'You',full:'',home:'',av:'',stays:[{id:'t1',city:'Florence',a:a,b:b}]},fr('t2','Anna','Florence'),fr('t3','Luca','Paris'),fr('t4','Giulia','Rome')];
+      /* a lived-in calendar: home, a trip with one friend, a trip with another, a trip alone */
+      people=[{id:'t0',n:'You',full:'Sofia Rossi',user:'sofia',home:'Zurich',av:'',stays:[{id:'t1',city:'Florence',a:a,b:b},{id:'t5',city:'Paris',a:addDays(mon,9),b:addDays(mon,11)},{id:'t6',city:'London',a:addDays(mon,18),b:addDays(mon,20)}]},Object.assign(fr('t2','Anna','Florence'),{stays:[{id:'t7',city:'Rome',a:addDays(mon,9),b:addDays(mon,12)},{id:'t8',city:'Madrid',a:addDays(mon,17),b:addDays(mon,20)}]}),fr('t3','Luca','Paris'),fr('t4','Giulia','Rome')];
       onlyMe=false;selP=selC=selD=null;tab='cal';index();renderPills();renderGrid();
       c=$('app').cloneNode(true);
+      /* more of the real app, drawn by its own code: the message to a friend, your trips as a text, and one friend's calendar */
+      var grab=function(){renderSheet();var x=$('sheet').cloneNode(true);x.hidden=false;
+        ['#bk','#mdays','#mwhat','.mbar2','.shlg','.tch'].forEach(function(q){[].forEach.call(x.querySelectorAll(q),function(y){var t=y.closest('.tcard')||y;t.remove()})});return x};
+      try{sHist=[];sLast=null;meetF=1;meetC='Florence';meetA=a;meetB=b;meetD=null;meetW=-1;meetPlain=false;sheet='meet';shM=grab()}catch(e){shM=null}
+      try{sHist=[];sLast=null;pgrp='all';shoOpen=null;sheet='share';shS=grab()}catch(e){shS=null}
+      try{sheet=null;selP=1;index();renderPills();renderGrid();fc=$('app').cloneNode(true)}catch(e){fc=null}
+      /* sharing starts from the You page, so that page is behind it, with its share arrow ringed */
+      try{selP=null;tab='me';mePast=false;index();renderTabs();renderMe();yo=$('app').cloneNode(true);var ya=yo.querySelector('#meshare');if(ya)ya.classList.add('tourring')}catch(e){yo=null}
     }catch(e){c=null}
-    people=keep[0];onlyMe=keep[1];selP=keep[2];selC=keep[3];selD=keep[4];tab=keep[5];UP=keep[6];
+    people=keep[0];onlyMe=keep[1];selP=keep[2];selC=keep[3];selD=keep[4];tab=keep[5];UP=keep[6];sheet=keep[7];sHist=[];sLast=null;
+    meetF=km[0];meetC=km[1];meetA=km[2];meetB=km[3];meetD=km[4];meetW=km[5];meetPlain=km[6];meetK=km[7];mEdited=km[8];pgrp=km[9];shoOpen=km[10];mePast=mp;
+    try{index();renderTabs();renderMe();if(sn)lsSet('ov-ovseen',sn);else localStorage.removeItem('ov-ovseen')}catch(e){}
+    try{renderSheet()}catch(e){}
+    sHist=keep[8];sLast=keep[9];
     try{renderPills();renderGrid()}catch(e){}
     if(!c)return null;
-    ['#emtcal','#reqs','#onb','#getapp','#alerts','#ctip','#calconn','#list'].forEach(function(q){var x=c.querySelector(q);if(x)x.remove()});
-    [].forEach.call(c.querySelectorAll('.badge,.bdg,.cnt'),function(x){x.remove()});
-    return {el:c,a:a,b:b}}
+    [c,fc,yo].forEach(function(v){if(!v)return;
+      ['#emtcal','#reqs','#onb','#getapp','#alerts','#ctip','#calconn','#list'].forEach(function(q){var x=v.querySelector(q);if(x)x.remove()});
+      [].forEach.call(v.querySelectorAll('.badge,.bdg,.cnt'),function(x){x.remove()})});
+    return {el:c,fc:fc,yo:yo,shM:shM,shS:shS,a:a,b:b,end:addDays(mon,27)}}
   function tour(){
     if(lsGet('ov-tour'))return;
     var pg=null;try{pg=tourPage()}catch(e){}
     if(!pg)return;lsSet('ov-tour','1');
     var el=document.createElement('div');el.className='tour';el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-label','How Overlap works');
-    pg.el.hidden=false;pg.el.setAttribute('aria-hidden','true');pg.el.classList.add('tourpg');try{pg.el.inert=true}catch(e){}
-    el.appendChild(pg.el);
+    var still=function(x,c){x.hidden=false;x.setAttribute('aria-hidden','true');x.classList.add(c);try{x.inert=true}catch(e){}el.appendChild(x)};
+    [pg.el,pg.fc,pg.yo].forEach(function(x){if(x)still(x,'tourpg')});
+    [pg.shM,pg.shS].forEach(function(x){if(x){x.style.cssText='';still(x,'toursh');x.hidden=true}});
     var hole=document.createElement('div'),box=document.createElement('div');hole.className='tourh';box.className='tourb';el.appendChild(hole);el.appendChild(box);
     document.body.appendChild(el);
     /* the days start right under the weekdays */
-    var hd=pg.el.querySelector('.top .calstick'),cd=pg.el.querySelector('#v-cal>.calcard');
-    if(hd&&cd){cd.classList.add('fused');var g0=cd.getBoundingClientRect().top-hd.getBoundingClientRect().bottom;cd.style.marginTop=Math.round((parseFloat(getComputedStyle(cd).marginTop)||0)-g0)+'px'}
+    [pg.el,pg.fc].forEach(function(v){if(!v)return;var hd=v.querySelector('.top .calstick'),cd=v.querySelector('#v-cal>.calcard');
+      if(hd&&cd){cd.classList.add('fused');var g0=cd.getBoundingClientRect().top-hd.getBoundingClientRect().bottom;cd.style.marginTop=Math.round((parseFloat(getComputedStyle(cd).marginTop)||0)-g0)+'px'}});
     var all=function(q){return [].slice.call(pg.el.querySelectorAll(q))};
     /* first a hello that says this is a quick tour, in the middle of the screen with nothing lit, then the three parts */
     var S=[
       {hi:1,h:'Welcome to Overlap',t:'It shows when you and your friends will be in the same city, so you can meet.</p><p>Here\u2019s a quick tour.'},
-      {q:function(){return all('#tadd')},p:6,r:30,h:'Add your trips',t:'Tap here and add the city and the dates. Your friends do the same.'},
-      {q:function(){return all('#grid .cell[data-d]').filter(function(x){var d=x.getAttribute('data-d');return d>=pg.a&&d<=pg.b})},p:5,r:18,h:'Yellow means you can meet',t:'On these days you and your friend Anna are both in Florence.'},
-      {q:function(){return all('#pills [data-f="p"]')},p:6,r:34,h:'See one friend\u2019s trips',t:'These are your friends. Tap one to see where they\u2019ll be.'}],k=0;
+      {q:function(){return all('#tadd')},p:6,r:30,h:'Add your trips',t:'Just the city and the dates. Only friends you accept can see them.'},
+      {q:function(){return all('#grid .cell[data-d]').filter(function(x){var d=x.getAttribute('data-d');return d>=pg.a&&d<=pg.b})},p:5,r:18,h:'Yellow is an overlap',t:'You and your friend Anna are both in Florence on these days.'},
+      {on:pg.shM,sh:1,q:function(){return [pg.shM]},p:0,r:26,h:'Message in one tap',t:'A direct link to WhatsApp, Messages and more.'},
+      {on:pg.fc,pg:1,q:function(){return [].slice.call(pg.fc.querySelectorAll('#pills [data-pi="1"],#grid .cell[data-d]')).filter(function(x){var d=x.getAttribute('data-d');return !d||d<=pg.end})},p:6,r:26,h:'See a friend\u2019s calendar',t:'Tap a face, like Anna\u2019s, to see where they\u2019ll be.'},
+      {on:pg.yo&&pg.shS,sh:1,you:1,q:function(){return [pg.shS]},p:0,r:26,h:'Share your trips as a text',t:'On the You page, tap the arrow. Friends don\u2019t need the app to read it.'}].filter(function(x){return !('on' in x)||x.on}),k=0;
     var place=function(){var W=window.innerWidth,H=window.innerHeight;
       if(S[k].hi){hole.style.cssText='left:'+W/2+'px;top:'+H/2+'px;width:0;height:0';box.style.bottom='auto';box.style.top=Math.round((H-box.offsetHeight)/2)+'px';return}
       var l=S[k].q();if(!l.length){return}
       var R=l.map(function(x){return x.getBoundingClientRect()}),x1=Math.min.apply(0,R.map(function(r){return r.left})),y1=Math.min.apply(0,R.map(function(r){return r.top})),x2=Math.max.apply(0,R.map(function(r){return r.right})),y2=Math.max.apply(0,R.map(function(r){return r.bottom})),p=S[k].p;
       x1=Math.max(6,x1-p);x2=Math.min(W-6,x2+p);y1-=p;y2+=p;
       hole.style.cssText='left:'+x1+'px;top:'+y1+'px;width:'+(x2-x1)+'px;height:'+(y2-y1)+'px;border-radius:'+S[k].r+'px';
-      if((y1+y2)/2<H*.55){box.style.top=(y2+30)+'px';box.style.bottom='auto'}else{box.style.top='auto';box.style.bottom=(H-y1+30)+'px'}};
-    var show=function(){var s=S[k],last=k===S.length-1;
+      if((y1+y2)/2<H*.55){box.style.top=Math.min(y2+30,H-box.offsetHeight-28)+'px';box.style.bottom='auto'}else{box.style.top='auto';box.style.bottom=Math.min(H-y1+30,H-box.offsetHeight-24)+'px'}};
+    var show=function(){var s=S[k],last=k===S.length-1;[pg.shM,pg.shS].forEach(function(x){if(x)x.hidden=x!==s.on});if(pg.fc)pg.fc.hidden=!s.pg;if(pg.yo)pg.yo.hidden=!s.you;pg.el.hidden=!!(s.pg||s.you);document.body.classList.toggle('oncal',!s.you);
       box.innerHTML='<b>'+s.h+'</b><p>'+s.t+'</p><div class="tourf"><span class="tourd">'+(s.hi?'':S.slice(1).map(function(x,i){return '<i'+(i+1===k?' class="on"':'')+'></i>'}).join(''))+'</span>'+(last?'':'<button type="button" class="tours" id="tourx">Skip</button>')+'<button type="button" class="tourn" id="tourn">'+(last?'Start':s.hi?'Show me':'Next')+'</button></div>';
       box.classList.remove('in');void box.offsetWidth;box.classList.add('in');place();log('tour',k)};
-    var end=function(){window.removeEventListener('resize',place);el.remove()};
+    var end=function(){window.removeEventListener('resize',place);el.remove();document.body.classList.toggle('oncal',tab==='cal')};
     el.addEventListener('click',function(e){if(e.target.closest('#tourx')){tap();log('tour_skip',k);end();return}if(e.target.closest('#tourn')){tap();if(k<S.length-1){k++;show()}else end()}});
     window.addEventListener('resize',place);show();setTimeout(place,350)}
   /* the first trip: with holidays coming, one question with one-tap answers ("Where are you for Christmas?"); otherwise New trip */
