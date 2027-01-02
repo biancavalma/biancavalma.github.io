@@ -4,6 +4,7 @@ import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, Share, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { File } from 'expo-file-system';
 import * as SplashScreen from 'expo-splash-screen';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -129,9 +130,37 @@ export default function App() {
     web.current?.injectJavaScript(`location.href = ${JSON.stringify(target)}; true;`);
   }, [last]);
 
+  // Share > Overlap in another app: iOS copies the screenshot or PDF into the app's inbox and opens Overlap with its address.
+  // The file goes to the page, which reads it on the phone; the copy is deleted right away.
+  const [shared, setShared] = useState<{ data: string; name: string } | null>(null);
+  const openFile = useCallback(async (url: string) => {
+    const ext = (url.split('?')[0].split('.').pop() || '').toLowerCase();
+    const mime = ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', heic: 'image/heic', pdf: 'application/pdf' } as Record<string, string>)[ext];
+    if (!mime) return;
+    try {
+      const f = new File(url);
+      const ok = (f.size || 0) > 0 && (f.size || 0) < 15 * 1024 * 1024;
+      const data = ok ? await f.base64() : '';
+      try {
+        if (url.includes('/Inbox/')) f.delete();
+      } catch {}
+      if (data) setShared({ data: `data:${mime};base64,${data}`, name: `shared.${ext}` });
+    } catch {}
+  }, []);
+  // once the page is up, hand it over (it waits by itself for the sign-in)
+  useEffect(() => {
+    if (!shared || !ready) return;
+    web.current?.injectJavaScript(`window.__ovShot && window.__ovShot(${JSON.stringify(shared.data)}, ${JSON.stringify(shared.name)}); true;`);
+    setShared(null);
+  }, [shared, ready]);
+
   // a link to the Overlap website (an invite, a trip, a group plan) or overlap://?i=… opens that page inside the app
   const openLink = useCallback((url: string | null | undefined) => {
     if (!url) return;
+    if (url.startsWith('file:')) {
+      openFile(url);
+      return;
+    }
     let target: string;
     try {
       const u = new URL(url);
@@ -144,7 +173,7 @@ export default function App() {
     if (target === APP_URL || target === APP_URL + '/') return;
     setUri(target);
     web.current?.injectJavaScript(`location.href = ${JSON.stringify(target)}; true;`);
-  }, []);
+  }, [openFile]);
   useEffect(() => {
     Linking.getInitialURL().then(openLink).catch(() => {});
     const sub = Linking.addEventListener('url', (e) => openLink(e.url));

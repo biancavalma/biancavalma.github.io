@@ -12,7 +12,7 @@ const config: ExpoConfig = {
   name: 'Overlap',
   slug: 'overlap',
   owner: process.env.EXPO_OWNER || settings.owner || undefined,
-  version: '1.3.1',
+  version: '1.4.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -28,7 +28,13 @@ const config: ExpoConfig = {
       ITSAppUsesNonExemptEncryption: false,
       NSContactsUsageDescription: 'Overlap checks the phone numbers in your contacts to show which friends are already here. Share all to find all of them. Names stay on your phone.',
       NSCameraUsageDescription: 'Overlap uses the camera only when you choose to take a new profile photo.',
-      NSPhotoLibraryUsageDescription: 'Overlap opens your photos only when you choose a profile photo.',
+      NSPhotoLibraryUsageDescription: 'Overlap opens your photos only when you choose a profile photo or a screenshot of a booking.',
+      // Share > Overlap: a screenshot or a PDF ticket opens in the app, which reads the city and the dates on the phone
+      LSSupportsOpeningDocumentsInPlace: false,
+      CFBundleDocumentTypes: [
+        { CFBundleTypeName: 'Screenshot', CFBundleTypeRole: 'Viewer', LSHandlerRank: 'Alternate', LSItemContentTypes: ['public.png', 'public.jpeg', 'public.heic'] },
+        { CFBundleTypeName: 'Ticket', CFBundleTypeRole: 'Viewer', LSHandlerRank: 'Alternate', LSItemContentTypes: ['com.adobe.pdf'] },
+      ],
       NSLocationWhenInUseUsageDescription: 'Overlap uses your location once, only when you tap "Use my location", to fill in the city you live in.',
     },
   },

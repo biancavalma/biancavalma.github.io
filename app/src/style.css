@@ -2911,3 +2911,13 @@ html:not(#x) body.oncal #app .top #brandt:has(i){font-size:20px!important}html:n
 #sheet .shtx .ptxv.sz3{font-size:12.5px!important;line-height:1.26!important}
 #sheet .shtx .ptxv.sz4{font-size:13px!important;line-height:1.4!important;column-count:2;column-gap:12px}
 #sheet .shtx .ptxv.sz5{font-size:11.5px!important;line-height:1.3!important;column-count:2;column-gap:10px}
+
+/* a trip from a screenshot (2 Jan 2027): Say it and Screenshot, side by side and light, under the city */
+#sheet .shotrow{display:flex;gap:8px;margin:10px 0 2px}
+#sheet .shotrow>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;margin:0;padding:0;border:0;border-radius:21px;background:#F6F4F5;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+#sheet .shotrow svg{width:17px;height:17px;color:var(--soft);flex:none}#sheet .shotrow>*:active{transform:scale(.97)}
+#sheet .tcard[data-tc="w"]:has(.shotrow) .tcmic{display:none}
+#sheet .shotw{position:absolute;inset:1px;display:flex;align-items:center;gap:11px;padding:0 16px;border-radius:15px;background:var(--card);color:var(--soft);font-size:16px}
+.mlspin{display:block;width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:50%;border:2.5px solid #E7E1E4;border-top-color:var(--ink);animation:mlsp .8s linear infinite}@keyframes mlsp{to{transform:rotate(1turn)}}
+#sheet .shotno{margin:10px 4px 4px;font-size:14.5px;line-height:1.4;color:var(--ink)}
+#sheet .shotp{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;margin:6px 0 0;border:0;border-radius:16px;background:#F6F4F5;color:var(--ink);font:inherit;font-size:15px;text-align:left}#sheet .shotp span{color:var(--soft)}
