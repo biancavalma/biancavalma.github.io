@@ -1119,6 +1119,7 @@ html[data-theme="dark"]:not(#x) .top .bdot{background:#E5266A!important;color:#f
 [data-theme="dark"] #sheet .mlopen{border:0;background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,0.08);color:var(--ink)}[data-theme="dark"] #sheet .mlopen i{color:var(--soft)}
 [data-theme="dark"] #sheet .mlc>b{color:var(--ink)}
 [data-theme="dark"] #sheet .mlc p{color:var(--soft)}
-[data-theme="dark"] #sheet .mladr{border:0;background:#273044;color:var(--ink)}[data-theme="dark"] #sheet .mladr em{color:var(--soft)}
 [data-theme="dark"] #sheet .mlps{border:0;background:#f2f3f6;color:#10141d}
 [data-theme="dark"] #sheet .mlta{border:0;background:#273044;color:var(--ink)}[data-theme="dark"] #sheet .mlend{color:var(--soft)}[data-theme="dark"] #sheet .mlno{color:var(--ink)}
+[data-theme="dark"] #sheet .mllk{border:0;background:none;color:var(--soft)}
+[data-theme="dark"] .mlspin{border:3px solid rgba(255,255,255,0.1);border-top-color:var(--ink)}

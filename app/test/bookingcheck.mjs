@@ -1,4 +1,4 @@
-/* How Overlap reads booking emails. Every example is invented: no real bookings in here. Run: node app/test/bookingcheck.mjs */
+/* How Overlap reads bookings. Every example is invented: no real bookings in here. Run: node app/test/bookingcheck.mjs */
 import { readBooking } from '../src/booking.js';
 const T = '2027-01-02', H = 'Zurich';
 const C = [
@@ -19,6 +19,18 @@ const C = [
   ['newsletter', 'Spring sale\nFly from 29 CHF until 20 March 2027. Discover Florence, London and more', []],
   ['nothing', 'ciao', []],
 ];
+const SHOTS = [
+  ['boarding pass', 'BOARDING PASS\nZURICH FLORENCE\nZRH > FLR\nDATE 20 MAR\nGATE A32 SEAT 7C', [['Florence', '2027-03-20', null]]],
+  ['gate next to the day', 'LONDON BARCELONA\nLGW ~~ BCN\nDATE GATE SEAT\n16 APR 54 7C', [['Barcelona', '2027-04-16', null]]],
+  ['hotel in two columns', 'Hotel Adria\nBolzano, Italy\nCheck-in Check-out\nFri, 2 Jul Sun, 4 Jul', [['Bolzano', '2027-07-02', '2027-07-04']]],
+  ['stay with a range', 'Your trip to Lisbon\n3 - 7 May 2027\n2 guests', [['Lisbon', '2027-05-03', '2027-05-07']]],
+  ['range in Italian', 'Appartamento a Roma\n14–18 apr', [['Rome', '2027-04-14', '2027-04-18']]],
+  ['dates only', 'Your stay\nMay 3 - 7, 2027', [['', '2027-05-03', '2027-05-07']]],
+  ['street named after a city', 'Hotel Sole\nVia Roma 3, 39100 Bolzano, Italy\nCheck-in Check-out\nFri, 2 Jul Sun, 4 Jul', [['Bolzano', '2027-07-02', '2027-07-04']]],
+  ['times under both airports', 'Thu 4 Nov 2027\nZRH SIN\n10:15 05:50 +1\nFri 5 Nov 2027\nSIN DPS\n06:45 09:30\nMon 15 Nov 2027\nDPS ZRH\n19:55 08:00 +1', [['Bali', '2027-11-05', '2027-11-15']]],
+  ['a chat', 'ok see you tomorrow then', []],
+];
 let bad = 0;
+for (const [n, t, want] of SHOTS) { const got = readBooking(t, T, H, true).map((x) => [x.city, x.a, x.b]); if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log('WRONG', n, JSON.stringify(got), 'wanted', JSON.stringify(want)); } }
 for (const [n, t, want] of C) { const got = readBooking(t, T, H).map((x) => [x.city, x.a, x.b]); if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log('WRONG', n, JSON.stringify(got), 'wanted', JSON.stringify(want)); } }
-console.log(C.length - bad + ' of ' + C.length + ' right'); process.exit(bad ? 1 : 0);
+console.log(C.length + SHOTS.length - bad + ' of ' + (C.length + SHOTS.length) + ' right'); process.exit(bad ? 1 : 0);

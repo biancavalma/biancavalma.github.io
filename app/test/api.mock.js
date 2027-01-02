@@ -16,7 +16,6 @@ const db = {
   tripInvites: P.has('noreq') ? [] : [{ id: 'ti1', from_user: 'f1', from_name: 'Mariechen', city: 'Lisbon', start_date: d(30), end_date: d(33), emoji: '', note: '' }],
   guests: P.has('ginv') ? [{ trip_id: 't2', to_user: 'f2', status: 'pending' }] : [], invitesReady: true, v10: true, v24: true, work: ['f3'], digest: true, close: ['f2'],
   meetups: P.has('noreq') ? [] : [{ id: 'm1', from_user: 'f1', to_user: 'me', day: d(4), city: 'Florence', note: 'Aperitivo?', status: 'pending' }],
-  drafts: P.has('mail') ? [{ id: 'dr1', city: 'Lisbon', a: d(40), b: d(43) }, { id: 'dr2', city: 'Rome', a: d(60), b: null }] : [],
   requests: P.has('noreq') ? [] : [{ id: 'r1', from_name: 'Giulia' }],
 };
 // many friends in the same places (?many), to try the Overlaps page
@@ -69,7 +68,6 @@ if (P.has('mb')) {
 }
 if (P.has('lots')) { const C = ['Costa Rica', 'Florence', 'Florence', 'Florence', 'Venice', 'Naples', 'Florence', 'Athens', 'Concamarise', 'Cavaion Veronese', 'Venice', 'Valencia', 'Lisbon', 'San Francisco'];
   const n = +P.get('lots') || 14; db.me.stays = Array.from({ length: n }, (_, i) => ({ id: 'L' + i, city: C[i % C.length], a: d(1 + i * 11), b: d(4 + i * 11) })); }
-export const dropDraft = async () => {};
 export const maybeReady = () => !P.has('nomb');
 export const sessionHint = () => (P.has('hint') ? { id: 'me' } : null);
 export const session = async () => (signedIn ? { user: { id: 'me' } } : null);

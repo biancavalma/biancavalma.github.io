@@ -230,7 +230,7 @@ export async function unfriend(id) {
 
 // Me, my friends, all trips we can see (from two months ago on), and requests waiting for me
 export async function loadAll(uid) {
-  const [p, t, r, ti, tg, mu, cf, hf, dg, wf, dr] = await Promise.all([
+  const [p, t, r, ti, tg, mu, cf, hf, dg, wf] = await Promise.all([
     /* every database update has been run, so ask for all columns; one retry if the network hiccups */
     sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url').then((r) => (r.error ? sb.from('profiles').select('id, name, home, invite_code, phone, username, avatar_url') : r)),
     tripsQuery(uid),
@@ -242,7 +242,6 @@ export async function loadAll(uid) {
     sb.from('hidden_from').select('friend'),
     sb.from('profiles').select('digest').eq('id', uid).maybeSingle(),
     sb.from('work_friends').select('friend'),
-    sb.from('trip_drafts').select('id, city, start_date, end_date').order('start_date'),
   ]);
   if (p.error) throw p.error;
   if (t.error) throw t.error;
@@ -261,7 +260,6 @@ export async function loadAll(uid) {
     guests: tg.error ? [] : tg.data || [],
     invitesReady: !tg.error,
     meetups: mu.error ? [] : mu.data || [],
-    drafts: dr.error ? [] : (dr.data || []).map((x) => ({ id: x.id, city: x.city, a: x.start_date, b: x.end_date })),
     close: cf.error ? [] : (cf.data || []).map((x) => x.friend),
     hidden: hf.error ? [] : (hf.data || []).map((x) => x.friend),
     work: wf.error ? [] : (wf.data || []).map((x) => x.friend),
@@ -270,12 +268,6 @@ export async function loadAll(uid) {
     digest: dg.error ? null : !(dg.data && dg.data.digest === false),
     v10: !mu.error && !cf.error,
   };
-}
-
-/* trips found in emails you forwarded: gone once added or dismissed */
-export async function dropDraft(id) {
-  const { error } = await sb.from('trip_drafts').delete().eq('id', id);
-  if (error) throw error;
 }
 
 export async function saveProfile(uid, fields) {
