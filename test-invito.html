@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prova invito</title>
+<style>body{margin:0;padding:48px 24px;font:17px/1.45 -apple-system,Arial,sans-serif;color:#222;background:#fff}h1{font-size:26px;margin:0 0 10px}p{color:#5f5a5d;margin:0 0 22px}
+button,a{display:block;width:100%;box-sizing:border-box;padding:17px;border:0;border-radius:30px;background:#222;color:#fff;font:600 18px -apple-system,Arial,sans-serif;text-align:center;text-decoration:none;margin-bottom:14px}a{background:#FFD54A;color:#222}</style></head>
+<body><h1>Prova invito Overlap</h1><p>Tocca prima 1 e poi 2. Nell’app tocca “Continue with my invite” e, se l’iPhone chiede, scegli Incolla.</p>
+<button id="c" type="button">1. Copia l’invito di prova</button><a href="overlap://?invtest=1">2. Apri Overlap</a>
+<script>document.getElementById('c').onclick=function(){var t='https://biancavalma.github.io/?i=test123456',x=document.createElement('textarea'),ok=false;x.value=t;x.readOnly=true;x.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.appendChild(x);try{x.select();x.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}x.remove();var b=this,d=function(){b.textContent='1. Copiato ✓'};if(ok)d();else navigator.clipboard.writeText(t).then(d,function(){b.textContent='Copia non riuscita'})}</script>
+</body></html>

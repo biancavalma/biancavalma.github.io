@@ -1980,9 +1980,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     if(sheet==='invite'){
       /* just the App Store link: almost everyone has an iPhone, so no Android link */
-      var invMsg=(IM[plang]||IM.en)[0]+'\n'+api.APPSTORE+(myShort()?'\n'+(IC[plang]||IC.en)+myShort():'');
+      var invUrl=INV_LINK&&myCode?myInvLink():api.APPSTORE, invMsg=(IM[plang]||IM.en)[0]+'\n'+invUrl+(myShort()&&!INV_LINK?'\n'+(IC[plang]||IC.en)+myShort():'');
       /* just the App Store link, nothing else */
-      if($('icopy'))$('icopy').onclick=function(){tap();log('inv_copy');try{navigator.clipboard.writeText(api.APPSTORE).then(function(){toast('Link copied')},function(){toast('Could not copy')})}catch(x){toast('Could not copy')}};
+      if($('icopy'))$('icopy').onclick=function(){tap();log('inv_copy');try{navigator.clipboard.writeText(invUrl).then(function(){toast('Link copied')},function(){toast('Could not copy')})}catch(x){toast('Could not copy')}};
       if($('ishare'))$('ishare').onclick=function(){tap();if(api.canShare)api.shareText(invMsg);else{try{navigator.clipboard.writeText(invMsg).then(function(){toast('Invite copied. Paste it in any chat')})}catch(x){}}};
       var iwaU=function(){return 'https://wa.me/?text='+encodeURIComponent(invMsg)};$('iwa').onclick=function(){api.openExternal(iwaU())};$('iwas').onclick=function(){viaSms(iwaU())};
       if($('ivon'))$('ivon').onclick=function(){tap();close();findContacts()};
@@ -3061,7 +3061,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       l.push((pemo?emoFor(0,s.city)+' ':'')+s.city+mbW(s,lg)+': '+r);
     });
     if(st.length&&shHome())l.push('',w.oth.replace('{c}',me.home));
-    if(api.APPSTORE)l.push('',w.j+': '+api.APPSTORE);if(myShort())l.push((IC[lg]||IC.en)+myShort());
+    if(api.APPSTORE)l.push('',w.j+': '+(INV_LINK&&myCode?myInvLink():api.APPSTORE));if(myShort()&&!INV_LINK)l.push((IC[lg]||IC.en)+myShort());
     return l.join('\n');
   }
   $('share').onclick=function(){pgrp='all';shoOpen=null;sheet='share';selD=null;renderSheet()};
@@ -3428,6 +3428,35 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     var appBox=name&&api.isIOS&&!api.native?'<div class="plcard" style="margin:4px 0 14px"><b>Already have Overlap?</b><i>Open it, go to Friends and add '+(hasU?'<b style="display:inline">@'+esc(iu)+'</b>':esc(name))+'.</i><a class="add hd" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px" href="overlap://'+esc(location.search)+'">Open Overlap</a></div><p class="hint" style="margin:0 0 6px">New to Overlap? Start here:</p>':'';
     return name?'<div class="hd">'+esc(name)+' invited you</div>'+appBox+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
 
+  /* an invite without a code: the App Store button on the invite page copies the friend's link, and the app reads it back on a tap.
+     Off for everyone until it is tried on a real iPhone (/test-invito.html opens the app with ?invtest=1). Turn on with INV_LINK=true */
+  var INV_LINK=false, invTest=qs.has('invtest');
+  if(import.meta.env.MODE==='mock'&&qs.has('invlink'))INV_LINK=true;
+  function myInvLink(){return 'https://biancavalma.github.io/?i='+encodeURIComponent(myCode||'')}
+  function copyNow(t){var ok=false,x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(x);
+    try{x.select();x.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}x.remove();
+    if(!ok)try{navigator.clipboard.writeText(t).catch(function(){})}catch(e){}}
+  function readInv(){
+    if(!navigator.clipboard||!navigator.clipboard.readText)return Promise.reject(new Error('no_clipboard'));
+    return navigator.clipboard.readText().then(function(t){var m=/biancavalma\.github\.io\/?\?(?:[^\s#]*&)?i=([\w-]{6,80})/i.exec(String(t||''));return m?m[1]:''})}
+  function showInvFound(){
+    gate('<div class="hd">Did a friend invite you?</div><p class="hint">Tap below and we\u2019ll add their invite for you. If your iPhone asks, choose Paste.</p>'
+      +'<p class="err" id="err"></p><button type="button" class="add hd" id="gpaste">Continue with my invite</button>'
+      +'<button type="button" class="link" id="gskip">Sign in or use a code</button>');
+    var b=$('gpaste'),fail=function(e){b.disabled=false;b.textContent='Continue with my invite';
+      if(invTest){invDone(false,e?String(e.name||'')+' '+String(e.message||''):'empty');return}
+      $('err').textContent='We couldn\u2019t find your invite. Tap your friend\u2019s link again, then come back here.'};
+    b.onclick=function(){b.disabled=true;b.textContent='Looking\u2026';
+      readInv().then(function(c){
+        if(!c)return fail();
+        if(invTest){invDone(c==='test123456',c==='test123456'?'':'other link');return}
+        return api.inviteName(c).then(function(n){if(!n)return fail();invite=c;lsSet('ov-invite',c);log('inv_found');showEmail(n)})
+      }).catch(fail)};
+    $('gskip').onclick=function(){if(invTest)location.replace('/');else showEmail()};
+  }
+  function invDone(ok,why){
+    gate('<div class="hd">'+(ok?'Funziona!':'Non ha letto l\u2019invito')+'</div><p class="hint">'+(ok?'Il tuo iPhone ha letto l\u2019invito. Dillo a Claude e lo accende per tutti.':'Manda uno screenshot a Claude: '+esc(why))+'</p><button type="button" class="add hd" id="gok">Torna a Overlap</button>');
+    $('gok').onclick=function(){location.replace('/')}}
   function showEmail(name){
     gate(inviteLine(name)
       +'<div class="hd">Log in or sign up</div>'
@@ -3537,6 +3566,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     w.innerHTML='<div class="wtop">'+pinsSvg()+'</div><div class="wpanel"><h1>See who’s there when you are.</h1>'+who
       +'<div class="wapp"><span class="wicon"><svg viewBox="0 0 320 300" aria-hidden="true"><g transform="translate(110,120) rotate(-35 50 130)">'+PIN+' fill="#EE6F98"/></g><g transform="translate(110,120) rotate(35 50 130)">'+PIN+' fill="#FFD54A"/></g></svg></span><span class="wtx"><b>Overlap Friends</b><i>App Store · Free</i></span></div>'
       +'<a class="wget" href="'+esc(api.APPSTORE)+'" target="_blank" rel="noopener">Get on App Store</a></div>';
+    if(INV_LINK&&invite)w.querySelector('.wget').addEventListener('click',function(){copyNow('https://biancavalma.github.io/?i='+encodeURIComponent(invite))});
     w.hidden=false;document.documentElement.classList.add('welcome');
   }
 
@@ -3607,6 +3637,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     }
     /* iPhone app older than 1.3.0 (no mic): a small banner asks to update from the App Store, once per day after Later */
     if(api.native&&!window.OverlapNative.speech)setTimeout(showUpdate,1500);
+    if(invTest&&api.native){showInvFound();return}
     earlyShow();
     api.session().then(function(s){
       if(s)return start(s);
@@ -3615,7 +3646,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       var nm=pg.then(function(){return invite?Promise.all([api.inviteName(invite),api.invitePlanCount?api.invitePlanCount(invite).catch(function(){return 0}):0]).then(function(r){
         invPlans=[];invCount=+r[1]||0;return r[0]}):null});
       nm.then(function(name){
-        if(api.isIOS&&!api.standalone)showInstall(name);else showEmail(name);
+        if(api.isIOS&&!api.standalone)showInstall(name);
+        else if(INV_LINK&&api.native&&!name&&!planGate&&!gEmail)showInvFound();
+        else showEmail(name);
       });
     });
   }
