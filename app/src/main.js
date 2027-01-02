@@ -1849,9 +1849,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var sayFull=false;
         /* Or just say it: the box opens under the calendar, ready to type or speak */
         /* tapping it puts the box at the top on its own (no jump): the calendar comes back once the trip is understood, or with Choose dates */
-        var sayMode=function(on){var f=$('sayw').parentNode;f.classList.toggle('saying',on);$('sayw').classList.toggle('sayc',!on);var sh=$('sheet');if(sh)sh.scrollTop=0;if(on)try{$('say').focus({preventScroll:true})}catch(e){}if(on&&api.isIOS&&shotOn())kbCue()};
+        var sayMode=function(on){var f=$('sayw').parentNode;f.classList.toggle('saying',on);$('sayw').classList.toggle('sayc',!on);var sh=$('sheet');if(sh)sh.scrollTop=0;if(on)try{$('say').focus({preventScroll:true})}catch(e){}if(on&&api.isIOS)kbCue()};
         /* the pink mic and its language are gone: the keyboard's mic does it, in the keyboard's language */
-        var kbOn=api.isIOS&&shotOn();if(kbOn){$('sayw').classList.add('kbm')}
+        var kbOn=api.isIOS;if(kbOn){$('sayw').classList.add('kbm')}
         if($('saypill'))$('saypill').onclick=function(){tap();sayMode(true)};
         if($('saybk'))$('saybk').onclick=function(){tap();sayMode(false)};
         var fOpen=function(){if(!$('fbody').hidden)return;$('fbody').hidden=false;$('save').hidden=false;if($('topsave'))$('topsave').hidden=false;$('sayman').hidden=true;sayTop()};
