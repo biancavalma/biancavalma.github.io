@@ -246,8 +246,8 @@ if(import.meta.env.PROD)document.addEventListener('visibilitychange',function(){
   function renderTabs(){
     if(tab==='ov')tab='fr';
     /* the page's name at the top left, like other social apps, with the smiling pins before it */
-    var bt=$('brandt');if(bt){bt._h='';if(tab==='cal')calTitle();else bt.textContent=tab==='me'?'You':tab==='map'?'Map':'Friends'}
-    ['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});$('mapbk').hidden=tab!=='map';$('frtop').classList.toggle('on',tab==='fr');$('frdot').hidden=!requests.length||tab==='fr';setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
+    var bt=$('brandt');if(bt){bt._h='';if(tab==='cal')calTitle();else bt.textContent=tab==='me'?'You':tab==='map'?'Map':tab==='act'?'Activity':'Friends'}
+    $('v-act').hidden=tab!=='act';$('bell').classList.toggle('on',tab==='act');$('app').classList.toggle('onyou',tab==='me');['ov','cal','fr','map','me'].forEach(function(t){$('t-'+t).className='tab'+(tab===t?' on':'');$('v-'+t).hidden=tab!==t});$('mapbk').hidden=tab!=='map';$('frtop').classList.toggle('on',tab==='fr');$('frdot').hidden=!requests.length||tab==='fr';setHdr();$('app').classList.toggle('oncal',tab==='cal');document.body.classList.toggle('oncal',tab==='cal');
     /* Friends badge: only overlaps not seen yet; opening Friends marks them all as seen, so the number goes away */
     var ovk=overlaps().map(function(r){return ((people[r.p]||{}).id||r.p)+'|'+r.city+'|'+r.a}),seen=null;
     try{seen=JSON.parse(localStorage.getItem('ov-ovseen')||'null')}catch(e){}
@@ -1639,17 +1639,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         +'<p class="fsl">Send me alerts for</p>'
         +ALK.map(function(k){var on=k[0]==='digest'?digestOn!==false:off.indexOf(k[0])<0;return '<div class="frow"><span class="tx">'+k[1]+'<i style="display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--soft)">'+k[2]+'</i></span><button type="button" role="switch" class="sw'+(on?' on':'')+'" data-ak="'+k[0]+'" aria-checked="'+on+'" aria-label="'+k[1]+'"></button></div>'}).join('')
         +'<p class="hint" style="margin-top:10px">Everything also stays in the bell at the top, even when its alert is off.</p></div>';
-    }else if(sheet==='activity'){
-      /* what you sent: meetings you proposed and trip invites still waiting, tap one to change or cancel it */
-      var sent='';
-      meetups.filter(function(m){return m.from_user===me.id&&m.status!=='no'&&m.day>=T}).forEach(function(m){var k=pidx(m.to_user);if(k<1)return;
-        sent+='<button type="button" class="row" data-smtg="'+esc(m.id)+'">'+face(k,36,false)+'<span class="tx"><b>'+esc(people[k].n)+' \u00b7 '+esc(m.city)+'</b><i>'+day(m.day)+(m.note?' \u00b7 '+esc(m.note):'')+' \u00b7 '+(m.status==='yes'?'Confirmed':'Waiting')+'</i></span><span class="edt">Edit \u203a</span></button>'});
-      guests.filter(function(g){return g.status==='pending'}).forEach(function(g){var k=pidx(g.to_user),ti=-1;me.stays.forEach(function(s,i){if(s.id===g.trip_id)ti=i});if(k<1||ti<0||me.stays[ti].b<T)return;var s=me.stays[ti];
-        sent+='<button type="button" class="row" data-stinv="'+ti+'">'+face(k,36,false)+'<span class="tx"><b>'+esc(people[k].n)+' \u00b7 '+esc(s.city)+'</b><i>'+range(s.a,s.b)+' \u00b7 Trip invite, waiting</i></span><span class="edt">Edit \u203a</span></button>'});
-      var feed=actFeed();
-      h+=head('Activity')+'<div class="actl" id="actl"><div id="actreq">'+actReqs()+actSent()+'</div>'+feed
-        +(!feed&&!requests.length&&!reqOther&&!sent?'<p class="empty">Nothing new. Friend requests, overlaps and invites show up here.</p>':'')
-        +(sent?'<p class="fsl">Sent by you</p>'+sent:'')+'</div>';
     }else if(sheet==='year'){
       h+=yearView();
     }else if(sheet==='meet'){
@@ -2171,7 +2160,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
         var l=(alertsOff||[]).filter(function(x){return x!==k});if(!on)l.push(k);alertsOff=l;
         api.setAlertsOff(people[0].id,l).then(function(){},function(){toast('Could not save. Try again.')})}});
     }
-    if(sheet==='activity'&&$('newsold'))$('newsold').onclick=function(){tap();newsOld=!newsOld;renderSheet()};
+
     if(sheet==='pv'&&$('pvl'))$('pvl').onclick=function(e){var b=e.target.closest('[data-pvi]');if(!b)return;tap();var k=pvKey,v=PVDEF[k].o[+b.getAttribute('data-pvi')][0],old=pvVal(k);
       var needC=k==='contacts_sync'&&v===true&&!cOn(),askC=function(){if(!api.contactsSupported){toast('Contacts work in the iPhone app');return}var was=cPerm();askNums().then(function(x){if(x&&x.state==='denied'&&was==='denied')toast('Allow it in iPhone Settings, Overlap, Contacts');else if(x&&x.state==='granted'&&api.findByPhones)api.findByPhones(x.numbers||[]).then(function(l){contFound=l||[]},function(){});if(sheet==='pv')renderSheet()},function(){toast('Could not read your contacts')})};
       if(v===old){if(needC)askC();return}
@@ -2179,17 +2168,6 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       api.setPrivacy(people[0].id,k,v).then(function(){toast('Saved');if(k==='photo_public'&&v===false)moveAv(true);if(k==='contacts_sync'&&sheet==='pv')renderSheet();if(needC)askC()},function(){PRIV[k]=old;if(k==='suggestable')suggestOn=old;toast('Could not save');renderSheet()})};
     if(sheet==='hol'&&$('sntb'))$('sntb').onclick=function(){tap();var on=!saintsOn();try{localStorage.setItem('ov-saints',on?'1':'0')}catch(e){}this.classList.toggle('on',on)};
     if(sheet==='hol'&&$('holl'))$('holl').onclick=function(e){var b=e.target.closest('[data-hol]');if(!b)return;tap();var cc=b.getAttribute('data-hol'),l=holSel(),i=l.indexOf(cc);if(i>=0)l.splice(i,1);else l.push(cc);holSave(l);b.classList.toggle('on',i<0);holLoad();try{renderGrid()}catch(x){}};
-    if(sheet==='activity'){addCheck();swipeDel($('actl')||document.getElementById('sheet'))}
-    if(sheet==='activity')document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderSheet()},function(){b.disabled=false;toast('Could not send the request')})}});
-    if(sheet==='activity')document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
-    /* an overlap in Activity opens Meet with that friend: pick a day, send in Overlap or WhatsApp */
-    if(sheet==='activity')document.querySelectorAll('[data-nmeet]').forEach(function(b){b.onclick=function(){tap();var k=+b.getAttribute('data-nmeet'),pl=b.getAttribute('data-npl')||'';
-      var rs=overlaps(true).filter(function(r){return r.p===k&&r.b>=T}),r=rs.filter(function(x){return pl&&(area(x.fc||x.city,pl)||area(x.city,pl))})[0]||rs[0];
-      if(r){selD=null;openMsg(r)}else openFriendCal(k)}});
-    if(sheet==='activity')document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();sheet=null;renderSheet();tab=b.getAttribute('data-ngo');renderAll();top0()}});
-    if(sheet==='activity')$('actl').addEventListener('click',reqClick);
-    if(sheet==='activity')$('actl').addEventListener('click',function(e){var m=e.target.closest('[data-smtg]'),t=e.target.closest('[data-stinv]');
-      if(m){selM=m.getAttribute('data-smtg');justSent=false;sheet='mtg';renderSheet()}else if(t){openEdit(+t.getAttribute('data-stinv'))}});
     if(sheet==='mtg'&&$('mgx')){
       var g=meetups.filter(function(m){return m.id===selM})[0],gk=pidx(g.from_user===people[0].id?g.to_user:g.from_user),gp=people[gk];
       var mgwaU=function(){return 'https://wa.me/'+(gp.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(plang==='en'||!WT[plang]?'Hi '+gp.n.split(' ')[0]+'! '+(g.note?g.note.split(' \u00b7 ')[0]+' on ':'Shall we meet on ')+day(g.day)+' in '+g.city+'? I sent you the invite on Overlap too.':fillT({it:'Ciao {w}! Ci vediamo {d} a {c}? Ti ho mandato l\u2019invito anche su Overlap.',de:'Hallo {w}! Treffen wir uns {d} in {c}? Ich habe dir auch auf Overlap eine Einladung geschickt.',fr:'Coucou {w} ! On se voit {d} à {c} ? Je t\u2019ai aussi envoyé l\u2019invitation sur Overlap.',es:'¡Hola {w}! ¿Nos vemos {d} en {c}? También te mandé la invitación en Overlap.'}[plang],{w:gp.n.split(' ')[0],d:rangeL(g.day,g.day,plang),c:cityL(g.city,plang)}))};$('mgwa').onclick=function(){api.openExternal(mgwaU())};if($('mgwas'))$('mgwas').onclick=function(){viaSms(mgwaU())};
@@ -3146,7 +3124,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     $('reqs').innerHTML=reqHtml;try{renderBell()}catch(e){}
     var cnt=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
     $('bbad').hidden=!cnt;$('bbad').textContent=cnt>9?'9+':String(cnt);
-    if($('actreq'))$('actreq').innerHTML=actReqs();
+    if(tab==='act')renderAct();
     renderOnb();
   }
   $('gear').onclick=function(){setEdit=false;sheet='home';selD=null;renderSheet()};
@@ -3157,7 +3135,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function delNews(ids){var h=newsHid();ids.forEach(function(i){h[i]=1});lsSet('ov-hidn',JSON.stringify(h));news=news.filter(function(x){return !h[x.id]});if(api.deleteNews)api.deleteNews(ids).catch(function(){});renderBell()}
   /* swipe a line to the left to delete it, like Instagram; a long swipe deletes at once */
   function swipeDel(box){box.querySelectorAll('.acsw').forEach(function(w){var row=w.lastElementChild,x0=null,y0=0,dx=0,open=false,drag=false;
-    var set=function(v,anim){row.style.transition=anim?'transform .2s':'none';row.style.transform=v?'translateX('+v+'px)':''};
+    var set=function(v,anim){if(v)w.classList.add('sw');else setTimeout(function(){if(!row.style.transform)w.classList.remove('sw')},220);row.style.transition=anim?'transform .2s':'none';row.style.transform=v?'translateX('+v+'px)':''};
     var kill=function(){tap('success');w.style.transition='height .2s,opacity .2s';w.style.height=w.offsetHeight+'px';requestAnimationFrame(function(){w.style.height='0';w.style.opacity='0'});setTimeout(function(){w.remove()},220);delNews(w.getAttribute('data-nids').split(',').map(Number))};
     w.querySelector('.acdel').onclick=function(e){e.stopPropagation();kill()};
     w.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;drag=false},{passive:true});
@@ -3166,11 +3144,11 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     w.addEventListener('touchend',function(){if(x0==null)return;x0=null;if(!drag)return;
       if(dx<-w.offsetWidth*.55){set(-w.offsetWidth,true);kill();return}open=dx<-44;set(open?-88:0,true)});
     row.addEventListener('click',function(e){if(open||drag){e.stopImmediatePropagation();e.preventDefault();open=false;drag=false;set(0,true)}},true)})}
-  function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){var h=newsHid();news=(l||[]).filter(function(x){return !h[x.id]});renderBell();if(sheet==='activity')renderSheet()},function(){})}
+  function loadNews(){if(!api.myNews)return;api.myNews().then(function(l){var h=newsHid();news=(l||[]).filter(function(x){return !h[x.id]});renderBell();if(tab==='act')renderAct()},function(){})}
   function newsSeen(){return +(lsGet('ov-news-seen')||0)}
   function renderBell(){var b=$('bell');if(!b)return;var t=b.querySelector('.tbi');if(!t)return;
     var waiting=requests.length+tripInv.length+meetups.filter(function(m){return m.status==='pending'&&m.to_user===people[0].id}).length;
-    var fT=+(lsGet('ov-fresh')||0),fresh=(news||[]).filter(function(x){return x.id>newsSeen()&&!(fT&&new Date(x.created_at).getTime()<fT+120000)}).length, n=Math.max(waiting,fresh);
+    var fT=+(lsGet('ov-fresh')||0),fresh=actList().filter(function(x){return x.id>newsSeen()&&!(fT&&new Date(x.at).getTime()<fT+120000)}).length, n=waiting+fresh;
     var d=t.querySelector('.bdot');if(!n){if(d)d.remove();return}
     if(!d){d=document.createElement('span');d.className='bdot';t.appendChild(d)}d.textContent=n>9?'9+':String(n)}
   function ago(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'Just now':m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var dd=Math.round(h/24);if(dd<7)return dd===1?'Yesterday':dd+' days ago';return day(String(iso).slice(0,10))}
@@ -3181,7 +3159,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   var newsOpenSeen=null, newsOld=false; var addSent={};try{addSent=JSON.parse(localStorage.getItem('ov-addsent')||'{}')||{}}catch(e){addSent={}}
   function addSentSave(){try{localStorage.setItem('ov-addsent',JSON.stringify(addSent))}catch(e){}}
   /* people you already asked, or who are already friends, show Sent instead of Add, however the Activity page was opened */
-  var addChk={};function addCheck(){if(!api.requestedIds)return;var ids=[].map.call(document.querySelectorAll('[data-nadd]'),function(b){return b.getAttribute('data-nadd')}).filter(function(id){return !addSent[id]&&!addChk[id]});if(!ids.length)return;ids.forEach(function(id){addChk[id]=1});api.requestedIds(ids).then(function(l){if(!l.length)return;l.forEach(function(id){addSent[id]=1});addSentSave();if(sheet==='activity')renderSheet()})}
+  var addChk={};function addCheck(){if(!api.requestedIds)return;var ids=[].map.call(document.querySelectorAll('[data-nadd]'),function(b){return b.getAttribute('data-nadd')}).filter(function(id){return !addSent[id]&&!addChk[id]});if(!ids.length)return;ids.forEach(function(id){addChk[id]=1});api.requestedIds(ids).then(function(l){if(!l.length)return;l.forEach(function(id){addSent[id]=1});addSentSave();if(tab==='act')renderAct()})}
   /* short time: 5m, 3h, 2d, then the date */
   function agoS(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/6e4));if(m<60)return m<2?'now':m+'m';var h=Math.round(m/60);if(h<24)return h+'h';var dd=Math.round(h/24);if(dd<7)return dd+'d';return day(String(iso).slice(0,10))}
   function newsItems(){var out=[],keys={};
@@ -3242,18 +3220,52 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return [t.charAt(0).toLowerCase()+t.slice(1),'']}
   function actTime(at){var d=new Date(at),ds=iso(d.getFullYear(),d.getMonth(),d.getDate()),age=(Date.now()-d.getTime())/864e5;
     if(ds===T)return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);if(age<7)return DW[(d.getDay()+6)%7].slice(0,3);return day(ds)}
-  function actFeed(){var all=newsItems();if(!all.length)return '';var g={t:[],w:[],e:[]};
-    all.forEach(function(o){var d=new Date(o.at),ds=iso(d.getFullYear(),d.getMonth(),d.getDate());(ds===T?g.t:(Date.now()-d.getTime())<7*864e5?g.w:g.e).push(o)});
-    var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=actVerb(o),act=o.ov&&o.k>0?' data-nmeet="'+o.k+'" data-npl="'+esc((o.pl&&o.pl[0])||'')+'"':o.ov?' data-ngo="ov"':o.k>0?' data-ncal="'+o.k+'"':'';
-      var av=o.k>0?face(o.k,42,false):'<span class="acav">'+(nm?esc(ivIni(nm)):'•')+'</span>';
-      var tx='<span class="actx"><b>'+(nm?esc(nm)+' ':'')+esc(nm?v[0]:o.t)+'</b>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+(o.note?'<em class="acnote">'+esc(o.note)+'</em>':'')+'</span>';
+  /* only what matters (2 Jan 2027): overlaps still to come, who joined your trip, new friends and new people.
+     No weekly lists, nothing that is over, nothing already asked above under Waiting for you */
+  function actList(){var had={};return newsItems().filter(function(o){var age=(Date.now()-new Date(o.at).getTime())/864e5;
+    if(/ this week$/.test(o.t)||/^(Meet in|Trip invite: )/.test(o.t))return false;
+    if(/^Here: /.test(o.t))return age<1;
+    if(o.ov){if(!(o.k>0))return false;var l=overlaps().filter(function(x){return x.p===o.k&&x.b>=T});
+      var hit=null;
+      /* each overlap once, with the days as they are now */
+      o.pl=(o.pl||[]).filter(function(c){var m=l.filter(function(x){return area(x.city,c)||area(x.fc||'',c)})[0],key=o.k+'|'+fold(c);if(!m||had[key])return false;had[key]=1;hit=hit||m;return true});
+      o.wh=o.pl.length===1&&hit?range(hit.a<T?T:hit.a,hit.b):'';return o.pl.length>0}
+    return age<14})}
+  function actWhen(at){var d=new Date(at),ds=iso(d.getFullYear(),d.getMonth(),d.getDate());if(ds===T)return 'Today';if(ds===addDays(T,-1))return 'Yesterday';return (Date.now()-d.getTime())<6*864e5?DW[(d.getDay()+6)%7].slice(0,3):day(ds).replace(/^[A-Z][a-z]{2} /,'')}
+  function actFeed(){var all=actList(),seen=newsOpenSeen==null?newsSeen():newsOpenSeen;
+    var fresh=all.filter(function(o){return o.id>seen}),old=all.filter(function(o){return o.id<=seen}).slice(0,Math.max(0,8-fresh.length));
+    var row=function(o){var nm=o.k>0?people[o.k].n:o.nm,v=o.ov?['will be in '+(o.pl.length===2?o.pl.join(' and '):o.pl.join(', ')),'Same place as you'+(o.wh?', '+o.wh:'')]:actVerb(o),act=o.ov?' data-nmeet="'+o.k+'" data-npl="'+esc(o.pl[0])+'"':o.k>0?' data-ncal="'+o.k+'"':'';
+      var av=o.k>0?face(o.k,44,false):'<span class="acav">'+(nm?esc(ivIni(nm)):'\u2022')+'</span>';
+      var tx='<span class="actx"><span class="acl">'+(nm?'<b>'+esc(nm)+'</b> '+esc(v[0]):esc(o.t))+'</span>'+(v[1]?'<em class="acchip">'+esc(v[1])+'</em>':'')+(o.note?'<em class="acnote">'+esc(o.note)+'</em>':'')+'</span>';
       var sw=function(inner){return '<div class="acsw" data-nids="'+o.ids.join(',')+'"><button type="button" class="acdel">Delete</button>'+inner+'</div>'};
       if(o.add)return sw('<div class="acrow">'+av+tx+(addSent[o.add]?'<i class="actm">Added</i>':'<button type="button" class="pedit" data-nadd="'+esc(o.add)+'">Add</button>')+'</div>');
-      return sw('<button type="button" class="acrow"'+act+'>'+av+tx+'<i class="actm">'+actTime(o.at)+'</i></button>')};
-    var sec=function(l,name){return l.length?'<p class="acsec">'+name+'</p><div class="acgrp">'+l.slice(0,30).map(row).join('')+'</div>':''};
-    return sec(g.t,'Today')+sec(g.w,'This week')+sec(g.e,'Earlier')}
+      return sw('<button type="button" class="acrow"'+act+'>'+av+tx+'<i class="actm">'+actWhen(o.at)+'</i></button>')};
+    var sec=function(l,name){return l.length?'<p class="acsec">'+name+'</p><div class="acgrp">'+l.slice(0,12).map(row).join('')+'</div>':''};
+    return sec(fresh,'New')+sec(old,'Earlier')}
+  /* Activity is a page like Friends and You, with the same top */
+  var actSentOn=false;
+  function renderAct(){var el=$('v-act');if(!el||tab!=='act'||!people[0])return;var me=people[0],sent=actSent(),ns=(sent.match(/class="acrq/g)||[]).length;
+    meetups.filter(function(m){return m.from_user===me.id&&m.status==='pending'&&m.day>=T}).forEach(function(m){var k=pidx(m.to_user);if(k<1)return;ns++;
+      sent+='<button type="button" class="acrq acsent" data-smtg="'+esc(m.id)+'"><span class="acavf">'+face(k,40,false)+'</span><span class="actx"><b>'+esc(people[k].n)+'</b><i>Meet in '+esc(m.city)+', '+day(m.day)+'</i></span><span class="acreq">Edit</span></button>'});
+    var wait=actReqs(),feed=actFeed();
+    el.innerHTML='<div class="actl" id="actl">'+(wait?'<p class="acsec">Waiting for you</p><div id="actreq">'+wait+'</div>':'')+feed
+      +(!wait&&!feed?'<p class="empty">Nothing new. Friend requests, overlaps and trip invites show up here.</p>':'')
+      +(ns?'<button type="button" class="nold'+(actSentOn?' on':'')+'" id="acsentb" aria-expanded="'+actSentOn+'">Sent by you <span>'+ns+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(actSentOn?sent:''):'')+'</div>';
+    if($('acsentb'))$('acsentb').onclick=function(){tap();actSentOn=!actSentOn;renderAct()};
+    addCheck();swipeDel($('actl'));
+    document.querySelectorAll('[data-nadd]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-nadd');tap('success');b.disabled=true;api.requestUser(id).then(function(st){addSent[id]=1;addSentSave();toast(st==='friend'?'You are friends':'Request sent');if(st==='friend')reload();renderAct()},function(){b.disabled=false;toast('Could not send the request')})}});
+    document.querySelectorAll('[data-ncal]').forEach(function(b){b.onclick=function(){openFriendCal(+b.getAttribute('data-ncal'))}});
+    /* an overlap in Activity opens Meet with that friend: pick a day, send in Overlap or WhatsApp */
+    document.querySelectorAll('[data-nmeet]').forEach(function(b){b.onclick=function(){tap();var k=+b.getAttribute('data-nmeet'),pl=b.getAttribute('data-npl')||'';
+      var rs=overlaps(true).filter(function(r){return r.p===k&&r.b>=T}),r=rs.filter(function(x){return pl&&(area(x.fc||x.city,pl)||area(x.city,pl))})[0]||rs[0];
+      if(r){selD=null;openMsg(r)}else openFriendCal(k)}});
+    document.querySelectorAll('[data-ngo]').forEach(function(b){b.onclick=function(){tap();tab=b.getAttribute('data-ngo');renderAll();top0()}});
+    $('actl').addEventListener('click',reqClick);
+    $('actl').addEventListener('click',function(e){var m=e.target.closest('[data-smtg]'),t=e.target.closest('[data-stinv]');
+      if(m){selM=m.getAttribute('data-smtg');justSent=false;sheet='mtg';renderSheet()}else if(t){openEdit(+t.getAttribute('data-stinv'))}});
+  }
   function newsHtml(){return news.length?newsFS():''}
-  $('bell').onclick=function(){newsOpenSeen=newsSeen();newsOld=false;sheet='activity';selD=null;renderSheet();
+  $('bell').onclick=function(){newsOpenSeen=newsSeen();newsOld=false;actSentOn=false;tap();sheet=null;selD=null;tab='act';renderAll();top0();
     /* people you already asked show Sent, not Add */
     setTimeout(function(){if(news.length)lsSet('ov-news-seen',String(news[0].id));renderBell()},1500)};
   /* first steps for new people: where you live, a first trip, a friend */
@@ -3681,7 +3693,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   function renderPh(){var h='';/* the photo reminder lives on You now: a dot on the tab, the + silhouette on the page */['phr1','phr2'].forEach(function(id){var el=$(id);if(el)el.innerHTML=h})}
   (function(){try{var c=$('calconn'),o=$('ovlist');if(c&&!$('phr1')){var d=document.createElement('div');d.id='phr1';c.parentNode.insertBefore(d,c)}if(o&&!$('phr2')){var e=document.createElement('div');e.id='phr2';o.parentNode.insertBefore(e,o)}}catch(x){}})();
   document.addEventListener('click',function(e){if(!e.target.closest('#phno'))return;tap();lsSet('ov-phno',String(Date.now()));renderPh()});
-  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow()}
+  function renderAll(){renderPh();renderTop();renderMe();renderReqs();renderAlerts();renderTabs();renderOverlaps();renderPh();renderPills();renderGrid();renderList();renderFriends();renderFrCnt();renderSheet();renderHq();renderMap();mapShow();renderAct()}
   $('keyh').innerHTML=HEART;
   /* start once the page itself has loaded, so photos don't keep the phone's launch picture up */
   if(import.meta.env.PROD)checkUpdate();

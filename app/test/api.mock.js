@@ -135,7 +135,19 @@ export const leavePlan = async () => { plan.joined = false; };
 export const claimInvites = async () => 0;
 
 export const deleteNews = async () => {};
-export const myNews = async () => [
+const ago = (n) => new Date(Date.now() - n * 864e5).toISOString();
+/* a busy week, like a real account: most of this must not show up in Activity */
+const BUSY = [
+  { id: 99, title: 'Bianca joined Overlap', body: 'New on Overlap', from_user: 'zz1', created_at: ago(0.5) },
+  { id: 98, title: 'Paola joined your London trip', body: '', created_at: ago(2) },
+  { id: 97, title: 'You overlap with Mariechen', body: 'You and Mariechen will both be in Florence, 5 to 9 Jan.', created_at: ago(3) },
+  { id: 96, title: 'Overlap this week', body: '5 people added 9 trips.', created_at: ago(5) },
+  { id: 95, title: 'Your friends this week', body: 'You overlap with 2 friends this week. Lore in Verbier, Jorge in Klosters, Marta in Cortina, Julia in Chamonix, Costanza in Bologna.', created_at: ago(6) },
+  { id: 94, title: 'You overlap with Masha', body: 'You and Masha will both be in London, 20 to 22 Jan.', created_at: ago(8) },
+  { id: 93, title: 'Masha accepted', body: '', created_at: ago(9) },
+  { id: 92, title: 'You overlap with Paola', body: 'You and Paola will both be in Venice, 20 to 22 Dec.', created_at: ago(18) },
+];
+export const myNews = async () => P.has('busy') ? BUSY : [
   ...(P.has('here') ? [{ id: 10, title: 'Alice is in Venice', body: 'You are there too. Say hi!', url: '/', kind: 'overlaps', from_user: 'c0', created_at: new Date().toISOString() }] : []),
   { id: 9, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Costa Rica, 27 Dec to 5 Jan.', url: '/', created_at: new Date(Date.now() - 19 * 6e4).toISOString() },
   { id: 8, title: 'You overlap with Ghigo', body: 'You and Ghigo will both be in Munich, 5 to 6 Dec.', url: '/', created_at: new Date(Date.now() - 39 * 6e4).toISOString() },

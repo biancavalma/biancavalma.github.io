@@ -2866,3 +2866,32 @@ html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs:is(::after,::before),html:not(
 
 /* month names as clear as the title on top (2 Jan 2027) */
 html:not(#x):not(#y):not(#z) body #grid .mon .mhd{font-weight:700!important;color:var(--ink)!important}
+
+/* Activity is a page with the same top as the others; friends and bell never move, settings only on You (2 Jan 2027) */
+#app:not(.onyou) .top #gear{display:none!important}
+#app.onyou .top #gear{order:-1}
+#bell.on svg{stroke-width:2.8}
+html:not(#x) .top .bdot{background:#E5266A!important;color:#fff!important}
+#v-act{padding:0 4px 90px}
+#v-act .acsec{margin:18px 0 4px;font-size:16px;font-weight:700;color:var(--ink)}
+#v-act .acsec:first-child{margin-top:6px}
+#v-act .acrow,#v-act .acrq{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 0;margin:0;border:0;border-bottom:1px solid #EFEFEF;border-radius:0;background:var(--bg)!important;box-shadow:none;text-align:left;font:inherit;color:var(--ink)}
+#v-act .acgrp>:last-child .acrow,#v-act #actreq>:last-child{border-bottom:0}
+#v-act .acav{width:44px;height:44px;flex:none;transform:none;margin:0;background:#F1EEF0;font-size:15px;font-weight:600}
+#v-act .acavf{display:flex;flex:none;width:44px;justify-content:center}
+#v-act .actx{gap:2px}
+#v-act .acl{font-size:15.5px;line-height:1.35;font-weight:400}
+#v-act .acl b,#v-act .actx b{font-size:15.5px;font-weight:700}
+#v-act .acchip{background:none;padding:0;font-size:13.5px;font-weight:400;color:var(--soft)}
+#v-act .acchip::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#FFD54A;margin-right:7px}
+#v-act .acnote{font-weight:400}
+#v-act .actm{align-self:center;padding:0;font-size:13px}
+#v-act .nold{margin-top:16px}
+#v-act .req.tinv{display:flex;align-items:center;gap:12px;padding:12px 0;margin:0;background:none!important;border:0;border-bottom:1px solid #EFEFEF;border-radius:0;box-shadow:none}
+#v-act .acsw:not(.sw) .acrow{background:transparent!important}
+#v-act .acsw:not(.sw) .acdel{visibility:hidden}
+#v-act .req.tinv{min-height:68px}
+#v-act .req.tinv>:first-child:not(.tx){width:44px!important;height:44px!important;font-size:15px!important;flex:none}
+#v-act .req.tinv .tx{font-size:15px}
+#v-act .acrq{background:transparent!important}
+#v-act .acrow .pedit{align-self:center!important;margin:0!important;border-color:#DDD!important}

@@ -1105,3 +1105,14 @@ html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dnone{color
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .doth :is(.row,.dfs){background:none!important;box-shadow:none!important}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .dfs:is(::after,::before),html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .doth .dfs:last-child{border-bottom:0!important}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid .mon .mhd{color:var(--ink)!important}
+html[data-theme="dark"]:not(#x) .top .bdot{background:#E5266A!important;color:#fff!important}
+[data-theme="dark"] #v-act .acsec{color:var(--ink)}
+[data-theme="dark"] #v-act .acrow,[data-theme="dark"] #v-act .acrq{border:0;border-bottom:1px solid rgba(255,255,255,0.1);background:var(--bg)!important;box-shadow:none;color:var(--ink)}
+[data-theme="dark"] #v-act .acgrp>:last-child .acrow,[data-theme="dark"] #v-act #actreq>:last-child{border-bottom:0}
+[data-theme="dark"] #v-act .acav{background:#273044}
+[data-theme="dark"] #v-act .acchip{background:none;color:var(--soft)}
+[data-theme="dark"] #v-act .acchip::before{background:#FFD54A}
+[data-theme="dark"] #v-act .req.tinv{background:none!important;border:0;border-bottom:1px solid rgba(255,255,255,0.1);box-shadow:none}
+[data-theme="dark"] #v-act .acsw:not(.sw) .acrow{background:transparent!important}
+[data-theme="dark"] #v-act .acrq{background:transparent!important}
+[data-theme="dark"] #v-act .acrow .pedit{border-color:rgba(255,255,255,0.1)!important}
