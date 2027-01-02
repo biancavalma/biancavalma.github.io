@@ -2862,3 +2862,6 @@ html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .fcard{flex:1;align-items:cent
 html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs .tog{margin-top:2px!important}
 html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs :is(.ovgo){align-self:center!important;margin:0!important}
 html:not(#x):not(#y):not(#z) body #sheet.cmp .dfs:is(::after,::before),html:not(#x):not(#y):not(#z) body #sheet.cmp .doth .dfs:last-child{border-bottom:0!important}
+
+/* month names as clear as the title on top (2 Jan 2027) */
+html:not(#x):not(#y):not(#z) body #grid .mon .mhd{font-weight:700!important;color:var(--ink)!important}

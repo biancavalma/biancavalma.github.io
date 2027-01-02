@@ -1103,3 +1103,4 @@ html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dothb i{bac
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .in>.dnone{color:#969fb2!important}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .doth :is(.row,.dfs){background:none!important;box-shadow:none!important}
 html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .dfs:is(::after,::before),html[data-theme="dark"]:not(#x):not(#y):not(#z) body #sheet.cmp .doth .dfs:last-child{border-bottom:0!important}
+html[data-theme="dark"]:not(#x):not(#y):not(#z) body #grid .mon .mhd{color:var(--ink)!important}

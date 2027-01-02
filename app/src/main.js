@@ -1700,7 +1700,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
       /* Invite friends (design 1): the pins, contacts not on Overlap yet each with Send, then WhatsApp, Messages and Share */
       h+=head('Invite friends')
         +'<div class="ivbar ivtopbar"><button type="button" id="iwa"><span class="ivb ivw">'+WA+'</span>WhatsApp</button><button type="button" id="iwas"><span class="ivb ivm">'+CHAT+'</span>Messages</button><button type="button" id="ishare"><span class="ivb ivs">'+ISHARE+'</span>Share</button><button type="button" id="icopy"><span class="ivb ivc">'+ICOPY+'</span>Copy link</button></div>'
-        +(myShort()?'<p class="ivcode">Your invite code <b>'+esc(myShort())+'</b><small>Overlap is invite only for now. It\u2019s already in your invite message.</small></p>':'')
+        +(myShort()?'<p class="ivcode">Your invite code <b>'+esc(myShort())+'</b><small>Your link already lets friends in. The code is only a backup.</small></p>':'')
         +(api.contactNamesSupported?'<div class="ivonl" id="ivonl">'+onovRows()+'</div>':'')
         +(api.contactNamesSupported?'<button type="button" class="dothb'+(ivOpen?' on':'')+'" id="ivtog" aria-expanded="'+ivOpen+'"><span>From your contacts</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+'<label class="ivsrch" id="ivsl"'+(ivOpen?'':' hidden')+'><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="ivq" type="search" placeholder="Search contacts" autocomplete="off" aria-label="Search contacts"></label>'+'<div class="ivlist" id="ivlist"'+(ivOpen?'':' hidden')+'>'+ivRows()+'</div>':'')
         /* People you may know stays on the Friends page only */
@@ -3429,9 +3429,8 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     return name?'<div class="hd">'+esc(name)+' invited you</div>'+appBox+pr+'<p class="hint" id="invh">'+(joinList().length?'Sign up below and it\u2019ll be in your plans.':'')+'</p><p class="hint">Overlap shows when friends will be in the same city as you. Only friends you accept see your plans.</p>':'<div class="hd">See when friends overlap</div><p class="hint">Share where you will be, and find out when friends are in the same city as you.</p>'}
 
   /* an invite without a code: the App Store button on the invite page copies the friend's link, and the app reads it back on a tap.
-     Off for everyone until it is tried on a real iPhone (/test-invito.html opens the app with ?invtest=1). Turn on with INV_LINK=true */
-  var INV_LINK=false, invTest=qs.has('invtest');
-  if(import.meta.env.MODE==='mock'&&qs.has('invlink'))INV_LINK=true;
+     On for everyone since 2 Jan 2027, after a try on a real iPhone (/test-invito.html opens the app with ?invtest=1) */
+  var INV_LINK=true, invTest=qs.has('invtest');
   function myInvLink(){return 'https://biancavalma.github.io/?i='+encodeURIComponent(myCode||'')}
   function copyNow(t){var ok=false,x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(x);
     try{x.select();x.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}x.remove();
@@ -3479,7 +3478,7 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
   }
   /* Overlap is invite only for now: a new email needs the code from a friend's invite message */
   function showInvCode(){
-    gate('<div class="hd">Overlap is invite only for now</div><p class="hint">Enter the invite code a friend sent you. It\u2019s at the end of their invite message.</p>'
+    gate('<div class="hd">Overlap is invite only for now</div><p class="hint">Tap your friend\u2019s invite link again, or ask them for their invite code.</p>'
       +'<div class="f"><label for="ginv">Invite code</label><input id="ginv" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="ABC123" enterkeyhint="go"></div>'
       +'<p class="err" id="err"></p><button type="button" class="add hd" id="gok">Continue</button>'
       +'<p class="hint" style="margin-top:8px">No code? Ask Bianca!</p><button type="button" class="link" id="gback">Use a different email</button>');
