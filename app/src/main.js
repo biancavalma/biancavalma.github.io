@@ -2854,9 +2854,9 @@ var CHAT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="cu
     /* first a hello that says this is a quick tour, in the middle of the screen with nothing lit, then the three parts */
     var S=[
       {hi:1,h:'Welcome to Overlap',t:'It shows when you and your friends will be in the same city, so you can meet.</p><p>Here\u2019s a quick tour.'},
-      {q:function(){return all('#tadd')},p:6,r:30,h:'Add where you\u2019ll be',t:'Just the city and the dates.'},
-      {q:function(){return all('#grid .cell[data-d]').filter(function(x){var d=x.getAttribute('data-d');return d>=pg.a&&d<=pg.b})},p:5,r:18,h:'Yellow: a friend is there too',t:'Here, you and Anna are both in Florence.'},
-      {q:function(){return all('#pills [data-f="p"]')},p:6,r:34,h:'See where each friend will be',t:'Just tap a face.'}],k=0;
+      {q:function(){return all('#tadd')},p:6,r:30,h:'Add your trips',t:'Tap here and add the city and the dates. Your friends do the same.'},
+      {q:function(){return all('#grid .cell[data-d]').filter(function(x){var d=x.getAttribute('data-d');return d>=pg.a&&d<=pg.b})},p:5,r:18,h:'Yellow means you can meet',t:'On these days you and your friend Anna are both in Florence.'},
+      {q:function(){return all('#pills [data-f="p"]')},p:6,r:34,h:'See one friend\u2019s trips',t:'These are your friends. Tap one to see where they\u2019ll be.'}],k=0;
     var place=function(){var W=window.innerWidth,H=window.innerHeight;
       if(S[k].hi){hole.style.cssText='left:'+W/2+'px;top:'+H/2+'px;width:0;height:0';box.style.bottom='auto';box.style.top=Math.round((H-box.offsetHeight)/2)+'px';return}
       var l=S[k].q();if(!l.length){return}
